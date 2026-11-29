@@ -6,847 +6,173 @@ description: "本文记录一些提交commit时会使用到的内容。"
 category: 学习
 ---
 
-# 1. 快速查找
+写好 Commit Message 并不是为了强迫症式的“整齐好看”。当项目演进到几百个提交之后，一眼扫过 `git log` 能不能立刻定位某个功能从哪引入、哪个 Bug 何时修掉，甚至 CI 能不能自动生成 Changelog 和升级版本号，靠的全是提交信息里有没有稳定的结构。
 
-如果只是想快速判断某次提交应该使用哪一种 `type`，可以先查看下面的速查内容；如果需要理解每个字段的含义、适用边界和完整写法，再继续阅读后面的详细说明。
+当下工程界最通用的方案是 **Conventional Commits（约定式提交）**。下面从类型速查、易混边界、完整结构到原子化提交技巧，把日常写 Commit 最常翻查的内容一次理清。
 
-> [!TIP]
-> 对日常提交来说，先判断“这次修改主要做了什么”通常就能确定 `type`。`scope` 和 `description` 则是在此基础上进一步说明“改了哪里”和“具体改了什么”。
+---
 
-## 常用类型速查表
+# 常用提交类型速查
 
-| 类型 | 用途 | 常见场景 |
+日常提交的第一步是定 `type`——用一两个单词概括这次变更的性质：
+
+| 类型 | 核心用途 | 常见示例 |
 | --- | --- | --- |
-| `feat` | 新增功能 | 新页面、新 API、新功能、新配置 |
-| `fix` | 修复问题 | Bug、异常、错误行为、兼容性问题 |
-| `docs` | 文档修改 | README、使用说明、API 文档 |
-| `style` | 代码格式 | 缩进、空格、换行、格式化 |
-| `refactor` | 代码重构 | 重组结构、提取方法、清理重复代码 |
-| `perf` | 性能优化 | 降低耗时、减少请求、优化内存 |
-| `test` | 测试相关 | 单元测试、集成测试、测试数据 |
-| `build` | 构建相关 | 依赖、Gradle、Maven、Webpack、Vite |
-| `ci` | CI/CD | GitHub Actions、自动测试、自动发布 |
-| `chore` | 日常维护 | 清理文件、配置整理、维护任务 |
-| `revert` | 撤销修改 | 撤销之前的 Commit |
+| `feat` | 新增面向用户或调用方的新功能 | `feat(search): add keyword filtering` |
+| `fix` | 修复 Bug、异常行为或兼容性缺陷 | `fix(auth): handle expired refresh token` |
+| `docs` | 仅修改文档或说明性注释，不改运行逻辑 | `docs(readme): update local setup steps` |
+| `style` | 仅调整代码格式（缩进、空格、引号、换行），不影响逻辑 | `style: format source files with Biome` |
+| `refactor` | 重构内部结构，既不新增功能也不修特定 Bug | `refactor(api): extract request validator` |
+| `perf` | 专门以提升速度或降低资源消耗为目的的优化 | `perf(cache): avoid repeated file reads` |
+| `test` | 新增、修改或整理测试代码与测试数据 | `test(auth): cover empty password case` |
+| `build` | 修改构建系统、打包配置或外部依赖 | `build(vite): adjust production chunk split` |
+| `ci` | 修改 CI/CD 流水线与自动化发布脚本 | `ci(github): run type-check on pull requests` |
+| `chore` | 不归属上述主类的杂项维护（如 `.gitignore`、清理废弃文件） | `chore: remove unused legacy assets` |
+| `revert` | 撤销之前的一次或多次提交（通常由 `git revert` 生成） | `revert: revert "feat(search): add keyword filtering"` |
 
-## 快速判断
+不同项目有时还会按团队约定扩展 `security`、`deps`、`release` 等类型（但多数项目会把依赖升级归进 `build` 或 `chore(deps)`，版本发布归进 `chore(release)`）。Conventional Commits 规范本身只强制要求 `feat`、`fix` 与破坏性变更标记，其余类型只要在同一个仓库里保持前后一致即可。
 
-```text
-新增功能              -> feat
-修复错误              -> fix
-只改文档              -> docs
-只改代码格式          -> style
-重构但行为基本不变    -> refactor
-提高性能              -> perf
-修改测试              -> test
-修改依赖或构建        -> build
-修改 CI/CD            -> ci
-其他维护工作          -> chore
-撤销已有提交          -> revert
-```
+这套分类不仅给人看，还能直接驱动 **SemVer（语义化版本，`MAJOR.MINOR.PATCH`）** 与自动化发布工具：
 
-> [!NOTE]
-> 速查表适合快速选择提交类型，但同一种修改在不同项目规范中可能存在细微差异。确定 `type` 后，可以继续参考后文对应章节了解具体适用场景。
-
----
-
-# 2. Commit Message 的基本结构
-
-在快速确定提交类型之后，可以进一步了解一条 Commit Message 是如何组成的。推荐格式仍然是：
-
-```text
-<type>(<scope>): <description>
-```
-
-其中 `type` 决定提交类别，`scope` 说明修改范围，`description` 则概括具体变更。后续章节会依次展开这三个部分，并补充 Body、Footer 和 Breaking Change。
-
-其中：
-
-- `type`：本次提交的类型。
-- `scope`：可选，表示本次修改影响的模块、功能或范围。
-- `description`：简短描述本次提交做了什么。
-
-例如：
-
-```text
-feat(auth): add password reset flow
-fix(ui): prevent modal from overflowing viewport
-docs(readme): update installation instructions
-```
-
-如果修改范围比较明确，可以写 `scope`；如果没有必要，也可以省略：
-
-```text
-feat: add user search
-fix: handle empty response
+```mermaid
+flowchart LR
+    FIX["fix: 修复缺陷"] --> PATCH["PATCH 修订号 +1（如 1.2.3 → 1.2.4）"]
+    FEAT["feat: 新增兼容功能"] --> MINOR["MINOR 次版本号 +1（如 1.2.3 → 1.3.0）"]
+    BREAK["feat! / BREAKING CHANGE"] --> MAJOR["MAJOR 主版本号 +1（如 1.2.3 → 2.0.0）"]
 ```
 
 ---
 
-# 3. `type`：提交类型
+# 最容易纠结的四组边界
 
-`type` 用于概括这次提交属于哪一类修改，是 Commit Message 中最主要的分类信息。
+真正在敲 `git commit` 时卡住的，很少是“新写个页面该不该写 `feat`”，而是下面这四组灰色地带：
 
-## `feat`：新增功能
+## 1. `style` 还是 `fix` / `feat`？（代码格式 vs UI 视觉）
 
-### 适用场景
+这是前端项目最高频的误用。规范里的 **`style` 指的是代码排版风格**（例如跑了一遍 Prettier / Biome、统一双引号或缩进），**不是 CSS 样式或页面视觉效果**。如果你调整了按钮对齐错位，应写 `fix(ui): correct button alignment`；如果给页面加了深色模式或新卡片样式，应写 `feat(ui): add dark mode`。
 
-用于加入新的用户可见功能、能力或行为。
+## 2. `build`、`ci` 还是 `chore`？
 
-例如：
+三者都在“业务代码之外”，按影响对象划清即可：
+- 影响**代码怎么被编译、打包，或者增删升级依赖包**（`package.json`、`vite.config.ts`、`Cargo.toml`、`build.gradle`）→ 优先用 **`build`**；
+- 影响**持续集成与自动部署流水线**（`.github/workflows/`、`.gitlab-ci.yml`）→ 用 **`ci`**；
+- 既不改构建也不改流水线（改 `.gitignore`、删无用静态文件、整理本地辅助脚本）→ 用 **`chore`**。
 
-- 新增一个页面。
-- 新增一个按钮或操作入口。
-- 新增一个 API。
-- 新增一种配置选项。
-- 新增搜索、筛选、导出等功能。
-- 新增程序原本不具备的能力。
+## 3. `refactor` 还是 `fix` / `perf`？
 
-### 示例
+判断标准看对外行为有没有实质变化：如果改完前后功能行为一致，只是拆了大函数、消除了重复代码、理顺了模块划分，用 **`refactor`**；如果顺带修掉了一个线上异常，就以用户可感知的修补为准用 **`fix`**；如果改动目标明确就是降延迟、减请求或省内存，则用 **`perf`**。
 
-```text
-feat: add user search
-```
+## 4. 别把 `chore` 当成万能垃圾桶
 
-```text
-feat(profile): add avatar upload
-```
-
-```text
-feat(api): support pagination
-```
-
-
-> [!NOTE]
-> 如果只是调整已有功能的内部实现，而没有新增功能，通常更适合使用 `refactor`。
+拿不准时顺手敲个 `chore: update files` 最省事，可三个月后翻日志时你会完全看不出那天到底动了什么。只要有更贴切的 `type`，就优先选具体类型；要是发现一次改动横跨三四种类型、怎么都归不进一类，往往不是类型不够用，而是**这次提交塞得太杂，该拆成多次提交了**。
 
 ---
 
-## `fix`：修复问题
+# 一条规范提交的完整结构
 
-### 适用场景
-
-用于修复 Bug、异常行为或不符合预期的问题。
-
-例如：
-
-- 修复程序崩溃。
-- 修复数据显示错误。
-- 修复按钮无法点击。
-- 修复布局异常。
-- 修复边界条件处理错误。
-- 修复兼容性问题。
-- 修复空值、越界等异常。
-
-### 示例
+一条完整的 Conventional Commit 由 **Header（标题行）**、可选的 **Body（正文）** 和可选的 **Footer（脚注）** 组成，三部分之间严格以空行分隔：
 
 ```text
-fix: handle empty response
+<type>[optional (<scope>)][optional !]: <description>
+
+[optional body]
+
+[optional footer(s)]
 ```
 
-```text
-fix(ui): prevent modal from overflowing viewport
-```
+## Header：`type`、`scope` 与 `description`
 
-```text
-fix(parser): handle malformed input
-```
+- **`scope`（可选）**：放在括号里指明受影响的模块或区域，如 `auth`、`api`、`ui`、`config`、`router`。改单一模块时加上很清晰；涉及全仓的大范围整理直接省略，不必硬凑。
+- **`description`（必填）**：用一句话直接说明做了什么。英文习惯用**祈使句原形、小写开头、末尾不加句号**（如 `add password reset`，而非 `Added password reset.`）；中文仓库同理，简洁直白即可。长度尽量控制在 **50 个字符以内**，这样在 `git log --oneline` 和 GitHub 列表页里不会被截断。
+
+| 推荐写法 | 不推荐写法 | 差别在哪 |
+| --- | --- | --- |
+| `fix(config): handle missing site url` | `fix: bug` | 不点开 diff 也能看懂修了什么 |
+| `feat(search): filter posts by tag` | `update code` | 有明确类型、范围和具体动作 |
+| `docs(readme): add pnpm build commands` | `change some files` | 交代对象与目的，方便事后检索 |
+
+## Body：写清楚“为什么”，而不是复述 diff
+
+改了哪几行代码，`git show` 一秒就能看出来；真正容易随时间蒸发的是**当时的上下文**——原本遇到了什么问题、为什么选了当前方案而放弃了另一个方案、有没有需要留意的新副作用。遇到复杂修复或架构调整时，在标题下空一行补几句正文（英文通常建议每行约 72 字符软换行），半年后排查回溯时会非常感谢当时的自己。
+
+## Footer 与 Breaking Change
+
+Footer 常用于关联工单或声明不兼容变更：
+- **关联 Issue / PR**：如 `Closes #128`、`Fixes #128`、`Refs #128`（GitHub / GitLab 等托管平台会在合入主分支时自动关闭对应 Issue）。
+- **声明 Breaking Change（破坏性变更）**：删除公开 API、改变配置文件字段格式、修改 CLI 参数或做不兼容的数据库结构迁移时，必须显式标出。规范支持两种写法，也可以同时使用：
+  1. 在 Header 的冒号前加感叹号：`feat(api)!: change response format`
+  2. 在 Footer 中写 `BREAKING CHANGE:` 并说明迁移影响。
 
 ---
 
-## `docs`：文档修改
+# 原子化提交与日常落地技巧
 
-### 适用场景
+比套对前缀更重要的习惯，是让**一次 Commit 只完成一件相对独立的事**。
 
-仅修改文档，不涉及程序功能。
+如果把三个毫无关系的改动揉成一条 `feat: add search and fix login and update docs`，一旦搜索功能上线出问题想 `git revert`，就会连带把登录修复一起撤掉；做 Code Review 或用 `git bisect` 二分排查引入 Bug 的提交时，也会被无关改动干扰视线。拆成三条独立提交（`feat(search)`、`fix(auth)`、`docs`），历史瞬间清爽可控。
 
-例如：
-
-- 修改 `README.md`。
-- 补充安装说明。
-- 更新使用方法。
-- 修改 API 文档。
-- 修正注释中的说明性错误。
-- 增加开发文档或贡献指南。
-
-### 示例
-
-```text
-docs: update installation guide
-```
-
-```text
-docs(readme): add configuration examples
-```
-
-```text
-docs(api): document pagination parameters
-```
-
-### 注意
-
-> [!IMPORTANT]
-> 如果修改的是代码注释，同时还修改了实际代码逻辑，应根据主要修改内容选择其他类型。
-
----
-
-## `style`：代码格式调整
-
-### 适用场景
-
-用于不影响程序逻辑的代码风格修改。
-
-例如：
-
-- 调整缩进。
-- 修改空格。
-- 调整换行。
-- 修改引号风格。
-- 统一分号。
-- 调整代码格式。
-- 使用格式化工具重新格式化代码。
-
-### 示例
-
-```text
-style: format source files
-```
-
-```text
-style(ui): normalize indentation
-```
-
-### 注意
-
-> [!WARNING]
-> 这里的 `style` 一般指**代码格式**，不是 UI 视觉样式。
->
-> 如果修改了页面颜色、布局、动画等实际 UI 效果，通常更适合使用：
->
-> ```text
-> feat(ui): add dark mode
-> ```
->
-> 或者：
->
-> ```text
-> fix(ui): correct button alignment
-> ```
-
----
-
-## `refactor`：代码重构
-
-### 适用场景
-
-修改代码结构或实现方式，但原则上不增加新功能，也不修复特定 Bug。
-
-例如：
-
-- 拆分大型函数。
-- 提取公共方法。
-- 重组类结构。
-- 重命名内部变量或方法。
-- 调整模块结构。
-- 替换等价实现。
-- 清理重复代码。
-
-### 示例
-
-```text
-refactor: simplify configuration loading
-```
-
-```text
-refactor(auth): extract token validation logic
-```
-
-```text
-refactor(api): reorganize request handlers
-```
-
-### 判断方法
-
-> [!TIP]
-> 如果修改前后用户看到的功能基本不变，而主要变化发生在内部代码结构，通常可以使用 `refactor`。
-
----
-
-## `perf`：性能优化
-
-### 适用场景
-
-用于提升运行速度、降低资源消耗或提高效率。
-
-例如：
-
-- 减少重复计算。
-- 优化数据库查询。
-- 减少网络请求。
-- 减少内存占用。
-- 优化缓存。
-- 加快页面渲染。
-- 优化大型数据处理性能。
-
-### 示例
-
-```text
-perf: reduce unnecessary database queries
-```
-
-```text
-perf(cache): avoid repeated file reads
-```
-
-```text
-perf(render): reduce redundant component updates
-```
-
----
-
-## `test`：测试相关修改
-
-### 适用场景
-
-用于添加、修改或整理测试代码。
-
-例如：
-
-- 新增单元测试。
-- 新增集成测试。
-- 补充边界条件测试。
-- 修复测试代码。
-- 更新测试数据。
-- 调整测试配置。
-
-### 示例
-
-```text
-test: add validation tests
-```
-
-```text
-test(auth): cover expired token cases
-```
-
-```text
-test(api): update response fixtures
-```
-
----
-
-## `build`：构建系统或依赖修改
-
-### 适用场景
-
-用于影响项目构建过程、依赖管理或打包方式的修改。
-
-例如：
-
-- 修改 `package.json`。
-- 修改 Maven 或 Gradle 配置。
-- 添加、升级或删除依赖。
-- 修改构建脚本。
-- 修改打包配置。
-- 修改编译参数。
-- 调整 Vite、Webpack 等构建工具配置。
-
-### 示例
-
-```text
-build: update project dependencies
-```
-
-```text
-build(gradle): update JavaFX dependencies
-```
-
-```text
-build(vite): adjust production bundle settings
-```
-
-### 与 `chore` 的区别
-
-> [!TIP]
-> 如果修改直接影响编译、打包、依赖或构建流程，优先使用 `build`。
-
----
-
-## `ci`：持续集成配置修改
-
-### 适用场景
-
-用于 CI/CD 自动化流程。
-
-例如：
-
-- 修改 GitHub Actions。
-- 修改 GitLab CI。
-- 调整自动测试流程。
-- 修改自动构建流程。
-- 修改自动发布流程。
-- 修改流水线环境变量。
-
-### 示例
-
-```text
-ci: add automated test workflow
-```
-
-```text
-ci(github): update release workflow
-```
-
-```text
-ci: run tests on multiple Java versions
-```
-
----
-
-## `chore`：日常维护
-
-### 适用场景
-
-用于不属于功能、修复、文档、测试、构建等主要分类的维护性修改。
-
-例如：
-
-- 清理无用文件。
-- 更新 `.gitignore`。
-- 修改开发辅助脚本。
-- 整理目录。
-- 更新非核心配置。
-- 清理临时内容。
-- 修改项目维护相关设置。
-
-### 示例
-
-```text
-chore: remove unused files
-```
-
-```text
-chore: update gitignore
-```
-
-```text
-chore(config): clean up development settings
-```
-
-### 注意
-
-> [!WARNING]
-> 不要把所有无法判断的提交都写成 `chore`。如果有更具体的类型，应优先使用更具体的类型。
-
----
-
-## `revert`：撤销提交
-
-### 适用场景
-
-用于撤销之前的一次或多次提交。
-
-通常由：
+写代码时难免顺手在同一个文件里既修了排版又改了逻辑，有两条 Git 内置命令专门救场：
 
 ```bash
-git revert <commit>
+git add -p           # 交互式按代码块（hunk）挑选暂存，把同一文件里的两件事拆进不同 commit
+git commit --amend   # 修正尚未推送的最近一次提交信息，或顺手补进漏掉的修改
 ```
 
-产生。
-
-### 示例
-
-```text
-revert: revert "feat: add user search"
-```
-
-或者：
-
-```text
-revert: restore previous authentication behavior
-```
+如果是多人协作项目，还可以配合 **commitlint** 与 Git Hooks（或 CI 校验）在提交和提 PR 时自动拦截不合规范的标题，免去人工在 Review 里反复提醒格式。
 
 ---
 
-## 其他常见类型
-
-不同项目可能会根据需要扩展 Commit 类型。
-
-### `security`
-
-用于安全相关修改。
+# 四类完整范例
 
 ```text
-security: sanitize user input
+# 1. 日常简洁提交
+fix(auth): show error message after failed login
 ```
 
 ```text
-security(auth): tighten token validation
-```
-
-不过 Conventional Commits 并没有强制定义 `security`，因此是否使用取决于项目规范。
-
----
-
-### `deps`
-
-有些项目会单独使用 `deps` 表示依赖修改。
-
-```text
-deps: update runtime dependencies
-```
-
-但更多项目会统一使用：
-
-```text
-build: update dependencies
-```
-
-或者：
-
-```text
-chore(deps): update dependencies
-```
-
-建议在同一个项目中保持一致。
-
----
-
-### `release`
-
-有些项目使用 `release` 表示版本发布。
-
-```text
-release: v2.1.0
-```
-
-也有项目使用：
-
-```text
-chore(release): v2.1.0
-```
-
----
-
-# 4. `scope`：修改范围
-
-`scope` 用于表示本次修改影响的范围。
-
-格式：
-
-```text
-type(scope): description
-```
-
-例如：
-
-```text
-feat(auth): add password reset
-```
-
-```text
-fix(ui): correct sidebar spacing
-```
-
-```text
-docs(api): update request examples
-```
-
-常见 Scope 可以是：
-
-```text
-auth
-api
-ui
-config
-database
-router
-editor
-logger
-cache
-installer
-updater
-docs
-tests
-```
-
-> [!NOTE]
-> Scope 不需要过度细化。如果修改范围比较广，可以直接省略。
->
-> ```text
-> refactor: reorganize project structure
-> ```
-
----
-
-# 5. `description`：简短描述
-
-Commit 的第一行应该尽量简短地说明：
-
-> 这次提交做了什么？
-
-推荐：
-
-```text
-fix: handle missing configuration
-```
-
-不推荐：
-
-```text
-fix: bug
-```
-
-不推荐：
-
-```text
-update code
-```
-
-不推荐：
-
-```text
-change some files
-```
-
-> [!TIP]
-> 好的 Description 通常应该简洁、具体，能够说明修改目的，并且不依赖打开代码也能理解大致内容。
-
----
-
-# 6. Commit 的扩展信息
-
-当第一行不足以完整说明一次提交时，可以继续使用 Body、Footer 或 Breaking Change。
-
-## Commit Body
-
-如果第一行无法说明清楚，可以添加正文。
-
-格式：
-
-```text
-type(scope): short description
-
-Detailed explanation of the change.
-```
-
-例如：
-
-```text
+# 2. 带正文说明与 Issue 关联
 fix(cache): avoid loading stale configuration
 
-Always reload the configuration after the source file changes.
-This prevents outdated values from being reused.
-```
-
-> [!TIP]
-> Body 适合说明为什么要修改、原来的问题是什么、采用了什么处理方式，以及是否存在需要注意的行为变化。
-
-## Footer
-
-Footer 通常用于记录：
-
-- Issue。
-- Pull Request。
-- Breaking Change。
-- 其他关联信息。
-
-例如：
-
-```text
-fix(api): handle invalid query parameters
+Reload the configuration whenever the source file timestamp changes,
+preventing outdated values from being reused across dev server restarts.
 
 Closes #128
 ```
 
-也可以：
-
 ```text
-Refs #128
+# 3. 破坏性变更（同时使用 ! 与 BREAKING CHANGE 脚注）
+feat(config)!: replace legacy flat configuration format
+
+Group site, navigation, and profile options into dedicated modules.
+
+BREAKING CHANGE: existing single-file config must be migrated to modular config files.
 ```
 
-常见写法包括：
-
 ```text
-Closes #123
-Fixes #123
-Refs #123
+# 4. 撤销已有提交
+revert: revert "feat(search): add keyword filtering"
+
+Refs: a1b2c3d
 ```
 
-具体支持情况取决于 Git 托管平台。
-
-## Breaking Change
-
-如果提交包含不兼容修改，应明确标识。
-
-### 写法一：使用 `!`
-
-```text
-feat(api)!: change response format
-```
-
-### 写法二：Footer
-
-```text
-feat(api): change response format
-
-BREAKING CHANGE: the `data` field is now an object instead of an array.
-```
-
-也可以两种方式同时使用。
-
-常见 Breaking Change：
-
-- 删除原有 API。
-- 修改公开方法参数。
-- 修改配置文件格式。
-- 修改数据库结构且无法向后兼容。
-- 修改 CLI 参数。
-- 修改外部依赖的调用方式。
+归根结底，Commit Message 的评判标准只有一句：**不用点开改动源码，只扫一眼提交列表，就能明白仓库经历了什么、每一次变化为什么发生。**
 
 ---
 
-# 7. 如何组织一次 Commit
+# 参考资料
 
-> [!IMPORTANT]
-> 最好让一次 Commit 只完成一个相对独立的目的。
+1. **Conventional Commits 1.0.0 Specification**  
+   约定式提交的正式标准文档，定义了 Header / Body / Footer 语法、Breaking Change 标记以及与 SemVer 版本号的对应关系。  
+   [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
-例如，不建议：
+2. **Semantic Versioning 2.0.0**  
+   语义化版本规范，界定了 `MAJOR.MINOR.PATCH` 三段版本号在破坏性变更、向下兼容新功能与缺陷修复下的递增规则。  
+   [SemVer 2.0.0](https://semver.org/)
 
-```text
-feat: add search and fix login and update docs
-```
+3. **Angular — Contributing: Commit Message Format**  
+   Conventional Commits 的重要源头之一，提供了 `feat`、`fix`、`docs`、`refactor`、`perf`、`build`、`ci` 等经典类型分类。  
+   [Angular Commit Message Guidelines](https://github.com/angular/angular/blob/main/CONTRIBUTING.md#commit)
 
-更推荐拆分成：
-
-```text
-feat(search): add keyword filtering
-```
-
-```text
-fix(auth): handle invalid login state
-```
-
-```text
-docs: update usage guide
-```
-
-这样可以让提交历史更加清晰，也方便：
-
-- Code Review。
-- `git bisect`。
-- `git revert`。
-- Cherry-pick。
-- 查看历史。
-
----
-
-# 8. 常见场景与完整示例
-
-## 常见场景
-
-### 新增登录页面
-
-```text
-feat(auth): add login page
-```
-
-### 修复登录失败后没有错误提示
-
-```text
-fix(auth): show error message after failed login
-```
-
-### 调整按钮间距
-
-如果这是实际 UI 行为或视觉修正：
-
-```text
-fix(ui): correct button spacing
-```
-
-如果只是代码格式：
-
-```text
-style(ui): format button styles
-```
-
-### 重构登录逻辑
-
-```text
-refactor(auth): extract login validation
-```
-
-### 优化图片加载速度
-
-```text
-perf(image): reduce unnecessary image requests
-```
-
-### 更新 README
-
-```text
-docs(readme): update setup instructions
-```
-
-### 升级依赖
-
-```text
-build: update dependencies
-```
-
-或者项目统一采用：
-
-```text
-chore(deps): update dependencies
-```
-
-### 添加测试
-
-```text
-test(auth): add login validation tests
-```
-
-### 修改 GitHub Actions
-
-```text
-ci(github): update build workflow
-```
-
-### 删除无用文件
-
-```text
-chore: remove unused assets
-```
-
-## 一个比较完整的 Commit
-
-```text
-feat(search): add advanced filter options
-
-Add filters for category, date and status.
-Preserve selected filters when navigating back to the result page.
-
-Closes #245
-```
-
-## Breaking Change 示例
-
-```text
-feat(config)!: replace legacy configuration format
-
-Replace the old flat configuration structure with grouped sections.
-
-BREAKING CHANGE: existing configuration files must be migrated to the new format.
-```
-
----
-
-# 9. 基本原则
-
-前面的速查表解决的是“应该选哪个类型”，而这里更关注如何让提交历史长期保持清晰、可读和可维护。
-
-Commit Message 最重要的不是追求复杂，而是：
-
-> [!IMPORTANT]
-> **让别人仅通过提交历史，就能快速理解每次修改做了什么。**
+4. **Chris Beams — *How to Write a Git Commit Message*（2014）**  
+   广为流传的 Git 提交写作经典指南，系统阐释了 50/72 字符惯例、祈使句标题以及“用正文解释 Why 而非 What”的七条原则。  
+   [Chris Beams：How to Write a Git Commit Message](https://cbea.ms/git-commit/)

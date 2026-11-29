@@ -251,7 +251,7 @@ seriesOrder: 8
 
 但真实的历史停在了城外。德军先是在德尔南库尔和维莱布勒托讷（Villers-Bretonneux）一带被死死顶住。1918 年 4 月 24 日，德军在坦克掩护下一度夺占了亚眠以东的维莱布勒托讷，可当天夜里澳军便发起反击，硬生生把德军逐出了小镇。德军的春季攻势就此耗尽了最后一口气，始终没能踏进亚眠市区半步。
 
-![亚眠以东的维莱布勒托讷战事示意图](https://img.nightbugclub.cn/posts/history/WWI/261020-WWI-ST3-wwi-in-Battlefield1/villers-bretonneux-1918-map.png)
+![亚眠以东的维莱布勒托讷战事示意图](https://img.nightbugclub.cn/posts/history/WWI/261020-WWI-ST3-wwi-in-Battlefield1/villers-bretonneux-1918-map.webp)
 
 所以，每次你在“亚眠”这张公认的步战神图里打得热火朝天，其实都是在替 1918 年春的德军走完那段历史上从未走通的“如果”。
 
@@ -459,115 +459,124 @@ seriesOrder: 8
 4. **National Army Museum — 1918: Year of Victory**  
    德军春季攻势与 8 月协约国亚眠攻势的时间、攻守关系。[博物馆专题](https://www.nam.ac.uk/explore/1918-victory)。
 
-5. **Electronic Arts / DICE — Fao Fortress / Suez / Sinai Desert: All You Need to Know**  
-   三张地图的地点、年份与“石油帝国”中的顺序。[法欧堡](https://www.ea.com/games/battlefield/news/fao-fortress-all-you-need-to-know)、[苏伊士](https://www.ea.com/games/battlefield/news/suez-all-you-need-to-know)、[西奈沙漠](https://www.ea.com/zh-tw/games/battlefield/news/sinai-desert-all-you-need-to-know)。
+5. **Electronic Arts / DICE — Fao Fortress: All You Need to Know**  
+   法欧堡 1914 年法奥半岛登陆背景、河口古堡抢滩设定及其作为“石油帝国”行动首图的定位。[法欧堡官方说明](https://www.ea.com/games/battlefield/news/fao-fortress-all-you-need-to-know)。
 
-6. **Electronic Arts / DICE — Prise de Tahure: All You Need to Know**  
+6. **Electronic Arts / DICE — Suez: All You Need to Know**  
+   苏伊士运河 1915 年初战事设定、沙丘村落格局及其在“石油帝国”行动中的衔接位置。[苏伊士官方说明](https://www.ea.com/games/battlefield/news/suez-all-you-need-to-know)。
+
+7. **Electronic Arts / DICE — Sinai Desert: All You Need to Know**  
+   西奈沙漠跨越数年的西奈—巴勒斯坦战区背景、开阔载具与骑兵环境及作为“石油帝国”收官图的设计。[西奈沙漠官方说明](https://www.ea.com/zh-tw/games/battlefield/news/sinai-desert-all-you-need-to-know)。
+
+8. **Electronic Arts / DICE — Prise de Tahure: All You Need to Know**  
    关卡设计者对法国战场背景、街巷空间、斯德哥尔摩老城参考及坦克名额的说明。[官方地图说明](https://www.ea.com/games/battlefield/news/prise-de-tahure-all-you-need-to-know)。
 
-7. **Electronic Arts / DICE — Cape Helles: All You Need to Know**  
+9. **Electronic Arts / DICE — Cape Helles: All You Need to Know**  
    海丽丝岬的登陆场景及其与阿奇巴巴的地图关系。[官方地图说明](https://www.ea.com/games/battlefield/news/cape-helles-turning-tides-all-you-need-to-know)。
 
-8. **Peter Hart / Australian War Memorial — War Is Helles: The Real Fight for Gallipoli**  
-   海丽丝岬方向进攻与阿奇巴巴目标未能实现的经过。[纪念馆文章](https://www.awm.gov.au/wartime/38/article)。
+10. **Peter Hart / Australian War Memorial — War Is Helles: The Real Fight for Gallipoli**  
+    海丽丝岬方向进攻与阿奇巴巴目标未能实现的经过。[纪念馆文章](https://www.awm.gov.au/wartime/38/article)。
 
-9. **Electronic Arts / DICE — Operation Campaigns: Eastern Storm**  
-   “赤潮”的两张地图与红白军背景，以及它与 Brusilov Offensive 组成行动战役的安排。[官方介绍](https://www.ea.com/games/battlefield/news/operation-campaigns-eastern-storm)。
+11. **Electronic Arts / DICE — Operation Campaigns: Eastern Storm**  
+    “赤潮”的两张地图与红白军背景，以及它与 Brusilov Offensive 组成行动战役的安排。[官方介绍](https://www.ea.com/games/battlefield/news/operation-campaigns-eastern-storm)。
 
-10. **National Army Museum — Weapons of the Western Front**  
+12. **National Army Museum — Weapons of the Western Front**  
     一战普通步兵装备与不同火力武器的实际地位。[博物馆专题](https://www.nam.ac.uk/explore/weapons-western-front)。
 
-11. **Royal Armouries — Arms of the First World War**  
+13. **Royal Armouries — Arms of the First World War**  
     SMLE 的 PPCo 与 Gewehr 98 的 Goerz 瞄准镜实例；MP 18 与 BAR 的出现年代、用途及技术背景。[皇家军械博物馆专题](https://royalarmouries.org/objects-and-stories/stories/arms-of-the-first-world-war)。
 
-12. **Electronic Arts / DICE — Improving the Battlefield 1 Weapon Balance**  
+14. **Electronic Arts / DICE — Improving the Battlefield 1 Weapon Balance**  
     制作组对兵种武器类别、交战距离和用途的说明。[官方设计说明](https://www.ea.com/games/battlefield/news/improving-battlefield-1-weapon-balance)。
 
-13. **Electronic Arts / DICE — Battlefield 1 Weapons Crate Update Notes**  
+15. **Electronic Arts / DICE — Battlefield 1 Weapons Crate Update Notes**  
     SMLE MKIII 与 Gewehr 98 的甜点区数据，及相关视觉提示。[官方更新记录](https://www.ea.com/games/battlefield/news/bf1-weapons-crate-update-2018)。
 
-14. **Electronic Arts / DICE — Fort De Vaux Map: All You Need to Know**  
-    法乌克斯要塞的 1916 年背景、步兵战斗与关键区域，以及与“恶魔熔炉”行动的关系；也用于与 MP 18 的出现年代对照。[官方地图说明](https://www.ea.com/games/battlefield/news/fort-de-vaux-all-you-need-to-know)。
+16. **Electronic Arts / DICE — Fort De Vaux Map: All You Need to Know**  
+    法乌克斯要塞的 1916 年背景、步兵战斗与关键区域，以及与“恶魔熔炉”行动的关系；并与 MP 18 的出现年代形成对照。[官方地图说明](https://www.ea.com/games/battlefield/news/fort-de-vaux-all-you-need-to-know)。
 
-15. **法国战争部步兵局 — Instruction provisoire du 1er avril 1917 sur le fusil automatique modèle 1917（R.S.C.）**  
+17. **法国战争部步兵局 — Instruction provisoire du 1er avril 1917 sur le fusil automatique modèle 1917（R.S.C.）**  
     Paris：Imprimerie nationale，1917。RSC 的原始结构、漏夹、装填与操作教范。[Forgotten Weapons 托管扫描本](https://www.forgottenweapons.com/wp-content/uploads/RSC1917/RSC%20Mle%201917%20manual%20%28French%2C%201917%29.pdf)。
 
-16. **Garry James / American Rifleman — This Old Gun: French RSC Modele 1917**  
+18. **Garry James / American Rifleman — This Old Gun: French RSC Modele 1917**  
     2021 年 3 月 24 日。约 8.5 万支的制造规模、有选择的配发，以及漏夹取出和机构问题。[实物研究文章](https://www.americanrifleman.org/content/this-old-gun-french-rsc-modele-1917/)。
 
-17. **Österreichisches Staatsarchiv — Maschinengewehr des Standschützen Hellriegel**  
+19. **Österreichisches Staatsarchiv — Maschinengewehr des Standschützen Hellriegel**  
     档案号 AT-OeStA/KA BS I WK Fronten Tirol, 6085；现存照片记录及其档案身份。[奥地利国家档案馆记录](https://www.archivinformationssystem.at/detail.aspx?ID=3011351)。
 
-18. **Imperial War Museums — First World War Galleries: Large Print Guide**  
+20. **Imperial War Museums — First World War Galleries: Large Print Guide**  
     1917 年英军步兵排的人员规模与步枪、手榴弹、枪榴弹和 Lewis 轻机枪分组。[博物馆展览导读](https://www.iwm.org.uk/sites/default/files/files/2023-10/first_world_war_large_print_guide.pdf)。
 
-19. **Electronic Arts / DICE — Battlefield 1 PC 版繁体中文及英文官方手册**  
-    第 10 页为单人战争故事，第 19 页为载具套件；相关名称采用繁中名称的简体字形式。[繁体中文手册](https://eaassets-a.akamaihd.net/eahelp/manuals/battlefield-1-pc-tc.pdf)、[英文手册](https://eaassets-a.akamaihd.net/eahelp/manuals/battlefield-1-pc-en.PDF)。
+21. **Electronic Arts / DICE — Battlefield 1 PC 版繁体中文官方手册**  
+    第 10 页单人战争故事与第 19 页载具套件的官方中文定名（本文采用其简体字形式）。[繁体中文手册](https://eaassets-a.akamaihd.net/eahelp/manuals/battlefield-1-pc-tc.pdf)。
 
-20. **Ian Hudson / The Tank Museum — Mark V**  
+22. **Electronic Arts / DICE — Battlefield 1 PC 版英文官方手册**  
+    单人战争故事、兵种机制与载具套件的英文原版官方说明，用于与中译名对照。[英文手册](https://eaassets-a.akamaihd.net/eahelp/manuals/battlefield-1-pc-en.PDF)。
+
+23. **Ian Hudson / The Tank Museum — Mark V**  
     1918 年的生产时间、400 辆及雄性雌性各半的制造规模，以及单人驾驶的传动、转向改进。[坦克博物馆研究文章](https://tankmuseum.org/article/mark-v/)。
 
-21. **The Tank Museum — Mark V（Male）**  
+24. **The Tank Museum — Mark V（Male）**  
     雄性型藏品及两门 6 磅炮等配置。[博物馆藏品说明](https://tankmuseum.org/tank-nuts/tank-collection/mark-v/?country=all&era=ww1)。
 
-22. **The Tank Museum — Tank Armament in the First World War**  
+25. **The Tank Museum — Tank Armament in the First World War**  
     英国菱形坦克雄性、雌性分型及武器配置的演变。[博物馆研究文章](https://tankmuseum.org/article/tank-armament-first-world-war/)。
 
-23. **Queensland Museum — Mephisto: The Sole Surviving WW1 Tank**  
+26. **Queensland Museum — Mephisto: The Sole Surviving WW1 Tank**  
     A7V 共制造 20 辆、1918 年参战，以及梅菲斯托在维莱布勒托讷方向的经历。[博物馆专题与访谈](https://www.museum.qld.gov.au/learn-and-discover/podcast/mephisto-the-sole-surviving-ww1-tank)。
 
-24. **Paul Malmassari — Les Projets de Chars de Forteresse Français 1921–1940**  
+27. **Paul Malmassari — Les Projets de Chars de Forteresse Français 1921–1940**  
     《Revue historique des Armées》第 234 期，2004 年，第 11—24 页；Char 2C 从大战研制到战后制造的时间关系。[Persée 全文页](https://www.persee.fr/doc/rharm_0035-3299_2004_num_234_1_5564)。
 
-25. **Royal Air Force Museum — Bristol F.2b Fighter**  
+28. **Royal Air Force Museum — Bristol F.2b Fighter**  
     1917 年投入使用、早期战术变化及进攻巡逻、摄影侦察、护航、对地攻击等实际任务。[博物馆藏品说明](https://www.rafmuseum.org.uk/research/collections/bristol-f-2b-fighter/)。
 
-26. **Electronic Arts / DICE — Heligoland Bight: All You Need to Know**  
+29. **Electronic Arts / DICE — Heligoland Bight: All You Need to Know**  
     1914 年海战的灵感来源、双方无畏舰与海岛据点等游戏安排。[官方地图说明](https://www.ea.com/games/battlefield/news/all-you-need-to-know-heligoland-bight)。
 
-27. **英国海军 1914 年黑尔戈兰湾海战报告，Naval-History.net 汇编**  
+30. **英国海军 1914 年黑尔戈兰湾海战报告，Naval-History.net 汇编**  
     David Beatty 等人的战报转录，涉及袭击德军轻型舰艇的目标与战列巡洋舰介入过程。[战报转录](https://www.naval-history.net/WW1Battle-Battle_of_Heligoland_Bight_1914.htm)。
 
-28. **Electronic Arts / DICE — The Single Player of Battlefield 1**  
+31. **Electronic Arts / DICE — The Single Player of Battlefield 1**  
     单人短篇结构与多主角安排。[官方介绍](https://www.ea.com/games/battlefield/news/the-single-player-of-battlefield-1)。
 
-29. **Electronic Arts / DICE — Developer Q&A: Writing for Battlefield 1**  
+32. **Electronic Arts / DICE — Developer Q&A: Writing for Battlefield 1**  
     编剧 Steven Hall 对人物复杂性、个人经历与战争故事形式的说明。[官方访谈](https://www.ea.com/games/battlefield/news/writing-for-battlefield-1)。
 
-30. **Electronic Arts / DICE — 凡爾登高地地圖：所有須知事項**  
+33. **Electronic Arts / DICE — 凡爾登高地地圖：所有須知事項**  
     凡尔登高地的 1916 年背景、山坡与森林大火，以及作为“恶魔熔炉”首张地图的安排；名称采用官方繁中译名的简体字形式。[官方地图说明](https://www.ea.com/zh-tw/games/battlefield/news/verdun-heights-all-you-need-to-know)。
 
-31. **Nicolas Czubak / 法国国防部 Chemins de mémoire — Le Fort de Vaux : de l’histoire au mythe**  
+34. **Nicolas Czubak / 法国国防部 Chemins de mémoire — Le Fort de Vaux : de l’histoire au mythe**  
     法乌克斯要塞 1916 年 6 月的外围与内部战斗、6 月 4 日断水、解围失败及 6 月 7 日投降。[法国国防部转载](https://www.defense.gouv.fr/chemins-memoire/tourisme-memoire/petites-histoires-lieux-memoire/fort-vaux-lhistoire-au-mythe)、[Chemins de mémoire 原页](https://www.cheminsdememoire.gouv.fr/fr/le-fort-de-vaux-de-lhistoire-au-mythe)。
 
-32. **Sylvain Eugène Raynal — Le Drame du Fort de Vaux**  
-    Paris：Albin Michel，1919。本文使用该书所附要塞示意图，比较工事用途、内部封堵位置与游戏中的空间体验。[附图数字化记录](https://commons.wikimedia.org/wiki/File:Sylvain_Eug%C3%A8ne_Raynal-croquis_du_Fort_de_Vaux.jpg)。
+35. **Sylvain Eugène Raynal — Le Drame du Fort de Vaux**  
+    Paris：Albin Michel，1919。该书所附要塞示意图对照了工事用途、内部封堵位置与游戏中的空间体验。[附图数字化记录](https://commons.wikimedia.org/wiki/File:Sylvain_Eug%C3%A8ne_Raynal-croquis_du_Fort_de_Vaux.jpg)。
 
-33. **Electronic Arts / DICE — Summer of Battlefield: New Maps and More Content Coming**  
+36. **Electronic Arts / DICE — Summer of Battlefield: New Maps and More Content Coming**  
     “攻占托尔”的 1917 年秋、尼韦尔攻势之后及托尔高地一带村庄的背景设定。[官方预告](https://www.ea.com/en-au/games/battlefield/news/summer-of-battlefield-new-maps-coming)。
 
-34. **法国国防部历史档案馆 — Inventaire des archives des unités de l’armée de terre, 1872–1919（21 N—25 N）**  
+37. **法国国防部历史档案馆 — Inventaire des archives des unités de l’armée de terre, 1872–1919（21 N—25 N）**  
     第 22 步兵师 24 N 430 条目，将攻取托尔列于 1915 年秋第二次香槟战役的作战档案之下。[档案目录](https://www.servicehistorique.sga.defense.gouv.fr/sites/default/files/notices_files/SHDGR_INV_21N_25N_1872_1919.pdf)。
 
-35. **法国国防部 Chemins de mémoire — La nécropole nationale de Sommepy-Tahure**  
+38. **法国国防部 Chemins de mémoire — La nécropole nationale de Sommepy-Tahure**  
     托尔在一战中被完全摧毁、1950 年的地名关联，以及教堂中保留的雕刻残片。[官方纪念地介绍](https://www.cheminsdememoire.gouv.fr/fr/sommepy-tahure)。
 
-36. **Electronic Arts / DICE — Volga River: All You Need to Know**  
+39. **Electronic Arts / DICE — Volga River: All You Need to Know**  
     城郊、初冬、红军进攻与白军防守的安排，以及坦克、壕沟、残骸和步兵路线。[官方地图说明](https://www.ea.com/games/battlefield/news/volga-all-you-need-to-know)。
 
-37. **Electronic Arts / DICE — Tsaritsyn: All You Need to Know**  
+40. **Electronic Arts / DICE — Tsaritsyn: All You Need to Know**  
     1918—1920 年间的察里津战事背景、红白军双方、教堂中心区域与 Mark V 巡航坦克。[官方地图说明](https://www.ea.com/games/battlefield/news/tsaritsyn-all-you-need-to-know)。
 
-38. **University of Warwick / Modern Records Centre — Britain and the Russian Civil War**  
+41. **University of Warwick / Modern Records Centre — Britain and the Russian Civil War**  
     俄国退战与德国转向西线的联系、各国内战干涉、红白军之外的武装，以及馆藏 1919 年赴俄英军士兵来信传单。[档案专题与原件入口](https://warwick.ac.uk/services/library/mrc/collections/digital/russia/civil_war/)。
 
-39. **英国议会 Hansard — Inter-Allied Missions，1919 年 12 月 16 日**  
+42. **英国议会 Hansard — Inter-Allied Missions，1919 年 12 月 16 日**  
     下议院第 123 卷，第 205—207 栏；丘吉尔关于向俄南提供坦克、训练乘员及英军军官参与作战的答复。[议会记录](https://api.parliament.uk/historic-hansard/commons/1919/dec/16/inter-allied-missions)。
 
-40. **Ian McCollum / Forgotten Weapons — Experimental German 08/18 Maxim SMG**  
-    2014 年 5 月 9 日。Max Popenker 提供的图拉实物照片及供弹机构观察；本文采用照片可见的结构，身份辨认另与施瓦茨洛泽署名专利对照。[原始实物介绍](https://www.forgottenweapons.com/experimental-german-0818-maxim-smg/)。
+43. **Ian McCollum / Forgotten Weapons — Experimental German 08/18 Maxim SMG**  
+    2014 年 5 月 9 日。Max Popenker 提供的图拉实物照片及供弹机构观察；实物结构另与施瓦茨洛泽署名专利对照。[原始实物介绍](https://www.forgottenweapons.com/experimental-german-0818-maxim-smg/)。
 
-41. **Andreas Wilhelm Schwarzlose — 德国第 332625 号专利**  
+44. **Andreas Wilhelm Schwarzlose — 德国第 332625 号专利**  
     1921 年 2 月 4 日公布。工兵铲支撑枪身的方案、握把下方的连接装置及对应外形。[德国专利商标局记录](https://depatisnet.dpma.de/DepatisNet/depatisnet?action=bibdat&docid=DE000000332625A)、[数字化附图](https://commons.wikimedia.org/wiki/File:Patent_DE000000332625A.png)。
 
 ## 二、文中配图来源

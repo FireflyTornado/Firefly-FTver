@@ -487,127 +487,163 @@ seriesOrder: 7
 
 ## 一、写作参考资料
 
-1. **美国海军历史与遗产司 — 霍尔岑多夫致兴登堡的备忘录，1916 年 12 月 22 日**  
-   一手文件，用于说明德国对击沉吨位、中立国航运反应与英国求和时间的预测；其中的预测作为当时判断使用。  
+1. **美国海军历史与遗产司 — 霍尔岑多夫致兴登堡的备忘录（1916 年 12 月 22 日）**  
+   一手战略备忘录英译本，详载德国海军对月均击沉六十万吨商船、中立国航运退缩及五个月逼降英国的战前推演。  
    [备忘录英译及编者说明](https://www.history.navy.mil/research/publications/documentary-histories/wwi/1916/chief-of-the-admiral.html)
 
 2. **美国国务院历史办公室 — U.S. Entry into World War I, 1917**  
-   支持苏塞克斯承诺、恢复无限制潜艇战，以及断交、武装商船与宣战之间的决策过程。  
+   从“苏塞克斯承诺”破裂、重启无限制潜艇战到美德断交、武装商船与正式宣战的外交演进。  
    [美国参战背景](https://history.state.gov/milestones/1914-1920/wwi)
 
-3. **美国国家档案馆 — Zimmermann Telegram；The Zimmermann Telegram（Record Group 59，档案编号 302025）**  
-   用于核对电报内容、条件性结盟设想、英国“40 号房间”破译、墨西哥城掩护来源，以及 3 月 3 日齐默尔曼在柏林记者会上亲口承认电报为真（“I cannot deny it. It is true.”）后的政治震荡。  
-   [电报与文字转录](https://www.archives.gov/milestone-documents/zimmermann-telegram)、[档案研究文章](https://www.archives.gov/publications/prologue/2016/winter/zimmermann-telegram)
+3. **美国国家档案馆 — Zimmermann Telegram（Record Group 59，档案编号 302025）**  
+   齐默尔曼加密电报原件影像与官方英文译文，完整呈现德国条件性拉拢墨西哥收复三州及联络日本的条款。  
+   [电报与文字转录](https://www.archives.gov/milestone-documents/zimmermann-telegram)
 
-4. **美国国家档案馆 — Joint Address to Congress Leading to a Declaration of War Against Germany (1917)**  
-   支持美国中立时期的对协约国经济联系与参战背景。  
+4. **Mary Alexander & Marilyn Childress / 美国国家档案馆《Prologue》 — The Zimmermann Telegram**  
+   英国海军部“40 号房间”破译密码、墨西哥城洗白情报来源，以及 3 月 1 日公开后美国舆论剧震的档案研究。  
+   [档案研究文章](https://www.archives.gov/publications/prologue/2016/winter/zimmermann-telegram)
+
+5. **美国国家档案馆 — Joint Address to Congress Leading to a Declaration of War Against Germany (1917)**  
+   美国中立期与协约国的军火贸易、金融信贷绑定，以及 1917 年春最终走向宣战的政治背景。  
    [宣战演说及历史说明](https://www.archives.gov/milestone-documents/address-to-congress-declaration-of-war-against-germany)
 
-5. **伍德罗·威尔逊 / 加州大学圣巴巴拉分校 American Presidency Project — 1917 年 4 月 2 日国会演说**  
-   一手政治文本，用于核对“让世界对民主安全”演说原话、海上权利诉求与对俄国革命的评价。  
+6. **伍德罗·威尔逊 / 加州大学圣巴巴拉分校 American Presidency Project — 1917 年 4 月 2 日国会演说**  
+   威尔逊请求对德宣战的演说全文，含“必须让世界对民主安全”原话、海上权利诉求与对俄国二月革命的评价。  
    [演说全文](https://www.presidency.ucsb.edu/documents/address-joint-session-congress-requesting-declaration-war-against-germany)
 
-6. **美国海军历史与遗产司 — The First U.S. Overseas Troop Convoy**  
-   支持首批美国远征军抵法的时间、海军护航与运兵准备。  
+7. **美国海军历史与遗产司 — The First U.S. Overseas Troop Convoy**  
+   1917 年 6 月首批美国远征军跨大西洋船队的组织护航、启航时间与抵法实况。  
    [首批运兵船队](https://www.history.navy.mil/content/history/nhhc/browse-by-topic/wars-conflicts-and-operations/world-war-i/history/first-troop-convoy.html)
 
-7. **美国陆军军事史中心 — United States Army in the World War, 1917–1919，第 12 卷**  
-   收录远征军统帅部及各部门报告，用于核对 1917 年底在法美军数量，并区分抵法人数与即时战斗能力。  
+8. **美国陆军军事史中心 — _United States Army in the World War, 1917–1919_，第 12 卷**  
+   美国远征军统帅部及各部门官方报告，记录 1917 年底在法美军约十七万余人的兵员结构与后勤/作战比例。  
    [官方文件集 PDF](https://history.army.mil/Portals/143/Images/Publications/catalog/23-18.pdf)
 
-8. **美国国务院 — 1917 年战时财政往来文件**  
-   一手外交文件，说明美国政府信贷与此前商业贷款的区别，以及协约国融资如何转为政府间安排。  
+9. **美国国务院 — 1917 年战时财政往来文件**  
+   一手外交往来，记录美国参战后以政府间信贷接手协约国融资窟窿、取代此前华尔街商业贷款的转折。  
    [1917 年 5 月贷款往来](https://history.state.gov/historicaldocuments/frus1917Supp02v01/d451)
 
-9. **帝国战争博物馆 — First World War Galleries: Large Print Guide**  
-   海战展陈部分说明 1917 年商船危机、护航制度与商船船员的损失。  
-   [展陈说明 PDF](https://www.iwm.org.uk/sites/default/files/files/2023-10/first_world_war_large_print_guide.pdf)
+10. **帝国战争博物馆 — First World War Galleries: Large Print Guide**  
+    海战展陈导读，涵盖 1917 年大西洋商船吨位危机、护航船队制度成效与商船水手伤亡。  
+    [展陈说明 PDF](https://www.iwm.org.uk/sites/default/files/files/2023-10/first_world_war_large_print_guide.pdf)
 
-10. **Belinda J. Davis — Home Fires Burning: Food, Politics, and Everyday Life in World War I Berlin（University of North Carolina Press，2000）**  
-    用于核对 1916—1917 年德国“芜菁之冬”的配给危机、食物替代品与后方社会压力。
+11. **Belinda J. Davis — _Home Fires Burning: Food, Politics, and Everyday Life in World War I Berlin_（University of North Carolina Press，2000）**  
+    1916—1917 年德国“芜菁之冬”的城市配给跌底、芜菁代食品普及与柏林后方社会压力研究。
 
-11. **Joshua A. Sanborn / 1914-1918 Online — Russian Empire**  
-    支持战争动员、社会压力、二月革命中的妇女与驻军作用，以及战争和国家危机的联系。  
+12. **Joshua A. Sanborn / 1914-1918 Online — Russian Empire**  
+    沙俄总体战动员极限、后方社会失衡，以及二月革命中城市女工与驻军倒戈的互动。  
     [专业百科 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-russian_empire-2014-11-30.pdf)
 
-12. **Iaroslav Golubinov / 1914-1918 Online — Food and Nutrition (Russian Empire)**  
-    用于理解粮食生产、征购、物价与城市供应之间的区别，以及后方短缺的形成。  
+13. **Iaroslav Golubinov / 1914-1918 Online — Food and Nutrition (Russian Empire)**  
+    俄国粮食尚有库存却因运力、通胀与工农业交换断裂引发城市饥荒的供需症结。  
     [粮食与营养专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-food_and_nutrition_russian_empire-2018-08-13.pdf)
 
-13. **Christopher Read / 1914-1918 Online — Revolutions (Russian Empire)**  
-    提供从帝制崩溃、普斯科夫退位、“第一号命令”到临时政府、双重政权与布尔什维克夺权的分析框架。  
+14. **Christopher Read / 1914-1918 Online — Revolutions (Russian Empire)**  
+    从帝制垮台、普斯科夫车厢退位、《第一号命令》到临时政府、双重政权与十月夺权的整体框架。  
     [俄国革命专题](https://encyclopedia.1914-1918-online.net/article/revolutions-russian-empire/)
 
-14. **英国议会 Hansard — Revolution in Russia，1917 年 3 月 19 日**  
-    一手议会记录，用于呈现英国政府当时对俄国革命和继续作战能力的期待。  
+15. **英国议会 Hansard — Revolution in Russia（1917 年 3 月 19 日）**  
+    下议院一手辩论记录，呈现伦敦政坛最初对“自由俄国更有劲头打赢德国”的乐观期待。  
     [议会记录](https://hansard.parliament.uk/Commons/1917-03-19/debates/1784e23d-a19e-4b5d-80ea-d49ea9db9710/RevolutionInRussia)
 
-15. **弗拉基米尔·列宁 — The Tasks of the Proletariat in the Present Revolution（《四月提纲》）**  
-    一手党派政治文本，用于说明列宁对临时政府、战争与苏维埃的主张。  
+16. **弗拉基米尔·列宁 — _The Tasks of the Proletariat in the Present Revolution_（《四月提纲》）**  
+    列宁 1917 年 4 月返抵彼得格勒后抛出的纲领全文，明确拒绝对临时政府提供支持并呼吁“全部政权归苏维埃”。  
     [英文译本](https://www.marxists.org/archive/lenin/works/1917/apr/07.htm)
 
-16. **温斯顿·丘吉尔 — The World Crisis: The Aftermath（1929）**  
-    用于核对丘吉尔将德国借密封列车送列宁回俄国比作“运送鼠疫杆菌”（plague bacillus）的经典评论。
+17. **温斯顿·丘吉尔 — _The World Crisis: The Aftermath_（1929）**  
+    丘吉尔战后回忆录，留下德国借“密封列车”送列宁回俄国“就像运送一支鼠疫杆菌”的著名比喻。
 
-17. **Siobhan Peeling / 1914-1918 Online — July Crisis 1917 (Russian Empire)；Kornilov, Lavr Georgievich**  
-    分别支持七月示威与镇压、科尔尼洛夫事件中的政治关系和解释分歧。  
-    [七月危机专题](https://encyclopedia.1914-1918-online.net/article/july-crisis-1917-russian-empire/)、[科尔尼洛夫专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-kornilov_lavr_georgievich-2014-10-08.pdf)
+18. **Siobhan Peeling / 1914-1918 Online — July Crisis 1917 (Russian Empire)**  
+    1917 年 7 月彼得格勒驻军与工人武装示威、涅瓦大街镇压及布尔什维克转入地下的全过程。  
+    [七月危机专题](https://encyclopedia.1914-1918-online.net/article/july-crisis-1917-russian-empire/)
 
-18. **美国驻俄使馆 / 美国国务院 — 1917 年科尔尼洛夫事件报告**  
-    一手外交观察，提供当时对中间人传话、误解与军政冲突的记录。  
+19. **Siobhan Peeling / 1914-1918 Online — Kornilov, Lavr Georgievich**  
+    科尔尼洛夫出任最高总司令、与克伦斯基的政治决裂，以及事件各方立场的史学剖析。  
+    [科尔尼洛夫专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-kornilov_lavr_georgievich-2014-10-08.pdf)
+
+20. **美国驻俄使馆 / 美国国务院 — 1917 年科尔尼洛夫事件报告**  
+    同期外交观察档案，记录中间人传话走样、进军瓦解与临时政府威信尽失的现场态势。  
     [外交报告](https://history.state.gov/historicaldocuments/frus1918Russiav01/d157)
 
-19. **1914-1918 Online — Western Front；Between Acceptance and Refusal — Soldiers’ Attitudes Towards War**  
-    支持尼韦尔攻势与法军抗命的背景，并对照士兵诉求、政治表达和贝当恢复军纪的措施。  
-    [西线专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-western_front-2015-11-11.pdf)、[士兵战争态度专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-between_acceptance_and_refusal_-_soldiers_attitudes_towards_war-2014-10-08.pdf)
+21. **1914-1918 Online — Western Front**  
+    1917 年春兴登堡防线焦土收缩、尼韦尔“贵妇小径”攻势惨败及法军抗命潮的战役脉络。  
+    [西线专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-western_front-2015-11-11.pdf)
 
-20. **英国国家陆军博物馆 — 1917: Year of stalemate；Battle of Passchendaele**  
-    支持兴登堡防线、阿拉斯、梅西讷、佛兰德斯攻势和康布雷的总体过程，以及泥地对运输、炮兵和步兵的影响。  
-    [1917 年战局](https://www.nam.ac.uk/explore/1917-year-stalemate)、[帕斯尚尔战役](https://www.nam.ac.uk/explore/battle-passchendaele)
+22. **1914-1918 Online — Between Acceptance and Refusal — Soldiers’ Attitudes Towards War**  
+    1917 年法军抗命士兵的真实诉求（拒绝送死冲锋而非叛逃）、车厢学羊叫抗议与贝当刚柔并济的整顿举措。  
+    [士兵战争态度专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-between_acceptance_and_refusal_-_soldiers_attitudes_towards_war-2014-10-08.pdf)
 
-21. **新西兰文化与遗产部 / NZ History — New Zealand’s ‘blackest day’ at Passchendaele；Battles of Broodseinde and Passchendaele map**  
-    用于核对 10 月攻势、炮兵支援不足与新西兰部队遭受重创的背景。  
-    [10 月 12 日战斗](https://nzhistory.govt.nz/new-zealands-blackest-day-at-passchendaele)、[战役阶段与地图说明](https://nzhistory.govt.nz/media/photo/battles-broodseinde-and-passchendaele-map)
+23. **英国国家陆军博物馆 — 1917: Year of stalemate**  
+    兴登堡防线撤退、阿拉斯与维米岭、梅西讷岭巨型坑道爆破及康布雷战局的年度综述。  
+    [1917 年战局](https://www.nam.ac.uk/explore/1917-year-stalemate)
 
-22. **加拿大退伍军人事务部 — Battle of Passchendaele；Passchendaele Canadian Memorial**  
-    支持加拿大军团接替进攻、11 月 6 日夺村及 11 月 10 日战役结束的日期区别。  
-    [战役介绍](https://www.veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-passchendaele?wbdisable=true)、[纪念资料](https://veterans.gc.ca/en/remembrance/memorials/overseas/passchendaele-canadian-memorial)
+24. **英国国家陆军博物馆 — Battle of Passchendaele**  
+    佛兰德斯排水网被毁、八月暴雨成泽、鸭板木路瓶颈与重炮陷泥对进攻的拖累。  
+    [帕斯尚尔战役](https://www.nam.ac.uk/explore/battle-passchendaele)
 
-23. **英国坦克博物馆 — The Battle of Cambrai: The Fascine；康布雷地方历史解释中心 — La bataille de Cambrai**  
-    支持填壕柴捆的使用、伦敦教堂鸣钟以及康布雷诸兵种协同的作战安排。  
-    [柴捆专题](https://tankmuseum.org/article/cambrai-fascine/)、[康布雷战役介绍](https://www.agglo-cambrai.fr/nos-structures/centre-dinterpretation-cambrai-tank-1917/la-bataille-de-cambrai-20-novembre-7-decembre-1917)
+25. **新西兰文化与遗产部 / NZ History — New Zealand’s ‘blackest day’ at Passchendaele**  
+    1917 年 10 月 12 日新西兰师在缺乏炮火准备下强攻贝勒维高地遭受惨重伤亡的经过。  
+    [10 月 12 日战斗](https://nzhistory.govt.nz/new-zealands-blackest-day-at-passchendaele)
 
-24. **John Gooch — The Italian Army and the First World War（Cambridge University Press，2014）**  
-    用于核对 1917 年 10 月卡波雷托战役中奥德联军的渗透战术、意军溃退及俘虏规模。
+26. **新西兰文化与遗产部 / NZ History — Battles of Broodseinde and Passchendaele map**  
+    9 月晴天“稳扎稳打”顺手引发高层误判、进而仓促续攻帕斯尚尔高地的阶段演变与战线图解。  
+    [战役阶段与地图说明](https://nzhistory.govt.nz/media/photo/battles-broodseinde-and-passchendaele-map)
 
-25. **Siobhan Peeling / 1914-1918 Online — Decree on Peace**  
-    支持《和平法令》的内容、对外呼吁与革命外交背景。  
+27. **加拿大退伍军人事务部 — Battle of Passchendaele**  
+    加拿大军团接替澳新部队、先修路拖炮再步步清剿的作战部署。  
+    [战役专题](https://www.veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-passchendaele?wbdisable=true)
+
+28. **加拿大退伍军人事务部 — Passchendaele Canadian Memorial**  
+    11 月 6 日夺占帕斯尚尔村废墟与 11 月 10 日整场战役正式收尾的时间节点说明。  
+    [纪念资料](https://veterans.gc.ca/en/remembrance/memorials/overseas/passchendaele-canadian-memorial)
+
+29. **英国坦克博物馆 — The Battle of Cambrai: The Fascine**  
+    康布雷战役中 Mark IV 坦克车顶捆载一吨半填壕柴捆（fascine）跨越德军宽反坦克壕的工程细节。  
+    [柴捆专题](https://tankmuseum.org/article/cambrai-fascine/)
+
+30. **康布雷地方历史解释中心 — La bataille de Cambrai**  
+    无试射预测炮击、三百七十余辆坦克诸兵种协同、伦敦圣保罗大教堂鸣钟及十天后德军反击夺回失地的全貌。  
+    [康布雷战役专题](https://www.agglo-cambrai.fr/nos-structures/centre-dinterpretation-cambrai-tank-1917/la-bataille-de-cambrai-20-novembre-7-decembre-1917)
+
+31. **John Gooch — _The Italian Army and the First World War_（Cambridge University Press，2014）**  
+    1917 年 10 月卡波雷托战役中奥德联军浓雾短促炮击与突击小队渗透战术、意军溃退百余公里及逾二十六万俘虏规模。
+
+32. **Siobhan Peeling / 1914-1918 Online — Decree on Peace**  
+    1917 年 11 月 8 日《和平法令》呼吁“不割地、不赔款”普遍和平的文本内容与革命外交动因。  
     [和平法令专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-decree_on_peace-2014-12-19.pdf)
 
-26. **Susanne Schattenberg / 1914-1918 Online — Brest-Litovsk, Treaty of**  
-    支持停战、和谈阶段、托洛茨基的“不战不和”、德国恢复进攻与最终签约。  
+33. **Susanne Schattenberg / 1914-1918 Online — Brest-Litovsk, Treaty of**  
+    1917 年 12 月东线停战、布列斯特和谈僵局、托洛茨基“不战不和”、2 月德军重开攻势与最终签约割地。  
     [布列斯特和约专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-brest-litovsk_treaty_of-2014-11-30.pdf)
 
-27. **耶鲁大学 Avalon Project / 美国国务院外交文件 — The Conclusion of the Peace of Brest Litovsk**  
-    一手外交记录，用于对照俄国代表公开提出的谈判原则与协约国收到的和谈信息。  
-    [1917 年 12 月谈判原则报告](https://avalon.law.yale.edu/20th_century/bl01.asp)、[对协约国的谈判呼吁](https://avalon.law.yale.edu/20th_century/bl03.asp)
+34. **耶鲁大学 Avalon Project / 美国国务院外交文件 — 1917 年 12 月布列斯特谈判原则报告**  
+    一手外交档案，记录苏俄代表在和会初期提出的六项停战谈判原则及各方反应。  
+    [1917 年 12 月谈判原则报告](https://avalon.law.yale.edu/20th_century/bl01.asp)
 
-28. **诺思·温希普 / 美国国务院外交文件 — The Consul at Petrograd to the Secretary of State，1917 年 3 月 20 日**  
-    一手领事报告，记录面包短缺、3 月 9 日喀山大教堂附近的妇女示威，以及此后口号和局势的变化。  
+35. **耶鲁大学 Avalon Project / 美国国务院外交文件 — 苏俄对协约国的谈判呼吁**  
+    同期外交电文，呈现彼得格勒向英法等原协约国发出的休战和谈通告。  
+    [对协约国的谈判呼吁](https://avalon.law.yale.edu/20th_century/bl03.asp)
+
+36. **诺思·温希普 / 美国国务院外交文件 — The Consul at Petrograd to the Secretary of State（1917 年 3 月 20 日）**  
+    美国驻彼得格勒领事一手报告，实录 3 月 9 日喀山大教堂前妇女讨面包及次日街头口号剧变为“打倒专制”的 48 小时转折。  
     [报告原文](https://history.state.gov/historicaldocuments/frus1918Russiav01/d10)
 
-29. **伦纳德·哈特 / Alexander Turnbull Library、NZ History — 1917 年 10 月 19 日家信**  
-    一手士兵书信，馆藏 MS-Papers-2157；用于呈现 10 月 12 日奥塔哥团进攻中铁丝网、火力与指挥损失的具体影响。  
-    [书信全文 PDF](https://nzhistory.govt.nz/sites/default/files/documents/passchendaele-letter-len-hart.pdf)、[档案背景](https://nzhistory.govt.nz/media/video/leonard-hart-great-war-story)
+37. **伦纳德·哈特 / Alexander Turnbull Library — 1917 年 10 月 19 日家信（馆藏 MS-Papers-2157）**  
+    奥塔哥团士兵写给父母的一手家信全文，详记 10 月 12 日冲锋面对完好铁丝网、混凝土碉堡与交叉火力的绝境。  
+    [书信全文 PDF](https://nzhistory.govt.nz/sites/default/files/documents/passchendaele-letter-len-hart.pdf)
 
-30. **Aleksandr Borisovich Astashov / 1914-1918 Online — Between Acceptance and Refusal — Soldiers’ Attitudes Towards War (Russian Empire)，2021 年修订版**  
-    用于对照俄国士兵的家庭、乡村与军队经验，分析军队纪律危机及其同社会诉求的联系。  
+38. **新西兰文化与遗产部 / NZ History — Leonard Hart: Great War Story**  
+    围绕伦纳德·哈特家信整理的士兵生平、参战经历与帕斯尚尔战役档案背景。  
+    [档案背景](https://nzhistory.govt.nz/media/video/leonard-hart-great-war-story)
+
+39. **Aleksandr Borisovich Astashov / 1914-1918 Online — Between Acceptance and Refusal — Soldiers’ Attitudes Towards War (Russian Empire)（2021 年修订版）**  
+    俄国士兵与乡村土地、家庭生计的深层羁绊，剖析 1917 年克伦斯基攻势崩盘与大批士兵扛枪返乡分地的社会根源。  
     [俄国士兵专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-between_acceptance_and_refusal_-_soldiers_attitudes_towards_war_russian_empire-2021-04-22-V1.1.pdf)
 
-31. **John W. Wheeler-Bennett — _Brest-Litovsk: The Forgotten Peace, March 1918_（Macmillan，1938）**  
+40. **John W. Wheeler-Bennett — _Brest-Litovsk: The Forgotten Peace, March 1918_（Macmillan，1938）**  
     布列斯特和会经典专著，记录巴伐利亚亲王利奥波德设宴款待俄国革命者与工农代表的会场细节，以及 2 月 10 日托洛茨基宣布“不战不和”后霍夫曼惊呼“闻所未闻”（*Unerhört!*）的现场场景。
 
-32. **Barbara W. Tuchman — _The Zimmermann Telegram_（Viking Press，1958）**  
+41. **Barbara W. Tuchman — _The Zimmermann Telegram_（Viking Press，1958）**  
     齐默尔曼电报经典史学专著，详述 1917 年 3 月 3 日美国赫斯特报系记者威廉·贝亚德·黑尔在柏林采访齐默尔曼、以及后者当众承认电报属实（*“I cannot deny it. It is true.”*）的前后经过。
 
 ## 二、文中配图来源

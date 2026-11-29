@@ -512,134 +512,142 @@ seriesOrder: 4
 ## 一、写作参考资料
 
 1. **William Philpott / 1914-1918 Online — Warfare 1914–1918**  
-   用于理解工业化消耗战、步炮协同、战术学习与后勤限制之间的关系。  
+   工业化消耗战逻辑、步炮协同演进、战术学习曲线与后勤瓶颈的综合论述。  
    [专业百科原文](https://encyclopedia.1914-1918-online.net/article/warfare_1914-1918)
 
 2. **1914-1918 Online — Western Front**  
-   主要支持索姆河攻势原有计划、凡尔登造成的兵力调整，以及黑格与罗林森对作战目标的不同理解。  
+   1916 年索姆河原定联合作战计划、凡尔登引发的兵力重配，以及黑格与罗林森的战术目标分歧。  
    [专业百科 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-western_front-2015-11-11.pdf)
 
 3. **German Historical Institute / German History in Documents and Images — Erich von Falkenhayn’s “Christmas Memorandum”**  
-   收录法尔肯海因战后出版的相关文本；本文将其作为自我解释材料，未把原件存疑的文本直接当成已核实战时命令。  
+   法尔肯海因战后回忆录所载“圣诞备忘录”英译文本及其原件存疑的出版背景。  
    [文本与出版出处](https://germanhistorydocs.org/en/wilhelmine-germany-and-the-first-world-war-1890-1918/erich-von-falkenhayns-christmas-memorandum-december-1915)
 
 4. **法国国防部门 — Verdun, symbole d’une guerre d’usure**  
-   介绍凡尔登的消耗战性质，并指出所谓“圣诞备忘录”原件未被找到的问题。  
+   凡尔登消耗战性质分析，并指出“圣诞备忘录”战时原件从未出土的档案现状。  
    [法国国防部门历史页面](https://archives.defense.gouv.fr/actualites/articles/verdun-2016-verdun-symbole-d-une-guerre-d-usure.html)
 
 5. **Mémorial de Verdun — La bataille de Verdun**  
-   支持凡尔登主要阶段、德里昂在科尔树林的抵抗、杜奥蒙要塞失守、法军“水车”轮换、弗勒里村 16 次易手、秋季反攻与损失规模。  
-   [凡尔登纪念馆战役介绍](https://memorial-verdun.fr/fr/ressources/la-bataille-de-verdun)
+   凡尔登十个月战役分期、科尔树林德里昂抵抗、杜奥蒙失守、法军“水车”轮换、弗勒里村 16 次易手与秋季反攻概况。  
+   [凡尔登纪念馆战役专题](https://memorial-verdun.fr/fr/ressources/la-bataille-de-verdun)
 
 6. **法国国防部门 / Chemins de mémoire — Béveaux National Cemetery**  
-   支持凡尔登两岸作战的扩展，以及神圣之路的交通与补给作用。  
+   战火向默兹河左岸扩展的过程，以及“神圣之路”对凡尔登防线的战略补给作用。  
    [战场背景与纪念资料](https://www.cheminsdememoire.gouv.fr/en/beveaux-national-cemetery)
 
 7. **法国国防部门 / Chemins de mémoire — Les chemins de la mémoire，第 14 号专题资料**  
-   用于区分公路运输、每 14 秒一辆车的高峰调度、道路维护、窄轨铁路与其他铁路在凡尔登补给中的不同作用。  
+   神圣之路高峰期平均每 14 秒一辆卡车的调度机制、道路碎石抢修、窄轨小铁路与干线铁路的运力分工。  
    [神圣之路专题 PDF](https://www.cheminsdememoire.gouv.fr/sites/default/files/editeur/MC14.pdf)
 
 8. **National Army Museum — 1916: Year of attrition**  
-   支持凡尔登与索姆河的战略关联、德军老兵骨干损耗以及兴登堡防线的形成背景。  
+   凡尔登与索姆河的战略咬合、德军旧陆军老兵骨干损耗及兴登堡防线的筹建背景。  
    [英国国家陆军博物馆原文](https://www.nam.ac.uk/explore/1916-year-attrition)
 
 9. **National Army Museum — Battle of the Somme**  
-   支持英法兵力调整、约 150 万发七天炮击、7 月 1 日结果差异与整场战役的概况。  
-   [索姆河战役介绍](https://www.nam.ac.uk/explore/battle-somme)
+   索姆河战役英法兵力分工、七昼夜约 150 万发战前炮击、7 月 1 日南北翼战果差异与战役全貌。  
+   [索姆河战役专题](https://www.nam.ac.uk/explore/battle-somme)
 
 10. **William Philpott / 1914-1918 Online — Somme, Battles of**  
-    用于理解索姆河从最初突破设想转入长期消耗与战术学习的过程，以及夏秋攻势的阶段变化。  
+    索姆河从首日突破构想转入长期拉锯与战术学习的演变过程，以及夏秋各阶段战局。  
     [专业百科 PDF](https://encyclopedia.1914-1918-online.net/wp-content/uploads/2023/01/ams/958994/pdf/1914-1918-Online-somme_battles_of-2014-11-01.pdf)
 
 11. **National Army Museum — 1914: To arms**  
-    支持英国新军的扩张、“伙伴营”的招募基础及集中伤亡对英国城镇社区的冲击。  
+    基钦纳新军扩编、“伙伴营”同乡招募基础，以及集中伤亡对英国工业城镇社区的震荡。  
     [新军与招募背景](https://www.nam.ac.uk/explore/to-arms-1914)
 
 12. **Government of Jersey — Commemoration of the Battle of the Somme, 1 July 2016**  
-    用于核对索姆河首日常见统计中的总损失与阵亡人数，避免将两者混用。  
+    索姆河 7 月 1 日单日 57,470 人总损失与 19,240 人阵亡的统计口径辨析。  
     [纪念讲话原文 PDF](https://www.gov.je/SiteCollectionDocuments/Government%20and%20administration/S%20Bailiffs%20Somme%20Commemoration%201%20July%202016%2020160713%20DS.pdf)
 
-13. **National Army Museum — Attack of the tanks / The Tank Museum — Flers-Courcelette**  
-    支持 1916 年 9 月 15 日坦克首次参战、49 辆计划投入车辆与实际作战效能的差别，以及弗莱尔主街侦察电报等细节。  
-    [坦克首次作战介绍](https://www.nam.ac.uk/explore/attack-tanks)
+13. **National Army Museum — Attack of the tanks**  
+    1916 年 9 月 15 日弗莱尔—库尔瑟莱特坦克首秀、49 辆计划投入与实际参战效能的落差及弗莱尔主街侦察电报。  
+    [坦克首次作战专题](https://www.nam.ac.uk/explore/attack-tanks)
 
 14. **Andrew Choong Han Lin / Royal Museums Greenwich — Who won the Battle of Jutland?**  
-    支持日德兰海战主要阶段、贝蒂名言、双方舰艇损失，以及战术战果和持续海上控制之间的区别。  
+    日德兰海战进程、贝蒂名言、英德舰艇人员损失对比，以及战术战果与北海战略控制权之别。  
     [格林尼治皇家博物馆原文](https://www.rmg.co.uk/stories/maritime-history/curatorial/who-won-battle-jutland)
 
 15. **National Museum of the Royal New Zealand Navy — Battle of Jutland**  
-    用于核对舰队接触、主力展开及夜间行动的基本过程。  
+    英德主力舰队接触、杰利科两次抢占“T 字横头”与夜间驱逐舰混战的航迹脉络。  
     [新西兰皇家海军国家博物馆原文](https://navymuseum.co.nz/explore/by-themes/world-war-one/battle-of-jutland/)
 
 16. **Orkney Museums — World War I: Battle of Jutland**  
-    支持英国战列巡洋舰爆炸与发射药、防火和弹药处理之间的关系。  
+    英国战列巡洋舰接连殉爆背后的发射药存放、防火门敞开与弹药操作安全漏洞。  
     [奥克尼博物馆战役资料](https://www.orkneymuseums.co.uk/world-war-i-battle-of-jutland/)
 
 17. **Timothy C. Dowling / 1914-1918 Online — Eastern Front**  
-    支持俄军攻击准备、奥匈防线危机、德国增援与后续追击受限的原因。  
+    1916 年东线俄军攻势准备、奥匈防线崩溃、德军紧急南调堵漏及追击受阻过程。  
     [专业百科 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-eastern_front-2014-10-08.pdf)
 
 18. **John W. Steinberg / 1914-1918 Online — Warfare 1914–1918 (Russian Empire)**  
-    支持俄军经历大撤退后的恢复，以及勃鲁西洛夫攻势对盟友与俄军自身的影响。  
+    沙俄经历 1915 年大撤退后的军工恢复，以及勃鲁西洛夫攻势对协约国全局与俄军自身元气的影响。  
     [专业百科 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-warfare_1914-1918_russian_empire-2015-10-27.pdf)
 
 19. **Bruce W. Menning — Brusilov Offensive**  
-    支持俄军方面军之间的协调困难、科韦利方向的后续战斗与进攻成本。  
+    俄军多点齐发战术、各集团军协同失灵、科韦利沼泽硬碰硬与百万级伤亡代价。  
     [《现代欧洲百科》条目](https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/brusilov-offensive)
 
-20. **1914-1918 Online — Italian Front；Civilian and Military Power (Germany)**  
-    分别支持奥匈在特伦蒂诺方向的行动与东线牵动，以及罗马尼亚参战后德国最高军事领导层的变化。  
-    [意大利战线](https://encyclopedia.1914-1918-online.net/wp-content/uploads/2023/01/ams/959256/pdf/1914-1918-Online-italian_front-2014-10-08.pdf)、[德国军政关系](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-civilian_and_military_power_germany-2020-03-10.pdf)
+20. **1914-1918 Online — Italian Front**  
+    1916 年 5 月奥匈特伦蒂诺攻势对罗马的压力，以及东线勃鲁西洛夫攻势引发的奥军回撤。  
+    [专业百科 PDF：意大利战线](https://encyclopedia.1914-1918-online.net/wp-content/uploads/2023/01/ams/959256/pdf/1914-1918-Online-italian_front-2014-10-08.pdf)
 
-21. **Henry Bordeaux — The Last Days of Fort Vaux, March 9–June 7, 1916**  
-    战时记述，英译本载有夏尔·德尔韦的日记，以及沃要塞的求援、信鸽“勇敢号”电文、通道战斗、缺水、投降与雷纳尔获准佩剑的过程。  
+21. **1914-1918 Online — Civilian and Military Power (Germany)**  
+    1916 年 8 月罗马尼亚参战后法尔肯海因去职，兴登堡与鲁登道夫接掌德国最高统帅权并推行“兴登堡计划”的军政转折。  
+    [专业百科 PDF：德国军政关系](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-civilian_and_military_power_germany-2020-03-10.pdf)
+
+22. **Henry Bordeaux — _The Last Days of Fort Vaux, March 9–June 7, 1916_**  
+    战时实录英译本，载有夏尔·德尔韦日记、沃要塞断水死守、信鸽“勇敢号”求援电文及雷纳尔投降获准佩剑的经过。  
     [公有领域英译本全文](https://www.gutenberg.org/cache/epub/48532/pg48532-images.html)
 
-22. **Mémorial de Verdun — Sur les pas des combattants de Verdun；Visiter le Fort de Vaux**  
-    支持炮击下的阵地生活、口渴、疲惫与轮换，以及沃要塞守军的通信和外部救援。  
-    [纪念馆课程文字记录 PDF](https://memorial-verdun.fr/files/0a54ccad/transcriptions_mooc1bdef.pdf)、[沃要塞历史介绍](https://memorial-verdun.fr/en/memorial-et-forts/visiter-le-fort-de-vaux)
+23. **Mémorial de Verdun — Sur les pas des combattants de Verdun**  
+    凡尔登纪念馆教学记录，详述重炮轰击下的阵地日常、夜间送水伤亡、口渴失眠与轮换体验。  
+    [纪念馆课程文字记录 PDF](https://memorial-verdun.fr/files/0a54ccad/transcriptions_mooc1bdef.pdf)
 
-23. **John Masefield — The Old Front Line（1917）**  
-    提供索姆河战区地形、德军白垩岩防炮洞与交通、霍桑岭和博蒙阿梅尔的观察材料。  
+24. **Mémorial de Verdun — Visiter le Fort de Vaux**  
+    沃要塞建筑结构、地下通道白刃攻防、通信中断与外部解围攻势的官方历史说明。  
+    [沃要塞历史专题](https://memorial-verdun.fr/en/memorial-et-forts/visiter-le-fort-de-vaux)
+
+25. **John Masefield — _The Old Front Line_（1917）**  
+    索姆河白垩岩地形、德军十米深防炮洞、霍桑岭地下爆破与博蒙阿梅尔前线实景观察。  
     [公有领域全文](https://www.gutenberg.org/cache/epub/20616/pg20616-images.html)
 
-24. **Edward G. D. Liveing — Attack: An Infantry Subaltern’s Impression of July 1st, 1916（1918）**  
-    贡梅库尔方向参战军官的亲历记述，用于进攻前夜的等待、首日战斗和受伤后撤过程。  
+26. **Edward G. D. Liveing — _Attack: An Infantry Subaltern’s Impression of July 1st, 1916_（1918）**  
+    贡梅库尔方向英国少尉亲历记述，还原进攻前夜坐在汽油罐上待命、首日冲锋及负伤后撤的心理冲击。  
     [公有领域全文](https://www.gutenberg.org/cache/epub/28145/pg28145-images.html)
 
-25. **Veterans Affairs Canada — Battle of Beaumont-Hamel**  
-    支持纽芬兰团的出发位置、攻击时间、伤亡规模和次日 68 人应点的统计含义。  
-    [加拿大退伍军人事务部历史介绍](https://veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-beaumont-hamel)
+27. **Veterans Affairs Canada — Battle of Beaumont-Hamel**  
+    纽芬兰团 7 月 1 日 9 时 15 分从圣约翰支援壕出发、半小时内近乎覆没及次日仅 68 人应点的历史记录。  
+    [加拿大退伍军人事务部历史专题](https://veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-beaumont-hamel)
 
-26. **Australian War Memorial — Pozières**  
-    支持澳大利亚各师在波齐耶尔方向的轮换、德军炮击以及约六周作战中 23,000 人损失的统计范围。  
+28. **Australian War Memorial — Pozières**  
+    澳大利亚第 1、2、4 师轮番争夺波齐耶尔高地、承受德军炮火倾泻及六周损失约 23,000 人的统计明细。  
     [澳大利亚战争纪念馆战役资料](https://www.awm.gov.au/learn/schools/resources/1916/pozieres)
 
-27. **Elizabeth Greenhalgh / Australian War Memorial — The French at the Somme, 1916**  
-    支持法军第六集团军的作战安排、首日地段差异，以及联合进攻中的兵力、火炮、地形和协同限制。  
+29. **Elizabeth Greenhalgh / Australian War Memorial — The French at the Somme, 1916**  
+    索姆河南翼法军第六集团军的炮兵配属、首日推进战果，以及英法联合指挥的协同限制。  
     [法军在索姆河的作战研究](https://wm.awm.gov.au/read/somme)
 
-28. **National Army Museum — Lieutenant-Colonel Francis Maxwell**  
-    收录麦克斯韦 1916 年 9 月的书信与作战材料，用于蒂耶普瓦尔的战术改进和电话、灯光、联络兵的通信困难。  
+30. **National Army Museum — Lieutenant-Colonel Francis Maxwell**  
+    麦克斯韦中校 1916 年 9 月书信档案，呈现蒂耶普瓦尔步炮协同进步与电话线、灯光信号、联络兵的通信绝境。  
     [英国国家陆军博物馆士兵经历资料](https://ww1.nam.ac.uk/stories/lieutenant-colonel-francis-maxwell/)
 
-29. **Chris Baker / The Long, Long Trail — Evacuation of casualties from the Somme 1916**  
-    根据英国国家档案馆所藏医疗列车战时日记整理，支持前沿救护、伤员集中站与后送列车之间的联系。  
+31. **Chris Baker / The Long, Long Trail — Evacuation of casualties from the Somme 1916**  
+    据英国国家档案馆医疗列车战时日记整理，还原前沿包扎所、伤员集中站与医疗列车的后送链条。  
     [医疗撤离与档案出处](https://www.longlongtrail.co.uk/evacuation-of-casualties-from-the-somme-1916/)
 
-30. **Académie française — cote**  
-    词典的地形学释义说明以海拔标高辨认地形点的用法，并以“cote 304”为例。  
+32. **Académie française — cote**  
+    法兰西学院词典地形学释义，并以“cote 304”为例解释海拔标高命名的军用地图惯例。  
     [法兰西学院词典：cote](https://www.dictionnaire-academie.fr/article/A9C4444)
 
-31. **Canadian Heritage — Newfoundland and Labrador’s provincial symbols**  
-    历史部分介绍纽芬兰的自治领身份及 1949 年加入加拿大的过程。  
+33. **Canadian Heritage — Newfoundland and Labrador’s provincial symbols**  
+    纽芬兰 1916 年的独立自治领身份及其 1949 年并入加拿大联邦的历史沿革。  
     [加拿大文化遗产部历史资料](https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/newfoundland-and-labrador.html)
 
-32. **Australian War Memorial — Intelligence on the Somme**  
-    介绍索姆河战役期间的闪光观测、声测定位，以及 1916 年传声器改进对过滤背景噪声的作用。  
+34. **Australian War Memorial — Intelligence on the Somme**  
+    索姆河期间闪光观测与声测反炮兵定位技术，以及 1916 年传声器改良过滤背景杂音的实战效果。  
     [澳大利亚战争纪念馆：索姆河战场情报](https://wm.awm.gov.au/read/intelligence-somme)
 
-33. **Alistair Horne — _The Price of Glory: Verdun 1916_（Macmillan，1962）**  
+35. **Alistair Horne — _The Price of Glory: Verdun 1916_（Macmillan，1962）**  
     经典凡尔登战役专著，详述 1916 年 2 月 25 日德军第 24 勃兰登堡团中士费利克斯·昆采带队搭人梯潜入杜奥蒙要塞并几乎不战而克的过程。
 
 ## 二、文中配图来源

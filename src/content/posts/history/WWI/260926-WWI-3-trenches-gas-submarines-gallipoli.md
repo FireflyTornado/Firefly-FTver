@@ -312,7 +312,7 @@ seriesOrder: 3
 
 5 月 7 日午后，卢西塔尼亚号驶近爱尔兰南部外海。由于海面起雾，老船长威廉·特纳减慢了航速，而且没有按海军部建议走出规避潜艇的“之”字形航线。下午两点多，潜伏在水下的德国 **U-20 潜艇** 艇长 **瓦尔特·施维格（Walther Schwieger）** 透过潜望镜，看见一艘四根烟囱的巨型轮船正笔直朝自己的射界撞过来。
 
-施维格当时并不知道这艘船叫卢西塔尼亚号。他下令发射了一枚鱼雷。鱼雷精准命中船体右舷，紧接着，船腹深处爆发出第二声震耳欲聋的剧烈轰鸣（关于这次二次爆炸究竟来自锅炉、煤尘还是货舱里的军火，后世争论了一个世纪）。巨轮猛烈右倾，左舷的救生艇全卡在倾斜的船身吊架上放不下去，甲板上哭喊声一片。施维格在潜望镜里目睹着这艘巨轮以惊人的速度一头扎进海水，事后在战时航海日志里写下了罕见的震动——看着那片挣扎求生的人群，他自言无法再射出第二枚鱼雷。
+施维格当时并不知道这艘船叫卢西塔尼亚号。他下令发射了一枚鱼雷。鱼雷精准命中船体右舷，紧接着，船腹深处爆发出第二声震耳欲聋的剧烈轰鸣——究竟是锅炉、煤尘还是货舱军火引发了二次爆炸，后世为此争论了一个世纪。巨轮猛烈右倾，左舷的救生艇全卡在倾斜的船身吊架上放不下去，甲板上哭喊声一片。施维格在潜望镜里目睹着这艘巨轮以惊人的速度一头扎进海水，事后在战时航海日志里写下了罕见的震动——看着那片挣扎求生的人群，他自言无法再射出第二枚鱼雷。
 
 短短十八分钟，这艘三万吨巨轮便消失在冰冷的大西洋海面。**约 1,198 人遇难，其中包括 128 名美国公民**，无数妇女和儿童连救生衣都没来得及系好便葬身鱼腹。
 
@@ -418,84 +418,84 @@ seriesOrder: 3
 
 ## 一、写作参考资料
 
-1. **1914-1918 Online — Warfare 1914-1918**  
-   介绍第一次世界大战不同战线的作战形态，以及西线阵地战、东线机动作战和战术适应之间的差异。  
-   <https://encyclopedia.1914-1918-online.net/article/warfare-1914-1918/>
+1. **1914-1918 Online — Warfare 1914–1918**  
+   东西线作战形态的分化、西线阵地战固化及各国针对僵局的战术适应。  
+   [1914-1918 Online：Warfare 1914–1918](https://encyclopedia.1914-1918-online.net/article/warfare-1914-1918/)
 
 2. **1914-1918 Online — Western Front**  
-   梳理 1915 年西线主要攻势（新沙佩勒、奥贝尔岭、洛斯等）、阵地战发展以及协约国和德国对突破问题的不同应对。  
-   <https://encyclopedia.1914-1918-online.net/article/western-front/>
+   1915 年西线新沙佩勒、奥贝尔岭、费斯蒂贝尔、洛斯等攻势经过及双方突破困境。  
+   [1914-1918 Online：Western Front](https://encyclopedia.1914-1918-online.net/article/western-front/)
 
-3. **Imperial War Museums — Trench Warfare**  
-   介绍第一次世界大战战壕体系的构成、战壕生活与西线长期阵地战的基本特征。  
-   <https://www.iwm.org.uk/history/10-photos-of-life-in-the-trenches>
+3. **Imperial War Museums — 10 Photos of Life in the Trenches**  
+   西线战壕防御结构、轮换体系与前沿日常环境的视觉档案导读。  
+   [帝国战争博物馆：Trench Warfare](https://www.iwm.org.uk/history/10-photos-of-life-in-the-trenches)
 
 4. **1914-1918 Online — Ypres, Battles of**  
-   介绍第二次伊普尔战役、德军毒气攻击及其在战役和西线战争中的位置。  
-   <https://encyclopedia.1914-1918-online.net/article/ypres-battles-of/>
+   1915 年第二次伊普尔战役战线演变、德军氯气突袭及加军堵口经过。  
+   [1914-1918 Online：Ypres, Battles of](https://encyclopedia.1914-1918-online.net/article/ypres-battles-of/)
 
-5. **1914-1918 Online — Gas Warfare / Fritz Haber**  
-   介绍第一次世界大战化学武器的发展、弗里茨·哈伯主导的氯气释放、克拉拉·伊默瓦尔悲剧、洛斯战役毒气倒灌及防护装备演变。  
-   <https://encyclopedia.1914-1918-online.net/article/gas-warfare/>
+5. **1914-1918 Online — Gas Warfare**  
+   一战化学战起源、弗里茨·哈伯主导氯气施放与克拉拉·伊默瓦尔悲剧、洛斯战役毒气倒灌及防毒装备演进。  
+   [1914-1918 Online：Gas Warfare](https://encyclopedia.1914-1918-online.net/article/gas-warfare/)
 
 6. **International Committee of the Red Cross — Hague Declaration concerning Asphyxiating Gases, 1899**  
-   1899 年海牙会议关于禁止以散布窒息性或有害气体为唯一目的之投射物的相关文本。  
-   <https://ihl-databases.icrc.org/en/ihl-treaties/hague-decl-2-1899>
+   1899 年海牙宣言原文，明文禁止以散布窒息性或有害气体为唯一目的的投射物。  
+   [红十字国际委员会：1899 年《海牙宣言》](https://ihl-databases.icrc.org/en/ihl-treaties/hague-decl-2-1899)
 
 7. **International Committee of the Red Cross — Regulations concerning the Laws and Customs of War on Land, Article 23, 1907**  
-   1907 年海牙陆战法规中关于禁止使用毒物或有毒武器等条款。  
-   <https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-iv-1907/regulations-art-23>
+   1907 年《海牙陆战法规》第 23 条原文，明文禁止使用毒物或有毒武器。  
+   [红十字国际委员会：1907 年《海牙陆战法规》第 23 条](https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-iv-1907/regulations-art-23)
 
-8. **1914-1918 Online — Atlantic U-boat Campaign / Naval Blockade**  
-   介绍英国海上封锁对德国后方粮食与“K 面包”配给的影响，以及 1915 年德国潜艇战在军事效果与外交压力之间的矛盾。  
-   <https://encyclopedia.1914-1918-online.net/article/atlantic-u-boat-campaign/>
+8. **1914-1918 Online — Atlantic U-boat Campaign**  
+   英国远距离海上封锁下的德国“K 面包”配给危机，以及 1915 年德国潜艇战在军事效率与外交反弹间的两难。  
+   [1914-1918 Online：Atlantic U-boat Campaign](https://encyclopedia.1914-1918-online.net/article/atlantic-u-boat-campaign/)
 
 9. **1914-1918 Online — Lusitania, Sinking of**  
-   介绍卢西塔尼亚号沉没经过、U-20 艇长施维格的战时航海日志记录、船上货物争议以及事件对美德关系的影响。  
-   <https://encyclopedia.1914-1918-online.net/article/lusitania-sinking-of/>
+   卢西塔尼亚号十八分钟沉没经过、U-20 艇长施维格航海日志、船舱军火争议及美德外交震荡。  
+   [1914-1918 Online：Lusitania, Sinking of](https://encyclopedia.1914-1918-online.net/article/lusitania-sinking-of/)
 
 10. **1914-1918 Online — Gallipoli, Campaign and Battle of**  
-    介绍达达尼尔海上行动、赫勒斯角“克莱德河号”抢滩、加里波利登陆与撤退及澳新军团纪念传统。  
-    <https://encyclopedia.1914-1918-online.net/article/gallipoli-campaign-and-battle-of/>
+    达达尼尔海战失利、赫勒斯角“克莱德河号”抢滩、加里波利半岛八个月苦战撤离与澳新军团纪念传统。  
+    [1914-1918 Online：Gallipoli, Campaign and Battle of](https://encyclopedia.1914-1918-online.net/article/gallipoli-campaign-and-battle-of/)
 
 11. **1914-1918 Online — Churchill, Winston Leonard Spencer**  
-    用于了解丘吉尔与第一海务大臣费舍尔在达达尼尔计划中的分歧、1915 年 5 月内阁改组及其政治后果。  
-    <https://encyclopedia.1914-1918-online.net/article/churchill-winston-leonard-spencer/>
+    丘吉尔力推达达尼尔远征、与第一海务大臣费舍尔的决裂及 1915 年 5 月离任海军部的政治后果。  
+    [1914-1918 Online：Winston Churchill](https://encyclopedia.1914-1918-online.net/article/churchill-winston-leonard-spencer/)
 
 12. **1914-1918 Online — Kemal, Mustafa (Atatürk)**  
-    介绍穆斯塔法·凯末尔在加里波利战役中的指挥经历、对第 57 团下达的死战命令，以及其战时经历与后来历史记忆之间的关系。  
-    <https://encyclopedia.1914-1918-online.net/article/kemal-mustafa-ataturk/>
+    穆斯塔法·凯末尔在加里波利临机率部截击、向第 57 团下达死战命令及其战后历史声望。  
+    [1914-1918 Online：Mustafa Kemal](https://encyclopedia.1914-1918-online.net/article/kemal-mustafa-ataturk/)
 
 13. **1914-1918 Online — Offensive, Gorlice-Tarnów**  
-    介绍 1915 年戈尔利采—塔尔努夫攻势、德奥炮兵集中、俄军武器弹药短缺以及突破对东线局势的影响。  
-    <https://encyclopedia.1914-1918-online.net/article/offensive-gorlice-tarnow/>
+    1915 年 5 月戈尔利采—塔尔努夫重炮突破、沙俄军队弹药步枪双缺及加利西亚防线崩溃。  
+    [1914-1918 Online：Gorlice-Tarnów Offensive](https://encyclopedia.1914-1918-online.net/article/offensive-gorlice-tarnow/)
 
 14. **1914-1918 Online — Eastern Front**  
-    用于理解东线战场更大的空间、1915 年俄军大撤退与难民潮，以及大臣联名劝阻与沙皇尼古拉二世亲任最高统帅的背景。  
-    <https://encyclopedia.1914-1918-online.net/article/eastern-front/>
+    东线辽阔纵深、1915 年俄军大撤退与难民潮，以及大臣联名苦劝无果后沙皇尼古拉二世亲任最高统帅。  
+    [1914-1918 Online：Eastern Front](https://encyclopedia.1914-1918-online.net/article/eastern-front/)
 
 15. **U.S. Naval History and Heritage Command — Anatomy of a U-boat**  
-    展览资料中的 U 艇结构说明，介绍水面柴油动力、水下蓄电池动力与上浮充电的关系。  
-    [第一次世界大战展览资料](https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/world-war-i/panels_7-12.pdf)
+    一战远洋 U 艇水面柴油机与水下蓄电池动力切换、上浮充电限制的结构图解。  
+    [美国海军历史与遗产司：第一次世界大战展览资料](https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/world-war-i/panels_7-12.pdf)
 
 16. **Churchill Archive — Churchill’s First World War**  
-    关于丘吉尔的第一海军大臣职务，以及第一海务大臣费舍尔在达达尼尔行动中的冲突与辞职。  
-    [Churchill’s First World War](https://www.churchillarchive.com/churchill-first-world-war)
+    丘吉尔担任第一海军大臣期间的决策档案，以及与费舍尔围绕达达尼尔行动爆发的辞职风波。  
+    [Churchill Archive：Churchill’s First World War](https://www.churchillarchive.com/churchill-first-world-war)
 
-17. **UK Parliament — Munitions of War Act 1915 / Shell Crisis**  
-    介绍 1915 年雷平顿《泰晤士报》报道引发的炮弹危机、联合政府成立，以及军需部与《军需法》对军工生产和工人的管制。  
+17. **UK Parliament — Munitions of War Act 1915**  
+    1915 年雷平顿《泰晤士报》报道引爆的炮弹危机、联合内阁改组及军需部对军工生产与劳资关系的战时管制。  
     [英国议会：1915 年《军需法》](https://www.parliament.uk/about/living-heritage/transformingsociety/parliament-and-the-first-world-war/legislation-and-acts-of-war/kdjgh/)
 
 18. **U.S. Department of State, Office of the Historian — 德国政府关于海上战区的说明备忘录（1915 年 2 月 4 日）**  
-    同期外交文件，用于核对德国公告的攻击对象、实施日期及对中立船只的警告。  
-    [德国驻美使馆转交文本](https://history.state.gov/historicaldocuments/frus1915Supp/d130)
+    同期外交原文，记录德国划定英国周边战区的生效日期、无警告击沉声明及对中立船只的风险警示。  
+    [美国国务院历史档案：德国驻美使馆转交文本](https://history.state.gov/historicaldocuments/frus1915Supp/d130)
 
-19. **1914-1918 Online — Italian Front / Treaty of London (1915)**  
-    用于核对 1915 年 4 月秘密《伦敦条约》、5 月意大利对奥匈宣战以及卡多尔纳指挥下的伊松佐河四次战役。  
-    <https://encyclopedia.1914-1918-online.net/article/italian-front/>
+19. **1914-1918 Online — Italian Front**  
+    1915 年 4 月秘密《伦敦条约》、5 月意大利对奥匈宣战及卡多尔纳指挥下的伊松佐河四次山地血战。  
+    [1914-1918 Online：Italian Front](https://encyclopedia.1914-1918-online.net/article/italian-front/)
 
 20. **Australian War Memorial — Lance Corporal William Charles Scurry & Drip Rifle（馆藏档案与照片 G01291）**  
-    收录 1915 年 12 月战地记者查尔斯·宾拍摄的滴水步枪照片，以及澳大利亚第 7 营斯库里下士与劳伦斯列兵研制该装置并掩护 19—20 日夜撤离加里波利的原始记录。
+    1915 年 12 月战地记者查尔斯·宾拍摄的滴水步枪照片，及澳军第 7 营斯库里下士研制该装置掩护 19—20 日夜撤离加里波利的原始记录。
 
 ## 二、文中配图来源
 

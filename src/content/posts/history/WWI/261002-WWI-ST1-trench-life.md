@@ -362,7 +362,7 @@ seriesOrder: 5
 >
 > 英军在 1915 年选定**布罗迪（Brodie）钢盔**，次年全面配发。它由单片钢板一次冲压成形，适合大批量生产，宽大的帽檐能替头部和双肩挡住从天而降的弹片与碎土。
 >
-> 与钢盔一样寸步不离的是防毒面具。1916 年秋，英军正处于从浸药布质的 **PH 防毒头罩** 换装为**盒式防毒面具（Small Box Respirator）**的过渡期。进入前线两英里内，防毒面具必须挂在胸前的“警戒位”，一旦空弹壳锣或手摇警报器响起，士兵必须在几秒内完成佩戴。
+> 与钢盔一样寸步不离的是防毒面具。1916 年秋，英军正处于从浸药布质的 **PH 防毒头罩** 换装为 **盒式防毒面具（Small Box Respirator）** 的过渡期。进入前线两英里内，防毒面具必须挂在胸前的“警戒位”，一旦空弹壳锣或手摇警报器响起，士兵必须在几秒内完成佩戴。
 
 ## 电话线断了以后
 
@@ -525,7 +525,7 @@ seriesOrder: 5
 
 ## 睡个好觉
 
-在火线上，睡眠永远被哨位、杂役和警报切得支离破碎。英军战壕条令虽然明文规定要尽量保证士兵休息、不得让刚忙完杂役的人直接顶哨，甚至在营级常备命令里要求夜间实行**错峰双人哨**（每次值勤不超过一小时，两人交接错开半小时，让刚上岗的人先跟着老哨适应夜色），但在炮火和夜巡的压力下，真正踏实的整觉几乎不存在。只有撤进后方谷仓，脱下靴子让双脚透口气，人才能把攒了几天的疲惫缓过来一点。
+在火线上，睡眠永远被哨位、杂役和警报切得支离破碎。英军战壕条令虽然明文规定要尽量保证士兵休息、不得让刚忙完杂役的人直接顶哨，甚至在营级常备命令里要求夜间实行**错峰双人哨**——每次值勤不超过一小时，两人交接错开半小时，好让刚上岗的人先跟着老哨适应夜色。但在炮火和夜巡的压力下，真正踏实的整觉几乎不存在。只有撤进后方谷仓，脱下靴子让双脚透口气，人才能把攒了几天的疲惫缓过来一点。
 
 ---
 
@@ -643,7 +643,7 @@ seriesOrder: 5
 
 ## 从后方干道再回火线
 
-后方公路之所以永远拥堵，是因为它同时承担着相反的两股洪流：一边把兵员、炮弹和粮食源源不断推上前线，另一边把伤员和废旧器材一车车往回撤。一名倒在战壕里的伤兵，要依次经过紧贴前线的**团救护所（RAP）**紧急止血包扎，再由担架队和救护车逐级转往后方的**包扎站（ADS）**、**伤员收容站（CCS）**，直至远离火线的基地医院。
+后方公路之所以永远拥堵，是因为它同时承担着相反的两股洪流：一边把兵员、炮弹和粮食源源不断推上前线，另一边把伤员和废旧器材一车车往回撤。一名倒在战壕里的伤兵，要依次经过紧贴前线的 **团救护所（RAP）** 紧急止血包扎，再由担架队和救护车逐级转往后方的 **包扎站（ADS）**、**伤员收容站（CCS）**，直至远离火线的基地医院。
 
 连战场上的“垃圾”也不准浪费。《英军战壕命令范例》明确规定：伤员带不走的步枪和装具必须随同后送至救护站回收，打坏的枪械、破损装备乃至成堆的空弹壳和烂铁皮罐，都必须由专人收集后送、重新回炉。前线打得越凶，增援和后送两条线就越是在同一条泥路上挤作一团。
 
@@ -676,97 +676,107 @@ seriesOrder: 5
 ## 一、写作参考资料
 
 1. **National Army Museum — Walter Tull 教学资料**  
-   按一天的顺序介绍英军常见的黎明 stand-to、早餐前清理步枪、装备检查、日间杂役、黄昏 stand-to，以及夜间修铁丝网和巡逻等活动。  
+   以一天为序还原英军黎明 stand-to、晨间擦枪查装备、日间修壕杂役、黄昏警戒及夜间修铁丝网与巡逻的作息节奏。  
    [National Army Museum：Walter Tull transcript](https://www.nam.ac.uk/sites/default/files/learning-resource-files/2020-09/Transcript-WalterTull_FINAL.pdf)
 
 2. **National Army Museum — Rifleman William Eve**  
-   William Eve 的 1915 年日记记录了前线值勤、修壕、填装和搬运沙袋、狙击手威胁、潮湿环境以及足部问题，可用于理解战斗之外的大量重复劳动。  
+   1915 年士兵一手日记，详记站哨、填搬沙袋、躲狙击手、泥泞潮湿与足部损伤等战斗之外的消耗日常。  
    [National Army Museum：Rifleman William Eve](https://ww1.nam.ac.uk/stories/rifleman-william-eve/)
 
 3. **National Army Museum — 1915: Early trench battles**  
-   介绍西线转入堑壕战后的早期发展，以及天气、积水、炮击和不断演化的防御工事。  
+   西线转入堑壕僵持的早期演变，以及雨水积涝、炮击破坏和防御工事迭代。  
    [National Army Museum：1915: Early trench battles](https://www.nam.ac.uk/explore/1915-early-trench-battles)
 
 4. **Imperial War Museums — First World War Galleries**  
-   展览资料涉及堑壕、防御工事、前线饮食与“铁口粮”，也介绍了撤到后方的士兵如何使用军饷在法国城镇的 estaminet 消费、参加宗教活动以及收取邮件与包裹等生活，并说明部队军官审查家书及绿色信封的用途。
+   展览导读涵盖战壕构造、前线口粮与“铁口粮”、撤防后在法国小酒馆消费与宗教活动，以及军官审信与绿色信封制度。  
    [Imperial War Museums：First World War large print guide](https://www.iwm.org.uk/sites/default/files/files/2023-10/first_world_war_large_print_guide.pdf)
 
 5. **Australian War Memorial — First World War Galleries: Object Backgrounder**  
-   介绍西线堑壕、防御工事、鸭板、迫击炮、照明弹、机枪、无人区巡逻与突袭。  
+   西线战壕设施、鸭板、迫击炮、照明弹、机枪阵地与无人区巡逻突袭的器物背景。  
    [Australian War Memorial：First World War Galleries — Object Backgrounder](https://www.awm.gov.au/media/press-releases/first-world-war-galleries-object-backgrounder)
 
 6. **Australian War Memorial — Henry Stanley Davis diaries**  
-   Henry Stanley Davis 的日记涉及 1916 年法国的潮湿与泥泞、西线堑壕生活、波济耶尔战斗以及部队进出前线的经历。  
+   1915—1917 年澳军士兵日记抄本，记录 1916 年法国雨泥、西线战壕日常、波齐耶尔激战及部队轮换经历。  
    [Australian War Memorial：Transcript of diaries of Henry Stanley Davis, 1915–1917](https://www.awm.gov.au/collection/C2085233)
 
 7. **1914-1918 Online: International Encyclopedia of the First World War — Warfare 1914–1918**  
-   从战术和作战层面解释堑壕体系在战争期间的演变，以及火力、后勤和增援能力为何使西线突破变得困难。  
+   从战术与组织层面剖析堑壕体系演化，以及火力、后勤与铁路增援如何锁死西线正面突破。  
    [1914-1918 Online：Warfare 1914–1918](https://encyclopedia.1914-1918-online.net/article/warfare_1914-1918)
 
 8. **National Army Museum — Welsh Guards in a reserve trench at Guillemont**  
-   馆藏说明明确区分前沿壕、支援壕和预备壕，并指出士兵并不会始终留在最前线；未在前沿的部队可能处于支援位置，或撤到后方休息和训练。  
+   馆藏档案明确区分前沿壕、支援壕与预备壕，呈现部队在火线、支援阵地与后方训练营间的轮换周期。  
    [National Army Museum：Welsh Guards in a reserve trench at Guillemont](https://collection.nam.ac.uk/detail.php?acc=2002-02-589-6)
 
 9. **National Army Museum — Soldiers outside the divisional baths near St. Pol**  
-   资料记录士兵离开前线后会定期使用浴场清洗，并在脱离火线期间进行除虱处理，可用于理解轮换后的卫生与休整生活。  
+   部队撤出火线后集中使用师属浴场洗浴、蒸汽箱灭虱的卫生整顿记录。  
    [National Army Museum：Soldiers outside the divisional baths](https://collection.nam.ac.uk/detail.php?acc=1978-11-157-24-18)
 
 10. **Australian War Memorial — Albert Jacka VC lecture notes: Trench Warfare**  
-    一战时期的战壕作战讲义记录了接防通常利用夜色进行，以减少敌军观察，并强调向导、路线、物资和岗位交接的重要性。  
+    一战实战讲义，详述夜间借暗接防、向导带路、阵地物资清点与哨位交接规程。  
     [Australian War Memorial：Lecture notes written by Albert Jacka VC](https://transcribe.awm.gov.au/transcription/item/awm201878510-4)
 
-
 11. **National Army Museum — An army marches on its stomach**  
-    介绍一战英军日常配给、茶、面包、果酱、罐头食品与“铁口粮”，并说明前沿烹饪困难、士兵常将 bully beef、饼干、培根和蔬菜煮成简单炖食。  
+    英军前线配给体系、浓茶、发霉面包、李子苹果酱、咸牛肉罐头与“铁口粮”规矩及前沿简易乱炖。  
     [National Army Museum：An army marches on its stomach](https://www.nam.ac.uk/explore/army-marches-its-stomach)
 
 12. **National Army Museum — A cook preparing food in a dixie on a charcoal fire at the front, 1915**  
-    说明前沿热食的烹调方式，以及 bully beef、饼干、培根、蔬菜和私人包裹中的食品如何被加入同一锅炖食，再分装到士兵的饭盒中。  
+    炭火大铁锅（dixie）烹调流程，以及咸牛肉、硬饼干、培根蔬菜和家寄包裹食物混炖分装的细节。  
     [National Army Museum：A cook preparing food in a dixie](https://collection.nam.ac.uk/detail.php?acc=2007-03-7-109)
 
 13. **National Army Museum — Battery Quartermaster Sergeant Samuel Pye**  
-    介绍轮换日程的示例、撤出一线后的训练与杂役，以及后方图书设施、食堂、教堂、体育和 concert party 的组织与演出。  
+    轮换日程实例、撤防后的操练与修路杂役，以及后方阅览室、食堂、足球赛与慰问演出团（concert party）活动。  
     [National Army Museum：Battery Quartermaster Sergeant Samuel Pye](https://ww1.nam.ac.uk/stories/battery-quartermaster-sergeant-samuel-pye/)
 
 14. **National Army Museum — British soldiers eating in a trench, 1917 (c)**  
-    馆藏照片记录士兵在战壕中开启罐头食品，也再次说明前沿、支援、预备阵地与后方休整之间的轮换关系。  
+    前沿战壕开罐头用餐的馆藏影像档案，同时印证前沿、支援、预备阵地与后方休整的层级轮转。  
     [National Army Museum：British soldiers eating in a trench](https://collection.nam.ac.uk/detail.php?acc=2002-02-589-7)
 
-
-15. **Specimens of British Trench Orders — Ration parties / Rations and cooking**  
-    收录一战时期加拿大军团等部队的战壕命令，涉及武器与卫生检查、通信线路维护、夜间工作掩护、巡逻通知、口粮搬运、哨兵与休息安排、换防记录与物资签收、工程衔接、装备回收及警报演练。
+15. **Project Gutenberg — _Specimens of British Trench Orders_**  
+    一战英联邦部队原始战壕命令汇编，涵盖武器查验、电话线维护、夜间施工掩护、巡逻通报、口粮搬运比例、错峰双人哨、换防账册签收、器材回收及警报演练。  
     [Project Gutenberg：Specimens of British Trench Orders](https://www.gutenberg.org/files/53126/53126-h/53126-h.htm)
 
 16. **National Army Museum — Battle of Menin Road: North-country troops bring up rations, 1917**  
-    馆藏说明记录了把食物和饮水送往前沿的危险，指出配给搬运队可能受到狙击威胁，部分地段还会调整运输时间和路线以降低风险。  
+    前沿口粮搬运队面临的狙击与炮火风险，以及按地段调整夜间送饭时间与路线的实战记录。  
     [National Army Museum：North-country troops bring up rations](https://collection.nam.ac.uk/detail.php?acc=1999-11-70-35)
 
 17. **National Army Museum — “June 27th 1918: ‘3 day Fever’”**  
-    馆藏说明介绍体虱传播堑壕热，以及发热、头痛和腿部、背部疼痛等症状。  
+    体虱传播“堑壕热”（trench fever）的医学档案，详列剧烈发热、头痛及双腿背部钻心疼痛症状。  
     [堑壕热患者素描与馆藏说明](https://collection.nam.ac.uk/detail.php?acc=2006-05-31-1)
 
 18. **National Army Museum — Christmas greetings from the front line**  
-    关于 Field Service Postcard 预印句子、划去选项、日期和签名等使用规则。  
+    野战勤务明信片（Field Service Postcard）的预印选项、划删规则与禁止手写私语的审查规定。  
     [Christmas greetings from the front line](https://www.nam.ac.uk/explore/christmas-greetings-front-line)
 
-19. **National Army Museum — The Brodie Helmet**
-    介绍英军 1915 年采用布罗迪钢盔、单片钢板冲压制造、宽檐防护及 1916 年配发普及的过程。
+19. **National Army Museum — The Brodie Helmet**  
+    英军 1915 年选定布罗迪钢盔、单片冲压量产工艺、宽檐防弹片设计及 1916 年全面换装历程。  
     [英国国家陆军博物馆：布罗迪钢盔](https://ww1.nam.ac.uk/1904/news/brodie-helmet/)
 
-20. **Canadian War Museum — Communication；Trench Raids；Trench Weapons；Supplying War**  
-    分别支持电话与其他通信手段的限制、巡逻与突袭的任务、小分队武器配合，以及从铁路站点到前沿的人力转运。  
-    [通信](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/tactics-and-logistics-on-land/communication/)、[堑壕突袭](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/tactics-and-logistics-on-land/trench-raids/)、[堑壕武器](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/weapons-on-land/trench-weapons/)、[战争补给](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/tactics-and-logistics-on-land/supplying-war/)
+20. **Canadian War Museum — Communication**  
+    前线电话线易被炮火炸断的顽疾，以及传令兵、信号灯、信鸽与早期无线电的实战局限。  
+    [加拿大战争博物馆：Communication](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/tactics-and-logistics-on-land/communication/)
 
-21. **The Postal Museum — Search Room Guide：Army Postal History**  
-    馆藏指南介绍皇家工兵邮政分队、本土军邮分拣中心、海外军邮机构，以及军事地址和分拣安排。  
+21. **Canadian War Museum — Trench Raids**  
+    无人区夜间侦察巡逻与堑壕突袭的抓俘情报价值，以及高层指令与普通步兵心理之间的落差。  
+    [加拿大战争博物馆：Trench Raids](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/tactics-and-logistics-on-land/trench-raids/)
+
+22. **Canadian War Museum — Trench Weapons**  
+    战壕近距离防御与突袭中步枪、手榴弹、迫击炮及轻机枪的班排火力配合。  
+    [加拿大战争博物馆：Trench Weapons](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/weapons-on-land/trench-weapons/)
+
+23. **Canadian War Museum — Supplying War**  
+    从后方铁路终点、卡车骡马队到最后几公里人力沿交通壕扛运弹药、木料与热食的完整补给链。  
+    [加拿大战争博物馆：Supplying War](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/tactics-and-logistics-on-land/supplying-war/)
+
+24. **The Postal Museum — Search Room Guide: Army Postal History**  
+    皇家工兵邮政分队、伦敦本土军邮分拣中心与保密地址追踪体系的档案指南。  
     [英国邮政博物馆档案指南](https://www.postalmuseum.org/wp-content/uploads/2016/10/Search-Room-Guide.pdf)
 
-22. **World YMCA — England & Wales**  
-    机构历史说明一战期间面向军人的饮食服务，以及免费信纸和信封供应。  
-    [世界基督教青年会历史介绍](https://www.ymca.int/countries/england-wales/)
+25. **World YMCA — England & Wales**  
+    一战期间 YMCA 小屋在西线后方供应廉价热茶可可、阅览室与免费信纸信封的机构史料。  
+    [世界基督教青年会历史专题](https://www.ymca.int/countries/england-wales/)
 
-23. **Jessica Meyer — An Equal Burden: The Men of the Royal Army Medical Corps in the First World War，第三章“Carrying, Cleaning, Caring”**  
-    依据军医勤务人员经历与相关档案，讨论团救护所、包扎站和伤员收容机构之间的救护与后送分工。  
+26. **Jessica Meyer — _An Equal Burden: The Men of the Royal Army Medical Corps in the First World War_，第三章“Carrying, Cleaning, Caring”**  
+    依据皇家陆军医疗队亲历档案，剖析团救护所（RAP）、包扎站（ADS）、伤员收容站（CCS）至基地医院的逐级后送分工。  
     [曼彻斯特大学出版社开放获取章节（NCBI Bookshelf）](https://www.ncbi.nlm.nih.gov/books/NBK541851/)
 
 ## 二、文中配图来源

@@ -395,7 +395,7 @@ seriesOrder: 2
 
 ![1914 年 9 月第一次马恩河战役前夕德法英主要部队位置](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914.webp)
 
-战场陷入全面混战。单看前线局部，德军并未溃败，好几个地段甚至仍在压着法军猛打；就在巴黎城内，军政长官 **约瑟夫·加利埃尼（Joseph Galliéni）** 连夜征用约六百辆雷诺出租车，把数千名法军后备步兵一批批拉上乌尔克河火线——车厢里塞满扛枪的士兵，巴黎的哥却仍一丝不苟地按下计价器照常跳表（战后法国国库还真按表结清了逾七万法郎车费）。这批援军在两百万人的混战中不过是沧海一粟，真正撑住反击的是法国顺畅运转的铁路网与完整主力，却把法兰西绝地反扑的势头推上了顶点。
+战场陷入全面混战。单看前线局部，德军并未溃败，好几个地段甚至仍在压着法军猛打；就在巴黎城内，军政长官 **约瑟夫·加利埃尼（Joseph Galliéni）** 连夜征用约六百辆雷诺出租车，把数千名法军后备步兵一批批拉上乌尔克河火线——车厢里塞满扛枪的士兵，巴黎的哥却仍一丝不苟地按下计价器照常跳表；战后，法国国库也真按里程表给司机们结清了逾七万法郎车费。这批援军在两百万人的混战中不过是沧海一粟，真正撑住反击的是法国顺畅运转的铁路网与完整主力，却把法兰西绝地反扑的势头推上了顶点。
 
 [grid] ![1914 年的巴黎军政长官约瑟夫·加利埃尼](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Galli%C3%A9ni.webp) ![法国陆军博物馆收藏的雷诺 AG-1“马恩河出租车”](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Taxi-de-la-Marne%2C-Mus%C3%A9e-de-lArm%C3%A9e-IMG-0987.webp) [/grid]
 
@@ -461,74 +461,83 @@ seriesOrder: 2
 ## 一、写作参考资料
 
 1. **Hew Strachan — _The First World War, Volume I: To Arms_**  
-   系统讨论第一次世界大战爆发、各国动员、1914 年初期战役与战争由机动作战转向长期战争的过程，是理解战争最初阶段的重要综合研究。
+   大战爆发、各国动员、1914 年初期战役及战局从机动战滑向长期消耗战的权威综合研究。
 
 2. **Terence Zuber — _Inventing the Schlieffen Plan: German War Planning 1871–1914_**  
-   从德国总参谋部战争规划史出发，对传统意义上的“施里芬计划”提出修正性解释。相关观点在学界存在争议，但对于理解“施里芬计划”并非一份简单固定蓝图具有重要参考价值。
+   从德国总参谋部规划史出发对“施里芬计划”提出修正解读，揭示 1914 年执行方案并非一份静态固定的纸面蓝图。
 
 3. **Robert T. Foley — _German Strategy and the Path to Verdun: Erich von Falkenhayn and the Development of Attrition, 1870–1916_**  
-   讨论德国战略思想如何从战前速决设想逐渐面对长期战争现实，有助于理解 1914 年计划失败以后德国战略思维的变化。
+   德国战略思想如何从战前速决设想转向正视长期消耗现实，呈现 1914 年秋速胜落空后的思维转折。
 
 4. **International Encyclopedia of the First World War — Pre-war Military Planning (Germany)**  
-   介绍施里芬、毛奇时期德国两线战争规划、短期战争设想以及德国军界内部对战争持续时间的不同判断。  
-   <https://encyclopedia.1914-1918-online.net/article/pre-war-military-planning-germany/>
+   施里芬与小毛奇时期德国两线作战构想、速决预期及军界内部对长期战争的不同声音。  
+   [1914-1918 Online：Pre-war Military Planning (Germany)](https://encyclopedia.1914-1918-online.net/article/pre-war-military-planning-germany/)
 
 5. **International Encyclopedia of the First World War — Pre-war Military Planning (France)**  
-   介绍普法战争后法国军事思想、第十七号计划、进攻观念和 1914 年法国战争准备。  
-   <https://encyclopedia.1914-1918-online.net/article/pre-war-military-planning-france/>
+   普法战争后的法国军事学说、第十七号计划、“进攻至上”观念及 1914 年动员准备。  
+   [1914-1918 Online：Pre-war Military Planning (France)](https://encyclopedia.1914-1918-online.net/article/pre-war-military-planning-france/)
 
 6. **International Encyclopedia of the First World War — Western Front**  
-   梳理 1914 年德国西进、第一次马恩河战役、“奔向大海”以及西线连续战线形成的过程。  
-   <https://encyclopedia.1914-1918-online.net/article/western-front/>
+   1914 年德军西进、第一次马恩河战役、“奔向大海”及西线七百公里连续防线合拢的全过程。  
+   [1914-1918 Online：Western Front](https://encyclopedia.1914-1918-online.net/article/western-front/)
 
 7. **International Encyclopedia of the First World War — Warfare 1914–1918**  
-   从战术、作战与组织角度解释现代火力、铁路、指挥通信和大规模军队如何共同塑造一战战场，并讨论埃纳河以后战壕战形成的原因。  
-   <https://encyclopedia.1914-1918-online.net/article/warfare_1914-1918/>
+   现代火力、铁路运力、前线通信盲区与大兵团组织如何重塑战场形态，以及埃纳河以后阵地战固化的成因。  
+   [1914-1918 Online：Warfare 1914–1918](https://encyclopedia.1914-1918-online.net/article/warfare_1914-1918/)
 
 8. **International Encyclopedia of the First World War — Mons**  
-   介绍 1914 年 8 月 23—24 日蒙斯战役、英国远征军与德国第一集团军的交战，以及随后“大撤退”的过程。  
-   <https://encyclopedia.1914-1918-online.net/article/mons/>
+   1914 年 8 月 23—24 日蒙斯运河阻击战、英国远征军与德国第一集团军的遭遇战及随后大撤退。  
+   [1914-1918 Online：Mons](https://encyclopedia.1914-1918-online.net/article/mons/)
 
 9. **International Encyclopedia of the First World War — Tannenberg, Battle of**  
-   介绍俄军提前进入东普鲁士、德国第八集团军的机动、坦能堡包围战及其在德国战争记忆中的象征意义。  
-   <https://encyclopedia.1914-1918-online.net/article/tannenberg-battle-of-1-1/>
+   俄军提前攻入东普鲁士、德国第八集团军内线机动、坦能堡合围战及兴登堡—鲁登道夫神话的诞生。  
+   [1914-1918 Online：Tannenberg, Battle of](https://encyclopedia.1914-1918-online.net/article/tannenberg-battle-of-1-1/)
 
 10. **International Encyclopedia of the First World War — Kitchener, Horatio Herbert Kitchener, Earl**  
-    用于说明并非所有军政人物都相信战争能够迅速结束。基钦纳在 1914 年已经预期战争可能持续多年，并立即推动扩建英国陆军。  
-    <https://encyclopedia.1914-1918-online.net/article/kitchener-horatio-herbert-kitchener-earl/>
+    英国陆军大臣基钦纳在 1914 年开战之初即预判战争将持续数年、并力推扩建百万“新军”的决策历程。  
+    [1914-1918 Online：Lord Kitchener](https://encyclopedia.1914-1918-online.net/article/kitchener-horatio-herbert-kitchener-earl/)
 
-11. **Encyclopaedia Britannica — First Battle of the Marne / Battle of Tannenberg / World War I**  
-    用于核对 1914 年主要战役时间、参战力量与总体战局。  
-    <https://www.britannica.com/event/First-Battle-of-the-Marne>  
-    <https://www.britannica.com/event/Battle-of-Tannenberg-World-War-I-1914>  
-    <https://www.britannica.com/event/World-War-I>
+11. **Encyclopaedia Britannica — First Battle of the Marne**  
+    第一次马恩河战役的兵力部署、克鲁克东折暴露侧翼、乌尔克河反击与德军北撤时间线。  
+    [大英百科全书：First Battle of the Marne](https://www.britannica.com/event/First-Battle-of-the-Marne)
 
-12. **National Army Museum — British Army organisation**  
-    关于师、军与集团军的编制层级。  
-    [British Army organisation](https://www.nam.ac.uk/explore/army-organisation)
+12. **Encyclopaedia Britannica — Battle of Tannenberg**  
+    1914 年 8 月坦能堡战役双方将领、明码无线电泄密及俄国第二集团军覆灭经过。  
+    [大英百科全书：Battle of Tannenberg](https://www.britannica.com/event/Battle-of-Tannenberg-World-War-I-1914)
 
-13. **Deutsches Historisches Museum — Tannenberg**  
-    关于 1914 年坦能堡胜利与 1410 年条顿骑士团败绩之间的宣传联系。  
-    [Tannenberg 展览说明](https://www.dhm.de/archiv/ausstellungen/der-erste-weltkrieg/rooms/tannenberg.htm)
+13. **Encyclopaedia Britannica — World War I**  
+    1914 年夏秋东西线各大战役的时间坐标、兵力格局与总体战局演变。  
+    [大英百科全书：World War I](https://www.britannica.com/event/World-War-I)
 
-14. **National Army Museum — The Commonwealth and the First World War**  
-    介绍英军正规军、地方部队与后备役的构成、战时志愿新军的训练，以及 1916 年引入征兵制的背景。  
+14. **National Army Museum — British Army organisation**  
+    一战英军师、军（corps）与集团军（army）的编制层级与指挥体系。  
+    [英国国家陆军博物馆：British Army organisation](https://www.nam.ac.uk/explore/army-organisation)
+
+15. **Deutsches Historisches Museum — Tannenberg**  
+    1914 年坦能堡胜利如何被德国宣传机器嫁接到 1410 年条顿骑士团败绩之上。  
+    [德国历史博物馆：Tannenberg 展览说明](https://www.dhm.de/archiv/ausstellungen/der-erste-weltkrieg/rooms/tannenberg.htm)
+
+16. **National Army Museum — The Commonwealth and the First World War**  
+    英国战前职业正规军、地方部队、战时志愿新军训练及 1916 年推行强制征兵制的背景。  
     [英国国家陆军博物馆：一战中的英国及帝国军队](https://www.nam.ac.uk/explore/commonwealth-and-first-world-war)
 
-15. **Jean Orselli / 法国环境与可持续发展总委员会 — Usages et usagers de la route, mobilité et accidents, 1860–2008，第一卷（2009）**  
-    第 371 页介绍汽车在法国军演、马达加斯加及布尔战争中的早期军事用途，并说明加利埃尼在马达加斯加组织汽车运输的经历。  
+17. **Jean Orselli / 法国环境与可持续发展总委员会 — Usages et usagers de la route, mobilité et accidents, 1860–2008，第一卷（2009）**  
+    第 371 页记载汽车在 1897 年法国军演、布尔战争及加利埃尼主政马达加斯加期间的早期军用运输实践。  
     [法国政府交通史研究，第 371 页](https://igedd.documentation.developpement-durable.gouv.fr/documents/Affaires-0004395/2005-0457-01_rapport.pdf#page=374)
 
-16. **International Encyclopedia of the First World War — Atrocities / Louvain**  
-    核对 1914 年德军在比利时与法国北部的平民杀害统计、鲁汶焚城及大学图书馆被毁的史实，以及当时宣传材料与现代档案研究的区别。  
-    <https://encyclopedia.1914-1918-online.net/article/atrocities/>
+18. **International Encyclopedia of the First World War — Atrocities**  
+    1914 年 8 至 10 月德军在比利时与法北杀害逾五千名平民、焚毁鲁汶大学图书馆的档案统计，以及战时宣传夸大与确凿史实之别。  
+    [1914-1918 Online：Atrocities](https://encyclopedia.1914-1918-online.net/article/atrocities/)
 
-17. **Encyclopaedia Britannica — Battle of the Frontiers / Big Bertha / First Battle of Ypres**  
-    核对 1914 年 8 月 22 日法军单日约 2.7 万人阵亡的伤亡规模、克虏伯 420 毫米“大贝尔塔”攻城炮在列日要塞的使用，以及第一次伊普尔战役与朗格马克战斗对双方兵员的损耗。  
-    <https://www.britannica.com/event/Battle-of-the-Frontiers-1914>  
-    <https://www.britannica.com/event/First-Battle-of-Ypres>
+19. **Encyclopaedia Britannica — Battle of the Frontiers**  
+    1914 年 8 月边境战役多点遭遇战、克虏伯 420 毫米“大贝尔塔”攻克列日及 8 月 22 日法军单日约 2.7 万人阵亡的惨重损失。  
+    [大英百科全书：Battle of the Frontiers](https://www.britannica.com/event/Battle-of-the-Frontiers-1914)
 
-18. **Holger H. Herwig — _The Marne, 1914: The Opening of World War I and the Battle That Changed the World_（Random House，2009）**  
+20. **Encyclopaedia Britannica — First Battle of Ypres**  
+    1914 年秋佛兰德斯与伊普尔血战、朗格马克德军青年志愿兵伤亡及英国职业远征军老兵耗尽的经过。  
+    [大英百科全书：First Battle of Ypres](https://www.britannica.com/event/First-Battle-of-Ypres)
+
+21. **Holger H. Herwig — _The Marne, 1914: The Opening of World War I and the Battle That Changed the World_（Random House，2009）**  
     马恩河战役权威专著，详述卢森堡德军最高统帅部通信瘫痪、埃菲尔铁塔电波拦截干扰、亨奇中校口头授权撤军的争议，以及巴黎征用出租车按计价器结算逾七万法郎车费的史实细节。
 
 ## 二、文中配图来源

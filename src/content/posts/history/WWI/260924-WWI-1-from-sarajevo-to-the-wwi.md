@@ -272,6 +272,24 @@ seriesOrder: 1
 
 直到 1914 年七月危机打响，英国内阁还在激烈争吵：如果德法开打，英国到底算不算“必须参战”？
 
+```mermaid
+flowchart LR
+    subgraph TA["三国同盟（1882 正式盟约）"]
+        DE["德国"] <==> |"核心绑定"| AH["奥匈帝国"]
+        AH -.- |"领土宿怨・随时可能抽身"| IT["意大利"]
+        DE --- IT
+    end
+
+    subgraph TE["“三国协约”（三组双边协议叠加）"]
+        FR["法国"] <==> |"1894 正式军事同盟"| RU["俄罗斯"]
+        FR -.-> |"1904 英法协约与秘密磋商"| UK["英国"]
+        RU -.-> |"1907 英俄协约"| UK
+    end
+
+    SB["塞尔维亚"] -.-> |"巴尔干庇护与博弈"| RU
+    AH ==> |"宿怨与直接摩擦"| SB
+```
+
 但即便义务不对等，两大阵营成形后，欧洲外交的缓冲垫已经薄得可怕。从前两个国家闹矛盾，列强还能临时合纵连横、彼此掣肘；如今一旦某处冒烟，各国首都立刻会冒出同一套焦虑——今天不替盟友撑腰，明天它垮了或者散伙了，下一次轮到自己挨打时谁来帮忙？地区摩擦就这样被接上了全欧洲的高压电线。
 
 ![1914 年欧洲主要国家及联盟关系分布示意图](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-Europe-alliances-1914-en.svg)
@@ -310,7 +328,7 @@ seriesOrder: 1
 
 ![1908 年《小日报》描绘波斯尼亚危机的政治讽刺画](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Le-Petit-Journal-Balkan-Crisis-%281908%29.webp)
 
-贝尔格莱德怒火中烧，向圣彼得堡求救。可那时的俄国刚在日俄战争和 1905 年革命里摔得鼻青脸肿，根本无力开战。当德国冷着脸明确表态力挺奥匈时，俄国只得咬牙退让，塞尔维亚被迫吞下苦果。这场没打起来的危机，反倒给双方刻下了截然相反的教训：柏林和维也纳尝到了甜头，暗自认定**“只要够硬气，俄国人最终会服软”**；圣彼得堡则把这次退让记成了奇耻大辱，发誓下一次绝不能再当着全欧洲的面丢掉“斯拉夫保护者”的颜面。
+贝尔格莱德怒火中烧，向圣彼得堡求救。可那时的俄国刚在日俄战争和 1905 年革命里摔得鼻青脸肿，根本无力开战。当德国冷着脸明确表态力挺奥匈时，俄国只得咬牙退让，塞尔维亚被迫吞下苦果。这场没打起来的危机，反倒给双方刻下了截然相反的教训：柏林和维也纳尝到了甜头，暗自认定 **“只要够硬气，俄国人最终会服软”**；圣彼得堡则把这次退让记成了奇耻大辱，发誓下一次绝不能再当着全欧洲的面丢掉“斯拉夫保护者”的颜面。
 
 没过四年，火药桶真的冒了烟。1912 年，塞尔维亚联合保加利亚、希腊、黑山组成巴尔干同盟，打响第一次巴尔干战争，几乎将奥斯曼帝国扫出欧洲。
 
@@ -482,65 +500,68 @@ seriesOrder: 1
 
 ## 一、写作参考资料
 
-1. **Christopher Clark, _The Sleepwalkers: How Europe Went to War in 1914_**  
-   近年讨论 1914 年战争爆发最常被引用的著作之一，重点不在于寻找单一“罪魁”，而在于解释欧洲列强如何在复杂互动中一步步走进战争。
+1. **Christopher Clark — _The Sleepwalkers: How Europe Went to War in 1914_**  
+   1914 年战争起源研究代表作，跳出单一“罪魁”叙事，深入剖析欧洲列强如何在信息差与错判互动中滑向全面战争。
 
-2. **Margaret MacMillan, _The War That Ended Peace: The Road to 1914_**  
-   对 19 世纪末至 1914 年欧洲政治、外交文化、军备竞赛与大国关系有相当完整的梳理，适合用来理解长期背景。
+2. **Margaret MacMillan — _The War That Ended Peace: The Road to 1914_**  
+   聚焦 19 世纪末至 1914 年的欧洲外交文化、大国博弈、军备竞赛与巴尔干危机，完整勾勒大战爆发前的长期格局。
 
-3. **Hew Strachan, _The First World War, Volume I: To Arms_**  
-   研究第一次世界大战爆发、动员与战争初期进程的经典学术著作，尤其适合补充大战如何从危机转化为实际军事行动。
+3. **Hew Strachan — _The First World War, Volume I: To Arms_**  
+   第一次世界大战动员机制与战争初期进程的经典学术专著，详论外交危机如何经由铁路时刻表转化为军事行动。
 
 4. **International Encyclopedia of the First World War — July Crisis 1914**  
-   对萨拉热窝事件以后奥匈、德国、俄罗斯等国的决策过程、“空头支票”、最后通牒与动员危机进行系统梳理。  
-   <https://encyclopedia.1914-1918-online.net/article/july_crisis_1914/>
+   萨拉热窝事件后奥匈、德国、俄国等国的决策链条、“空头支票”、最后通牒与总动员升级过程。  
+   [1914-1918 Online：July Crisis 1914](https://encyclopedia.1914-1918-online.net/article/july_crisis_1914/)
 
 5. **International Encyclopedia of the First World War — Sarajevo Incident**  
-   梳理萨拉热窝刺杀经过、斐迪南夫妇背景、“青年波斯尼亚”与“黑手会”的关系，以及刺杀对维也纳决策的影响。  
-   <https://encyclopedia.1914-1918-online.net/article/sarajevo-incident/>
+   萨拉热窝刺杀经过、斐迪南夫妇背景、“青年波斯尼亚”与“黑手会”的联系，以及暗杀对维也纳高层的冲击。  
+   [1914-1918 Online：Sarajevo Incident](https://encyclopedia.1914-1918-online.net/article/sarajevo-incident/)
 
 6. **International Encyclopedia of the First World War — Berchtold, Leopold Graf**  
-   介绍奥匈外交大臣贝希托尔德在刺杀以后推动对塞尔维亚强硬政策、协调德国支持并制定最后通牒的过程。  
-   <https://encyclopedia.1914-1918-online.net/article/berchtold-leopold-graf/>
+   奥匈外交大臣贝希托尔德在刺杀后力推强硬路线、游说柏林撑腰并主导起草最后通牒的经过。  
+   [1914-1918 Online：Leopold Graf Berchtold](https://encyclopedia.1914-1918-online.net/article/berchtold-leopold-graf/)
 
 7. **U.S. Department of State, Office of the Historian — Papers Relating to the Foreign Relations of the United States, 1914, Supplement, The World War**  
-   收录美国外交人员在七月危机期间对奥匈—塞尔维亚危机、俄国动员、德国反应以及欧洲局势的同期外交记录。  
-   <https://history.state.gov/historicaldocuments/frus1914Supp>
+   七月危机期间美国驻欧外交人员对奥塞争端、俄国动员与各国表态的同期档案记录。  
+   [美国国务院历史档案：FRUS 1914 Supplement](https://history.state.gov/historicaldocuments/frus1914Supp)
 
 8. **U.S. Department of State, Office of the Historian — The Crisis**  
-   按时间整理 1914 年 7 月下旬欧洲危机中的外交电报与战争扩散过程，可用于核对奥匈最后通牒、塞尔维亚答复、俄国动员以及各国调停活动。  
-   <https://history.state.gov/historicaldocuments/frus1914Supp/toc-topics>
+   按时间编排的 1914 年 7 月下旬外交电报目录，涵盖奥匈最后通牒、塞尔维亚答复、俄国动员与英方调停往来。  
+   [美国国务院历史档案：The Crisis](https://history.state.gov/historicaldocuments/frus1914Supp/toc-topics)
 
 9. **Imperial War Museums — First World War history**  
-   关于战前欧洲联盟体系、军备扩张、帝国竞争以及第一次世界大战爆发过程的公共历史资料。  
-   <https://www.iwm.org.uk/history/first-world-war>
+   战前欧洲联盟格局、海军与陆军扩军、帝国竞争以及 1914 年大战爆发脉络的公共历史专题。  
+   [帝国战争博物馆：First World War history](https://www.iwm.org.uk/history/first-world-war)
 
 10. **Encyclopaedia Britannica — World War I**  
-    关于第一次世界大战背景、巴尔干危机、萨拉热窝刺杀与战争爆发过程的综合性历史资料。  
-    <https://www.britannica.com/event/World-War-I>
+    大战爆发背景、巴尔干两次战争、萨拉热窝事件及宣战时间线的综合性参考条目。  
+    [大英百科全书：World War I](https://www.britannica.com/event/World-War-I)
 
-11. **Schönbrunn / Habsburger.net — The Dual Monarchy / The supranational state**  
-    关于奥地利、匈牙利各自的政府与议会，以及共同外交、军事和经费安排。  
-    [The Dual Monarchy: two states in a single empire](https://ww1.habsburger.net/en/chapters/dual-monarchy-two-states-single-empire/1000)  
-    [“Indivisible and inseparable” — the supranational state](https://ww1.habsburger.net/en/chapters/indivisible-and-inseparable-supranational-state)
+11. **Schönbrunn / Habsburger.net — The Dual Monarchy: two states in a single empire**  
+    1867 年二元帝国改组后奥地利与匈牙利各自政府、议会的分权结构及共同军政事务机制。  
+    [Habsburger.net：The Dual Monarchy](https://ww1.habsburger.net/en/chapters/dual-monarchy-two-states-single-empire/1000)
 
-12. **Manatū Taonga — The British Empire**  
-    新西兰文化与遗产部关于英国宣战与自治领参战关系的历史资料。  
+12. **Schönbrunn / Habsburger.net — “Indivisible and inseparable” — the supranational state**  
+    哈布斯堡多民族帝国的民族构成、内部离心张力与维也纳的帝国认同困境。  
+    [Habsburger.net：The supranational state](https://ww1.habsburger.net/en/chapters/indivisible-and-inseparable-supranational-state)
+
+13. **Manatū Taonga — The British Empire**  
+    1914 年伦敦对德宣战后，大英帝国本土与自治领自动卷入战争的宪政关系。  
     [NZ History：The British Empire](https://nzhistory.govt.nz/page/british-empire)
 
-13. **Royal Museums Greenwich — Dreadnought (1906); Warship; Battleship**  
-    馆藏说明介绍“无畏号”的十门 12 英寸主炮、蒸汽轮机、21 节航速，以及舰名成为一代战列舰通称的过程。  
+14. **Royal Museums Greenwich — Dreadnought (1906); Warship; Battleship**  
+    “无畏号”战列舰十门 12 英寸主炮、蒸汽轮机、21 节航速等技术规格及其改写主力舰标准的历程。  
     [格林尼治皇家博物馆：“无畏号”](https://www.rmg.co.uk/collections/objects/rmgc-object-67323)
 
-14. **Sir Edward Goschen — Dispatch to Sir Edward Grey（1914 年 8 月 8 日）**  
-    英国驻德大使戈申关于 8 月 4 日与贝特曼-霍尔韦格最后会面的官方外交报告，记录“一张废纸”（a scrap of paper）一语的出处。  
+15. **Sir Edward Goschen — Dispatch to Sir Edward Grey（1914 年 8 月 8 日）**  
+    英国驻德大使戈申关于 8 月 4 日与贝特曼-霍尔韦格最后会面的官方报告，原始记载“一张废纸”（a scrap of paper）一语。  
     [World War I Document Archive：戈申大使报告](https://wwi.lib.byu.edu/index.php/Sir_Edward_Goschen%27s_Account_of_the_Scrap_of_Paper)
 
-15. **Edward Grey — _Twenty-Five Years, 1892–1916_（1925）**  
-    英国外交大臣格雷战后回忆录，记载 1914 年 8 月 3 日黄昏窗前“整个欧洲的灯光正在熄灭”的名句及其回忆语境。
+16. **Edward Grey — _Twenty-Five Years, 1892–1916_（1925）**  
+    英国外交大臣格雷战后回忆录，记述 1914 年 8 月 3 日黄昏窗前“整个欧洲的灯光正在熄灭”的名句及其语境。
 
-16. **The Willy–Nicky Telegrams（1914 年 7 月 29 日—8 月 1 日）**  
-    德皇威廉二世与俄国沙皇尼古拉二世在战争爆发前夕的英文往来电报原文，展现动员机制与君主私人斡旋之间的脱节。  
+17. **The Willy–Nicky Telegrams（1914 年 7 月 29 日—8 月 1 日）**  
+    德皇威廉二世与俄国沙皇尼古拉二世战前夕英文往来私人电报原文，呈现动员机器与君主私人斡旋的彻底脱节。  
     [World War I Document Archive：威利—尼基电报集](https://wwi.lib.byu.edu/index.php/The_Willy-Nicky_Telegrams)
 
 ## 二、文中配图来源

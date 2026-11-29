@@ -121,14 +121,7 @@ seriesOrder: 6
 
 这些技术大多在 1914 年前就已存在，但四年大战把它们直接扔进了一座残酷的巨型试验场。数百万士兵在一线高强度消耗，军工厂日夜赶工，前线每天都在用血肉反馈给设计师同一件事——**什么真好用，什么纯属鸡肋，什么必须连夜改。**
 
-于是，几乎每一类武器都在短短四年里跑完了一轮高速迭代：
-
-> 战前设计  
-> → 战场暴露问题  
-> → 简化或改进  
-> → 更适合大规模量产  
-> → 新型号投入前线  
-> → 对手拿出反制手段
+于是，几乎每一类武器都在短短四年里跑完了一轮残酷的高速迭代：战前设计一上阵便暴露短板，工厂连夜简化改进以适应大规模量产；新型号刚投入前线，对手的反制手段又紧跟着追了上来。
 
 ---
 
@@ -144,9 +137,9 @@ seriesOrder: 6
 
 ## 英国人的“短步枪”：李-恩菲尔德
 
-**短弹匣李-恩菲尔德步枪（Short Magazine Lee-Enfield）**这个中文译名常让人误会——“Short”并不是指弹匣短，而是指**整支枪比英军过去的长步枪短了一截**。20 世纪初，英国陆军想用一种长度同时打发步兵和骑兵，于是在 1903 年推出 SMLE，并在 1907 年定型了经典的 Mk III。
+**短弹匣李-恩菲尔德步枪（Short Magazine Lee-Enfield）** 这个中文译名常让人误会——“Short”并不是指弹匣短，而是指**整支枪比英军过去的长步枪短了一截**。20 世纪初，英国陆军想用一种长度同时打发步兵和骑兵，于是在 1903 年推出 SMLE，并在 1907 年定型了经典的 Mk III。
 
-它最抢眼的配置是 **10 发盒式弹仓**——对比德军毛瑟 98 的 5 发弹仓，英国步兵一次压进两片 5 发桥夹就能多打一倍子弹。再加上 Lee 系列独特的**闭锁时待击（cock-on-closing）**枪机（后拉只负责开锁抽壳，前推闭锁才压缩击针簧），配合靠后的枪机柄，开合顺滑得像抹了油。战前英军正规军靠这支枪苦练出著名的 **“疯狂一分钟”（Mad Minute）** 速射绝活，1914 年蒙斯之战中，英国步兵齐射打出的恐怖射速甚至一度让德军误以为对面架满了一排机枪。
+它最抢眼的配置是 **10 发盒式弹仓**——对比德军毛瑟 98 的 5 发弹仓，英国步兵一次压进两片 5 发桥夹就能多打一倍子弹。再加上 Lee 系列独特的 **闭锁时待击（cock-on-closing）** 枪机，后拉只负责开锁抽壳、前推闭锁才压缩击针簧，配合靠后的枪机柄，开合顺滑得像抹了油。战前英军正规军靠这支枪苦练出著名的 **“疯狂一分钟”（Mad Minute）** 速射绝活，1914 年蒙斯之战中，英国步兵齐射打出的恐怖射速甚至一度让德军误以为对面架满了一排机枪。
 
 [grid] ![瑞典陆军博物馆收藏的 李-恩菲尔德 Mk III 步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Lee-Enfield_Mk_III_%28No_1_Mk_3%29_-_AM.032056_%28LHS%29.webp) ![一战时期安装 Pattern 1907（1907式）刺刀的李-恩菲尔德步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/SMLE_rifle_with_bayonet_fixed.webp) [/grid]
 
@@ -173,7 +166,7 @@ seriesOrder: 6
 
 ![法国勒贝尔 Mle 1886 步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Lebel_Mle._1886.webp)
 
-尴尬就出在法国人为了抢先发优势，直接套用了不少旧步枪的成熟部件，结果造出了一支**“弹药领先时代、弹仓迅速过时”**的步枪。管状弹仓不仅填弹慢，后来换装流线型尖头弹时，还面临后一发子弹尖头直接顶住前一发底火、剧烈磕碰甚至有引爆风险的麻烦，逼得法国人不得不在弹壳底部专门车出一道防撞沟槽——这种“先开时代先河、再拿旧框架凑合拼、最后天天给老设计擦屁股”的魔幻操作，往后几乎成了法国一战轻武器研发的保留节目。
+尴尬就出在法国人为了抢先发优势，直接套用了不少旧步枪的成熟部件，结果造出了一支 **“弹药领先时代、弹仓迅速过时”** 的步枪。管状弹仓不仅填弹慢，后来换装流线型尖头弹时，还面临后一发子弹尖头直接顶住前一发底火、剧烈磕碰甚至有引爆风险的麻烦，逼得法国人不得不在弹壳底部专门车出一道防撞沟槽——这种“先开时代先河、再拿旧框架凑合拼、最后天天给老设计擦屁股”的魔幻操作，往后几乎成了法国一战轻武器研发的保留节目。
 
 一战期间，使用漏夹供弹、装填快得多的 **贝蒂埃（Berthier）** 系列步枪地位不断上升（1918 年还把早期寒酸的 3 发容量扩到了 5 发）。但法国库存里堆着数百万支勒贝尔，整套弹药、零件和训练体系全绑在上面，战时根本没法一夜换装——于是直到 1918 年停战，无数法国步兵手里扛着的，依然是这支诞生于 1886 年的老古董。
 
@@ -191,7 +184,7 @@ seriesOrder: 6
 
 [grid] ![瑞典陆军博物馆收藏的俄国莫辛-纳甘 M1891 步兵步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Mosin-Nagant_M1891_-_Ryssland_-_AM.032971.webp) ![瑞典陆军博物馆收藏的奥匈曼利夏 M1895 直拉式步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Mannlicher_M1895_from_the_Swedish_Army_Museum.webp) [/grid]
 
-俄国的 **莫辛-纳甘 M1891** 走的是传统旋转后拉式路线，皮实耐造、不挑恶劣环境，堪称东线的常青树；但沙俄本土兵工厂的产能远追不上庞大兵员消耗，战争中不仅砸重金向美国雷明顿和西屋公司下单代工，还从日本紧急买进大批三〇式与三八式步枪救火（这批进口的 6.5 毫米日本子弹，后来恰好成了俄国费德洛夫自动步枪的现成弹药库）。
+俄国的 **莫辛-纳甘 M1891** 走的是传统旋转后拉式路线，皮实耐造、不挑恶劣环境，堪称东线的常青树；但沙俄本土兵工厂的产能远追不上庞大兵员消耗，战争中不仅砸重金向美国雷明顿和西屋公司下单代工，还从日本紧急买进大批三〇式与三八式步枪救火；这批进口的 6.5 毫米日本子弹，后来恰好成了俄国费德洛夫自动步枪的现成弹药库。
 
 奥匈的 **曼利夏 M1895** 则采用直拉式枪机，把旋转闭锁藏进内部螺旋槽里，在靶场上前后一拉一推射速极快；可一进东线泥浆和阿尔卑斯冰雪，直拉结构缺乏旋转杠杆的初抽力，遇上脏弹壳或结霜时比传统旋转枪机更容易卡死。意大利的 **卡尔卡诺 M91** 则用 6 发金属漏夹，连弹带夹一起压进弹仓，打完最后一发后空漏夹会自动从底口掉出去，装填干脆利落。
 
@@ -201,7 +194,7 @@ seriesOrder: 6
 
 提到一战美军步枪，大众最先想到的往往是名声显赫的 **M1903 斯普林菲尔德**。但现实是，1917 年美国参战扩军后，M1903 的兵工厂产能根本喂不饱数百万远征军。
 
-巧在温彻斯特、雷明顿及其埃迪斯通工厂此前一直在替英国代工 **P14 恩菲尔德步枪**，机床、模具和熟练工人全都是现成的。美国军方当机立断：保留 P14 的成熟结构，直接改膛发射美军 .30-06 子弹，火速转产为 **M1917 恩菲尔德步枪**（因为原有 .303 弹仓更大，改口径后实际能塞进 6 发 .30-06，不过标准桥夹仍是 5 发）。结果一战中大多数美国远征军士兵手里攥着的其实是这支“借壳上市”的 M1917，风头却在战后全被留作狙击与精射标杆的 M1903 抢走了。
+巧在温彻斯特、雷明顿及其埃迪斯通工厂此前一直在替英国代工 **P14 恩菲尔德步枪**，机床、模具和熟练工人全都是现成的。美国军方当机立断：保留 P14 的成熟结构，直接改膛发射美军 .30-06 子弹，火速转产为 **M1917 恩菲尔德步枪**。由于原有 .303 弹仓更宽裕，改口径后实际能塞进 6 发 .30-06，不过标准桥夹仍是 5 发。结果一战中大多数美国远征军士兵手里攥着的其实是这支“借壳上市”的 M1917，风头却在战后全被留作狙击与精射标杆的 M1903 抢走了。
 
 ## 半自动步枪登上战场
 
@@ -209,13 +202,7 @@ seriesOrder: 6
 
 ### 法军的实用主义：RSC M1917
 
-法国在 1917 年正式列装的 **RSC M1917（Fusil Automatique Modèle 1917）**，直接沿用现役 8×50 mmR 勒贝尔弹药，省去了重建弹药补给线的麻烦。它靠导气机构借用火药燃气驱动枪机自动循环：
-
-> 开火  
-> → 导气机构获得燃气推力  
-> → 枪机自动后退抽壳  
-> → 复进并推入下一发子弹  
-> → 再次扣扳机即可击发
+法国在 1917 年正式列装的 **RSC M1917（Fusil Automatique Modèle 1917）**，直接沿用现役 8×50 mmR 勒贝尔弹药，省去了重建弹药补给线的麻烦。它靠导气机构借用火药燃气驱动枪机自动循环：开火后燃气推动枪机自动后退抽壳，随即复进推入下一发子弹并重新闭锁，射手只需再次扣动扳机即可击发。
 
 ![保存至今的法国 RSC M1917 半自动步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/FSA-1917-detoured.webp)
 
@@ -279,7 +266,7 @@ seriesOrder: 6
 
 1880 年代，海勒姆·马克沁（Hiram Maxim）跳出了手摇加特林的框框，直接用**每发子弹自带的后坐能量**驱动下一轮循环：击发后枪管与枪机共同后坐、开锁抛壳、弹链进弹、重新闭锁击发，周而复始。
 
-连射带来的头号麻烦是**枪管过热**，马克沁的解法是给枪管套上一只硕大的水冷套筒。打急了眼，水套里的冷却水真会像烧开水一样咕嘟咕嘟冒白汽——机枪组还得接根橡胶管把蒸汽导进水桶里冷凝循环，不然一柱白烟升上天空，等于直接给对面炮兵发坐标。到 1914 年，英、德、俄等国早已装备了马克沁家族的看家型号，其中最负盛名的就是英国**维克斯（Vickers）**与德国 **MG 08**。
+连射带来的头号麻烦是**枪管过热**，马克沁的解法是给枪管套上一只硕大的水冷套筒。打急了眼，水套里的冷却水真会像烧开水一样咕嘟咕嘟冒白汽——机枪组还得接根橡胶管把蒸汽导进水桶里冷凝循环，不然一柱白烟升上天空，等于直接给对面炮兵发坐标。到 1914 年，英、德、俄等国早已装备了马克沁家族的看家型号，其中最负盛名的就是英国 **维克斯（Vickers）** 与德国 **MG 08**。
 
 ## 维克斯与 MG 08：同宗同源的西线死神
 
@@ -437,15 +424,7 @@ seriesOrder: 6
 
 ### 为什么自由枪机成了冲锋枪的密码？
 
-打全威力步枪弹的自动武器，因为膛压极高，必须配备沉重复杂的闭锁、导气或短后坐机构；改用低膛压的手枪弹后，MP 18 干脆用上了简单皮实的**自由枪机（blowback）**原理，靠沉重枪机和复进簧的惯性就能压住膛压：
-
-> 枪机在后方待击  
-> → 扣动扳机  
-> → 复进簧推动枪机前冲推弹击发  
-> → 弹壳后坐把枪机重新顶回、抽壳抛壳  
-> → 只要不松扳机，循环不止
-
-这种省去了闭锁和导气系统的极简结构，后来成了无数经典冲锋枪的共同骨架。
+打全威力步枪弹的自动武器，因为膛压极高，必须配备沉重复杂的闭锁、导气或短后坐机构；改用低膛压的手枪弹后，MP 18 干脆用上了简单皮实的 **自由枪机（blowback）** 原理，靠沉重枪机和复进簧的惯性就能压住膛压：枪机在后方待击，扣动扳机后复进簧推动枪机前冲推弹击发，弹壳后坐又顺势把枪机顶回抽壳抛壳——只要不松扳机，循环就不停歇。这种省去了闭锁和导气系统的极简结构，后来成了无数经典冲锋枪的共同骨架。
 
 | 路线 | 代表武器 | 弹药 | 赚到了什么 | 付出了什么 |
 | --- | --- | --- | --- | --- |
@@ -508,7 +487,7 @@ seriesOrder: 6
 
 [grid] ![1915 年英军 18磅炮 Mk VI 榴霰弹结构图，可见内部大量弹丸](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/18pdrShrapnelDiagram1.webp) ![1916 年英军 18磅炮 高爆弹结构图](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/18pdrHEShellDiagram.webp) [/grid]
 
-随着战壕越挖越深，塞满烈性炸药、靠冲击波与弹体破片硬拆工事的**高爆弹**迅速反客为主。而配合高爆弹一起进化的，则是决定起爆瞬间的**引信**：除了适合空爆的**时间引信**，还有钻进地下掩体再炸的**延迟引信**，以及一碰地面甚至一擦铁丝网就瞬间炸开的**瞬发碰炸引信**（比如英军著名的 No. 106 引信，终于解决了以往高爆弹钻进烂泥里炸出一个大坑、却炸不断地面铁丝网的顽疾）。
+随着战壕越挖越深，塞满烈性炸药、靠冲击波与弹体破片硬拆工事的**高爆弹**迅速反客为主。而配合高爆弹一起进化的，则是决定起爆瞬间的**引信**：除了适合空爆的**时间引信**，还有钻进地下掩体再炸的**延迟引信**，以及一碰地面甚至一擦铁丝网就瞬间炸开的**瞬发碰炸引信**——英军著名的 No. 106 引信，终于解决了以往高爆弹钻进烂泥里炸出一个大坑、却炸不断地面铁丝网的顽疾。
 
 ## 从肉眼直瞄到科学化炮术
 
@@ -607,7 +586,7 @@ seriesOrder: 6
 
 # 化学武器：从看天吃饭到精准投送
 
-聊一战绕不开毒气，但从技术史角度看，比毒剂本身更关键的演变其实是**“怎么把毒气送到对面头上”**。
+聊一战绕不开毒气，但从技术史角度看，比毒剂本身更关键的演变其实是 **“怎么把毒气送到对面头上”**。
 
 ## 1915 年的钢瓶放气与后来的化学炮弹
 
@@ -641,7 +620,7 @@ seriesOrder: 6
 
 于是 1915—1916 年间，现代军用钢盔在西线集体诞生：法国率先普及了造型优雅、带顶部防撞脊的 **亚德里安钢盔（Adrian）**，英国冲压出单片宽檐、专挡天降碎片的 **布罗迪钢盔（Brodie）**，德国则换装了护颈面积极大、轮廓延续数十年的 **M1916 钢盔（Stahlhelm）**。这些薄钢板挡不住步枪子弹直射，却实打实救下了无数原本会被炮弹破片夺走的性命。
 
-更有意思的是，面对战壕里铺天盖地的弹片、冷枪和近战搏杀，连中世纪的**重型金属护甲**都在一战短暂复活了。德国为前沿哨兵、机枪手和突击队配发了由几片厚重钢板铰接而成的 **Sappenpanzer 胸甲**（因层叠护腹像龙虾尾，被协约国戏称为“龙虾甲”）；虽然重达十公斤左右、穿着跑不动路，但蹲在固定哨位上确实能扛住远距离步枪弹和弹片。而第一批钻进早期英国坦克的乘员，由于最怕敌军子弹震飞装甲内壁的金属碎屑扎瞎眼睛，还专门戴上了挂着细密钢丝链甲的**防碎屑面罩**——二十世纪最前沿的装甲战车里，坐着的竟然是一群戴着中世纪锁子甲面罩的驾驶员。
+更有意思的是，面对战壕里铺天盖地的弹片、冷枪和近战搏杀，连中世纪的**重型金属护甲**都在一战短暂复活了。德国为前沿哨兵、机枪手和突击队配发了由几片厚重钢板铰接而成的 **Sappenpanzer 胸甲**——因层叠护腹像龙虾尾，协约国士兵戏称它为“龙虾甲”；虽然重达十公斤左右、穿着跑不动路，但蹲在固定哨位上确实能扛住远距离步枪弹和弹片。而第一批钻进早期英国坦克的乘员，由于最怕敌军子弹震飞装甲内壁的金属碎屑扎瞎眼睛，还专门戴上了挂着细密钢丝链甲的**防碎屑面罩**——二十世纪最前沿的装甲战车里，坐着的竟然是一群戴着中世纪锁子甲面罩的驾驶员。
 
 [grid] ![瑞士莫尔日军事博物馆收藏的德国 M1917 型 Sappenpanzer 胸甲（“龙虾甲”）](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Sappenpanzer_model_1917.webp) ![一战早期英国坦克乘员佩戴的防碎屑钢丝链甲面罩](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Splatter_Mask_WWI.webp) [/grid]
 
@@ -662,7 +641,7 @@ seriesOrder: 6
 
 ![1915 年试验中的 “小威利” 坦克原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Little_Willie1915.webp)
 
-工程师威廉·特里顿（William Tritton）与沃尔特·威尔逊（Walter Wilson）索性大开脑洞：把履带直接整圈绕过车体，拉出前后高高翘起的菱形轮廓，由此诞生了原型车 **“母亲”号（Mother）** 以及第一款投入实战的 **马克 I 型坦克（Mark I）**。为了不把重心抬得太高，主炮没装在车顶，而是塞进了车体两侧突出的**炮廓（sponson）**里，并分出两种性别：装备两门 6 磅炮外加机枪、专拆火力点的叫 **“雄性”（Male）**，清一色装机枪、专防敌军步兵贴身围攻的叫 **“雌性”（Female）**。
+工程师威廉·特里顿（William Tritton）与沃尔特·威尔逊（Walter Wilson）索性大开脑洞：把履带直接整圈绕过车体，拉出前后高高翘起的菱形轮廓，由此诞生了原型车 **“母亲”号（Mother）** 以及第一款投入实战的 **马克 I 型坦克（Mark I）**。为了不把重心抬得太高，主炮没装在车顶，而是塞进了车体两侧突出的 **炮廓（sponson）** 里，并分出两种性别：装备两门 6 磅炮外加机枪、专拆火力点的叫 **“雄性”（Male）**，清一色装机枪、专防敌军步兵贴身围攻的叫 **“雌性”（Female）**。
 
 [grid] ![1916 年英国马克 I 型坦克与乘员](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Mark_I_series_tank.webp) ![1916 年 9 月 15 日弗莱尔—库尔斯莱特战斗前的马克 I 型“Clan Leslie”坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Tank_preparing_to_advance_at_Flers-Courcelette_15-09-1916_IWM_Q_5574.webp) [/grid]
 
@@ -712,7 +691,7 @@ seriesOrder: 6
 
 ## 早期土法：倒装子弹与集束手榴弹
 
-面对突然压过来的钢铁怪兽，德军步兵最初能想到的全是用现成家伙拼命：挖超宽反坦克壕、拿全排步枪和机枪朝观察缝猛攒射，甚至在领到专用穿甲弹之前，有士兵病急乱投医地把普通子弹弹头拔出来**倒插回弹壳里**近距离打装甲（希望钝底撞击薄钢板震飞内壁碎屑——实战效果极有限，还差点先把自己枪膛毁了）。
+面对突然压过来的钢铁怪兽，德军步兵最初能想到的全是用现成家伙拼命：挖超宽反坦克壕、拿全排步枪和机枪朝观察缝猛攒射，甚至在领到专用穿甲弹之前，有士兵病急乱投医地把普通子弹弹头拔出来**倒插回弹壳里**近距离打装甲，指望靠钝底撞击薄钢板震飞内壁碎屑——实战效果微乎其微，还差点先把自己枪膛毁了。
 
 真正让步兵敢跟坦克贴身周旋的土法杀手锏，是德军经典的 **集束手榴弹（Geballte Ladung）**：拆掉六七颗木柄手榴弹的木柄，把装药弹头牢牢捆在一根完整木柄手榴弹四周，凑成一只威力暴涨的“手榴弹花束”。趁笨重的早期坦克爬沟减速时，突击兵扑上去往车顶薄装甲或履带底下塞上一捆，一炸就能让整辆坦克原地断腿瘫痪。
 
@@ -734,7 +713,7 @@ seriesOrder: 6
 
 ![德国科布伦茨国防技术研究收藏馆保存的 3.7 厘米 TaK 1918 专用反坦克炮](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Tankabwehrkanone_1918_Koblenz.webp)
 
-而在协约国一侧，英国维克斯克雷福德工厂也造过一门名字极易让人误会的便携轻炮——**维克斯-克雷福德 1.59 英寸速射炮（1.59-inch Vickers Q.F. Gun Mk II）**，俗称 **“维克斯-克雷福德火箭炮”（Vickers-Crayford Rocket Gun）**。虽然顶着“火箭炮”的响亮外号，**它其实压根不发射火箭**，而是一门净重仅约 21 公斤（含支架约 41 公斤）、发射常规火药后膛炮弹的 40 毫米轻型步兵炮，配用高爆、穿甲与燃烧弹。之所以背上“火箭”之名，是因为它 1916 年最初是为战机击落齐柏林飞艇而生，燃烧弹飞出去时拖着火箭般耀眼的烈焰尾迹（连英军后勤部门自己的备忘录都一度误以为它是用来射火箭的）。1917 年前后，英军把它搬进战壕当便携堑壕炮试用，打算用来近距离点名敌军机枪碉堡和掩体；不过低初速限制了射程，论便宜好用又比不过装药更猛的战壕迫击炮，最终只是小规模昙花一现。
+而在协约国一侧，英国维克斯克雷福德工厂也造过一门名字极易让人误会的便携轻炮——**维克斯-克雷福德 1.59 英寸速射炮（1.59-inch Vickers Q.F. Gun Mk II）**，俗称 **“维克斯-克雷福德火箭炮”（Vickers-Crayford Rocket Gun）**。虽然顶着“火箭炮”的响亮外号，**它其实压根不发射火箭**，而是一门净重仅约 21 公斤（含支架约 41 公斤）、发射常规火药后膛炮弹的 40 毫米轻型步兵炮，配用高爆、穿甲与燃烧弹。之所以背上“火箭”之名，是因为它 1916 年最初是为战机击落齐柏林飞艇而生，燃烧弹飞出去时拖着火箭般耀眼的烈焰尾迹，甚至连英军后勤部门自己的备忘录都一度误以为它是用来射火箭的。1917 年前后，英军把它搬进战壕当便携堑壕炮试用，打算用来近距离点名敌军机枪碉堡和掩体；不过低初速限制了射程，论便宜好用又比不过装药更猛的战壕迫击炮，最终只是小规模昙花一现。
 
 [grid] ![英国维克斯-克雷福德 1.59 英寸速射炮（俗称“火箭炮”）历史照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Vickers_Crayford_1.59-inch_gun.webp) ![1917 年英国维克斯-克雷福德 1.59 英寸炮弹药结构图（燃烧弹与穿甲弹）](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Vickers_Crayford_1.59-inch_ammo_1917.webp) [/grid]
 
@@ -860,7 +839,7 @@ seriesOrder: 6
 
 ![1918 年美国 骨架坦克 原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/AD1116719-014_Skeleton_Tank.webp)
 
-* **霍尔特油电坦克（Holt Gas-Electric Tank）**：1918 年就超前玩起了**“汽油机发电 → 电动机直驱履带”**的油电混动传动（法国圣沙蒙也试过类似电传动），无奈当时电机笨重、动力匹配一塌糊涂，越野稀烂。
+* **霍尔特油电坦克（Holt Gas-Electric Tank）**：1918 年就超前玩起了 **“汽油机发电 → 电动机直驱履带”** 的油电混动传动（法国圣沙蒙也试过类似电传动），无奈当时电机笨重、动力匹配一塌糊涂，越野稀烂。
 
 ![1918 年美国 霍尔特油电坦克 原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Holt_prototype_gas_electric_tank.webp)
 
@@ -883,317 +862,344 @@ seriesOrder: 6
 ## 一、写作参考资料
 
 1. **Royal Armouries — Arms of the First World War**  
-   系统介绍一战时期 Lee-Enfield、Lebel、Mauser 系步枪，以及 Vickers、MG 08、Lewis 等机枪的发展、结构与战场用途，是本文步枪与机枪部分的重要参考。  
+   一战轻武器综合专题，涵盖 Lee-Enfield、Lebel、Mauser 步枪、光学狙击镜与枪榴弹、Vickers/MG 08/Lewis/St. Étienne/Hotchkiss 机枪，以及 Pedersen Device、LP 08、Villar Perosa 与 Bergmann MP 18,I。  
    [Royal Armouries：Arms of the First World War](https://royalarmouries.org/objects-and-stories/stories/arms-of-the-first-world-war)
 
 2. **Royal Armouries — Trench Warfare**  
-   提供 SMLE、Gewehr 98、Lebel、Mosin-Nagant 等一战步枪的基础资料，并讨论堑壕环境对步枪和近战武器使用的影响。  
+   SMLE、Gewehr 98、Lebel、Mosin-Nagant 基础数据，以及狭长战壕对长步枪与近战装备形态的倒逼。  
    [Royal Armouries：Trench Warfare](https://royalarmouries.org/schools/learning-resources/trench-warfare)
 
 3. **National Army Museum — Weapons of the Western Front**  
-   综合介绍步枪、机枪、炮兵、迫击炮、毒气和坦克在西线的实际作用，用于核对不同武器在战场体系中的位置。  
+   步枪、机枪、火炮、迫击炮、化学武器与坦克在西线战场体系中的分工定位。  
    [National Army Museum：Weapons of the Western Front](https://www.nam.ac.uk/explore/weapons-western-front)
 
 4. **National Army Museum — Short Magazine Lee-Enfield Rifle Mk III\***  
-   馆藏资料介绍一战期间简化生产的 SMLE Mk III\*、10 发弹仓与桥夹装填等特点。  
+   战时简化量产版 SMLE Mk III\* 的工序删减、10 发弹仓与 5 发桥夹装填特征。  
    [National Army Museum：SMLE Mk III\*](https://collection.nam.ac.uk/detail.php?acc=1993-07-154-1)
 
 5. **Musée de l’Armée — 75 mm field gun, 1897 model**  
-   详细介绍 Canon de 75 modèle 1897 的液气式后坐复进系统、快速射击能力、弹药类型以及其在一战中的优势与局限。  
+   法国 M1897 式 75 毫米野战炮液气式后坐复进系统、高射速优势及阵地战中的弹道短板。  
    [Musée de l’Armée：75 mm field gun, 1897 model](https://www.musee-armee.fr/en/collections/museum-treasures/75-mm-field-gun-1897-model.html)
 
 6. **Australian War Memorial — Canon de 75 mm modèle 1897**  
-   介绍法国 75 炮的后坐系统、炮闩、定装弹药与一战服役背景，用于核对技术结构。  
+   法国 75 炮后坐机构、快开炮闩、定装炮弹与一战服役档案。  
    [Australian War Memorial：Canon de 75 mm modèle 1897](https://www.awm.gov.au/collection/C240163)
 
 7. **National Army Museum — 18 Pounder QF Mark 1 guns**  
-   介绍 18-pounder 作为英军一战主力野战炮的使用情况及索姆河战役中的巨大弹药消耗。  
+   英军主力 QF 18 磅野战炮的实战定位及索姆河战役期间的巨量炮弹消耗。  
    [National Army Museum：A column of 18 Pounder QF Mark 1 guns](https://collection.nam.ac.uk/detail.php?acc=2004-09-3-12)
 
 8. **Australian War Memorial — 3 inch Stokes Mortar**  
-   馆藏资料与一战时期操作手册用于核对 Stokes 迫击炮的结构、弹药与西线使用情况。  
+   3 英寸斯托克斯滑膛迫击炮的极简构造、弹药形制与西线部署实况。  
    [Australian War Memorial：3 inch Stokes Mortar](https://www.awm.gov.au/collection/C212197)
 
 9. **Australian War Memorial — Handbook for Stokes trench mortar, 3", Mark I**  
-   1916 年英军总参谋部发布的 Stokes 迫击炮手册，提供当时官方操作与训练背景。  
+   1916 年英军总参谋部颁发的斯托克斯迫击炮官方操作与训练手册。  
    [Australian War Memorial：Handbook for Stokes trench mortar](https://www.awm.gov.au/collection/C2602129)
 
 10. **The Tank Museum — The First Tanks**  
-    介绍 Little Willie、Mother 与 Mark I 的研发过程，以及早期原型跨壕能力的问题。  
+    “小威利”、“母亲”号与马克 I 型的研发历程，以及早期短履带跨壕受挫的攻关过程。  
     [The Tank Museum：The First Tanks](https://tankmuseum.org/article/the-first-tanks/)
 
 11. **The Tank Museum — Tank Armament in the First World War**  
-    介绍英国 Mark I“雄性 / 雌性”坦克的武器配置与形成原因。  
+    英国马克 I 型坦克“雄性”6 磅炮与“雌性”纯机枪配置的战术分工。  
     [The Tank Museum：Tank Armament in the First World War](https://tankmuseum.org/article/tank-armament-first-world-war/)
 
 12. **The Tank Museum — Mark IV**  
-    介绍 Mark IV 的生产规模、武器配置和康布雷等战斗中的使用。  
+    英军主力马克 IV 型坦克的量产规模、后置油箱改进及康布雷战役中的集群突击。  
     [The Tank Museum：Mark IV](https://tankmuseum.org/tank_collection/mark-iv/)
 
 13. **The Tank Museum — Mark V**  
-    重点介绍 Mark V 的 Ricardo 发动机、周转式转向机构以及相比 Mark IV 的驾驶改进。  
+    马克 V 型换装 150 马力里卡多发动机与威尔逊周转式转向传动、实现单人驾驶的技术突破。  
     [The Tank Museum：Mark V](https://tankmuseum.org/article/mark-v/)
 
 14. **The Tank Museum — The Renault FT: Development and Combat Debut**  
-    介绍 Renault FT 的设计理念、1918 年首次实战和其对后世坦克布局的重要影响。  
+    雷诺 FT 轻型坦克的 360° 旋转炮塔黄金布局、1918 年首秀及百年深远影响。  
     [The Tank Museum：Renault FT](https://tankmuseum.org/article/ft-17/)
 
 15. **The Tank Museum — Action Debut of the A7V Tank**  
-    介绍 A7V 的数量、武器配置、1918 年首次战斗与德国坦克部队的规模限制。  
+    德军 A7V 重型坦克 20 辆的极小产量、18 人乘员配置及 1918 年 4 月首场坦克对决。  
     [The Tank Museum：Action Debut of the A7V](https://tankmuseum.org/article/action-debut-of-the-a7v-tank/)
 
 16. **National Army Museum — German 13 mm bolt action anti-tank Mauser rifle, 1918**  
-    用于核对 Tankgewehr M1918 的反坦克用途与一战末期专用反装甲武器的出现。  
+    毛瑟 M1918 13 毫米反坦克步枪的实物档案及战争末期单兵反装甲武器的诞生。  
     [National Army Museum：13 mm anti-tank Mauser rifle](https://collection.nam.ac.uk/detail.php?acc=1992-08-154-1)
 
-
 17. **Australian War Memorial — Maxim MG08/15 Light Machine Gun**  
-    馆藏资料详细说明 MG 08/15 的短后坐、水冷、弹链供弹结构及其与 MG 08 的技术关系，用于补充德国机枪轻量化路线。  
+    德军 MG 08/15 的短后坐、水冷弹链结构及由 MG 08 减重改装的量产逻辑。  
     [Australian War Memorial：MG08/15 Light Machine Gun](https://www.awm.gov.au/collection/C239474)
 
 18. **National Army Museum — Bergmann 9 mm MP18-1 submachine gun, 1918**  
-    馆藏资料介绍 MP 18 作为早期广泛使用冲锋枪、使用 9 mm 手枪弹并面向壕沟近战的背景。  
+    伯格曼 MP 18,I 采用 9 mm 手枪弹与 32 发蜗形弹鼓、面向战壕近战突击的实物记录。  
     [National Army Museum：Bergmann MP18-1](https://collection.nam.ac.uk/detail.php?acc=1992-08-168-1)
 
-19. **Royal Armouries — Arms of the First World War：Sniper rifles and rifle grenades**  
-    同一专题中详细介绍一战英军狙击镜、SMLE 狙击改装、德国光学瞄具优势，以及杆式枪榴弹与杯式发射器的发展。  
-    [Royal Armouries：Arms of the First World War](https://royalarmouries.org/objects-and-stories/stories/arms-of-the-first-world-war)
-
-20. **Smithsonian National Museum of American History — Browning Model 1918 Automatic Rifle**  
-    馆藏资料用于核对 M1918 BAR 的年代、武器类别与基本历史背景。  
+19. **Smithsonian National Museum of American History — Browning Model 1918 Automatic Rifle**  
+    勃朗宁 M1918 BAR 自动步枪的服役年代、.30-06 全威力弹药与品类定位。  
     [Smithsonian：Browning Model 1918 Automatic Rifle](https://americanhistory.si.edu/collections/object/nmah_1590822)
 
-21. **Australian War Memorial — 9.2 inch Shrapnel and High-Explosive Howitzer Shells**  
-    两件剖切炮弹馆藏用于区分一战榴霰弹、高爆弹和不同炮弹用途，并说明火炮可以发射高爆、榴霰、毒气和烟幕等多种弹药。  
-    [AWM：Sectioned 9.2 inch Shrapnel Shell](https://www.awm.gov.au/collection/C223305)  
+20. **Australian War Memorial — Sectioned 9.2 inch Shrapnel Shell**  
+    9.2 英寸剖切榴霰弹实物馆藏，呈现内部大量铅丸与时间引信空爆结构。  
+    [AWM：Sectioned 9.2 inch Shrapnel Shell](https://www.awm.gov.au/collection/C223305)
+
+21. **Australian War Memorial — 9.2 inch High-Explosive Shell**  
+    9.2 英寸高爆炮弹馆藏档案，对照榴霰弹呈现烈性炸药拆毁工事与铁丝网的装药形态。  
     [AWM：9.2 inch High-Explosive Shell](https://www.awm.gov.au/collection/C223295)
 
-22. **Australian War Memorial — 7.6 cm leichte Minenwerfer**  
-    介绍 1914 与 1916 型轻型 Minenwerfer 的膛线、后膛装填、后坐机构与前沿步兵支援用途。  
-    [AWM：7.6 cm leichter Minenwerfer 1914](https://www.awm.gov.au/collection/C212204)  
+22. **Australian War Memorial — 7.6 cm leichter Minenwerfer 1914**  
+    德军 1914 年型 7.6 厘米轻型掷雷器的膛线炮管、后膛装填与后坐缓冲结构。  
+    [AWM：7.6 cm leichter Minenwerfer 1914](https://www.awm.gov.au/collection/C212204)
+
+23. **Australian War Memorial — 7.6 cm leichter Minenwerfer 1916 (n.A.)**  
+    德军 1916 年减重新式轻型掷雷器加装旋转底座及放平炮管兼职反坦克直射的改进细节。  
     [AWM：7.6 cm leichter Minenwerfer 1916](https://www.awm.gov.au/collection/C212205)
 
-23. **Imperial War Museums / Canadian War Museum — Livens Projector**  
-    展览和馆藏资料说明 Livens Projector 以成组埋设的金属管同时投射毒气弹，作为气瓶与普通炮弹之外的重要化学战投送方式。  
-    同一份 IWM 展览指南还介绍了 tank 一词作为保密代号的来源。  
-    [Imperial War Museums：First World War Galleries guide](https://www.iwm.org.uk/sites/default/files/files/2023-10/first_world_war_large_print_guide.pdf)  
+24. **Imperial War Museums — First World War Galleries: Large Print Guide**  
+    一战展陈导读，详载“tank（水箱）”保密代号由来及利文斯投射器在化学战中的战术角色。  
+    [Imperial War Museums：First World War Galleries guide](https://www.iwm.org.uk/sites/default/files/files/2023-10/first_world_war_large_print_guide.pdf)
+
+25. **Canadian War Museum — Livens Projector Gas Cylinder**  
+    利文斯投射器 8 英寸铁管成排埋地、电点火齐射毒气弹的实物馆藏记录。  
     [Canadian War Museum：Livens Projector Gas Cylinder](https://www.warmuseum.ca/collections/artifact/2106440/)
 
-24. **The Tank Museum — French First World War Tanks**  
-    介绍 Schneider CA1、Saint-Chamond 与 Renault FT 的发展关系、生产情况和不同布局的优缺点。  
+26. **The Tank Museum — French First World War Tanks**  
+    施耐德 CA1、圣沙蒙“大车鼻”搁浅硬伤与雷诺 FT 最终破局的法国坦克演进史。  
     [The Tank Museum：French First World War Tanks](https://tankmuseum.org/article/french-first-world-war-tanks/)
 
-25. **The Tank Museum — Whippet**  
-    介绍 Medium Mark A Whippet 作为速度更快的中型坦克，用于利用重型坦克打开的突破口，以及其双发动机和机枪配置。  
+27. **The Tank Museum — Whippet**  
+    英国 A 型中型“惠比特”坦克的双汽车发动机布局、快速穿插定位与全机枪配置。  
     [The Tank Museum：Whippet](https://tankmuseum.org/tank-nuts/tank-collection/whippet/)
 
-26. **Australian War Memorial — Mauser T-Gewehr Anti Tank Rifle**  
-    用于核对 13 mm Tankgewehr M1918 的单发栓动结构、钢芯穿甲弹与反坦克用途。  
+28. **Australian War Memorial — Mauser T-Gewehr Anti Tank Rifle**  
+    13 毫米毛瑟 M1918 反坦克步枪的单发栓动放大设计、钢芯实心穿甲弹与实战局限。  
     [Australian War Memorial：Mauser T-Gewehr](https://www.awm.gov.au/collection/C240046)
 
-27. **Armémuseum / DigitaltMuseum — Kinas första automatgevär（General Liu Rifle）**  
-    瑞典陆军博物馆围绕馆藏 1915 年刘将军步枪试验枪整理的研究文章，涉及刘庆恩、汉阳兵工厂、美国生产设备、1916 年北京测试和 1918 年 Springfield Armory 测试等背景。  
+29. **Armémuseum / DigitaltMuseum — Kinas första automatgevär（General Liu Rifle）**  
+    瑞典陆军博物馆围绕馆藏 1915 年刘将军步枪整理的专文，涵括刘庆恩、汉阳兵工厂、枪口集气切栓结构及 1918 年春田兵工厂测试。  
     [DigitaltMuseum：Kinas första automatgevär](https://preprod.digitaltmuseum.se/0211814746967/kinas-forsta-automatgevar)
 
-28. **Canadian War Museum — Huot-Ross Automatic Rifle**  
-    馆藏资料明确说明 Huot 将 Ross 步枪改造成全自动轻机枪，该武器只达到原型阶段，从未大规模生产。  
+30. **Canadian War Museum — Huot-Ross Automatic Rifle**  
+    加拿大霍特自动步枪改造自退役罗斯步枪机匣的原型档案及止步试验阶段的原因。  
     [Canadian War Museum：Huot-Ross Automatic Rifle](https://www.warmuseum.ca/firstworldwar/objects-and-photos/weapons-and-ammunition/firearms/huot-ross-automatic-rifle/)
 
-29. **Royal Armouries — Arms of the First World War：Pedersen Device**  
-    介绍 Pedersen Device 的秘密研制、M1903 Mk I 改造、1919 年攻势设想，以及停战后该方案为什么没有继续发展。  
-    [Royal Armouries：Arms of the First World War](https://royalarmouries.org/objects-and-stories/stories/arms-of-the-first-world-war)
-
-30. **Springfield Armory Museum / Wikimedia Commons — Pedersen Device**  
-    Springfield Armory Museum 馆藏照片用于核对 Automatic Pistol, Caliber .30, Model of 1918 的实物形态和美国官方命名。  
+31. **Springfield Armory Museum / Wikimedia Commons — Pedersen Device**  
+    春田兵工厂博物馆馆藏实物照，证实佩德森装置“Automatic Pistol, Caliber .30, Model of 1918”的保密命名与组件形态。  
     [Wikimedia Commons：Pedersen Device 馆藏照片](https://commons.wikimedia.org/wiki/File:U.S._AUTOMATIC_PISTOL,_CAL..30,_MODEL_OF_1918_(PEDERSEN_DEVICE).jpg)
 
-31. **Cody Firearms Museum — Burton Machine Rifle**  
-    馆方说明该枪由 Winchester 工程师 Frank Burton 于 1917—1918 年前后设计，现存样枪曾用于政府测试，但相关档案极少，具体用途仍有不确定性。  
+32. **Cody Firearms Museum — Burton Machine Rifle**  
+    温彻斯特工程师弗兰克·伯顿 1917—1918 年双弹匣样枪的现存记录，以及原始档案稀缺导致的用途存疑。  
     [Cody Firearms Museum：Favorite Firearms — Burton Machine Rifle](https://centerofthewest.org/2021/02/05/points-west-favorite-firearms/)
 
-32. **Forgotten Weapons — Experimental German 08/18 Maxim SMG**  
-    介绍俄罗斯图拉保存的 9 mm Maxim 式实验自动武器及其多列供弹机构，同时明确指出设计者、正式名称、制造数量和是否实战等关键信息仍然未知。  
+33. **Forgotten Weapons — Experimental German 08/18 Maxim SMG**  
+    俄国图拉国立大学所藏 9 毫米多列供弹盒实验冲锋枪实拍与拆解，厘清网传“SMG 08/18”的考据疑点。  
     [Forgotten Weapons：Experimental German 08/18 Maxim SMG](https://www.forgottenweapons.com/submachine-guns/experimental-german-0818-maxim-smg/)
 
-33. **Austrian National Library / Europeana — Hellriegel 1915 试验照片**  
-    1915 年 10 月留下的原始测试照片，是研究 Hellriegel 实验自动武器最主要的视觉证据；现由 Austrian National Library / Europeana 数字化公开。  
+34. **Austrian National Library / Europeana — Standschütze Hellriegel M1915 试验照片**  
+    1915 年 10 月奥匈靶场留存的原始测试照片集，系研究 Hellriegel 实验自动武器的核心视觉史料。  
     [Wikimedia Commons：Standschütze Hellriegel M1915](https://commons.wikimedia.org/wiki/Category:Standsch%C3%BCtze_Hellriegel_M1915)
 
-34. **Chars français — Char FCM 2C**  
-    法国装甲车辆资料站整理 Char 2C 的设计定位、约 69 吨重量、长车体和战后 1921 年正式服役等信息。  
+35. **Chars français — 1921 Char FCM 2C**  
+    法国 69 吨级超重型坦克 FCM 2C 的车长尺度、1921 年服役及 1940 年在铁路平板车上自毁的荒诞结局。  
     [Chars français：1921 Char FCM 2C](https://www.chars-francais.net/index.php/engins-blindes/chars?catid=13&id=1780%3A1921-char-fcm-2c&view=article)
 
-35. **The Tank Museum / Swedish Armour Historical Society — LK II 与 Strv m/21**  
-    The Tank Museum 将 LK II 作为一战末期德国轻型坦克发展的一部分；瑞典装甲历史协会依据战争档案整理战后瑞典秘密购买相关零部件并组装为 Strv m/21 的过程。  
-    [The Tank Museum：WW1 & Interwar Tanks in Action](https://tankmuseum.org/article/latest-from-the-museums-youtube-channel-2/)  
+36. **The Tank Museum — WW1 & Interwar Tanks in Action**  
+    德国一战末期 LK II 轻型坦克的设计思路及其在战间期轻坦脉络中的位置。  
+    [The Tank Museum：WW1 & Interwar Tanks in Action](https://tankmuseum.org/article/latest-from-the-museums-youtube-channel-2/)
+
+37. **Swedish Armour Historical Society（SPHF） — Purchase and Manufacturing of Stridsvagn m/21**  
+    瑞典装甲历史协会档案研究，详述战后瑞典秘密购入德国 LK II 散件并改装为第一代国产坦克 Strv m/21 的经过。  
     [SPHF：Purchase of LK II from Germany](https://www.sphf.se/svenskt-pansar/historia/en_purchase-and-manufacturing-of-stridsvagn-m21-swedish-lk-ii/)
 
-36. **U.S. Army Center of Military History — Experimental American “Skeleton” Tank, 1918**  
-    美国陆军官方资料介绍 Skeleton Tank 以管状框架减轻重量、保留长车体跨壕能力，只制造一辆原型车。  
+38. **U.S. Army Center of Military History — _The Great War: U.S. Army Artifacts_**  
+    美国 1918 年骨架坦克（Skeleton Tank）以 25 英尺镂空钢管框减重跨壕、仅造一辆原型车的官方记录。  
     [U.S. Army CMH：The Great War — U.S. Army Artifacts](https://history.army.mil/portals/143/Images/Publications/catalog/70-128.pdf)
 
-37. **U.S. Army Center of Military History — U.S. tank experimentation**  
-    用于补充一战期间美国本土装甲车辆试验、Ford M1918 3-ton 等项目所处的技术背景。  
+39. **U.S. Army Center of Military History — _Mobility, Shock, and Firepower_**  
+    一战末期美国装甲试验体系、霍尔特油电坦克与福特 3 吨 M1918 迷你坦克的技术背景。  
     [U.S. Army CMH：Mobility, Shock, and Firepower](https://history.army.mil/Portals/143/Images/Publications/Publication%20By%20Title%20Images/M%20Pdf/CMH_30-23-1.pdf)
 
-38. **Smithsonian National Museum of American History — Model 1921AC Thompson Submachine Gun**  
-    馆方说明汤普森冲锋枪最初就是为第一次世界大战堑壕作战开发，但最早型号在战争结束时尚未准备好投入实战；用于本文判断 Annihilator 项目与停战时间关系时采用这一较谨慎的表述。  
+40. **Smithsonian National Museum of American History — Model 1921AC Thompson Submachine Gun**  
+    汤普森冲锋枪面向一战堑壕清扫立项、但未能赶在停战前投入实战的馆藏说明。  
     [Smithsonian：Model 1921AC Thompson Submachine Gun](https://americanhistory.si.edu/collections/object/nmah_416040)
 
-39. **American Rifleman — A Look Back at the Thompson Submachine Gun**  
-    根据 Auto-Ordnance 早期资料梳理 John T. Thompson、Blish 原理、.45 ACP 自动卡宾枪方案与 Annihilator I 的发展，并记载 1918 年已经存在可测试原型。  
+41. **American Rifleman — A Look Back at the Thompson Submachine Gun**  
+    约翰·汤普森提出“战壕扫帚”构想、布利什原理受挫改打 .45 ACP 及 1918 年“歼灭者”原型研发历程。  
     [American Rifleman：A Look Back at the Thompson Submachine Gun](https://www.americanrifleman.org/content/a-look-back-at-the-thompson-submachine-gun/)
 
-40. **American Rifleman — The Thompson Submachine Gun: Model Of 1919**  
-    进一步整理 Persuader 的弹带供弹试验、Annihilator Trial Mechanism、Annihilator I 与战后 Model of 1919 系列的演进，用于区分一战时期试验概念与后来成熟的汤普森型号。  
+42. **American Rifleman — The Thompson Submachine Gun: Model Of 1919**  
+    弹带供弹的“说服者”（Persuader）测试卡壳、“歼灭者”试验机到战后 M1919/M1921 演化的细节辨析。  
     [American Rifleman：The Thompson Submachine Gun: Model Of 1919](https://www.americanrifleman.org/content/the-thompson-submachine-gun-model-of-1919/)
 
-
-41. **Australian War Memorial — Model 1917 Enfield Rifle**  
-    说明 M1917 由英国 P14 改为使用美国 .30-06 弹药，并明确指出它实际上比 M1903 Springfield 更普遍地装备美国远征军。  
+43. **Australian War Memorial — Model 1917 Enfield Rifle**  
+    美军由英国 P14 代工线改膛 .30-06 转产 M1917 恩菲尔德、并成为美国远征军最普及步枪的实物档案。  
     [Australian War Memorial：Model 1917 Enfield Rifle](https://www.awm.gov.au/collection/C238173)
 
-42. **Australian War Memorial — Springfield M1903 Rifle**  
-    馆藏 1917 年制造的 M1903，用于核对其一战服役、毛瑟技术影响以及美军战前制式步枪背景。  
+44. **Australian War Memorial — Springfield M1903 Rifle**  
+    1917 年产 M1903 斯普林菲尔德步枪馆藏记录，反映其毛瑟血统与战前制式地位。  
     [Australian War Memorial：Springfield M1903 Rifle](https://www.awm.gov.au/collection/C235820)
 
-43. **NRA National Firearms Museum — Mosin-Nagant Model 1891**  
-    介绍 M1891 作为俄军一战标准步枪、5 发弹仓和俄国制式步枪形成背景。  
+45. **NRA National Firearms Museum — Mosin-Nagant Model 1891**  
+    俄国莫辛-纳甘 M1891 步枪的 5 发弹仓、旋转后拉枪机与一战主力服役背景。  
     [NRA Museum：Mosin-Nagant Model 1891](https://www.nramuseum.org/guns/the-galleries/world-war-i-and-firearms-innovation/case-32-wwi-america-and-the-allies/mosin-nagant-model-1891-bolt-action-rifle.aspx)
 
-44. **Heeresgeschichtliches Museum / Habsburger.net — Mannlicher M1895**  
-    由维也纳军事史博物馆合作整理奥匈制式步枪发展背景，用于补充 M1895 在奥匈军中的位置。  
+46. **Heeresgeschichtliches Museum / Habsburger.net — Mannlicher M1895**  
+    维也纳军事史博物馆合作专文，梳理奥匈曼利夏 M1895 直拉式步枪的演进与制式定位。  
     [Habsburger.net：From the Lorenz Gun of Königgrätz to the Ordnance Weapon M1895](https://ww1.habsburger.net/en/chapters/lorenz-gun-koeniggraetz-ordnance-weapon-m1895)
 
-45. **Australian War Memorial — Carcano M1891 Rifle**  
-    明确说明 Carcano M1891 是意大利陆军一战标准步兵武器。  
+47. **Australian War Memorial — Carcano M1891 Rifle**  
+    意大利陆军一战制式 6.5 毫米卡尔卡诺 M91 步枪及 6 发漏夹结构的馆藏说明。  
     [Australian War Memorial：Carcano M1891](https://www.awm.gov.au/collection/C238165)
 
-46. **Australian War Memorial — RSC Model 1917 Rifle**  
-    介绍法国 RSC M1917 半自动步枪的 1917 年有限生产，并指出其选择考虑了不打乱弹药生产和补给体系。  
+48. **Australian War Memorial — RSC Model 1917 Rifle**  
+    法国 RSC M1917 半自动步枪沿用现役 8×50 mmR 勒贝尔弹药、兼顾后勤体系的实用设计考量。  
     [Australian War Memorial：RSC Model 1917 Rifle](https://www.awm.gov.au/collection/RELAWM03746)
 
-47. **Tula State Museum of Weapons — Fedorov Automatic Rifle**  
-    介绍费德洛夫自动步枪的 25 发弹匣、单发 / 连发选择、6.5 mm 日本弹药，以及第 189 伊兹梅尔团专门连队于 1916 年 12 月赴前线的记录。  
+49. **Tula State Museum of Weapons — Fedorov Automatic Rifle**  
+    费德洛夫自动步枪 25 发弹匣、6.5 毫米日本有坂弹选型及 1916 年 12 月第 189 伊兹梅尔团专门连队奔赴前线的馆藏记录。  
     [Tula State Museum of Weapons：Fedorov Automatic Rifle](https://heroes-arms.ru/en/fedorov.html)
 
-48. **Royal Armouries — St. Étienne M1907 与 Hotchkiss M1914**  
-    详细比较圣艾蒂安复杂导气机构在堑壕环境中的可靠性问题，以及 Hotchkiss M1914 的导气、风冷和金属弹板供弹路线。  
-    [Royal Armouries：Arms of the First World War](https://royalarmouries.org/objects-and-stories/stories/arms-of-the-first-world-war)
-
-49. **National Army Museum — French machine-gunner with St. Étienne Mle 1907**  
-    馆方指出圣艾蒂安在泥泞堑壕中容易停顿，并逐渐被更容易制造、可靠性更高的 Hotchkiss M1914 取代。  
+50. **National Army Museum — French machine-gunner with St. Étienne Mle 1907**  
+    圣艾蒂安 M1907 复杂机构在泥泞战壕中频繁卡死、逐步被哈奇开斯 M1914 替代的馆藏评述。  
     [National Army Museum：St. Étienne Mle 1907](https://collection.nam.ac.uk/detail.php?acc=2002-02-589--83)
 
-50. **Australian War Memorial — Schwarzlose M07/12 Machine Gun**  
-    用于核对 Schwarzlose M07/12 作为奥匈军一战重机枪、水冷结构与 1917 年制造实例。  
+51. **Australian War Memorial — Schwarzlose M07/12 Machine Gun**  
+    奥匈主力重机枪施瓦茨洛泽 M07/12 的水冷套筒、延迟自由枪机与 1917 年制造实物档案。  
     [Australian War Memorial：Schwarzlose M07/12](https://www.awm.gov.au/collection/C253768)
 
-51. **Italian Ministry of Culture — FIAT–Revelli Modello 1914**  
-    意大利国家文化遗产目录中的 M1914 实物记录，用于核对其水冷结构、军用型号和机枪技术背景。  
+52. **Italian Ministry of Culture — FIAT–Revelli Modello 1914**  
+    意大利国家文化遗产目录中的菲亚特-雷维利 M1914 实物档案，记载其水冷构造与侧面多列供弹盒。  
     [Catalogo Generale dei Beni Culturali：FIAT–Revelli M1914](https://catalogo.cultura.gov.it/detail/ScientificOrTechnologicalHeritage/0400618414)
 
-52. **Australian War Memorial — Madsen M1902/04 Light Machine Gun**  
-    馆藏记录显示一挺 M1902/04 于 1916 年 7 月 23 日在波济耶尔从德军手中缴获，证明麦德森确实进入一战西线使用。  
+53. **Australian War Memorial — Madsen M1902/04 Light Machine Gun**  
+    1916 年 7 月 23 日波济耶尔缴获自德军的麦德森 M1902/04 馆藏记录，实证这款早期轻机枪活跃于西线。  
     [Australian War Memorial：Madsen M1902/04](https://www.awm.gov.au/collection/C240043)
 
-53. **United States Army — Arming the Army, John M. Browning**  
-    介绍 Browning M1917 于 1917 年 5 月通过陆军试验、采用水冷弹链供弹并迅速投入大规模生产。  
+54. **United States Army — Arming the Army, John M. Browning**  
+    勃朗宁 M1917 水冷重机枪于 1917 年 5 月惊艳通过美军连射测试并转入量产的陆军史料。  
     [U.S. Army：Arming the Army, John M. Browning](https://www.army.mil/article/15705/arming_the_army_john_m_browning)
 
-54. **NRA National Firearms Museum — Winchester Model 1897 Trench Shotgun**  
-    馆藏一战军用 M1897，说明其使用鹿弹并获得“trench broom（战壕扫帚）”称呼。  
+55. **NRA National Firearms Museum — Winchester Model 1897 Trench Shotgun**  
+    美军 12 号口径温彻斯特 M1897 泵动堑壕霰弹枪配装刺刀座、隔热罩与鹿弹的实战档案。  
     [NRA Museum：Winchester Model 1897 Trench Shotgun](https://www.nramuseum.org/guns/the-galleries/world-war-i-and-firearms-innovation/case-33-wwi-more-arms/us-winchester-model-1897-slide-action-trench-shotgun.aspx)
 
-55. **U.S. Department of State — 1918 German Protest Against American Shotguns**  
-    收录德国通过瑞士提出的正式抗议，以及美国 1918 年 9 月 28 日拒绝该抗议、坚持霰弹枪合法使用的外交文件。  
-    [Office of the Historian：German protest](https://history.state.gov/historicaldocuments/frus1918Supp02/d911)  
+56. **U.S. Department of State — 1918 年 9 月德国就美军霰弹枪递交的外交抗议照会**  
+    德国经瑞士转交的抗议原文，指责美军霰弹枪违反战争法并威胁处决携带霰弹枪的被俘美军。  
+    [Office of the Historian：German protest](https://history.state.gov/historicaldocuments/frus1918Supp02/d911)
+
+57. **U.S. Department of State — 1918 年 9 月 28 日美国拒绝德国霰弹枪抗议的复照**  
+    美国国务院强硬复照原文，援引海牙公约坚持霰弹枪合法使用并警告对等报复。  
     [Office of the Historian：U.S. reply](https://history.state.gov/historicaldocuments/frus1918Supp02/d912)
 
-56. **National Army Museum — Webley Mk VI Service Revolver**  
-    说明 Webley 左轮是一战英军与英联邦军官的标准手枪之一，也配发给机枪组、坦克乘员、飞行员并用于堑壕突袭。  
+58. **National Army Museum — Webley Mk VI Service Revolver**  
+    英军及英联邦制式 .455 中折式韦伯利 Mk VI 左轮配发军官、机枪组、坦克兵与空勤的档案。  
     [National Army Museum：Webley Mk VI](https://collection.nam.ac.uk/detail.php?acc=1965-10-204-39-1)
 
-57. **Australian War Memorial — Mauser C96 “Red 9”**  
-    说明德国为弥补 P08 产量不足订购 9 mm C96，并以握把红色“9”区分原有 7.63 mm 型。  
+59. **Australian War Memorial — Mauser C96 “Red 9”**  
+    德国为补足 P08 产能改制 9 毫米毛瑟 C96、并在木握把刻漆醒目红“9”防装混弹药的馆藏实例。  
     [Australian War Memorial：Mauser C96 Red 9](https://www.awm.gov.au/collection/RELAWM15944)
 
-58. **Smithsonian National Museum of American History — M1917 Revolvers**  
-    说明美国因 M1911 产量不足，以 Colt 和 Smith & Wesson M1917 左轮补充 .45 ACP 手枪供应，并使用半月形弹夹解决无底缘弹定位与退壳。  
-    [Smithsonian：Colt M1917 Revolver](https://americanhistory.si.edu/collections/object/nmah_416021)  
+60. **Smithsonian National Museum of American History — Colt M1917 Revolver**  
+    柯尔特版 M1917 左轮借半月形弹夹兼容无底缘 .45 ACP 手枪弹以弥补 M1911 产能缺口的实物档案。  
+    [Smithsonian：Colt M1917 Revolver](https://americanhistory.si.edu/collections/object/nmah_416021)
+
+61. **Smithsonian National Museum of American History — Smith & Wesson M1917 Revolver**  
+    史密斯-韦森版 M1917 左轮实物馆藏，同柯尔特版共同打通半自动手枪与左轮的弹药补给线。  
     [Smithsonian：Smith & Wesson M1917 Revolver](https://americanhistory.si.edu/collections/object/nmah_416015)
 
-59. **U.S. Army Corps of Engineers — World War One Historical Artifacts**  
-    馆方将 M1917 trench knife 描述为几乎完全以格斗为目的设计的军用堑壕刀，并特别指出其护拳结构。  
+62. **U.S. Army Corps of Engineers — World War One Historical Artifacts**  
+    带金属指虎护拳的 M1917 美军堑壕刀馆藏说明，凸显工业化大战中近身白刃搏命的回归。  
     [U.S. Army Corps of Engineers：World War One Artifacts](https://www.usace.army.mil/About/History/Exhibits/World-War-One/WWI-Historical-Artifacts/)
 
-60. **Royal Armouries — Lange Pistole 08、Villar Perosa 与 Bergmann MP 18,I**  
-    Royal Armouries 的一战武器专题详细说明 LP 08 的枪托与 32 发弹鼓、突击用途及其对 MP 18 的启发；同时介绍 Villar Perosa 在意军中的短程轻机枪式使用方式，以及 MP 18 于 1918 年抵达突击部队前线的背景。  
-    [Royal Armouries：Arms of the First World War](https://royalarmouries.org/objects-and-stories/stories/arms-of-the-first-world-war)
-
-61. **Library of Congress — From the Submachine Gun to the Assault Rifle**  
-    美国国会图书馆研究指南概述一战时期欧洲对全自动手枪、机器手枪和冲锋枪的探索，包括 Steyr M1912/P16 与 Bergmann MP 18，并用于区分“机器手枪”与后来成熟冲锋枪形态。  
+63. **Library of Congress — From the Submachine Gun to the Assault Rifle**  
+    一战欧洲全自动手枪（斯泰尔 M1912/P16）、“机器手枪”到成熟单兵冲锋枪（MP 18）的概念演化研究指南。  
     [Library of Congress：From the Submachine Gun to the Assault Rifle](https://guides.loc.gov/submachine-gun-to-the-assault-rifle)
 
-62. **Catalogo Generale dei Beni Culturali — Moschetto automatico OVP mod. 1918**  
-    意大利国家文化遗产目录记录一支 1918 年为航空用途生产的 OVP：由 Villar Perosa M1915 的一套枪管—机匣组件、新击发机构和木制枪托组成，并通过双扳机实现单发 / 连发选择。  
+64. **Catalogo Generale dei Beni Culturali — Moschetto automatico OVP mod. 1918**  
+    意大利 1918 年产航空用 OVP 实物记录，由 Villar Perosa 单侧机匣拆装进木枪托并配双扳机单连发机构。  
     [Catalogo Generale：OVP mod. 1918](https://catalogo.beniculturali.it/detail/ScientificOrTechnologicalHeritage/0400618424)
 
-63. **Catalogo Generale dei Beni Culturali — Villar Perosa mod. 1915**  
-    意大利国家文化遗产目录保存带 1916 年采用两脚架的 Villar Perosa M1915 实物记录，用于核对其双联结构、25 发弹匣与意大利军用配置。  
+65. **Catalogo Generale dei Beni Culturali — Villar Perosa mod. 1915**  
+    配 1916 年式两脚架的意大利 Villar Perosa M1915 双联手枪弹自动武器及双 25 发顶置弹匣实物档案。  
     [Catalogo Generale：Villar Perosa mod. 1915](https://catalogo.cultura.gov.it/detail/ScientificOrTechnologicalHeritage/0400618432)
 
-64. **Australian War Memorial — Steyr M1912 Pistol**  
-    澳大利亚战争纪念馆收藏一支 1916 年制造、1917 年在兴登堡防线缴获的 Steyr M1912，用于核对奥匈制式半自动手枪的固定弹仓、桥夹装填与一战实际使用。  
+66. **Australian War Memorial — Steyr M1912 Pistol**  
+    1916 年产、1917 年于兴登堡防线缴获的奥匈斯泰尔 M1912 手枪档案，实证其 8 发内置弹仓与桥夹压弹设计。  
     [Australian War Memorial：Steyr M1912](https://www.awm.gov.au/collection/C2089781)
 
-65. **Mémoire 14-45 — Ruby pistol**  
-    法国地方博物馆联合数据库中的 Ruby 实物记录，明确说明该 7.65 mm 半自动手枪在西班牙制造并供法国陆军使用，用于补充法军战争时期大量外购手枪的背景。  
+67. **Mémoire 14-45 — Ruby pistol**  
+    西班牙代工 7.65 毫米鲁比半自动手枪大批量装备法国陆军的战时外购实物档案。  
     [Mémoire 14-45：Ruby pistol](https://www.memoire14-45.eu/en/notice/1993-3-003-ruby-musee-des-canonniers-sedentaires-lille-417c1433-93b4-4df9-86a6-e2bbb408db96)
 
-66. **Canadian War Museum — First World War Artillery**  
-    教育资料第 15 页说明 18 磅炮按弹丸重量命名。  
+68. **Canadian War Museum — First World War Artillery**  
+    教育资料第 15 页阐释英国火炮以弹丸标称磅重（如 18 磅炮）命名的传统计量习惯。  
     [First World War Artillery](https://www.museedelaguerre.ca/cwm/images/colbook/colbook%288.5x11%29.pdf#page=15)
 
-67. **SAAMI — Gauge**  
-    关于霰弹枪号数与一磅铅球数量之间的传统计量关系。  
+69. **SAAMI — Gauge**  
+    霰弹枪号数（如 12 号口径）与一磅纯铅熔铸等大圆球数量之间的传统换算定义。  
     [SAAMI：Gauge](https://saami.org/glossary/gauge/)
 
-68. **SAAMI — Designation: Metric Cartridge**  
-    术语表说明公制弹药名称通常由名义弹径与弹壳长度组成，单位为毫米。  
+70. **SAAMI — Designation: Metric Cartridge**  
+    公制弹药“名义弹径 × 弹壳长度”（毫米）的标准化标注规则。  
     [SAAMI：公制弹药命名](https://saami.org/glossary/designation-metric-cartridge/)
 
-69. **Canadian War Museum — Artillery（Weapons & Tactics）**  
-    系统介绍一战火炮从直瞄转向间接瞄准、声测与光测反炮兵定位、气象修正预测射击，以及徐进弹幕（Creeping Barrage）等科学化炮术演进。  
-    [Canadian War Museum：Artillery Tactics](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/tactics-and-logistics-on-land/artillery/)、[Canadian War Museum：Artillery Weapons](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/weapons-on-land/artillery/)
+71. **Canadian War Museum — Artillery Tactics**  
+    火炮由肉眼直瞄转向间接瞄准、声测光测反炮兵定位、气象预测射击与徐进弹幕的科学化炮术演进。  
+    [Canadian War Museum：Artillery Tactics](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/tactics-and-logistics-on-land/artillery/)
 
-70. **Canadian War Museum — Machine Guns & Trench Weapons**  
-    介绍一战重机枪的远距离间接射击火力、战壕迫击炮、早期机械投弹器与堑壕近战武器的发展。  
-    [Canadian War Museum：Machine Guns](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/weapons-on-land/machine-guns/)、[Canadian War Museum：Trench Weapons](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/weapons-on-land/trench-weapons/)
+72. **Canadian War Museum — Artillery Weapons**  
+    一战野战炮、重型榴弹炮及不同弹种引信在破坏纵深战壕体系中的技术分工。  
+    [Canadian War Museum：Artillery Weapons](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/weapons-on-land/artillery/)
 
-71. **National Army Museum — The Brodie Helmet & Battle of the Somme**  
-    介绍英军 1915—1916 年普及布罗迪钢盔以应对炮弹破片伤亡的背景，以及索姆河战役期间炮兵弹种与反铁丝网战术的演进。  
-    [National Army Museum：The Brodie Helmet](https://ww1.nam.ac.uk/1904/news/brodie-helmet/)、[National Army Museum：Battle of the Somme](https://www.nam.ac.uk/explore/battle-somme)
+73. **Canadian War Museum — Machine Guns**  
+    水冷重机枪远距离高仰角间接射击“子弹雨”战术及班组火力部署方式。  
+    [Canadian War Museum：Machine Guns](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/weapons-on-land/machine-guns/)
 
-72. **莫尔日军事博物馆与一战单兵护甲实物档案 — Sappenpanzer 与坦克防碎屑链甲面罩**  
-    分别记录德国 M1917 型铰接钢板胸甲（Sappenpanzer）与早期英国坦克乘员防金属碎屑链甲面罩（Splatter Mask）的结构与防护用途。  
-    [Wikimedia Commons：Sappenpanzer M1917](https://commons.wikimedia.org/wiki/File:Sappenpanzer_model_1917-Morges_Inv_1010791-P5120277-gradient.jpg)、[Wikimedia Commons：Splatter Mask](https://commons.wikimedia.org/wiki/File:Splatter_Mask_%28WWI%29.jpg)
+74. **Canadian War Museum — Trench Weapons**  
+    战壕迫击炮、早期机械投弹器及工兵铲、狼牙棒等近战搏命工具的演化图谱。  
+    [Canadian War Museum：Trench Weapons](https://www.warmuseum.ca/firstworldwar/history/battles-and-fighting/weapons-on-land/trench-weapons/)
 
-73. **英国陆军部（War Office）1917 年档案资料 — 1.59-inch Vickers-Crayford Gun**  
-    1917 年官方照片与燃烧弹、穿甲弹结构图解，用于核对维克斯-克雷福德 1.59 英寸后膛速射炮（俗称“火箭炮”）的常规炮弹结构、燃烧尾迹绰号来源与便携步兵炮/反飞艇用途。  
-    [Wikimedia Commons：1.59-inch Crayford gun photograph](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_photograph.jpg)、[Wikimedia Commons：1.59-inch Crayford gun ammunition diagrams](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_ammunition_diagrams_1917.jpg)
+75. **National Army Museum — The Brodie Helmet**  
+    1915—1916 年英军全面普及布罗迪钢盔以压低头部弹片伤亡的研发与换装记录。  
+    [National Army Museum：The Brodie Helmet](https://ww1.nam.ac.uk/1904/news/brodie-helmet/)
 
-74. **德国科布伦茨国防技术研究收藏馆（Wehrtechnische Studiensammlung）实物档案 — 3.7 cm TaK 1918 与 Geballte Ladung**  
-    馆藏实物照片用于核对 1918 年莱茵金属 3.7 厘米专用反坦克炮（Tankabwehrkanone 1918）以及德军集束木柄手榴弹（Geballte Ladung）的实物结构。  
-    [Wikimedia Commons：3.7 cm Tankabwehrkanone 1918](https://commons.wikimedia.org/wiki/File:Tankabwehrkanone-in-Wehrtechnische-Studiensammlung_%28colfix%29.png)、[Wikimedia Commons：Geballte Ladung](https://commons.wikimedia.org/wiki/File:NNNN-Geballte_Ladung.jpg)
+76. **National Army Museum — Battle of the Somme**  
+    1916 年索姆河战前榴霰弹误配导致的破网失败及随后高爆弹、瞬发引信反客为主的战术教训。  
+    [National Army Museum：Battle of the Somme](https://www.nam.ac.uk/explore/battle-somme)
 
-75. **德国专利 DE332625A（Andreas Wilhelm Schwarzlose，1921 年公布）**  
-    署名为施瓦茨洛泽的冲锋枪工兵铲支架专利文献，与俄罗斯图拉所藏 9 毫米多列供弹盒冲锋枪实物相互印证。  
+77. **莫尔日军事博物馆实物档案 — Sappenpanzer M1917 胸甲**  
+    瑞士莫尔日军事博物馆所藏德国 1917 年型铰接钢板胸甲（“龙虾甲”）的形制与前沿哨位防护记录。  
+    [Wikimedia Commons：Sappenpanzer M1917](https://commons.wikimedia.org/wiki/File:Sappenpanzer_model_1917-Morges_Inv_1010791-P5120277-gradient.jpg)
+
+78. **一战单兵护甲实物档案 — 英国早期坦克乘员防碎屑链甲面罩**  
+    早期英国坦克乘员佩戴的细密钢丝链甲面罩（Splatter Mask），防范装甲内壁震飞的金属碎屑伤眼。  
+    [Wikimedia Commons：Splatter Mask](https://commons.wikimedia.org/wiki/File:Splatter_Mask_%28WWI%29.jpg)
+
+79. **英国陆军部（War Office）1917 年档案 — 1.59-inch Vickers-Crayford Gun 照片**  
+    俗称“维克斯-克雷福德火箭炮”的 40 毫米轻型后膛步兵炮历史照片，呈现便携支架与身管形制。  
+    [Wikimedia Commons：1.59-inch Crayford gun photograph](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_photograph.jpg)
+
+80. **英国陆军部（War Office）1917 年档案 — 1.59-inch Crayford Gun 弹药结构图**  
+    1917 年官方燃烧弹与穿甲弹剖面图，印证其发射常规火药炮弹及燃烧尾迹得名“火箭炮”的由来。  
+    [Wikimedia Commons：1.59-inch Crayford gun ammunition diagrams](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_ammunition_diagrams_1917.jpg)
+
+81. **德国科布伦茨国防技术研究收藏馆 — 3.7 cm Tankabwehrkanone 1918**  
+    莱茵金属 1918 年世界首款专用反坦克炮 3.7 厘米 TaK 1918 的刚性炮架与紧凑构型实物档案。  
+    [Wikimedia Commons：3.7 cm Tankabwehrkanone 1918](https://commons.wikimedia.org/wiki/File:Tankabwehrkanone-in-Wehrtechnische-Studiensammlung_%28colfix%29.png)
+
+82. **德国科布伦茨国防技术研究收藏馆 — Geballte Ladung 集束手榴弹**  
+    德军以六七枚去柄弹头捆绑成“手榴弹花束”近身瘫痪坦克履带的土法反装甲实物记录。  
+    [Wikimedia Commons：Geballte Ladung](https://commons.wikimedia.org/wiki/File:NNNN-Geballte_Ladung.jpg)
+
+83. **德国专利 DE332625A（Andreas Wilhelm Schwarzlose，1921 年公布）**  
+    署名施瓦茨洛泽的冲锋枪工兵铲支架专利文献，与俄罗斯图拉所藏 9 毫米多列供弹盒实物相互印证。  
     [德国专利商标局（DPMA）：DE000000332625A](https://depatisnet.dpma.de/DepatisNet/depatisnet?action=bibdat&docid=DE000000332625A)
 
-76. **美国国会图书馆与帝国战争博物馆馆藏档案 — Sauterelle 弹射弩、2 英寸“糖苹果”迫击炮与 Flachmine 17**  
-    历史照片与战时军械资料，用于核对 1915 年法军“蚱蜢”战壕弹射弩、1916 年索姆河英军 2 英寸中型迫击炮（“糖苹果”）以及德军 Flachmine 17 木盒反坦克地雷的形制与部署背景。  
-    [Wikimedia Commons：Sauterelle 历史照片](https://commons.wikimedia.org/wiki/File:A_Sauterelle_LCCN2014699838.jpg)、[Wikimedia Commons：Toffee Apple 迫击炮弹](https://commons.wikimedia.org/wiki/File:ToffeeAppleBombs1916.jpg)
+84. **美国国会图书馆馆藏照片 — 法军“蚱蜢”（Sauterelle）战壕弹射弩**  
+    1915 年法军靠弹簧蓄力无声投掷手榴弹的机械弹射弩实物历史影像。  
+    [Wikimedia Commons：Sauterelle 历史照片](https://commons.wikimedia.org/wiki/File:A_Sauterelle_LCCN2014699838.jpg)
+
+85. **帝国战争博物馆战时档案 — 英军 2 英寸“糖苹果”（Toffee Apple）迫击炮弹与 Flachmine 17**  
+    1916 年索姆河英军 42 磅圆球杆式“糖苹果”迫击炮弹及同期德军木盒反坦克地雷的形制部署记录。  
+    [Wikimedia Commons：Toffee Apple 迫击炮弹](https://commons.wikimedia.org/wiki/File:ToffeeAppleBombs1916.jpg)
 
 
 ## 二、文中配图来源
