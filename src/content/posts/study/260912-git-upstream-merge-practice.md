@@ -176,7 +176,7 @@ Unmerged paths:
 
 先看 `FooterConfig.html`：官方最新版几乎只是一段注释占位，而我的版本已经填进了完整的自定义页脚样式、徽章、Astro / Tailwind / Twikoo / Algolia 标识、备案区、运行时间脚本以及 `__THEME_VERSION__` 占位符。这里毫无疑问保留 `Current` 并 **Complete Merge**。
 
-真正的架构变化在 `Footer.astro` 和 `footerConfig.ts`。旧版 Firefly 中，`Footer.astro` 先从 `@/config` 导入 `footerConfig`，判断 `if (footerConfig.enable)` 为真才去读 `FooterConfig.html`；官方新版则彻底移除了 `footerConfig.ts` 这层中间开关，让 `Footer.astro` 直接读取 `FooterConfig.html`，并顺手升级了 DOM 结构与异常处理：
+真正的架构变化在 `Footer.astro` 和 `footerConfig.ts`。旧版 Firefly 中，`Footer.astro` 先从 `@/config` 导入 `footerConfig`，判断 `if (footerConfig.enable)` 为真才去读 `FooterConfig.html`；官方新版则直接移除了 `footerConfig.ts` 这层中间开关，让 `Footer.astro` 直接读取 `FooterConfig.html`，并顺手升级了 DOM 结构与异常处理：
 
 ```mermaid
 flowchart LR
@@ -200,9 +200,9 @@ customFooterHtml = customFooterHtml.replace(
 );
 ```
 
-全选官方，版本号注入会丢；硬留旧版，又会被迫继续依赖已经废弃的 `footerConfig.ts`。于是我在 `Result` 窗格里手工做出了真正的第三版：**拥抱官方新架构**（删去 `footerConfig` 导入与 `enable` 判断、采纳新版 DOM 与异常处理），同时把 `package.json` 读取与 `__THEME_VERSION__` 替换逻辑稳妥迁过来，保存后点击 **Complete Merge**。
+全选官方，版本号注入会丢；硬留旧版，又会被迫继续依赖已经废弃的 `footerConfig.ts`。于是我在 `Result` 窗格里手工做出了真正的第三版：先**拥抱官方新架构**，删去 `footerConfig` 导入与 `enable` 判断、采纳新版 DOM 与异常处理；同时把 `package.json` 读取与 `__THEME_VERSION__` 替换逻辑稳妥迁过来，保存后点击 **Complete Merge**。
 
-理清了这一步，最后剩下的 `CONFLICT (modify/delete)` 也就水落石出了：`footerConfig.ts` 报 `deleted by them`，正是因为我这边改过它，而官方已经彻底删掉了它。既然新架构已不再需要 `footerConfig.enable`，我的真实功能也已迁走，就不该凭“我改过，不能丢”的本能死守旧文件。回到控制台，敲下：
+理清了这一步，最后剩下的 `CONFLICT (modify/delete)` 也就水落石出了：`footerConfig.ts` 报 `deleted by them`，正是因为我这边改过它，而官方已经直接删掉了它。既然新架构已不再需要 `footerConfig.enable`，我的真实功能也已迁走，就不该凭“我改过，不能丢”的本能死守旧文件。回到控制台，敲下：
 
 ```bash
 git rm src/config/footerConfig.ts

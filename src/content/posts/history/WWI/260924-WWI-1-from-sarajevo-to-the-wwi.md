@@ -10,28 +10,24 @@ seriesOrder: 1
 
 <style>
 /* =========================================================
- * 历史文章统一图片布局
- * 仅需按文章维护“地图选择器”和“右浮人物选择器”两组列表；
- * 其余参数与布局规则保持一致。
+ * 图片布局
  * ========================================================= */
 
+/* ---------- [基础块] 默认一般图片 ----------
+ * 用途：统一普通居中图片的最大宽度、边距与图注行高。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
 .custom-md {
-  --history-photo-max-width: 38rem;
-  --history-portrait-width: 14rem;
-  --history-portrait-mobile-width: 18rem;
-  --history-map-max-height: 44rem;
-  --history-grid-image-height: 26rem;
-  --history-grid-gap: 1.25rem;
+  --post-photo-max-width: 38rem;
 }
 
-/* ---------- 默认：一般历史照片 ---------- */
 .custom-md center {
   display: block;
 }
 
 .custom-md center > figure {
   width: 100%;
-  max-width: var(--history-photo-max-width);
+  max-width: var(--post-photo-max-width);
   margin: 1.5rem auto;
 }
 
@@ -48,158 +44,167 @@ seriesOrder: 1
   line-height: 1.5;
 }
 
-/* ---------- 地图 / 战线 / 地缘格局图：宽幅展示 ---------- */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-Europe-alliances-1914-en.svg"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-of-the-Balkans-%281913%29---fr.svg"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Austria-Hungary-ethnic.svg"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/The-Russo-British-Pact-in-1907.webp"]) {
+/* 基础块移动端适配（随块保留） */
+@media (max-width: 640px) {
+  .custom-md center > figure {
+    max-width: 100%;
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] 地图 / 宽幅大图：全宽展示 ----------
+ * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
+ * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
+ */
+.custom-md center:has(> figure > img[src*="Map-Europe-alliances-1914-en."]),
+.custom-md center:has(> figure > img[src*="Map-of-the-Balkans-%281913%29---fr."]),
+.custom-md center:has(> figure > img[src*="Austria-Hungary-ethnic."]),
+.custom-md center:has(> figure > img[src*="The-Russo-British-Pact-in-1907."]) {
+  --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-Europe-alliances-1914-en.svg"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-of-the-Balkans-%281913%29---fr.svg"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Austria-Hungary-ethnic.svg"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/The-Russo-British-Pact-in-1907.webp"]) > figure {
-  width: 100%;
+.custom-md center:has(> figure > img[src*="Map-Europe-alliances-1914-en."]) > figure,
+.custom-md center:has(> figure > img[src*="Map-of-the-Balkans-%281913%29---fr."]) > figure,
+.custom-md center:has(> figure > img[src*="Austria-Hungary-ethnic."]) > figure,
+.custom-md center:has(> figure > img[src*="The-Russo-British-Pact-in-1907."]) > figure {
   max-width: none;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-Europe-alliances-1914-en.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-of-the-Balkans-%281913%29---fr.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Austria-Hungary-ethnic.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/The-Russo-British-Pact-in-1907.webp"]) img {
+.custom-md center:has(> figure > img[src*="Map-Europe-alliances-1914-en."]) img,
+.custom-md center:has(> figure > img[src*="Map-of-the-Balkans-%281913%29---fr."]) img,
+.custom-md center:has(> figure > img[src*="Austria-Hungary-ethnic."]) img,
+.custom-md center:has(> figure > img[src*="The-Russo-British-Pact-in-1907."]) img {
   width: 100%;
-  max-width: 100%;
-  max-height: var(--history-map-max-height);
+  max-height: var(--post-wide-max-height);
   object-fit: contain;
 }
 
-/* ---------- 单独出现的纵向人物肖像：桌面端右浮 ---------- */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Gavrilo-princip.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Kaiser-Guillermo-II-1914.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Nicholas-II%2C-1914.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Edward-Grey%2C-1st-Viscount-Grey-of-Falloden.webp"]) {
+@media (max-width: 640px) {
+  .custom-md center:has(> figure > img[src*="Map-Europe-alliances-1914-en."]) img,
+  .custom-md center:has(> figure > img[src*="Map-of-the-Balkans-%281913%29---fr."]) img,
+  .custom-md center:has(> figure > img[src*="Austria-Hungary-ethnic."]) img,
+  .custom-md center:has(> figure > img[src*="The-Russo-British-Pact-in-1907."]) img {
+    max-height: none;
+  }
+}
+
+/* ---------- [按需模块] 单独纵向人物肖像 / 竖图：桌面端右浮 ----------
+ * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
+ * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
+ */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) {
+  --post-portrait-width: 14rem;
+  --post-portrait-mobile-width: 18rem;
   float: right;
-  width: min(34%, var(--history-portrait-width));
+  width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Gavrilo-princip.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Kaiser-Guillermo-II-1914.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Nicholas-II%2C-1914.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Edward-Grey%2C-1st-Viscount-Grey-of-Falloden.webp"]) > figure {
-  width: 100%;
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) > figure {
   max-width: none;
   margin: 0;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Gavrilo-princip.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Kaiser-Guillermo-II-1914.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Nicholas-II%2C-1914.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Edward-Grey%2C-1st-Viscount-Grey-of-Falloden.webp"]) img {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) img {
   width: 100%;
-  max-width: 100%;
   max-height: 20rem;
   object-fit: contain;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Gavrilo-princip.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Kaiser-Guillermo-II-1914.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Nicholas-II%2C-1914.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Edward-Grey%2C-1st-Viscount-Grey-of-Falloden.webp"]) figcaption {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) figcaption {
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
-/* ---------- [grid]：仅用于直接相关的两张图片 ---------- */
+/* 清除浮动（随右浮模块保留，确保后续独立图片/图表/表格/代码块/标题/引用/分隔线与 [grid] 避开前方右浮图） */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img),
+.custom-md blockquote,
+.custom-md .callout,
+.custom-md h1,
+.custom-md h2,
+.custom-md h3,
+.custom-md hr,
+.custom-md table,
+.custom-md .horizontal-scroll-container,
+.custom-md .diagram-container,
+.custom-md .expressive-code,
 .custom-md .image-grid {
-  display: grid !important;
+  clear: both;
+}
+
+@media (max-width: 640px) {
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
+ * 用途：统一强相关双图的高度、间距与图注字号，移动端自动回退单列。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
+.custom-md .image-grid {
+  --post-grid-image-height: 26rem;
+  --post-grid-gap: 1.25rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--history-grid-gap);
+  gap: var(--post-grid-gap);
   align-items: start;
   width: 100%;
-  clear: both;
   margin: 1.5rem 0;
 }
 
 .custom-md .image-grid > center {
-  display: block;
-  float: none !important;
   width: 100% !important;
   min-width: 0;
   margin: 0 !important;
 }
 
 .custom-md .image-grid > center > figure {
-  width: 100%;
   max-width: none;
   margin: 0;
 }
 
 .custom-md .image-grid > center > figure > img {
-  display: block;
   width: 100%;
-  height: var(--history-grid-image-height);
-  max-width: 100%;
+  height: var(--post-grid-image-height);
   margin: 0 auto;
   object-fit: contain;
 }
 
 .custom-md .image-grid > center > figure > figcaption {
-  margin-top: 0.5rem;
   font-size: 0.85rem;
-  line-height: 1.5;
 }
 
-/* ---------- 清除浮动：避免人物图侵入提示块、标题和下一章节 ---------- */
-.custom-md blockquote,
-.custom-md h1,
-.custom-md h2,
-.custom-md h3,
-.custom-md hr,
-.custom-md .image-grid {
-  clear: both;
-}
-
-/* ---------- 移动端：全部回归保守单列 ---------- */
 @media (max-width: 640px) {
-  .custom-md center > figure {
-    width: 100%;
-    max-width: 100%;
-    margin: 1.25rem auto;
-  }
-
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Gavrilo-princip.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Kaiser-Guillermo-II-1914.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Nicholas-II%2C-1914.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Edward-Grey%2C-1st-Viscount-Grey-of-Falloden.webp"]) {
-    float: none;
-    width: min(100%, var(--history-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
-
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-Europe-alliances-1914-en.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-of-the-Balkans-%281913%29---fr.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Austria-Hungary-ethnic.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/The-Russo-British-Pact-in-1907.webp"]) img {
-    width: 100%;
-    height: auto;
-    max-height: none;
-  }
-
   .custom-md .image-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
   .custom-md .image-grid > center > figure > img {
-    width: 100%;
     height: auto;
     max-height: 30rem;
   }
@@ -243,7 +248,7 @@ seriesOrder: 1
 
 ![19 世纪末至 20 世纪初法国讽刺画中的三国同盟](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Caricature-of-the-Triple-alliance.webp)
 
-## 钢丝崩断之后，对手站到了一起
+## 俾斯麦下台后，宿敌坐到了一张桌前
 
 这套需要高超平衡术的外交杂技，随着 1890 年俾斯麦下台戛然而止。年轻气盛的德皇威廉二世（Wilhelm II）与新任外交层觉得同时拉拢奥俄太过繁琐矛盾，干脆不再续签《再保险条约》。
 
@@ -354,14 +359,14 @@ flowchart LR
 
 在海上，威廉二世推行“世界政策”，雄心勃勃要替德国造出一支能与英国分庭抗礼的远洋舰队。可对岛国英国来说，皇家海军不是面子工程，而是饭碗和命根子——粮食进口、原料运输与全球帝国全系于海路。伦敦绝不可能把德国在北海造大舰看作寻常的国防升级。
 
-1906 年，英国划时代的 **“无畏号”（HMS Dreadnought）** 战列舰下水，一夜之间让全世界旧式战列舰沦为废铁，也把英德海军竞赛推向白热化。
+1906 年，英国划时代的 **“无畏”号（HMS Dreadnought）** 战列舰下水，一夜之间让全世界旧式战列舰沦为废铁，也把英德海军竞赛推向白热化。
 
 > [!NOTE]
 > **无畏舰凭什么改写海战？**
 >
-> “无畏号”放弃了过去大小火炮混装的做法，统一搭载十门 12 英寸重型主炮，并换装蒸汽轮机，最高航速达到约 21 节。火力与航速的全面领先让它迅速从一艘军舰的舰名，变成整整一代主力战列舰的通称。
+> “无畏”号放弃了过去大小火炮混装的做法，统一搭载十门 12 英寸重型主炮，并换装蒸汽轮机，最高航速达到约 21 节。火力与航速的全面领先让它迅速从一艘军舰的舰名，变成整整一代主力战列舰的通称。
 
-![约 1906—1907 年停泊中的英国“无畏号”战列舰](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/HMS_Dreadnought_1906.webp)
+![约 1906—1907 年停泊中的英国“无畏”号战列舰](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/HMS_Dreadnought_1906.webp)
 
 到 1914 年，英国虽然在造舰竞赛中保住了数量优势，英德之间那点残存的互信却早已被一艘艘下水的钢铁巨兽磨得一干二净。
 
@@ -405,17 +410,17 @@ flowchart LR
 
 巧合得近乎诡异的是，刚才眼睁睁看着车队疾驰而过、正失魂落魄站在熟食店外面的 19 岁青年加夫里洛·普林西普，突然看见皇储夫妇就停在自己几步之外。
 
+![萨拉热窝刺杀案凶手加夫里洛·普林西普](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Gavrilo-princip.webp)
+
 他大步跨上前，掏出布朗宁手枪，在极近的距离连开两枪。第一发子弹击中索菲腹部，她当场倒向丈夫膝头；第二发击穿了斐迪南的颈动脉。站在脚踏板上的随行伯爵弗朗茨·冯·哈拉赫后来记下了皇储最后的绝望呼喊：“索菲，索菲！别死！为了孩子们活下去！”当哈拉赫焦急询问他伤得重不重时，鲜血顺着嘴角涌出的大公反复低喃着“没什么……没什么……”，很快失去意识。不到半小时，夫妇二人双双身亡。
 
 历史在这里开了一个极其残酷的玩笑：弗朗茨·斐迪南生前反而是维也纳宫廷里**最反对贸然对塞尔维亚动武的人物之一**。他多次顶回军方的开战提议，甚至设想过调整帝国民族结构来缓和矛盾，因为他比谁都清楚，一旦惹来俄国干涉，哈布斯堡帝国自己就会万劫不复。可普林西普的两颗子弹，恰恰替维也纳的主战派清掉了头顶最大的绊脚石。
 
-## 柏林递来一张“空头支票”
-
-![加夫里洛·普林西普](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Gavrilo-princip.webp)
-
 审讯很快挖出了刺客背后的通道。普林西普所在的“青年波斯尼亚”是个松散的激进青年团体，目标各异，共同点只有反抗奥匈统治；而他们手里的手枪、炸弹、射击训练和秘密越境路线，则直接连向塞尔维亚境内的秘密民族主义组织 **“统一或死亡”**——也就是大名鼎鼎的 **“黑手会”（Black Hand）**。
 
 黑手会头目正是塞尔维亚军事情报部门高官德拉古丁·迪米特里耶维奇（绰号“阿皮斯”），他与塞尔维亚文官政府素来明争暗斗。现有史料可以证实，刺杀得到了塞尔维亚军方秘密网络的实质协助，但贝尔格莱德的文官政府并未下令行刺；首相帕希奇在隐约风闻刺客越境后，甚至曾试图通过非正式渠道向维也纳暗示风险，只是措辞太过含糊，没能引起警觉。
+
+## 柏林递来一张“空头支票”
 
 但对盛怒的维也纳而言，真相究竟有几分牵连文官政府，已经不再重要了。刺杀消息传回首都，奥匈外交大臣 **莱奥波德·贝希托尔德（Leopold Berchtold）** 与早就嚷嚷着要打塞尔维亚几十次的帝国总参谋长 **康拉德·冯·赫岑多夫（Conrad von Hötzendorf）** 立刻嗅到了千载难逢的机会：如果连皇储夫妇光天化日被杀，帝国都只换来几句道歉和几个替罪羊，那奥匈的威信就扫地殆尽，必须趁这次机会把塞尔维亚打残。唯一唱反调的是匈牙利首相 **伊什特万·蒂萨（István Tisza）**——他既怕吞并更多斯拉夫人破坏匈牙利在帝国里的政治权重，更怕把俄国招来酿成全欧大战。
 
@@ -484,15 +489,15 @@ flowchart LR
 | **8 月 3 日** | 德国向法国宣战 | 德国两线作战逻辑正式启动 |
 | **8 月 4 日** | 德军入侵比利时；英国向德国宣战 | 欧洲主要大国全面卷入世界大战 |
 
-![英国外交大臣爱德华·格雷肖像](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Edward-Grey%2C-1st-Viscount-Grey-of-Falloden.webp)
+![一战时期的英国外交大臣爱德华·格雷肖像](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Edward-Grey%2C-1st-Viscount-Grey-of-Falloden.webp)
 
 危机最后一周里，英国外交大臣 **爱德华·格雷（Edward Grey）** 直到最后一刻仍在奔走斡旋，提议召开大国会议降温，可电报跑不过火车，外交谈判终究败给了总参谋部冷冰冰的动员时刻表。
 
 战后，格雷在回忆录《二十五年》里记下了 8 月 3 日黄昏的一幕。当时他站在伦敦白厅外交部的窗前，正值暮色四合，窗外华灯初放，他对身旁的朋友轻声叹道：**“整个欧洲的灯光正在熄灭，我们在有生之年不会再看到它们重新亮起。”**
 
-![1914 年 8 月 1 日柏林街头民众聚集听取动员令](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Mobilization-order-is-read-out-in-Berlin%2C-1-August-1914.webp)
-
 那几天里，柏林、巴黎、伦敦、维也纳和圣彼得堡的街头挤满了听取动员令的人群。旗帜挥舞，乐声高昂，许多人欢呼着相信这会是一场干净利落的短期胜利；只是在欢呼声掩盖不住的角落里，送别亲人的母亲与安静攥紧行囊的士兵，已经隐约感到了不安。没有人真正料到，1914 年夏天这声开场的炮响，会把整个旧欧洲埋进长达四年的泥泞与尸骸之中。
+
+![1914 年 8 月 1 日柏林街头民众聚集听取动员令](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Mobilization-order-is-read-out-in-Berlin%2C-1-August-1914.webp)
 
 ---
 
@@ -588,11 +593,11 @@ flowchart LR
 
 11. **1913 年巴尔干半岛各国疆界与领土分布示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Map_of_the_Balkans_(1913)_-_fr.svg)。该图由 Tinodela 基于原始扫描图制作衍生版本；Wikimedia Commons 页面将原始作品及该文件标记为公有领域。
 
-12. **约 1906—1907 年停泊中的英国“无畏号”战列舰**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:HMS_Dreadnought_1906.jpg)。约摄于 1906—1907 年，摄影者未注明；来源为美国海军历史中心（U.S. Navy Historical Center），编号 NH 63367。该页面将其标记为美国联邦政府作品，在美国属于公有领域。
+12. **约 1906—1907 年停泊中的英国“无畏”号战列舰**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:HMS_Dreadnought_1906.jpg)。约摄于 1906—1907 年，摄影者未注明；来源为美国海军历史中心（U.S. Navy Historical Center），编号 NH 63367。该页面将其标记为美国联邦政府作品，在美国属于公有领域。
 
 13. **1914 年 6 月 28 日，弗朗茨·斐迪南与妻子索菲在随行人员陪同下离开萨拉热窝市政厅**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Franz_Ferdinand_%26_Sophie_Leave_Sarajevo_Guildhall.jpg)。摄于 1914 年 6 月 28 日，摄影者不详；Wikimedia Commons 页面以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 公共领域贡献方式提供。
 
-14. **加夫里洛·普林西普**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Gavrilo_princip.jpg)。作者不详，页面所列来源为 *Photos of the Great War*；Wikimedia Commons 将该作品标记为公有领域。
+14. **萨拉热窝刺杀案凶手加夫里洛·普林西普**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Gavrilo_princip.jpg)。作者不详，页面所列来源为 *Photos of the Great War*；Wikimedia Commons 将该作品标记为公有领域。
 
 15. **1914 年前后的奥匈外交大臣莱奥波德·贝希托尔德**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Portrait_of_Count_Leopold_Berchtold_(cropped).jpg)。不晚于 1914 年，原载于 *The World's Work*，作者不详；Commons 页面将其标记为公有领域。
 
@@ -606,9 +611,6 @@ flowchart LR
 
 20. **1914 年的俄罗斯皇帝尼古拉二世**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Nicholas_II,_1914.jpg)。1914 年俄国宫廷摄影师所摄家庭照片的裁切版本；Commons 页面将其标记为公有领域。
 
-21. **英国外交大臣爱德华·格雷肖像**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Edward_Grey,_1st_Viscount_Grey_of_Falloden.jpg)。爱德华·格雷肖像，原作与数字化文件版权信息见 Wikimedia Commons 原图页。
+21. **一战时期的英国外交大臣爱德华·格雷肖像**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Edward_Grey,_1st_Viscount_Grey_of_Falloden.jpg)。爱德华·格雷肖像，原作与数字化文件版权信息见 Wikimedia Commons 原图页。
 
 22. **1914 年 8 月 1 日柏林街头民众聚集听取动员令**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mobilization_order_is_read_out_in_Berlin,_1_August_1914.jpg)。摄影者不详，馆藏于英国帝国战争博物馆（Imperial War Museums），馆藏编号 Q 81755；Wikimedia Commons 页面将该历史照片的扫描版本标记为公有领域，原作属于已到期的英国政府 Crown Copyright 作品。
-
-> [!NOTE]
-> Wikimedia Commons 上的历史图片可能来自不同国家、不同年代与不同馆藏，其版权状态并不完全一致。本文在配图来源中按照文件页当前标注说明作者、馆藏与授权信息；若用于转载、商业发布或二次创作，仍应以对应 Commons 文件页及原馆藏机构的最新授权说明为准。

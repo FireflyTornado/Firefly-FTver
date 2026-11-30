@@ -8,21 +8,17 @@ category: 学习
 
 <style>
 /* =========================================================
- * 统一图片布局
- * 仅需按文章维护“宽幅图选择器”和“右浮竖图选择器”两组列表；
- * 其余参数与布局规则保持一致。
+ * 图片布局
  * ========================================================= */
 
+/* ---------- [基础块] 默认一般图片 ----------
+ * 用途：统一普通居中图片的最大宽度、边距与图注行高。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
 .custom-md {
   --post-photo-max-width: 38rem;
-  --post-portrait-width: 14rem;
-  --post-portrait-mobile-width: 18rem;
-  --post-wide-max-height: 44rem;
-  --post-grid-image-height: 26rem;
-  --post-grid-gap: 1.25rem;
 }
 
-/* ---------- 默认：一般图片 ---------- */
 .custom-md center {
   display: block;
 }
@@ -46,105 +42,85 @@ category: 学习
   line-height: 1.5;
 }
 
-/* ---------- 地图 / 宽幅大图：全宽展示 ---------- */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Bletchley-Park-Bombe.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Elliptic-curve-lines.svg"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Digital-Signature-diagram.svg"]) {
+/* 基础块移动端适配（随块保留） */
+@media (max-width: 640px) {
+  .custom-md center > figure {
+    max-width: 100%;
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] 地图 / 宽幅大图：全宽展示 ----------
+ * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
+ * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
+ */
+.custom-md center:has(> figure > img[src*="Bletchley-Park-Bombe."]),
+.custom-md center:has(> figure > img[src*="Elliptic-curve-lines."]),
+.custom-md center:has(> figure > img[src*="Digital-Signature-diagram."]) {
+  --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Bletchley-Park-Bombe.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Elliptic-curve-lines.svg"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Digital-Signature-diagram.svg"]) > figure {
-  width: 100%;
+.custom-md center:has(> figure > img[src*="Bletchley-Park-Bombe."]) > figure,
+.custom-md center:has(> figure > img[src*="Elliptic-curve-lines."]) > figure,
+.custom-md center:has(> figure > img[src*="Digital-Signature-diagram."]) > figure {
   max-width: none;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Bletchley-Park-Bombe.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Elliptic-curve-lines.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Digital-Signature-diagram.svg"]) img {
+.custom-md center:has(> figure > img[src*="Bletchley-Park-Bombe."]) img,
+.custom-md center:has(> figure > img[src*="Elliptic-curve-lines."]) img,
+.custom-md center:has(> figure > img[src*="Digital-Signature-diagram."]) img {
   width: 100%;
-  max-width: 100%;
   max-height: var(--post-wide-max-height);
   object-fit: contain;
 }
 
-/* ---------- 单独出现的纵向人物肖像 / 竖图：桌面端右浮 ---------- */
-/* 已经在 [grid] 中的图片不要加入这里。 */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Enigma-Machine.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Auguste-Kerckhoffs.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/IBM-Quantum-System-One.webp"]) {
+@media (max-width: 640px) {
+  .custom-md center:has(> figure > img[src*="Bletchley-Park-Bombe."]) img,
+  .custom-md center:has(> figure > img[src*="Elliptic-curve-lines."]) img,
+  .custom-md center:has(> figure > img[src*="Digital-Signature-diagram."]) img {
+    max-height: none;
+  }
+}
+
+/* ---------- [按需模块] 单独纵向人物肖像 / 竖图：桌面端右浮 ----------
+ * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
+ * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
+ */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) {
+  --post-portrait-width: 14rem;
+  --post-portrait-mobile-width: 18rem;
   float: right;
   width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Enigma-Machine.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Auguste-Kerckhoffs.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/IBM-Quantum-System-One.webp"]) > figure {
-  width: 100%;
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) > figure {
   max-width: none;
   margin: 0;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Enigma-Machine.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Auguste-Kerckhoffs.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/IBM-Quantum-System-One.webp"]) img {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) img {
   width: 100%;
-  max-width: 100%;
   max-height: 20rem;
   object-fit: contain;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Enigma-Machine.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Auguste-Kerckhoffs.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/IBM-Quantum-System-One.webp"]) figcaption {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) figcaption {
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
-/* ---------- [grid]：仅用于直接相关的两张图片 ---------- */
-.custom-md .image-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--post-grid-gap);
-  align-items: start;
-  width: 100%;
-  clear: both;
-  margin: 1.5rem 0;
-}
-
-.custom-md .image-grid > center {
-  display: block;
-  float: none !important;
-  width: 100% !important;
-  min-width: 0;
-  margin: 0 !important;
-}
-
-.custom-md .image-grid > center > figure {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-}
-
-.custom-md .image-grid > center > figure > img {
-  display: block;
-  width: 100%;
-  height: var(--post-grid-image-height);
-  max-width: 100%;
-  margin: 0 auto;
-  object-fit: contain;
-}
-
-.custom-md .image-grid > center > figure > figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-/* ---------- 清除浮动 ---------- */
+/* 清除浮动（随右浮模块保留，确保标题/引用/分隔线与 [grid] 避开前方右浮图） */
 .custom-md blockquote,
 .custom-md h1,
 .custom-md h2,
@@ -154,37 +130,59 @@ category: 学习
   clear: both;
 }
 
-/* ---------- 移动端：全部回归保守单列 ---------- */
 @media (max-width: 640px) {
-  .custom-md center > figure {
-    width: 100%;
-    max-width: 100%;
-    margin: 1.25rem auto;
-  }
-
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Enigma-Machine.webp"]),
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Auguste-Kerckhoffs.webp"]),
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/IBM-Quantum-System-One.webp"]) {
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) {
     float: none;
     width: min(100%, var(--post-portrait-mobile-width));
     margin: 1.25rem auto;
   }
+}
 
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Bletchley-Park-Bombe.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Elliptic-curve-lines.svg"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Digital-Signature-diagram.svg"]) img {
-    width: 100%;
-    height: auto;
-    max-height: none;
-  }
+/* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
+ * 用途：统一强相关双图的高度、间距与图注字号，移动端自动回退单列。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
+.custom-md .image-grid {
+  --post-grid-image-height: 26rem;
+  --post-grid-gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--post-grid-gap);
+  align-items: start;
+  width: 100%;
+  margin: 1.5rem 0;
+}
 
+.custom-md .image-grid > center {
+  width: 100% !important;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+.custom-md .image-grid > center > figure {
+  max-width: none;
+  margin: 0;
+}
+
+.custom-md .image-grid > center > figure > img {
+  width: 100%;
+  height: var(--post-grid-image-height);
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.custom-md .image-grid > center > figure > figcaption {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
   .custom-md .image-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
   .custom-md .image-grid > center > figure > img {
-    width: 100%;
     height: auto;
     max-height: 30rem;
   }
@@ -211,7 +209,9 @@ category: 学习
 
 ![二战时期德军使用的恩尼格玛（Enigma）机械密码机](https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Enigma-Machine.webp)
 
-二战期间，德军对 **恩尼格玛（Enigma）密码机** 的机械复杂度自信满满，认为多组可更换转子加上接线板构成的庞大组合，就算盟军缴获机器也破不掉电文。结果布莱切利园的密码分析团队在波兰密码学家前期成果的基础上，抓住了德军的操作习惯、每日气象报文的固定格式，以及转子反射器本身的数学弱点（任意字母永远不会加密成自己），进而造出高速筛除无效转子组合的机电设备——图灵“炸弹机（Bombe）”，一步步撬开了看似铜墙铁壁的防线。
+二战期间，德军对 **恩尼格玛（Enigma）密码机** 的机械复杂度自信满满：多组可更换的旋转转子搭配接线板，每按一次键盘转子都会步进换位，单日密钥组合堪称天文数字，德军甚至认定就算盟军缴获真机也破不掉截获的电文。
+
+可事实恰恰戳破了这份盲目自信。战前，以马里安·雷耶夫斯基（Marian Rejewski）为首的波兰密码局团队已经率先用数学方法摸清了早期恩尼格玛的内部连线，并把成果交给了英法盟友；大战爆发后，英国布莱切利园的密码分析团队在此基础上，进一步抓住了德军的操作习惯、每日气象报文的固定格式，以及转子反射器本身的数学弱点——任意字母永远不会被加密成它自己。顺着这些破口，艾伦·图灵与戈登·韦尔奇曼等人设计出高速筛除无效转子组合的机电设备“炸弹机（Bombe）”，一步步撬开了看似铜墙铁壁的防线。
 
 ![英国布莱切利园复原展示的图灵“炸弹机（Bombe）”破译装置](https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Bletchley-Park-Bombe.webp)
 
@@ -221,7 +221,7 @@ category: 学习
 
 道理和买防盗门锁完全一样。一把好锁，绝不会指望“小偷没见过这把锁的内部结构图”；它追求的是就算小偷手里攥着完整设计图、门清每个弹子怎么联动，只要没拿到你的钥匙，照样打不开门。公开算法还有一个无可替代的好处：**把全世界最挑剔的密码学家和攻击者全都拉来当免费质检员。** AES、SHA-256、RSA 都是摊在阳光下的公开标准，扛住了几十年全球数学家与黑客轮番围攻仍稳如泰山，才换来今天的信任；反倒是个人私造的所谓“独家加密算法”，多半只是因为别人懒得花工夫去拆，看起来“暂时没出事”罢了。
 
-所以，标题里那个看似反直觉的问题也有了答案：**不是“公开了就自动变安全”，而是真正过硬的算法压根不怕公开——全部秘密永远只应该压在密钥身上。**
+所以，标题里那个看似反直觉的问题也有了答案：**不是“公开了就自动变安全”，而是真正过硬的算法从来不怕公开——全部秘密永远只应该压在密钥身上。**
 
 > [!NOTE]
 > “算法公开”指的是数学设计与协议标准接受公开审查，绝不意味着运行中的秘密材料可以公开。私钥、会话密钥、用户密码与随机数种子，任何时候都必须严密保管。
@@ -244,7 +244,7 @@ category: 学习
 
 ## 公钥与私钥：一把用来上锁，一把留着开门
 
-为了破解密钥分发难题，**非对称加密（Asymmetric Encryption / 公钥密码学）** 把钥匙拆成了数学上紧密咬合的一对：**公钥（Public Key）** 可以大方贴在门口任人取用，**私钥（Private Key）** 则死死攥在自己手里。Bob 公开自己的公钥后，Alice 用它把消息锁好寄出去，全世界只有手里捏着对应私钥的 Bob 能解开——两人压根不需要提前秘密接头。
+为了破解密钥分发难题，**非对称加密（Asymmetric Encryption / 公钥密码学）** 把钥匙拆成了数学上紧密咬合的一对：**公钥（Public Key）** 可以大方贴在门口任人取用，**私钥（Private Key）** 则死死攥在自己手里。Bob 公开自己的公钥后，Alice 用它把消息锁好寄出去，全世界只有手里捏着对应私钥的 Bob 能解开——两人根本不需要提前秘密接头。
 
 工程界最常打交道的两套公钥体系是 **RSA** 和 **ECC**：
 
@@ -268,7 +268,7 @@ flowchart LR
     C --> D["对称算法高速加密正文（AES / ChaCha20）"]
 ```
 
-这一步里，**Diffie-Hellman 密钥交换** 堪称密码学史上最具巧思的发明之一：双方压根不在网上传输最终钥匙，而是各自藏好一份私密颜料，先跟公开底色混合后当众交换，收到对方的混合色后再掺进自己的私密颜料——最后两边竟然神奇地调出了完全相同的颜色，而全程盯着看的窃听者，面对混合色却无从把双方的秘密颜料分离出来。
+这一步里，**Diffie-Hellman 密钥交换** 堪称密码学史上最具巧思的发明之一：双方从始至终不在网上传输最终钥匙，而是各自藏好一份私密颜料，先跟公开底色混合后当众交换，收到对方的混合色后再掺进自己的私密颜料——最后两边竟然神奇地调出了完全相同的颜色，而全程盯着看的窃听者，面对混合色却无从把双方的秘密颜料分离出来。
 
 ![Diffie-Hellman 密钥交换“调色”原理经典示意图](https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Diffie-Hellman-Key-Exchange.svg)
 
@@ -278,22 +278,22 @@ flowchart LR
 
 # 看不懂还不够：防篡改、验身份与“不存密码”的密码库
 
-就算旁人看不懂密文，攻击者照样可能半路偷偷改掉几个字节，或者干脆冒充服务器来钓鱼。要补齐**完整性（Integrity）**、**身份认证（Authentication）** 与 **不可否认性（Non-repudiation）**，就需要请出哈希、MAC 和数字签名。
+就算旁人看不懂密文，攻击者依然可能半路偷偷改掉几个字节，或者干脆冒充服务器来钓鱼。要补齐**完整性（Integrity）**、**身份认证（Authentication）** 与 **不可否认性（Non-repudiation）**，就需要请出哈希、MAC 和数字签名。
 
 ## 哈希：只能算指纹、不能反推原文的单行道
 
-入门最容易踩的坑，就是把 **Hash（哈希）** 当成 **Encryption（加密）**。加密必须可逆，有钥匙就能变回原文；密码学哈希却被刻意做成**单向不可逆**——不管塞进去的是一句问候还是 4GB 的系统镜像，经 SHA-256 等算法反复分块搅拌后，吐出来的永远是一串固定长度（256 bit）的数学指纹。
+入门最容易踩的坑，就是把 **Hash（哈希）** 当成 **Encryption（加密）**。加密必须可逆，有钥匙就能变回原文；密码学哈希却被刻意做成**单向不可逆**——不管塞进去的是一句问候还是 4 GB 的系统镜像，经 SHA-256 等算法反复分块搅拌后，吐出来的永远是一串固定长度（256 bit）的数学指纹。
 
 合格的现代哈希（SHA-256、SHA-3、BLAKE2、BLAKE3）都带着强烈的**雪崩效应（Avalanche Effect）**：`hello` 和 `Hello` 只差一个字母大小写，算出的 SHA-256 却天差地别；同时既无法从摘要倒推原文，也极难刻意造出两份不同文件撞出同一摘要。
 
-下载系统镜像时，官网旁附的那串 SHA-256 正是用来核对文件在半路有没有损坏或被做手脚。但千万留意它的盲区：**哈希只能证明“手里的文件和这个摘要对得上”，却证明不了“网页上贴的摘要本身没被篡改”。** 如果下载站本身沦陷，攻击者同时换掉镜像和页面的 SHA-256，单纯核对哈希照样中招。
+下载系统镜像时，官网旁附的那串 SHA-256 正是用来核对文件在半路有没有损坏或被做手脚。但千万留意它的盲区：**哈希只能证明“手里的文件和这个摘要对得上”，却证明不了“网页上贴的摘要本身没被篡改”。** 如果下载站本身沦陷，攻击者同时换掉镜像和页面的 SHA-256，单纯核对哈希同样中招。
 
 ## MAC 与数字签名：证明“真是他发的，且一字未改”
 
 想同时防篡改又确认来源，工程里主要靠两样工具：
 
 - **MAC（Message Authentication Code，消息认证码）**：可以理解成“带共享密钥的校验指纹”（比如常见的 HMAC-SHA256）。通信双方共享一把密钥，发送方用密钥连同消息一起算出校验码附在后面，接收方拿同一把密钥重算核对。没有密钥的第三方既改不动正文，也伪造不出合法校验码。比如 Windows 文件共享里的 SMB 签名，就是用会话密钥校验消息完整性、顺手堵死半路篡改与身份中继的常见实践。
-- **数字签名（Digital Signature）**：把共享密钥升级成非对称的公钥与私钥。很多入门文章爱把数字签名说成“用私钥加密文件、大家用公钥解密”，其实对现代算法来说并不准确——系统压根不拿私钥把整份文件反向加密一遍，而是**先给原文算出哈希摘要，再用私钥按签名算法生成一小段签名**；任何人拿到原文、签名和发布者公钥，都能自己重算摘要并验证签名是否成立。
+- **数字签名（Digital Signature）**：把共享密钥升级成非对称的公钥与私钥。很多入门文章爱把数字签名说成“用私钥加密文件、大家用公钥解密”，其实对现代算法来说并不准确——系统并不会拿私钥把整份文件反向加密一遍，而是**先给原文算出哈希摘要，再用私钥按签名算法生成一小段签名**；任何人拿到原文、签名和发布者公钥，都能自己重算摘要并验证签名是否成立。
 
 ![数字签名生成与公钥验证流程示意图](https://img.nightbugclub.cn/posts/study/260921-encryption-and-decryption/Digital-Signature-diagram.svg)
 
@@ -303,7 +303,7 @@ flowchart LR
 
 提到数据库怎么存用户密码，很多初学者的第一反应是“用 AES 加密后存进去”。这是典型误区：只要数据库存的是可解密形态，一旦服务器失守、攻击者顺手摸走解密密钥，全站用户的明文密码立刻一览无余。
 
-靠谱的网站只存**单向密码哈希**：注册时把密码算成哈希入库，下次登录时把用户敲进来的密码照样再算一遍比对即可，服务端从头到尾压根不知道你的原始密码是什么。
+靠谱的网站只存**单向密码哈希**：注册时把密码算成哈希入库，下次登录时把用户敲进来的密码同样再算一遍比对即可，服务端从头到尾都不知道你的原始密码是什么。
 
 而且存密码绝不能图省事直接上普通 SHA-256——SHA-256 为了给大文件做校验，天生追求算得“快”；结果，一旦数据库泄露，攻击者拿显卡每秒就能离线撞出几十亿个候选密码。专门的**密码哈希 / 密钥派生算法（KDF）** 故意反其道而行，想方设法把单次计算变得昂贵：
 
@@ -319,7 +319,7 @@ flowchart LR
 
 还有个高频错觉：看见一串人眼读不懂的字符，就以为它被加密了。最常背这口锅的就是 **Base64**。
 
-把普通的 `hello` 做一次 Base64 编码，会吐出 `aGVsbG8=`——大小写混排、尾巴还挂个等号，乍看极像密文。但它压根没有密钥，也没有任何秘密步骤：计算机里的二进制原本按 **8 bit** 一字节排列，Base64 只是把它们重新切成 **6 bit** 一组（$2^6 = 64$），对照一张公开的 64 字符表（`A-Z`、`a-z`、`0-9`、`+`、`/`）逐组换成可打印字符；末尾凑不够 3 字节（24 bit）时，补一两个 `=` 当填充（Padding）。
+把普通的 `hello` 做一次 Base64 编码，会吐出 `aGVsbG8=`——大小写混排、尾巴还挂个等号，乍看极像密文。但它既没有密钥，也没有任何秘密步骤：计算机里的二进制原本按 **8 bit** 一字节排列，Base64 只是把它们重新切成 **6 bit** 一组（$2^6 = 64$），对照一张公开的 64 字符表（`A-Z`、`a-z`、`0-9`、`+`、`/`）逐组换成可打印字符；末尾凑不够 3 字节（24 bit）时，补一两个 `=` 当填充（Padding）。
 
 它根本不是为保密设计的，而是为了**让图片、证书、密钥这些任意二进制字节能稳妥塞进只认纯文本的环境**——比如 JSON 字段、电子邮件附件、网页里的 `data:image/png;base64,...`，或是 PEM 证书里 `-----BEGIN CERTIFICATE-----` 中间那一长串字符。只要认出是 Base64，任何人按公开规则一秒就能还原，它和十六进制（Hex）、URL Encoding 一样，都是数据表示方式。
 
@@ -343,9 +343,9 @@ flowchart LR
 
 ## 猜得出的“随机数”，与索尼 PS3 的惨痛教训
 
-密钥、Salt、Token、IV 和 Nonce 全靠随机数托底。写业务时随手敲出来的普通伪随机函数（比如 JavaScript 的 `Math.random()`）压根不是为安全设计的，输出规律可能被预测。密码系统必须调用操作系统或标准库提供的 **CSPRNG（密码学安全伪随机数生成器）**，如 Linux 下的 `/dev/urandom` 或对应加密安全随机 API，保证就算截获大片历史输出也猜不到下一字节。
+密钥、Salt、Token、IV 和 Nonce 全靠随机数托底。写业务时随手敲出来的普通伪随机函数（比如 JavaScript 的 `Math.random()`）原本就不是为安全设计的，输出规律可能被预测。密码系统必须调用操作系统或标准库提供的 **CSPRNG（密码学安全伪随机数生成器）**，如 Linux 下的 `/dev/urandom` 或对应加密安全随机 API，保证就算截获大片历史输出也猜不到下一字节。
 
-如果把随机数写砸了，顶级算法照样瞬间崩盘。最载入史册的翻车现场，发生在 **2010 年的索尼 PlayStation 3 破解案**。
+如果把随机数写砸了，顶级算法也会瞬间崩盘。最载入史册的翻车现场，发生在 **2010 年的索尼 PlayStation 3 破解案**。
 
 为了确保 PS3 只运行官方授权的游戏与系统固件，索尼选用了数学上非常过硬的 **ECDSA 椭圆曲线数字签名**。按规范，每次生成 ECDSA 签名都必须现挑一个严格保密、绝不重复的随机临时数 $k$（Nonce）。可 2010 年底，黑客组织 **fail0verflow** 在第 27 届混沌通信大会（27C3）的《Console Hacking 2010》演讲中当众揭开了荒诞真相——索尼的签名代码压根没调用随机数生成器，而是把 $k$ **硬编码成了一个雷打不动的常量**。
 

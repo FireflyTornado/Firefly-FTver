@@ -98,7 +98,7 @@ flowchart LR
 ## Footer 与 Breaking Change
 
 Footer 常用于关联工单或声明不兼容变更：
-- **关联 Issue / PR**：如 `Closes #128`、`Fixes #128`、`Refs #128`（GitHub / GitLab 等托管平台会在合入主分支时自动关闭对应 Issue）。
+- **关联 Issue / PR**：如 `Closes #128`、`Fixes #128`（GitHub / GitLab 等托管平台会在合入默认分支时自动关闭对应 Issue），以及仅建立引用关系、不关闭工单的 `Refs #128`。
 - **声明 Breaking Change（破坏性变更）**：删除公开 API、改变配置文件字段格式、修改 CLI 参数或做不兼容的数据库结构迁移时，必须显式标出。规范支持两种写法，也可以同时使用：
   1. 在 Header 的冒号前加感叹号：`feat(api)!: change response format`
   2. 在 Footer 中写 `BREAKING CHANGE:` 并说明迁移影响。
@@ -169,9 +169,9 @@ Refs: a1b2c3d
    语义化版本规范，界定了 `MAJOR.MINOR.PATCH` 三段版本号在破坏性变更、向下兼容新功能与缺陷修复下的递增规则。  
    [SemVer 2.0.0](https://semver.org/)
 
-3. **Angular — Contributing: Commit Message Format**  
+3. **Angular — Commit Message Guidelines**  
    Conventional Commits 的重要源头之一，提供了 `feat`、`fix`、`docs`、`refactor`、`perf`、`build`、`ci` 等经典类型分类。  
-   [Angular Commit Message Guidelines](https://github.com/angular/angular/blob/main/CONTRIBUTING.md#commit)
+   [Angular Commit Message Guidelines](https://github.com/angular/angular/blob/main/contributing-docs/commit-message-guidelines.md)
 
 4. **Chris Beams — *How to Write a Git Commit Message*（2014）**  
    广为流传的 Git 提交写作经典指南，系统阐释了 50/72 字符惯例、祈使句标题以及“用正文解释 Why 而非 What”的七条原则。  

@@ -8,21 +8,17 @@ category: 学习
 
 <style>
 /* =========================================================
- * 统一图片布局
- * 仅需按文章维护“宽幅图选择器”和“右浮竖图选择器”两组列表；
- * 其余参数与布局规则保持一致。
+ * 图片布局
  * ========================================================= */
 
+/* ---------- [基础块] 默认一般图片 ----------
+ * 用途：统一普通居中图片的最大宽度、边距与图注行高。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
 .custom-md {
   --post-photo-max-width: 38rem;
-  --post-portrait-width: 14rem;
-  --post-portrait-mobile-width: 18rem;
-  --post-wide-max-height: 44rem;
-  --post-grid-image-height: 26rem;
-  --post-grid-gap: 1.25rem;
 }
 
-/* ---------- 默认：一般图片 ---------- */
 .custom-md center {
   display: block;
 }
@@ -46,101 +42,41 @@ category: 学习
   line-height: 1.5;
 }
 
-/* ---------- 地图 / 宽幅大图：全宽展示 ---------- */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/Office-Caldera-2002.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/WannaCry-initially-affected-countries.webp"]) {
+/* 基础块移动端适配（随块保留） */
+@media (max-width: 640px) {
+  .custom-md center > figure {
+    max-width: 100%;
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] 地图 / 宽幅大图：全宽展示 ----------
+ * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
+ * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
+ */
+.custom-md center:has(> figure > img[src*="Office-Caldera-2002."]),
+.custom-md center:has(> figure > img[src*="WannaCry-initially-affected-countries."]) {
+  --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/Office-Caldera-2002.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/WannaCry-initially-affected-countries.webp"]) > figure {
-  width: 100%;
+.custom-md center:has(> figure > img[src*="Office-Caldera-2002."]) > figure,
+.custom-md center:has(> figure > img[src*="WannaCry-initially-affected-countries."]) > figure {
   max-width: none;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/Office-Caldera-2002.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/WannaCry-initially-affected-countries.webp"]) img {
+.custom-md center:has(> figure > img[src*="Office-Caldera-2002."]) img,
+.custom-md center:has(> figure > img[src*="WannaCry-initially-affected-countries."]) img {
   width: 100%;
-  max-width: 100%;
   max-height: var(--post-wide-max-height);
   object-fit: contain;
 }
 
-/* ---------- [grid]：仅用于直接相关的两张图片 ---------- */
-.custom-md .image-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--post-grid-gap);
-  align-items: start;
-  width: 100%;
-  clear: both;
-  margin: 1.5rem 0;
-}
-
-.custom-md .image-grid > center {
-  display: block;
-  float: none !important;
-  width: 100% !important;
-  min-width: 0;
-  margin: 0 !important;
-}
-
-.custom-md .image-grid > center > figure {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-}
-
-.custom-md .image-grid > center > figure > img {
-  display: block;
-  width: 100%;
-  height: var(--post-grid-image-height);
-  max-width: 100%;
-  margin: 0 auto;
-  object-fit: contain;
-}
-
-.custom-md .image-grid > center > figure > figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-/* ---------- 清除浮动 ---------- */
-.custom-md blockquote,
-.custom-md h1,
-.custom-md h2,
-.custom-md h3,
-.custom-md hr,
-.custom-md .image-grid {
-  clear: both;
-}
-
-/* ---------- 移动端：全部回归保守单列 ---------- */
 @media (max-width: 640px) {
-  .custom-md center > figure {
-    width: 100%;
-    max-width: 100%;
-    margin: 1.25rem auto;
-  }
-
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/Office-Caldera-2002.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/WannaCry-initially-affected-countries.webp"]) img {
-    width: 100%;
-    height: auto;
+  .custom-md center:has(> figure > img[src*="Office-Caldera-2002."]) img,
+  .custom-md center:has(> figure > img[src*="WannaCry-initially-affected-countries."]) img {
     max-height: none;
-  }
-
-  .custom-md .image-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .custom-md .image-grid > center > figure > img {
-    width: 100%;
-    height: auto;
-    max-height: 30rem;
   }
 }
 </style>
@@ -203,13 +139,13 @@ Conficker 给全行业上了一堂昂贵的启蒙课：一旦局域网基础服�
 
 ![企业机房机柜中的 19 英寸以太网交换机与配线架](https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/Ethernet-switches-patch-panel.webp)
 
-微软自己也清楚老协议已经扛不住新时代的攻击，早在 Windows Vista 时期就推出了全新设计的 SMB 2.0，此后一路迭代到 SMB 3.0、3.02 和 3.1.1。可现实很骨感——工厂车间的老工控机、办公室服役多年的网络打印机、医院和银行里没人敢动的旧业务服务器，全离不了最古老的 **SMBv1**。为了兼容，这块协议繁杂、缺乏现代安全机制的旧木板在 Windows 里默认保留了十几年，一直拖到 2017 年彻底引爆。
+微软自己也清楚老协议已经扛不住新时代的攻击，早在 Windows Vista 时期就推出了全新设计的 SMB 2.0，此后一路迭代到 SMB 3.0、3.02 和 3.1.1。可现实很骨感——工厂车间的老工控机、办公室服役多年的网络打印机、医院和银行里没人敢动的旧业务服务器，全离不了最古老的 **SMBv1**。为了兼容，这块协议繁杂、缺乏现代安全机制的旧木板在 Windows 里默认保留了十几年，一直拖到 2017 年全面引爆。
 
 ---
 
 # 2017 年：从 10 美元刹停 WannaCry，到马士基全球停摆
 
-如果说 2008 年的 Conficker 让网管记住了 445，那么 2017 年接连砸下的两记重锤，则让这个端口号彻底出圈，成了连普通网民都听过的“高危符号”。
+如果说 2008 年的 Conficker 让网管记住了 445，那么 2017 年接连砸下的两记重锤，则让这个端口号真正出圈，成了连普通网民都听过的“高危符号”。
 
 ## MS17-010、影子经纪人与 WannaCry
 
@@ -246,7 +182,7 @@ Conficker 给全行业上了一堂昂贵的启蒙课：一旦局域网基础服�
 
 还没等企业界从 WannaCry 的惊魂里缓过劲来，仅仅一个多月后，2017 年 6 月底，**NotPetya** 紧接着袭来。
 
-它套着勒索软件的界面，骨子里却是一款以彻底破坏数据为目的的恶意程序。更让防守方脊背发凉的是，NotPetya 压根不把鸡蛋全押在 SMBv1 漏洞上：它一边带着 EternalBlue 和 EternalRomance 专打没补洞的机器，一边又把窃取内网凭据的工具装进包里——哪怕目标机器已经打齐了 MS17-010，它照样能拿偷来的管理员账号，走 **SMB + PsExec / WMIC** 这些原本完全合法的 Windows 远程管理通道继续横推：
+它套着勒索软件的界面，骨子里却是一款以不可逆破坏数据为目的的恶意程序。更让防守方脊背发凉的是，NotPetya 压根不把鸡蛋全押在 SMBv1 漏洞上：它一边带着 EternalBlue 和 EternalRomance 专打没补洞的机器，一边又把窃取内网凭据的工具装进包里——哪怕目标机器已经打齐了 MS17-010，它照样能拿偷来的管理员账号，走 **SMB + PsExec / WMIC** 这些原本完全合法的 Windows 远程管理通道继续横推：
 
 ```mermaid
 flowchart TD
@@ -263,15 +199,15 @@ flowchart TD
 
 ![马士基（Maersk）蓝色集装箱与港口作业现场](https://img.nightbugclub.cn/posts/study/260919-tcp-445-history-and-security/Maersk-container-terminal.webp)
 
-把这家航运巨头从彻底停摆边沿拉回来的，竟是一场巧合：攻击爆发那几分钟里，马士基位于西非**加纳**分部的一台域控制器刚好因为当地停电离线，阴差阳错成了全世界唯一幸存的完整备份。工程师最后硬是派人提着硬盘跨国接力飞回伦敦，才把整套网络身份底座重新搭了起来。
+把这家航运巨头从全面停摆边沿拉回来的，竟是一场巧合：攻击爆发那几分钟里，马士基位于西非**加纳**分部的一台域控制器刚好因为当地停电离线，阴差阳错成了全世界唯一幸存的完整备份。工程师最后硬是派人提着硬盘跨国接力飞回伦敦，才把整套网络身份底座重新搭了起来。
 
-NotPetya 彻底砸碎了“打齐补丁就高枕无忧”的幻想。只要内网里哪怕有一台机器漏出高权限凭据，合法的 445 管理通道就会瞬间变成攻击者最顺手的跳板。从这一年起，围绕 445 的防御被迫从“见洞补洞”全面转向凭据治理、最小权限与内网分段隔离。
+NotPetya 一举砸碎了“打齐补丁就高枕无忧”的幻想。只要内网里哪怕有一台机器漏出高权限凭据，合法的 445 管理通道就会瞬间变成攻击者最顺手的跳板。从这一年起，围绕 445 的防御被迫从“见洞补洞”全面转向凭据治理、最小权限与内网分段隔离。
 
 ---
 
 # 关掉 SMBv1 就高枕无忧了吗？
 
-2017 年的账单实在太沉重，微软终于痛下决心把 SMBv1 请出了现代 Windows 的默认安装列表，全面转向 SMB 2 / SMB 3。可如果你觉得关掉 SMBv1 就彻底太平了，现实很快又给所有人泼了一盆冷水。
+2017 年的账单实在太沉重，微软终于痛下决心把 SMBv1 请出了现代 Windows 的默认安装列表，全面转向 SMB 2 / SMB 3。可如果你觉得关掉 SMBv1 就万事太平了，现实很快又给所有人泼了一盆冷水。
 
 ## SMBGhost：新协议照样会撞墙
 
@@ -302,7 +238,7 @@ flowchart LR
 - **SMB Signing（SMB 签名）**：用会话密钥给每条 SMB 消息附带校验签名，守住的是**完整性与真实性**。一旦有人半路改包或者搞 NTLM 中继，签名校验立刻翻脸拒收。
 - **SMB Encryption（SMB 加密）**：直接对传输内容加密，守住的是**机密性**，让抓包窃听者只能看到一团密文。
 
-除此之外，新版 Windows 还在持续抬高默认基线：逐步默认要求 SMB 签名、优先用 Kerberos 替代年迈的 NTLM、提供强制阻断 NTLM 的策略（NTLM Blocking），以及专门按住弱口令爆破的 **SMB 身份认证速率限制器（SMB Authentication Rate Limiter）**。门牌号还是 445，门后站着的安保体系已经彻底换代。
+除此之外，新版 Windows 还在持续抬高默认基线：逐步默认要求 SMB 签名、优先用 Kerberos 替代年迈的 NTLM、提供强制阻断 NTLM 的策略（NTLM Blocking），以及专门按住弱口令爆破的 **SMB 身份认证速率限制器（SMB Authentication Rate Limiter）**。门牌号还是 445，门后站着的安保体系已经全面换代。
 
 ---
 
@@ -349,8 +285,8 @@ flowchart LR
 | 时期 | 标志节点 | 关键变化与历史教训 |
 | --- | --- | --- |
 | 1990s—2000 | NetBIOS（139）→ Direct-hosted SMB（445） | SMB 脱离 NetBIOS 直挂 TCP 445，兼载命名管道与 RPC；沿袭局域网默认互信基因 |
-| 2008 | MS08-067（CVE-2008-4250）与 Conficker | 无需认证、无需用户点击的网络蠕虫席卷内网，139 / 445 开始被边界与运营商严防 |
 | 2006—2015 | SMB 2.0 → SMB 3.1.1 持续迭代 | 协议逐步现代化的同时，SMBv1 因兼容需求仍被大量默认保留 |
+| 2008 | MS08-067（CVE-2008-4250）与 Conficker | 无需认证、无需用户点击的网络蠕虫席卷内网，139 / 445 开始被边界与运营商严防 |
 | 2017.03—05 | MS17-010、Shadow Brokers 与 WannaCry | 补丁发布两月后仍引爆全球“蠕虫 + 勒索”灾难；证明补丁落地远比发布更难 |
 | 2017.06 | NotPetya | 组合利用 SMB 漏洞与窃取凭据走合法管理工具横扫企业内网（如马士基）；打破“打补丁即安全”幻想 |
 | 2020 | SMBGhost（CVE-2020-0796） | SMB 3.1.1 压缩功能曝高危漏洞；提醒人们淘汰 SMBv1 后仍需纵深防御 |

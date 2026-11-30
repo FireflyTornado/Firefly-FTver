@@ -10,28 +10,24 @@ seriesOrder: 4
 
 <style>
 /* =========================================================
- * 历史文章统一图片布局
- * 仅需按文章维护“地图选择器”和“右浮人物选择器”两组列表；
- * 其余参数与布局规则保持一致。
+ * 图片布局
  * ========================================================= */
 
+/* ---------- [基础块] 默认一般图片 ----------
+ * 用途：统一普通居中图片的最大宽度、边距与图注行高。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
 .custom-md {
-  --history-photo-max-width: 38rem;
-  --history-portrait-width: 14rem;
-  --history-portrait-mobile-width: 18rem;
-  --history-map-max-height: 44rem;
-  --history-grid-image-height: 26rem;
-  --history-grid-gap: 1.25rem;
+  --post-photo-max-width: 38rem;
 }
 
-/* ---------- 默认：一般历史照片 ---------- */
 .custom-md center {
   display: block;
 }
 
 .custom-md center > figure {
   width: 100%;
-  max-width: var(--history-photo-max-width);
+  max-width: var(--post-photo-max-width);
   margin: 1.5rem auto;
 }
 
@@ -48,159 +44,166 @@ seriesOrder: 4
   line-height: 1.5;
 }
 
-/* ---------- 地图 / 战线 / 地缘格局图：宽幅展示 ---------- */
-/* 按文章实际地图文件名增删以下选择器。 */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Verdun-and-Vincinity---Map.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Map-of-the-Battle-of-Jutland%2C-1916.svg"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/EasternFront1916b.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Battle-of-the-Somme-1916-map.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/West-bank-of-the-Meuse%2C-Verdun%2C-1916.webp"]) {
+/* 基础块移动端适配（随块保留） */
+@media (max-width: 640px) {
+  .custom-md center > figure {
+    max-width: 100%;
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] 地图 / 宽幅大图：全宽展示 ----------
+ * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
+ * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
+ */
+.custom-md center:has(> figure > img[src*="Verdun-and-Vincinity---Map."]),
+.custom-md center:has(> figure > img[src*="Map-of-the-Battle-of-Jutland%2C-1916."]),
+.custom-md center:has(> figure > img[src*="EasternFront1916b."]),
+.custom-md center:has(> figure > img[src*="Battle-of-the-Somme-1916-map."]),
+.custom-md center:has(> figure > img[src*="West-bank-of-the-Meuse%2C-Verdun%2C-1916."]) {
+  --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Verdun-and-Vincinity---Map.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Map-of-the-Battle-of-Jutland%2C-1916.svg"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/EasternFront1916b.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Battle-of-the-Somme-1916-map.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/West-bank-of-the-Meuse%2C-Verdun%2C-1916.webp"]) > figure {
-  width: 100%;
+.custom-md center:has(> figure > img[src*="Verdun-and-Vincinity---Map."]) > figure,
+.custom-md center:has(> figure > img[src*="Map-of-the-Battle-of-Jutland%2C-1916."]) > figure,
+.custom-md center:has(> figure > img[src*="EasternFront1916b."]) > figure,
+.custom-md center:has(> figure > img[src*="Battle-of-the-Somme-1916-map."]) > figure,
+.custom-md center:has(> figure > img[src*="West-bank-of-the-Meuse%2C-Verdun%2C-1916."]) > figure {
   max-width: none;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Verdun-and-Vincinity---Map.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Map-of-the-Battle-of-Jutland%2C-1916.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/EasternFront1916b.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Battle-of-the-Somme-1916-map.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/West-bank-of-the-Meuse%2C-Verdun%2C-1916.webp"]) img {
+.custom-md center:has(> figure > img[src*="Verdun-and-Vincinity---Map."]) img,
+.custom-md center:has(> figure > img[src*="Map-of-the-Battle-of-Jutland%2C-1916."]) img,
+.custom-md center:has(> figure > img[src*="EasternFront1916b."]) img,
+.custom-md center:has(> figure > img[src*="Battle-of-the-Somme-1916-map."]) img,
+.custom-md center:has(> figure > img[src*="West-bank-of-the-Meuse%2C-Verdun%2C-1916."]) img {
   width: 100%;
-  max-width: 100%;
-  max-height: var(--history-map-max-height);
+  max-height: var(--post-wide-max-height);
   object-fit: contain;
 }
 
-/* ---------- 单独出现的纵向人物肖像：桌面端右浮 ---------- */
-/* 已经在 [grid] 中的人物不要加入这里。 */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Photo-of-Philippe-P%C3%A9tain.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Douglas-Haig.webp"]) {
+@media (max-width: 640px) {
+  .custom-md center:has(> figure > img[src*="Verdun-and-Vincinity---Map."]) img,
+  .custom-md center:has(> figure > img[src*="Map-of-the-Battle-of-Jutland%2C-1916."]) img,
+  .custom-md center:has(> figure > img[src*="EasternFront1916b."]) img,
+  .custom-md center:has(> figure > img[src*="Battle-of-the-Somme-1916-map."]) img,
+  .custom-md center:has(> figure > img[src*="West-bank-of-the-Meuse%2C-Verdun%2C-1916."]) img {
+    max-height: none;
+  }
+}
+
+/* ---------- [按需模块] 单独纵向人物肖像 / 竖图：桌面端右浮 ----------
+ * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
+ * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
+ */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) {
+  --post-portrait-width: 14rem;
+  --post-portrait-mobile-width: 18rem;
   float: right;
-  width: min(34%, var(--history-portrait-width));
+  width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Photo-of-Philippe-P%C3%A9tain.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Douglas-Haig.webp"]) > figure {
-  width: 100%;
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) > figure {
   max-width: none;
   margin: 0;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Photo-of-Philippe-P%C3%A9tain.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Douglas-Haig.webp"]) img {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) img {
   width: 100%;
-  max-width: 100%;
   max-height: 20rem;
   object-fit: contain;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Photo-of-Philippe-P%C3%A9tain.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Douglas-Haig.webp"]) figcaption {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) figcaption {
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
-/* ---------- [grid]：仅用于直接相关的两张图片 ---------- */
+/* 清除浮动（随右浮模块保留，确保后续独立图片/图表/表格/代码块/标题/引用/分隔线与 [grid] 避开前方右浮图） */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img),
+.custom-md blockquote,
+.custom-md .callout,
+.custom-md h1,
+.custom-md h2,
+.custom-md h3,
+.custom-md hr,
+.custom-md table,
+.custom-md .horizontal-scroll-container,
+.custom-md .diagram-container,
+.custom-md .expressive-code,
 .custom-md .image-grid {
-  display: grid !important;
+  clear: both;
+}
+
+@media (max-width: 640px) {
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
+ * 用途：统一强相关双图的高度、间距与图注字号，移动端自动回退单列。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
+.custom-md .image-grid {
+  --post-grid-image-height: 26rem;
+  --post-grid-gap: 1.25rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--history-grid-gap);
+  gap: var(--post-grid-gap);
   align-items: start;
   width: 100%;
-  clear: both;
   margin: 1.5rem 0;
 }
 
 .custom-md .image-grid > center {
-  display: block;
-  float: none !important;
   width: 100% !important;
   min-width: 0;
   margin: 0 !important;
 }
 
 .custom-md .image-grid > center > figure {
-  width: 100%;
   max-width: none;
   margin: 0;
 }
 
 .custom-md .image-grid > center > figure > img {
-  display: block;
   width: 100%;
-  height: var(--history-grid-image-height);
-  max-width: 100%;
+  height: var(--post-grid-image-height);
   margin: 0 auto;
   object-fit: contain;
 }
 
 .custom-md .image-grid > center > figure > figcaption {
-  margin-top: 0.5rem;
   font-size: 0.85rem;
-  line-height: 1.5;
 }
 
-/* ---------- 清除浮动 ---------- */
-.custom-md blockquote,
-.custom-md h1,
-.custom-md h2,
-.custom-md h3,
-.custom-md hr,
-.custom-md .image-grid {
-  clear: both;
-}
-
-/* ---------- 移动端：全部回归保守单列 ---------- */
 @media (max-width: 640px) {
-  .custom-md center > figure {
-    width: 100%;
-    max-width: 100%;
-    margin: 1.25rem auto;
-  }
-
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158.webp"]),
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Photo-of-Philippe-P%C3%A9tain.webp"]),
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916.webp"]),
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Douglas-Haig.webp"]) {
-    float: none;
-    width: min(100%, var(--history-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
-
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Verdun-and-Vincinity---Map.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Map-of-the-Battle-of-Jutland%2C-1916.svg"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/EasternFront1916b.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Battle-of-the-Somme-1916-map.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/West-bank-of-the-Meuse%2C-Verdun%2C-1916.webp"]) img {
-    width: 100%;
-    height: auto;
-    max-height: none;
-  }
-
   .custom-md .image-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
   .custom-md .image-grid > center > figure > img {
-    width: 100%;
     height: auto;
     max-height: 30rem;
   }
@@ -227,7 +230,7 @@ seriesOrder: 4
 
 这就是 1916 年“消耗战”（attrition）的真实面貌。它比的绝不只是谁阵亡的数字更小，而是**谁的失血速度先超过自己的造血速度**。同样折损十万人，一方兵源充沛、军工全开，几个月就能拉出新部队；另一方虽然还能从乡下抓来新兵，可经验丰富的连排军官和老士官一旦打光，整支军队的脊梁就会悄悄折断。更致命的盲区在于：双方都能摸清自己还剩多少家底，却谁也猜不准对面还能硬撑几天——“敌人快撑不住了”究竟是冷静判断，还是自我安慰，只能拿下一轮进攻去赌。
 
-> [!NOTE]
+> [!TIP]
 > **怎样读懂这一年的伤亡数字**
 >
 > 1916 年各战役的“损失”或“伤亡”（casualties）包括阵亡、负伤、失踪与被俘，并不等于阵亡人数。各国统计口径与起止日期各有出入，凡尔登、索姆河与东线的总损失数字只能呈现大致量级。
@@ -236,7 +239,7 @@ seriesOrder: 4
 
 1915 年底，坐在德国总参谋长位子上的 **埃里希·冯·法尔肯海因（Erich von Falkenhayn）** 看着地图，心里比谁都发凉。东线虽然横扫波兰，俄国却没垮；西线英国新军越扩越大，法国炮弹越造越多；北海上的英国封锁线勒得德国越来越紧。拖下去，时间肯定站在协约国那边。
 
-![德国总参谋长埃里希·冯·法尔肯海因](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158.webp)
+![一战时期的德国总参谋长埃里希·冯·法尔肯海因](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158.webp)
 
 法尔肯海因把目光锁定了法国。在他看来，英国才是德国真正的大敌，但德国跨不过海峡、海军又打不赢大舰队；可英国在欧洲大陆的支点全靠法国陆军撑着。法国人口比德国少得多，开战一年多已经血流成河，只要再给法国一记无法承受的重击，迫使巴黎无力再战，英国就会失去大陆剑锋。
 
@@ -251,7 +254,7 @@ seriesOrder: 4
 >
 > 法尔肯海因战后在回忆录中公布了一份据称写于 1915 年圣诞节的备忘录，声称自己从一开始就不图攻城略地，只求诱使法国不断填兵、用重炮“让法国流尽鲜血”（bleed France white）。由于原件至今从未找到，这份备忘录更像战后替失败找补的自辩——1916 年初德军真正想做的，很可能是夺取要塞、造成政治震撼与大量杀伤法军三管齐下。
 
-无论柏林的最初意图偏重哪一头，德军都必须先撕开默兹河右岸的防线，把大炮架上高地。一场史无前例的炮火盛宴，就在 1916 年 2 月的严寒里拉开了序幕。
+无论柏林的最初意图偏重哪一头，德军都必须先撕开默兹河右岸的防线，把大炮架上高地。一场史无前例的重炮轰击，就在 1916 年 2 月的严寒里拉开了序幕。
 
 ---
 
@@ -285,7 +288,7 @@ seriesOrder: 4
 
 德军很快发现自己掉进了自己挖的陷阱。只打默兹河右岸，推进的步兵频频挨对岸左岸法军炮兵的侧面冷炮；3 月初，德军不得不把战火扩大到默兹河左岸，围绕 **“死人山”（Mort-Homme）** 与 **304 高地** 展开惨烈的拉锯。
 
-> [!NOTE]
+> [!TIP]
 > **“304 高地”的数字从哪来？**
 >
 > “304”直接取自军用地形图上以米为单位标注的海拔标高。一战战史里无数以数字命名的“某某高地”，原本只是地图上毫不起眼的等高线坐标，却因为炮火而永远留在了史册里。
@@ -306,11 +309,11 @@ seriesOrder: 4
 
 手榴弹在几米外的转角炸响，德军搬来火焰喷射器朝走廊里猛喷火舌，滚烫的浓烟和毒气把地下室熏得伸手不见五指。比火焰更可怕的是断水——炮击震裂了要塞蓄水池，几百名活人与呻吟的伤员挤在一起，最后几天有人渴到去舔湿冷混凝土墙上的水珠，甚至不得不喝下自己的尿液。
 
-电话线早被炸断，灯光信号被硝烟遮死。**6 月 4 日**，绝境中的雷纳尔放出了要塞里最后一只信鸽——编号 787.15 的 **“勇敢号”（Le Vaillant）**。它穿过漫天毒雾与炮火飞回凡尔登城堡，一落进鸽舍便因毒气中毒精疲力竭倒毙，腿环里紧紧绑着雷纳尔的绝命求援电文：
+电话线早被炸断，灯光信号被硝烟遮死。**6 月 4 日**，绝境中的雷纳尔放出了要塞里最后一只信鸽——编号 787.15 的 **“勇敢”号（Le Vaillant）**。它穿过漫天毒雾与炮火飞回凡尔登城堡，一落进鸽舍便因毒气中毒精疲力竭倒毙，腿环里紧紧绑着雷纳尔的绝命求援电文：
 
 > “我们仍在坚守，但正遭到极其猛烈的毒气与浓烟攻击。急需立刻解围……这是我最后一只信鸽。”
 
-“勇敢号”送出了求救，却带不回援军和清水。外围法军几次拼死反击都被德军火力打了回去。又硬扛了三天，到了 **6 月 7 日清晨**，一滴水都不剩的雷纳尔才被迫交出要塞。当满身黑灰、摇摇晃晃的法国守军走出地下通道时，德军士兵肃然列队，德国皇储威廉甚至在会见雷纳尔时向他致敬，并特意准许这位对手保留佩剑。
+“勇敢”号送出了求救，却带不回援军和清水。外围法军几次拼死反击都被德军火力打了回去。又硬扛了三天，到了 **6 月 7 日清晨**，一滴水都不剩的雷纳尔才被迫交出要塞。当满身黑灰、摇摇晃晃的法国守军走出地下通道时，德军士兵肃然列队，德国皇储威廉甚至在会见雷纳尔时向他致敬，并特意准许这位对手保留佩剑。
 
 ## 一座易手十六次的小村庄
 
@@ -338,15 +341,15 @@ seriesOrder: 4
 
 **1916 年 5 月 31 日下午**，历史最庞大的一场无畏舰钢铁对撞在丹麦日德兰半岛以西的北海打响。最先咬在一起的，是英国 **大卫·贝蒂（David Beatty）** 与德国 **弗朗茨·希佩尔（Franz Hipper）** 各自率领的战列巡洋舰编队。
 
-战列巡洋舰扛着战列舰级别的重炮、跑得比主力舰快，代价则是装甲偏薄。刚交火不久，惨烈的一幕就震惊了海面：德军精准的穿甲弹击中英国战列巡洋舰“不倦号”，仅仅几秒后，全舰化作一团冲天火球沉没，千余官兵几乎无一生还；不到半小时，漂亮的 **“玛丽女王”号** 也在同一幕悲剧中拦腰炸成两截。站在旗舰“狮”号舰桥上的贝蒂眼睁睁看着两艘巨舰在眼前蒸发，冷静地转过头对舰长扔下一句载入海战史的苦笑：**“查特菲尔德，今天我们这些该死的船好像出了点毛病。”**
-
-![1916 年日德兰海战中英德舰队主要航迹示意图](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Map-of-the-Battle-of-Jutland%2C-1916.svg)
+战列巡洋舰扛着战列舰级别的重炮、跑得比主力舰快，代价则是装甲偏薄。刚交火不久，惨烈的一幕就震惊了海面：德军精准的穿甲弹击中英国战列巡洋舰“不倦”号，仅仅几秒后，全舰化作一团冲天火球沉没，千余官兵几乎无一生还；不到半小时，漂亮的 **“玛丽女王”号** 也在同一幕悲剧中拦腰炸成两截。站在旗舰“狮”号舰桥上的贝蒂眼睁睁看着两艘巨舰在眼前蒸发，冷静地转过头对舰长扔下一句载入海战史的苦笑：**“查特菲尔德，今天我们这些该死的船好像出了点毛病。”**
 
 英国战列巡洋舰接连殉爆，不只因为装甲薄，更因为英国水兵为了拼高射速，违规敞开弹药库防火门、在炮塔通道里随地堆放易燃的发射药包——一发炮弹打穿炮塔，烈火便顺着药包一路烧进舰底弹药库。
 
 ![1916 年 5 月 31 日，“狮”号受炮击与“玛丽女王”号爆炸的两张照片合成图](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/HMSLion-besideHMSQueenMaryblowingup1916.webp)
 
 贝蒂很快发现舍尔的德国主力就在南方，立刻调头北撤，反手把兴冲冲追击的德军引向了杰利科正全速压来的英国大舰队。傍晚海雾弥漫、硝烟蔽日，杰利科凭借老练的阵型展开，竟然两次抢占了海战梦寐以求的“T 字横头”有利阵位，把全部主炮侧舷对准了德国战列线。舍尔见势不妙，果断下令全舰队齐步急转 180 度，同时派战列巡洋舰和驱逐舰冒死发起鱼雷冲锋掩护撤退。谨慎的杰利科选择避开鱼雷扇面，没有在夜暗中冒险死追。经历一夜混乱的驱逐舰近战后，德国公海舰队惊险溜回了本土军港。
+
+![1916 年日德兰海战中英德舰队主要航迹示意图](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Map-of-the-Battle-of-Jutland%2C-1916.svg)
 
 ## 揍了狱卒，却依然锁在牢房里
 
@@ -374,7 +377,7 @@ seriesOrder: 4
 
 ![1916 年勃鲁西洛夫攻势与东线南部战区示意图](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/EasternFront1916b.webp)
 
-> [!NOTE]
+> [!TIP]
 > **俄历与公历日期**
 >
 > 沙俄当时沿用儒略历，比西欧公历晚 13 天。本文统一采用公历，因此勃鲁西洛夫攻势开始的 6 月 4 日，在俄文史料中常写作 5 月 22 日。
@@ -405,8 +408,6 @@ seriesOrder: 4
 
 黑格心里清楚新军还没练熟，可凡尔登的霞飞几乎天天催命。英法最终敲定：**1916 年 7 月 1 日**，沿索姆河两岸全面出击。
 
-![1916 年索姆河战役主要攻击阶段与战线变化示意图](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Battle-of-the-Somme-1916-map.webp)
-
 ## 7 月 1 日清晨，英军最血腥的一天
 
 从 6 月 24 日开始，英军炮兵连续七昼夜朝德军阵地倾泻了约 **150 万发炮弹**，连英吉利海峡对岸的英格兰南部山丘都能听见低沉的隆隆声。后方指挥官满怀自信地告诉跃跃欲试的新兵们：七天炸下来，对面战壕里连一只老鼠都活不了，你们只需背上装备、排好队形走过无人区去接收阵地就行。
@@ -427,20 +428,20 @@ seriesOrder: 4
 
 当天结束时，英国陆军迎来了建军史上最惨痛的一天——**单日损失 57,470 人，其中 19,240 人阵亡**。如果这串数字还显得抽象，看看博蒙阿梅尔的 **纽芬兰团** 就够了。
 
-> [!NOTE]
-> **纽芬兰当时的身份**
->
-> 1916 年的纽芬兰是独立的英国自治领，直到 1949 年才并入加拿大。该团在博蒙阿梅尔编入英军第 29 师，几乎集中了这个海岛地区最精锐的一代青年。
-
 上午 9 时 15 分，因为前沿交通壕已被先前的伤员和遗体堵死，约八百名纽芬兰士兵被迫从后方两百多米外的圣约翰支援壕直接翻出地面，顶着暴雨般的机枪弹走向己方前沿的铁丝网缺口。不到半个小时，这支满编的营就几乎在无人区里蒸发了。次日清晨点名时，**全团只有 68 人应声答到**（其余七百余人非死即伤或失踪）。
 
 ![1916 年 7 月 1 日进攻前，圣约翰支援壕中的纽芬兰士兵](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Newfoundland-soldiers-1916.webp)
 
 几天后，一封封陆军部发出的阵亡电报涌进纽芬兰的渔村，也涌进英格兰北部阿克灵顿、利兹、纽卡斯尔等一座座工业小镇。因为“伙伴营”把同街同厂的发小编在了一起，许多街道的家庭在一夜之间变得支离破碎，整整一代青年在同一个夏日清晨消失无踪。英国军方被这场人间惨剧震醒，往后再也不敢把同乡人集中编进同一个营。
 
+> [!NOTE]
+> **纽芬兰当时的身份**
+>
+> 1916 年的纽芬兰是独立的英国自治领，直到 1949 年才并入加拿大。该团在博蒙阿梅尔编入英军第 29 师，几乎集中了这个海岛地区最精锐的一代青年。
+
 不过，7 月 1 日并非全线惨败。就在英军北翼血流成河的同一天，英军最南翼以及索姆河以南的 **法军第六集团军** 却打出了完全不同的战果。历经 1915 年血训的法军配足了重型榴弹炮，炮兵先老老实实砸烂德军据点、步兵再分组跟进，当天几乎拿下了全部预定目标。只是南翼的突破没法独自挽救全局——北翼受阻、河流阻隔加上英法指挥分界，让这场胜利没能扩大成全线雪崩。
 
-## 失联的波齐耶尔，正在进化的战法
+## 进化的战法，迈不过的通信盲区
 
 第一天就折损近六万人，黑格为什么不立刻鸣金收兵？站在 1916 年 7 月的指挥部里，这个决定远没有事后看起来那么简单。凡尔登的法军还在生死线上苦熬，协约国一旦打了一天就停手，德国立刻可以把预备队抽回凡尔登把法国压垮，英法同盟也会随之出现裂痕；何况南翼已经打开缺口，谁也没料到这场战役会一直拖到深秋。于是，索姆河从一场企图迅速突破的宏大攻势，滑向对一座座村庄、高地和树林的惨烈拉锯。
 
@@ -450,7 +451,7 @@ seriesOrder: 4
 
 ![1916 年 8 月 28 日，从波齐耶尔北侧高地眺望德军第二道阵地](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Pozieres-plateau-28-August-1916.webp)
 
-惨烈的拉锯也让后送与医疗体系承受极限重压。大批伤员挣扎着穿过被打烂的交通壕走向救护站，连被俘的德军士兵都不得不帮着抬运彼此的伤员。爱德华·利文在回忆录里写得很诚实：即便自己负伤退出火线、躺在拥挤的包扎所里等待医疗列车，那种刺骨的恐惧依然久久散不去。
+惨烈的拉锯也让后送与医疗体系承受极限重压。大批伤员挣扎着穿过被打烂的交通壕走向救护站，连被俘的德军士兵都不得不帮着抬运彼此的伤员。爱德华·利文在回忆录里写得很诚实，即便自己负伤退向后方包扎所，炮火留下的寒意依然挥之不去：“在近距炮击的瞬间，我感到了剧烈的恐惧；在那样可怖的毁灭力量面前，来世的念头显得荒唐可笑。”
 
 ![1916 年 7 月 19 日，贝尔纳费森林附近走向救护站的伤员](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/British-wounded-Bernafay-Wood-19-July-1916.webp)
 
@@ -490,6 +491,8 @@ seriesOrder: 4
 ![1916 年 11 月 6 日，穿过索姆河战区泥泞道路的英法车队](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/THE-BATTLE-OF-THE-SOMME%2C-JULY-NOVEMBER-1916-Q80279.webp)
 
 **11 月 18 日**，雨雪交加中，持续了 141 天的索姆河战役终于画上句号。地图上，协约国在最远的地段只向前推进了约十公里，没能突破任何一道战略防线。代价则是令人窒息的**总计超过一百万人的伤亡**：英国及英联邦部队损失约 42 万人，法军约 20 万人，德军损失在不同统计中亦有数十万人。
+
+![1916 年索姆河战役主要攻击阶段与战线变化示意图](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Battle-of-the-Somme-1916-map.webp)
 
 ---
 
@@ -656,7 +659,7 @@ seriesOrder: 4
 
 2. **1916 年 9 月，索姆河战场上借助轨道搬运 15 英寸榴弹炮炮弹的士兵**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:15inchHowitzerShellEnglebelmerWoodSeptember1916.jpg)。摄影：John Warwick Brooke；帝国战争博物馆（IWM），Q 4515。Commons 文件页标注为公有领域。
 
-3. **德国总参谋长埃里希·冯·法尔肯海因**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Erich%20von%20Falkenhayn%2C%201861-1922%20LCCN2002714158.jpg)。Bain News Service 历史照片，George Grantham Bain Collection / 美国国会图书馆，LCCN 2002714158。馆藏标注无已知出版限制，Commons 标注为公有领域。
+3. **一战时期的德国总参谋长埃里希·冯·法尔肯海因**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Erich%20von%20Falkenhayn%2C%201861-1922%20LCCN2002714158.jpg)。Bain News Service 历史照片，George Grantham Bain Collection / 美国国会图书馆，LCCN 2002714158。馆藏标注无已知出版限制，Commons 标注为公有领域。
 
 4. **1916 年凡尔登、默兹河两岸与周边要塞战区示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Verdun%20and%20Vincinity%20-%20Map.jpg)。美国军事学院（西点军校）历史系制作的战役教学地图。美国陆军职务作品，Commons 标注为美国公有领域。原文件名中的 Vincinity 为托管文件的拼写。
 
@@ -674,9 +677,9 @@ seriesOrder: 4
 
 11. **约 1914—1915 年的英国战列舰“铁公爵”号，后来担任杰利科的旗舰**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:HMS%20Iron%20Duke%20%281912%29.jpg)。原摄影者未明确标注；经 Cyber Heritage 舰艇历史资料与 Commons 收录，Morven 为上传者。Commons 标注为英国政府版权到期的公有领域作品。
 
-12. **1916 年日德兰海战中英德舰队主要航迹示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Map%20of%20the%20Battle%20of%20Jutland%2C%201916.svg)。SVG 制作者：Grandiose；根据西点军校历史系公有领域地图 Jutland1916.jpg 重绘，并补充相关航迹与地理信息。[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
+12. **1916 年 5 月 31 日，“狮”号受炮击与“玛丽女王”号爆炸的两张照片合成图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:HMSLion%20besideHMSQueenMaryblowingup1916.jpg)。摄影者不详，照片摄于英国驱逐舰 HMS Lydiard；收入《The Fighting at Jutland》。托管版本由两张照片合成，不能理解为同一画面的单次曝光。Commons 标注为美国公有领域。
 
-13. **1916 年 5 月 31 日，“狮”号受炮击与“玛丽女王”号爆炸的两张照片合成图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:HMSLion%20besideHMSQueenMaryblowingup1916.jpg)。摄影者不详，照片摄于英国驱逐舰 HMS Lydiard；收入《The Fighting at Jutland》。托管版本由两张照片合成，不能理解为同一画面的单次曝光。Commons 标注为美国公有领域。
+13. **1916 年日德兰海战中英德舰队主要航迹示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Map%20of%20the%20Battle%20of%20Jutland%2C%201916.svg)。SVG 制作者：Grandiose；根据西点军校历史系公有领域地图 Jutland1916.jpg 重绘，并补充相关航迹与地理信息。[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
 14. **1916 年俄国西南方面军司令阿列克谢·勃鲁西洛夫**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB%20%D0%90.%D0%90.%20%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C%201916.jpg)。原摄影者不详；刊载于俄文《战争纪事》（Летопись войны）1916 年第 84 期，第 1339 页。扫描：Владимир Васильев。Commons 标注为俄国及美国公有领域。
 
@@ -686,25 +689,22 @@ seriesOrder: 4
 
 17. **1917 年拍摄的英国远征军总司令道格拉斯·黑格肖像**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Douglas%20Haig.jpg)。原摄影者未明确标注；美国国会图书馆，LCCN 91727740。当前文件从该馆完整照片中裁出肖像。Commons 标注为公有领域。
 
-18. **1916 年索姆河战役主要攻击阶段与战线变化示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Battle%20of%20the%20Somme%201916%20map.png)。制作者：Gsl；基于 T. Dodson Stamps 与 Vincent J. Esposito 编辑的《A Short Military History of World War I — Atlas》（1950）地图绘制。制作者将本图释入公有领域。
+18. **1916 年 7 月 1 日上午 7 时 20 分，霍桑岭地下装药爆炸的瞬间**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Hawthorn%20Ridge%20Redoubt%20mine%20%281%20July%201916%29%201.jpg)。摄影：Ernest Brooks；帝国战争博物馆（IWM），Q 754。英国官方历史照片，Commons 标注为英国政府版权到期的公有领域作品。托管版本曾裁剪并调整图像。
 
-19. **1916 年 7 月 1 日上午 7 时 20 分，霍桑岭地下装药爆炸的瞬间**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Hawthorn%20Ridge%20Redoubt%20mine%20%281%20July%201916%29%201.jpg)。摄影：Ernest Brooks；帝国战争博物馆（IWM），Q 754。英国官方历史照片，Commons 标注为英国政府版权到期的公有领域作品。托管版本曾裁剪并调整图像。
+19. **1916 年 7 月 1 日，向拉布瓦塞勒方向前进的泰恩赛德爱尔兰旅支援连**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Tyneside%20Irish%20Brigade%20advancing%201%20July%201916.jpg)。摄影：英国皇家工兵第 1 印刷连人员，姓名不详；IWM，Q 53。英国官方历史照片，Commons 归入英国政府作品；当前版本曾经裁剪并调整对比度。
 
-20. **1916 年 7 月 1 日，向拉布瓦塞勒方向前进的泰恩赛德爱尔兰旅支援连**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Tyneside%20Irish%20Brigade%20advancing%201%20July%201916.jpg)。摄影：英国皇家工兵第 1 印刷连人员，姓名不详；IWM，Q 53。英国官方历史照片，Commons 归入英国政府作品；当前版本曾经裁剪并调整对比度。
+20. **1916 年 7 月 1 日进攻前，圣约翰支援壕中的纽芬兰士兵**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Newfoundland%20soldiers%201916.jpg)。摄影者未明确标注；纽芬兰与拉布拉多省档案馆，PANL NA-3105，圣约翰斯。Commons 标注为公有领域。照片拍摄于进攻前。
 
-21. **1916 年 7 月 1 日进攻前，圣约翰支援壕中的纽芬兰士兵**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Newfoundland%20soldiers%201916.jpg)。摄影者未明确标注；纽芬兰与拉布拉多省档案馆，PANL NA-3105，圣约翰斯。Commons 标注为公有领域。照片拍摄于进攻前。
+21. **1916 年 7 月，索姆河奥维莱尔附近战壕中的英国柴郡团士兵**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Cheshire%20Regiment%20trench%20Somme%201916.jpg)。摄影：John Warwick Brooke；IWM，Q 3990。Commons 标注为英国政府版权到期的公有领域作品；托管版本曾调整对比度及锐度。
 
-22. **1916 年 7 月，索姆河奥维莱尔附近战壕中的英国柴郡团士兵**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Cheshire%20Regiment%20trench%20Somme%201916.jpg)。摄影：John Warwick Brooke；IWM，Q 3990。Commons 标注为英国政府版权到期的公有领域作品；托管版本曾调整对比度及锐度。
+22. **1916 年 8 月 28 日，从波齐耶尔北侧高地眺望德军第二道阵地**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Pozieres%20plateau%2028%20August%201916.jpg)。摄影：英国官方摄影人员，姓名未明确标注；澳大利亚战争纪念馆（AWM），EZ0099。Commons 标注为英国政府版权到期的公有领域作品。
 
-23. **1916 年 8 月 28 日，从波齐耶尔北侧高地眺望德军第二道阵地**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Pozieres%20plateau%2028%20August%201916.jpg)。摄影：英国官方摄影人员，姓名未明确标注；澳大利亚战争纪念馆（AWM），EZ0099。Commons 标注为英国政府版权到期的公有领域作品。
+23. **1916 年 7 月 19 日，贝尔纳费森林附近走向救护站的伤员**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British%20wounded%20Bernafay%20Wood%2019%20July%201916.jpg)。摄影：Ernest Brooks；IWM，Q 800。照片中包括英军伤员及帮助他们的德国俘虏。Commons 标注为英国政府版权到期的公有领域作品。
 
-24. **1916 年 7 月 19 日，贝尔纳费森林附近走向救护站的伤员**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British%20wounded%20Bernafay%20Wood%2019%20July%201916.jpg)。摄影：Ernest Brooks；IWM，Q 800。照片中包括英军伤员及帮助他们的德国俘虏。Commons 标注为英国政府版权到期的公有领域作品。
+24. **1916 年 7 月，索姆河奥维莱尔附近佩戴防毒面具的英军维克斯机枪组**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Vickers%20machine%20gun%20crew%20with%20gas%20masks.jpg)。摄影：John Warwick Brooke；IWM，Q 3995。Commons 标注为英国政府版权到期的公有领域作品。
 
-25. **1916 年 7 月，索姆河奥维莱尔附近佩戴防毒面具的英军维克斯机枪组**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Vickers%20machine%20gun%20crew%20with%20gas%20masks.jpg)。摄影：John Warwick Brooke；IWM，Q 3995。Commons 标注为英国政府版权到期的公有领域作品。
+25. **1916 年 9 月 25 日，索姆河蒂耶普瓦尔附近的英国 Mark I 雄型坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British%20Mark%20I%20male%20tank%20Somme%2025%20September%201916.jpg)。摄影：Ernest Brooks；IWM，Q 2486。Commons 标注为英国政府版权到期的公有领域作品。拍摄日期为 9 月 25 日，并非首次参战的 9 月 15 日；早期上传版本曾做清理、明暗与锐度调整。
 
-26. **1916 年 9 月 25 日，索姆河蒂耶普瓦尔附近的英国 Mark I 雄型坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British%20Mark%20I%20male%20tank%20Somme%2025%20September%201916.jpg)。摄影：Ernest Brooks；IWM，Q 2486。Commons 标注为英国政府版权到期的公有领域作品。拍摄日期为 9 月 25 日，并非首次参战的 9 月 15 日；早期上传版本曾做清理、明暗与锐度调整。
+26. **1916 年 11 月 6 日，穿过索姆河战区泥泞道路的英法车队**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:THE%20BATTLE%20OF%20THE%20SOMME%2C%20JULY-NOVEMBER%201916%20Q80279.jpg)。摄影：法国官方摄影人员，姓名未明确标注；IWM，Q 80279，French First World War Official Exchange Collection。Commons 将该历史照片及扫描版本标注为公有领域。
 
-27. **1916 年 11 月 6 日，穿过索姆河战区泥泞道路的英法车队**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:THE%20BATTLE%20OF%20THE%20SOMME%2C%20JULY-NOVEMBER%201916%20Q80279.jpg)。摄影：法国官方摄影人员，姓名未明确标注；IWM，Q 80279，French First World War Official Exchange Collection。Commons 将该历史照片及扫描版本标注为公有领域。
-
-> [!NOTE]
-> Wikimedia Commons 上的历史图片可能来自不同国家、不同年代与不同馆藏，其版权状态并不完全一致。本文在配图来源中按照文件页当前标注说明作者、馆藏与授权信息；若用于转载、商业发布或二次创作，仍应以对应 Commons 文件页及原馆藏机构的最新授权说明为准。
+27. **1916 年索姆河战役主要攻击阶段与战线变化示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Battle%20of%20the%20Somme%201916%20map.png)。制作者：Gsl；基于 T. Dodson Stamps 与 Vincent J. Esposito 编辑的《A Short Military History of World War I — Atlas》（1950）地图绘制。制作者将本图释入公有领域。

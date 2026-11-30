@@ -10,28 +10,24 @@ seriesOrder: 2
 
 <style>
 /* =========================================================
- * 历史文章统一图片布局
- * 仅需按文章维护“地图选择器”和“右浮人物选择器”两组列表；
- * 其余参数与布局规则保持一致。
+ * 图片布局
  * ========================================================= */
 
+/* ---------- [基础块] 默认一般图片 ----------
+ * 用途：统一普通居中图片的最大宽度、边距与图注行高。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
 .custom-md {
-  --history-photo-max-width: 38rem;
-  --history-portrait-width: 14rem;
-  --history-portrait-mobile-width: 18rem;
-  --history-map-max-height: 44rem;
-  --history-grid-image-height: 26rem;
-  --history-grid-gap: 1.25rem;
+  --post-photo-max-width: 38rem;
 }
 
-/* ---------- 默认：一般历史照片 ---------- */
 .custom-md center {
   display: block;
 }
 
 .custom-md center > figure {
   width: 100%;
-  max-width: var(--history-photo-max-width);
+  max-width: var(--post-photo-max-width);
   margin: 1.5rem auto;
 }
 
@@ -48,165 +44,174 @@ seriesOrder: 2
   line-height: 1.5;
 }
 
-/* ---------- 地图 / 战线 / 地缘格局图：宽幅展示 ---------- */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Schlieffen-Plan.svg"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Frontiers---Map.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Mons.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Tannenberg-tysk-plan.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Race-to-the-Sea-1914.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Yser-inundations-and-western-approaches-to-Houthoulst-Forest%2C-1914.webp"]) {
+/* 基础块移动端适配（随块保留） */
+@media (max-width: 640px) {
+  .custom-md center > figure {
+    max-width: 100%;
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] 地图 / 宽幅大图：全宽展示 ----------
+ * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
+ * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
+ */
+.custom-md center:has(> figure > img[src*="Schlieffen-Plan."]),
+.custom-md center:has(> figure > img[src*="Battle-of-Frontiers---Map."]),
+.custom-md center:has(> figure > img[src*="Battle-of-Mons."]),
+.custom-md center:has(> figure > img[src*="Tannenberg-tysk-plan."]),
+.custom-md center:has(> figure > img[src*="Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914."]),
+.custom-md center:has(> figure > img[src*="Race-to-the-Sea-1914."]),
+.custom-md center:has(> figure > img[src*="Yser-inundations-and-western-approaches-to-Houthoulst-Forest%2C-1914."]) {
+  --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Schlieffen-Plan.svg"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Frontiers---Map.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Mons.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Tannenberg-tysk-plan.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Race-to-the-Sea-1914.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Yser-inundations-and-western-approaches-to-Houthoulst-Forest%2C-1914.webp"]) > figure {
-  width: 100%;
+.custom-md center:has(> figure > img[src*="Schlieffen-Plan."]) > figure,
+.custom-md center:has(> figure > img[src*="Battle-of-Frontiers---Map."]) > figure,
+.custom-md center:has(> figure > img[src*="Battle-of-Mons."]) > figure,
+.custom-md center:has(> figure > img[src*="Tannenberg-tysk-plan."]) > figure,
+.custom-md center:has(> figure > img[src*="Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914."]) > figure,
+.custom-md center:has(> figure > img[src*="Race-to-the-Sea-1914."]) > figure,
+.custom-md center:has(> figure > img[src*="Yser-inundations-and-western-approaches-to-Houthoulst-Forest%2C-1914."]) > figure {
   max-width: none;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Schlieffen-Plan.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Frontiers---Map.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Mons.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Tannenberg-tysk-plan.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Race-to-the-Sea-1914.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Yser-inundations-and-western-approaches-to-Houthoulst-Forest%2C-1914.webp"]) img {
+.custom-md center:has(> figure > img[src*="Schlieffen-Plan."]) img,
+.custom-md center:has(> figure > img[src*="Battle-of-Frontiers---Map."]) img,
+.custom-md center:has(> figure > img[src*="Battle-of-Mons."]) img,
+.custom-md center:has(> figure > img[src*="Tannenberg-tysk-plan."]) img,
+.custom-md center:has(> figure > img[src*="Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914."]) img,
+.custom-md center:has(> figure > img[src*="Race-to-the-Sea-1914."]) img,
+.custom-md center:has(> figure > img[src*="Yser-inundations-and-western-approaches-to-Houthoulst-Forest%2C-1914."]) img {
   width: 100%;
-  max-width: 100%;
-  max-height: var(--history-map-max-height);
+  max-height: var(--post-wide-max-height);
   object-fit: contain;
 }
 
-/* ---------- 单独出现的纵向人物肖像：桌面端右浮 ---------- */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alfred-von-Schlieffen-1906-%28cropped%29.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Albert-I.%2C-King-of-the-Belgians%2C-c.-1914.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alexander-von-Kluck-%28ca.-1914%29.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Herbert-Kitchener-1914.webp"]) {
+@media (max-width: 640px) {
+  .custom-md center:has(> figure > img[src*="Schlieffen-Plan."]) img,
+  .custom-md center:has(> figure > img[src*="Battle-of-Frontiers---Map."]) img,
+  .custom-md center:has(> figure > img[src*="Battle-of-Mons."]) img,
+  .custom-md center:has(> figure > img[src*="Tannenberg-tysk-plan."]) img,
+  .custom-md center:has(> figure > img[src*="Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914."]) img,
+  .custom-md center:has(> figure > img[src*="Race-to-the-Sea-1914."]) img,
+  .custom-md center:has(> figure > img[src*="Yser-inundations-and-western-approaches-to-Houthoulst-Forest%2C-1914."]) img {
+    max-height: none;
+  }
+}
+
+/* ---------- [按需模块] 单独纵向人物肖像 / 竖图：桌面端右浮 ----------
+ * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
+ * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
+ */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alfred-von-Schlieffen-1906-%28cropped%29."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Albert-I.%2C-King-of-the-Belgians%2C-c.-1914."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alexander-von-Kluck-%28ca.-1914%29."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Herbert-Kitchener-1914."]) {
+  --post-portrait-width: 14rem;
+  --post-portrait-mobile-width: 18rem;
   float: right;
-  width: min(34%, var(--history-portrait-width));
+  width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alfred-von-Schlieffen-1906-%28cropped%29.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Albert-I.%2C-King-of-the-Belgians%2C-c.-1914.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alexander-von-Kluck-%28ca.-1914%29.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Herbert-Kitchener-1914.webp"]) > figure {
-  width: 100%;
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alfred-von-Schlieffen-1906-%28cropped%29."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Albert-I.%2C-King-of-the-Belgians%2C-c.-1914."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alexander-von-Kluck-%28ca.-1914%29."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Herbert-Kitchener-1914."]) > figure {
   max-width: none;
   margin: 0;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alfred-von-Schlieffen-1906-%28cropped%29.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Albert-I.%2C-King-of-the-Belgians%2C-c.-1914.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alexander-von-Kluck-%28ca.-1914%29.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Herbert-Kitchener-1914.webp"]) img {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alfred-von-Schlieffen-1906-%28cropped%29."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Albert-I.%2C-King-of-the-Belgians%2C-c.-1914."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alexander-von-Kluck-%28ca.-1914%29."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Herbert-Kitchener-1914."]) img {
   width: 100%;
-  max-width: 100%;
   max-height: 20rem;
   object-fit: contain;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alfred-von-Schlieffen-1906-%28cropped%29.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Albert-I.%2C-King-of-the-Belgians%2C-c.-1914.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alexander-von-Kluck-%28ca.-1914%29.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Herbert-Kitchener-1914.webp"]) figcaption {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alfred-von-Schlieffen-1906-%28cropped%29."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Albert-I.%2C-King-of-the-Belgians%2C-c.-1914."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alexander-von-Kluck-%28ca.-1914%29."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Herbert-Kitchener-1914."]) figcaption {
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
-/* ---------- [grid]：仅用于直接相关的两张图片 ---------- */
+/* 清除浮动（随右浮模块保留，确保后续独立图片/图表/表格/代码块/标题/引用/分隔线与 [grid] 避开前方右浮图） */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img),
+.custom-md blockquote,
+.custom-md .callout,
+.custom-md h1,
+.custom-md h2,
+.custom-md h3,
+.custom-md hr,
+.custom-md table,
+.custom-md .horizontal-scroll-container,
+.custom-md .diagram-container,
+.custom-md .expressive-code,
 .custom-md .image-grid {
-  display: grid !important;
+  clear: both;
+}
+
+@media (max-width: 640px) {
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alfred-von-Schlieffen-1906-%28cropped%29."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Albert-I.%2C-King-of-the-Belgians%2C-c.-1914."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Alexander-von-Kluck-%28ca.-1914%29."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Herbert-Kitchener-1914."]) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
+ * 用途：统一强相关双图的高度、间距与图注字号，移动端自动回退单列。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
+.custom-md .image-grid {
+  --post-grid-image-height: 26rem;
+  --post-grid-gap: 1.25rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--history-grid-gap);
+  gap: var(--post-grid-gap);
   align-items: start;
   width: 100%;
-  clear: both;
   margin: 1.5rem 0;
 }
 
 .custom-md .image-grid > center {
-  display: block;
-  float: none !important;
   width: 100% !important;
   min-width: 0;
   margin: 0 !important;
 }
 
 .custom-md .image-grid > center > figure {
-  width: 100%;
   max-width: none;
   margin: 0;
 }
 
 .custom-md .image-grid > center > figure > img {
-  display: block;
   width: 100%;
-  height: var(--history-grid-image-height);
-  max-width: 100%;
+  height: var(--post-grid-image-height);
   margin: 0 auto;
   object-fit: contain;
 }
 
 .custom-md .image-grid > center > figure > figcaption {
-  margin-top: 0.5rem;
   font-size: 0.85rem;
-  line-height: 1.5;
 }
 
-/* ---------- 清除浮动：避免人物图侵入提示块、标题和下一章节 ---------- */
-.custom-md blockquote,
-.custom-md h1,
-.custom-md h2,
-.custom-md h3,
-.custom-md hr,
-.custom-md .image-grid {
-  clear: both;
-}
-
-/* ---------- 移动端：全部回归保守单列 ---------- */
 @media (max-width: 640px) {
-  .custom-md center > figure {
-    width: 100%;
-    max-width: 100%;
-    margin: 1.25rem auto;
-  }
-
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alfred-von-Schlieffen-1906-%28cropped%29.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Albert-I.%2C-King-of-the-Belgians%2C-c.-1914.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Alexander-von-Kluck-%28ca.-1914%29.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Herbert-Kitchener-1914.webp"]) {
-    float: none;
-    width: min(100%, var(--history-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
-
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Schlieffen-Plan.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Frontiers---Map.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Mons.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Tannenberg-tysk-plan.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Race-to-the-Sea-1914.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Yser-inundations-and-western-approaches-to-Houthoulst-Forest%2C-1914.webp"]) img {
-    width: 100%;
-    height: auto;
-    max-height: none;
-  }
-
   .custom-md .image-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
   .custom-md .image-grid > center > figure > img {
-    width: 100%;
     height: auto;
     max-height: 30rem;
   }
@@ -237,8 +242,6 @@ seriesOrder: 2
 
 前任总参谋长 **阿尔弗雷德·冯·施里芬（Alfred von Schlieffen）** 把这一思路推向了极致。法德直接接壤的边境线上筑满坚固要塞，正面硬啃只会被拖进泥潭；因此他主张把最沉重的右翼重兵甩过卢森堡与比利时，像一把巨大的钢铁镰刀从开阔的法国北方横扫而下，绕开法军主力正面、席卷巴黎外围，将法国陆军兜头包饺子。
 
-![1914 年德国施里芬—毛奇作战构想与法国第十七号计划示意图](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Schlieffen-Plan.svg)
-
 后世把这套构想统称为“施里芬计划”。不过施里芬 1905 年退休后，继任总参谋长 **赫尔穆特·冯·毛奇（Helmuth von Moltke，即小毛奇）** 一直在不断调整部署，担心左翼阿尔萨斯—洛林防线过于空虚，也担心荷兰卷入坏事，于是收窄了右翼路线并把部分兵力留在了南翼。1914 年真正执行的，是这套方案演变多年后的现实版本。
 
 > [!NOTE]
@@ -254,6 +257,8 @@ seriesOrder: 2
 
 彼时的法国陆军迷信“进攻至上”（*offensive à outrance*），相信充沛的士气、果敢的刺刀冲锋和迅猛突击足以压倒一切防御火力。法军总司令 **约瑟夫·霞飞（Joseph Joffre）** 并非完全没料到德军可能借道比利时，但他严重低估了德国投入北翼的兵力规模，也低估了德军敢把右翼拉得多宽。霞飞认定，既然德国人把重兵挪去北边，那么德军在阿尔萨斯—洛林和阿登一线的腰部就一定空虚，只要法军一拳打穿德军中央，整个德国右翼自然不攻自破。
 
+![1914 年德国施里芬—毛奇作战构想与法国第十七号计划示意图](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Schlieffen-Plan.svg)
+
 结果 1914 年 8 月一开打，西线上演的并不是“一方进攻、一方防守”，而是两个百万级的庞大战争机器同时低头猛冲，各自扑向对手想象中的软肋。
 
 [grid] ![1914 年的德国总参谋长赫尔穆特·冯·毛奇](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Helmuth-Johannes-Ludwig-von-Moltke-1914.webp) ![一战初期的法国陆军总司令约瑟夫·霞飞](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Joseph-Joffre.webp) [/grid]
@@ -266,7 +271,7 @@ seriesOrder: 2
 
 ## 国王拒绝借道，“大贝尔塔”轰开列日
 
-1839 年《伦敦条约》确认了比利时的永久中立。8 月 2 日晚，柏林递来最后通牒，要求比利时放行德军并承诺战后赔偿恢复领土。比利时国王 **阿尔贝一世（Albert I）** 与政府几乎没有动摇：一旦开门借道，比利时不仅会沦为德法厮杀的战场，立国之本的中立身份也会荡然无存。布鲁塞尔断然拒绝了最后通牒，宣布迎战。
+1839 年《伦敦条约》确认了比利时的永久中立。8 月 2 日晚，柏林递来最后通牒，要求比利时放行德军并承诺战后赔偿恢复领土。比利时国王 **阿尔贝一世（Albert I）** 与政府几乎没有动摇：一旦开门借道，比利时不仅会沦为德法厮杀的战场，立国之本的中立身份也会荡然无存。8 月 3 日，布鲁塞尔在正式复照中断然拒绝了最后通牒，直截了当地写下： **“任何战略利益都不能为践踏国际法辩护。”** 随即便宣布迎战。
 
 ![约 1914 年的比利时国王阿尔贝一世](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Albert-I.%2C-King-of-the-Belgians%2C-c.-1914.webp)
 
@@ -299,7 +304,7 @@ seriesOrder: 2
 
 德军右翼刚冲出比利时平原，法军也在南边和中央发动了蓄谋已久的猛攻，英国远征军则匆匆跨海赶赴北翼。整个 8 月中下旬，百万级大军沿着数百公里战线迎头对撞。
 
-## 边境战役：红裤子撞上现代机枪
+## 边境血战，红裤子撞上现代机枪
 
 8 月中下旬，法军沿着从阿尔萨斯、洛林到阿登和桑布尔河的漫长战线全面出击，史称 **边境战役（Battle of the Frontiers）**。
 
@@ -308,13 +313,13 @@ seriesOrder: 2
 >
 > “边境战役”并不是一场单一会战，而是 1914 年 8 月法比边境附近多场激战的统称，各战区地形、指挥目标与战况截然不同。
 
-![1914 年 8 月边境战役主要战线与进军方向示意图](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Frontiers---Map.webp)
-
 最初几天，法军在阿尔萨斯曾夺回几座小镇，巴黎街头一片欢腾。可当高呼冲锋的法军步兵一头扎进德军预设的防线和迷雾重重的阿登森林时，19 世纪的战术迎头撞上了 20 世纪的工业屠刀。穿着鲜艳红裤子与深蓝军大衣的法国步兵排着密集队列端起刺刀往前冲，在开阔地里活脱脱成了德军机枪与速射野战炮的移动靶子；阿登的密林又遮蔽了法军侦察视线，炮兵来不及压制，步兵团便迎面撞进了德军主力怀里。
 
 **1914 年 8 月 22 日**，成了法国军事史上最血腥的一天——仅仅 24 小时内，法军在阿登和沙勒罗瓦等地便阵亡了约 **27,000 人**，伤亡失踪总数更为惊人。几天血战下来，第十七号计划宣告破产。
 
-## 蒙斯战役：职业老兵的孤军阻击
+![1914 年 8 月边境战役主要战线与进军方向示意图](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Battle-of-Frontiers---Map.webp)
+
+## 蒙斯运河上的职业老兵
 
 就在法军在中央和南线碰得头破血流之际，北翼的 **英国远征军（BEF）** 也迎来了首战。英国战前没有大陆式的全民征兵制，首批跨海而来的远征军只有约十万人，规模远不能和法德百万大军相比，却是一支清一色身经百战的职业精锐。
 
@@ -353,7 +358,7 @@ seriesOrder: 2
 
 柏林紧急换帅，把已退休的老将 **保罗·冯·兴登堡（Paul von Hindenburg）** 重新召回，派上攻克列日刚立大功的急先锋 **埃里希·鲁登道夫（Erich Ludendorff）** 担任参谋长。
 
-![保罗·冯·兴登堡与埃里希·鲁登道夫](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Hindenburg-and-Ludendorff.webp)
+![约 1918 年的保罗·冯·兴登堡与埃里希·鲁登道夫](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Hindenburg-and-Ludendorff.webp)
 
 这对日后主宰德国命运的搭档，一上任就接住了俄军亲手递来的大礼。俄军两支集团军之间被马祖里湖泊隔开，两位司令素来不睦、几乎各打各的；更离谱的是，俄军电报员缺密码本，干脆用明码无线电收发作战命令，德军侦听站坐着就能把俄军的动向听个一清二楚。德军迅速利用东普鲁士发达的内线铁路，只留少量骑兵牵制北面停步不前的伦南坎普，把第八集团军主力全部甩向南面的萨姆索诺夫。
 
@@ -368,7 +373,7 @@ seriesOrder: 2
 
 可把这场大捷放回 1914 年全局来看，却留下了一个出人意料的副作用：俄国虽然输掉了一整支集团军，却实打实证明自己能比德军预想的更早扑进德国本土。就在坦能堡尘埃落定之前，被东线告急电报吓坏了的小毛奇已经下令，从吃紧的西线急忙抽调了两个军和一个骑兵师装车东援。
 
-> [!NOTE]
+> [!TIP]
 > **“军”与“集团军”的层级**
 >
 > 本文中的“军”对应 corps，“集团军”对应 army。一战陆军常见编制层级为“集团军—军—师”：集团军下辖多个军，军下辖若干师，具体人数因国家与战况各有差异。
@@ -389,9 +394,9 @@ seriesOrder: 2
 
 这一转向在局部战术上并非毫无道理，却犯了一个致命错误：它把第一集团军赤裸裸的右侧翼，直接亮给了巴黎城下严阵以待的法军第六集团军。与此同时，第一与第二集团军之间也扯开了一道越来越宽的缝隙。
 
-## 第一次马恩河战役：失联总部的撤退令
+## 第一次马恩河战役与失联总部的撤退令
 
-9 月 5 日，一直隐忍等待的霞飞终于抓住了战机。法军第六集团军在乌尔克河畔猛扑克鲁克的右翼。克鲁克急忙把主力抽往西面救火，这么一拉，他和比洛第二集团军之间的缺口瞬间撕开到近五十公里宽——而先前一路后撤的英国远征军和法军第五集团军，此刻正好回过头来，一步步插进了这道致命空档。
+9 月 5 日，一直隐忍等待的霞飞终于抓住了战机，签署了全军反攻训令，斩钉截铁地定下铁律： **“无法再前进的部队，必须不惜一切代价守住已夺阵地，宁可就地战死，绝不再后退一步。”** 就在同一天，法军第六集团军在乌尔克河畔猛扑克鲁克的右翼。克鲁克急忙把主力抽往西面救火，这么一拉，他和比洛第二集团军之间的缺口瞬间撕开到近五十公里宽——而先前一路后撤的英国远征军和法军第五集团军，此刻正好回过头来，一步步插进了这道致命空档。
 
 ![1914 年 9 月第一次马恩河战役前夕德法英主要部队位置](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Positions-of-the-armies-before-the-Battle-of-the-Marne%2C-September-1914.webp)
 
@@ -442,7 +447,7 @@ seriesOrder: 2
 
 后世常爱流传一句调侃，说 1914 年夏天“所有人都以为圣诞节前就能回家”。其实未必如此。日俄战争早就展示过机枪和战壕的杀伤力，德国军界也有人私下怀疑速胜能否兑现；英国陆军大臣 **赫伯特·基钦纳** 更是在开战第一周就冷静地警告内阁，这场大战至少会打三年，英国必须立刻从零扩建数百万人的庞大陆军。
 
-![1914 年的英国战争大臣赫伯特·基钦纳](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Herbert-Kitchener-1914.webp)
+![1914 年的英国陆军大臣赫伯特·基钦纳](https://img.nightbugclub.cn/posts/history/WWI/260925-WWI-2-schlieffen-to-marne/Herbert-Kitchener-1914.webp)
 
 各国之所以明知长期战争凶险，却依然指望速决，恰恰是因为谁也扛不起把数百万青壮年抽离农田与工厂的长期重负——速胜不仅是军事野心，更是一场逃避经济崩溃的险棋。可当这步棋在马恩河与伊普尔双双落空后，工业时代的两件利器反倒把这场仗焊死了：
 
@@ -566,7 +571,7 @@ seriesOrder: 2
 
 12. **1914 年 8 月，从蒙斯撤退的英国远征军骑兵与马匹**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Retreat_from_Mons.jpg)。Paul Maze 摄，馆藏于帝国战争博物馆（IWM，Q 60695）；Commons 页面依据英国政府作品规则标记为公有领域。
 
-13. **保罗·冯·兴登堡与埃里希·鲁登道夫**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Hindenburg_and_Ludendorff.jpg)。Bain News Service 摄，资料来自美国国会图书馆 George Grantham Bain Collection；馆方标注无已知版权限制，Commons 标记为公有领域。照片约摄于 1918 年，用于展示两位后来长期合作的德国将领形象。
+13. **约 1918 年的保罗·冯·兴登堡与埃里希·鲁登道夫**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Hindenburg_and_Ludendorff.jpg)。Bain News Service 摄，资料来自美国国会图书馆 George Grantham Bain Collection；馆方标注无已知版权限制，Commons 标记为公有领域。照片约摄于 1918 年，用于展示两位后来长期合作的德国将领形象。
 
 14. **1914 年 8 月坦能堡战役德军机动与包围计划示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Tannenberg-tysk-plan.jpg)。制图者 Lars Helbo；作者将该图释放至公有领域。
 
@@ -586,9 +591,6 @@ seriesOrder: 2
 
 22. **1914 年 10 月，伊普尔布料厅前被英国远征军征用的民用卡车**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:First_Battle_of_Ypres,_October-November_1914,_Q_57283.jpg)。作者未署名，馆藏于帝国战争博物馆（IWM，Q 57283）；Commons 页面依据英国政府作品规则标记为公有领域。
 
-23. **1914 年的英国战争大臣赫伯特·基钦纳**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Herbert_Kitchener_1914.jpg)。Harris & Ewing 摄于 1914 年，资料来自美国国会图书馆；馆方标注无已知版权限制，Commons 页面标记为公有领域。
+23. **1914 年的英国陆军大臣赫伯特·基钦纳**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Herbert_Kitchener_1914.jpg)。Harris & Ewing 摄于 1914 年，资料来自美国国会图书馆；馆方标注无已知版权限制，Commons 页面标记为公有领域。
 
 24. **第一次世界大战时期投入作战的法国 75 毫米野战炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:%22A_French_%2775%27_in_Action.%22.jpg)。图片来自 Missouri Historical Society 收藏的第一次世界大战立体照片资料；馆方允许免费使用，Commons 页面将原作标记为公有领域。
-
-> [!NOTE]
-> Wikimedia Commons 上的历史图片可能来自不同国家、不同年代与不同馆藏，其版权状态并不完全一致。本文在配图来源中按照文件页当前标注说明作者、馆藏与授权信息；若用于转载、商业发布或二次创作，仍应以对应 Commons 文件页及原馆藏机构的最新授权说明为准。

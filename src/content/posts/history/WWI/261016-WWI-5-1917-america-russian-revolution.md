@@ -10,28 +10,24 @@ seriesOrder: 7
 
 <style>
 /* =========================================================
- * 历史文章统一图片布局
- * 仅需按文章维护“地图选择器”和“右浮人物选择器”两组列表；
- * 其余参数与布局规则保持一致。
+ * 图片布局
  * ========================================================= */
 
+/* ---------- [基础块] 默认一般图片 ----------
+ * 用途：统一普通居中图片的最大宽度、边距与图注行高。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
 .custom-md {
-  --history-photo-max-width: 38rem;
-  --history-portrait-width: 14rem;
-  --history-portrait-mobile-width: 18rem;
-  --history-map-max-height: 44rem;
-  --history-grid-image-height: 26rem;
-  --history-grid-gap: 1.25rem;
+  --post-photo-max-width: 38rem;
 }
 
-/* ---------- 默认：一般历史照片 ---------- */
 .custom-md center {
   display: block;
 }
 
 .custom-md center > figure {
   width: 100%;
-  max-width: var(--history-photo-max-width);
+  max-width: var(--post-photo-max-width);
   margin: 1.5rem auto;
 }
 
@@ -48,141 +44,148 @@ seriesOrder: 7
   line-height: 1.5;
 }
 
-/* ---------- 地图 / 战线 / 地缘格局图：宽幅展示 ---------- */
-/* 按文章实际地图文件名增删以下选择器。 */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/USMA_-_Third_Battle_of_Ypres.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Map_Treaty_of_Brest-Litovsk-en.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/EasternFront1917.webp"]) {
+/* 基础块移动端适配（随块保留） */
+@media (max-width: 640px) {
+  .custom-md center > figure {
+    max-width: 100%;
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] 地图 / 宽幅大图：全宽展示 ----------
+ * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
+ * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
+ */
+.custom-md center:has(> figure > img[src*="USMA_-_Third_Battle_of_Ypres."]),
+.custom-md center:has(> figure > img[src*="Map_Treaty_of_Brest-Litovsk-en."]),
+.custom-md center:has(> figure > img[src*="EasternFront1917."]) {
+  --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/USMA_-_Third_Battle_of_Ypres.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Map_Treaty_of_Brest-Litovsk-en.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/EasternFront1917.webp"]) > figure {
-  width: 100%;
+.custom-md center:has(> figure > img[src*="USMA_-_Third_Battle_of_Ypres."]) > figure,
+.custom-md center:has(> figure > img[src*="Map_Treaty_of_Brest-Litovsk-en."]) > figure,
+.custom-md center:has(> figure > img[src*="EasternFront1917."]) > figure {
   max-width: none;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/USMA_-_Third_Battle_of_Ypres.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Map_Treaty_of_Brest-Litovsk-en.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/EasternFront1917.webp"]) img {
+.custom-md center:has(> figure > img[src*="USMA_-_Third_Battle_of_Ypres."]) img,
+.custom-md center:has(> figure > img[src*="Map_Treaty_of_Brest-Litovsk-en."]) img,
+.custom-md center:has(> figure > img[src*="EasternFront1917."]) img {
   width: 100%;
-  max-width: 100%;
-  max-height: var(--history-map-max-height);
+  max-height: var(--post-wide-max-height);
   object-fit: contain;
 }
 
-/* ---------- 单独出现的纵向人物肖像：桌面端右浮 ---------- */
-/* 已经在 [grid] 中的人物不要加入这里。 */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Woodrow_Wilson-H&E.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Lenin,_1916_%28Photo_of_V.Plier%29.webp"]) {
+@media (max-width: 640px) {
+  .custom-md center:has(> figure > img[src*="USMA_-_Third_Battle_of_Ypres."]) img,
+  .custom-md center:has(> figure > img[src*="Map_Treaty_of_Brest-Litovsk-en."]) img,
+  .custom-md center:has(> figure > img[src*="EasternFront1917."]) img {
+    max-height: none;
+  }
+}
+
+/* ---------- [按需模块] 单独纵向人物肖像 / 竖图：桌面端右浮 ----------
+ * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
+ * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
+ */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]),
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) {
+  --post-portrait-width: 14rem;
+  --post-portrait-mobile-width: 18rem;
   float: right;
-  width: min(34%, var(--history-portrait-width));
+  width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Woodrow_Wilson-H&E.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Lenin,_1916_%28Photo_of_V.Plier%29.webp"]) > figure {
-  width: 100%;
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]) > figure,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) > figure {
   max-width: none;
   margin: 0;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Woodrow_Wilson-H&E.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Lenin,_1916_%28Photo_of_V.Plier%29.webp"]) img {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]) img,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) img {
   width: 100%;
-  max-width: 100%;
   max-height: 20rem;
   object-fit: contain;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Woodrow_Wilson-H&E.webp"]) figcaption,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Lenin,_1916_%28Photo_of_V.Plier%29.webp"]) figcaption {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]) figcaption,
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) figcaption {
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
-/* ---------- [grid]：仅用于直接相关的两张图片 ---------- */
+/* 清除浮动（随右浮模块保留，确保后续独立图片/图表/表格/代码块/标题/引用/分隔线与 [grid] 避开前方右浮图） */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img),
+.custom-md blockquote,
+.custom-md .callout,
+.custom-md h1,
+.custom-md h2,
+.custom-md h3,
+.custom-md hr,
+.custom-md table,
+.custom-md .horizontal-scroll-container,
+.custom-md .diagram-container,
+.custom-md .expressive-code,
 .custom-md .image-grid {
-  display: grid !important;
+  clear: both;
+}
+
+@media (max-width: 640px) {
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]),
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
+ * 用途：统一强相关双图的高度、间距与图注字号，移动端自动回退单列。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
+.custom-md .image-grid {
+  --post-grid-image-height: 26rem;
+  --post-grid-gap: 1.25rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--history-grid-gap);
+  gap: var(--post-grid-gap);
   align-items: start;
   width: 100%;
-  clear: both;
   margin: 1.5rem 0;
 }
 
 .custom-md .image-grid > center {
-  display: block;
-  float: none !important;
   width: 100% !important;
   min-width: 0;
   margin: 0 !important;
 }
 
 .custom-md .image-grid > center > figure {
-  width: 100%;
   max-width: none;
   margin: 0;
 }
 
 .custom-md .image-grid > center > figure > img {
-  display: block;
   width: 100%;
-  height: var(--history-grid-image-height);
-  max-width: 100%;
+  height: var(--post-grid-image-height);
   margin: 0 auto;
   object-fit: contain;
 }
 
 .custom-md .image-grid > center > figure > figcaption {
-  margin-top: 0.5rem;
   font-size: 0.85rem;
-  line-height: 1.5;
 }
 
-/* ---------- 清除浮动 ---------- */
-.custom-md blockquote,
-.custom-md h1,
-.custom-md h2,
-.custom-md h3,
-.custom-md hr,
-.custom-md .image-grid {
-  clear: both;
-}
-
-/* ---------- 移动端：全部回归保守单列 ---------- */
 @media (max-width: 640px) {
-  .custom-md center > figure {
-    width: 100%;
-    max-width: 100%;
-    margin: 1.25rem auto;
-  }
-
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Woodrow_Wilson-H&E.webp"]),
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Lenin,_1916_%28Photo_of_V.Plier%29.webp"]) {
-    float: none;
-    width: min(100%, var(--history-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
-
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/USMA_-_Third_Battle_of_Ypres.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Map_Treaty_of_Brest-Litovsk-en.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/EasternFront1917.webp"]) img {
-    width: 100%;
-    height: auto;
-    max-height: none;
-  }
-
   .custom-md .image-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
   .custom-md .image-grid > center > figure > img {
-    width: 100%;
     height: auto;
     max-height: 30rem;
   }
@@ -209,7 +212,7 @@ seriesOrder: 7
 
 德国海军参谋长 **亨宁·冯·霍尔岑多夫（Henning von Holtzendorff）** 却拿出一份信心十足的推演。他在 1916 年 12 月 22 日呈给兴登堡的备忘录里，按月均击沉约六十万吨商船的前提推算：英国的海外进口会迅速腰斩，中立国船东也会吓得不敢再接英国的货单，不出五个月，伦敦就会因为缺粮和缺料被迫求和。至于美国？海军的判断同样干脆——就算美国参战，它连一支像样的常备陆军都没有，等它征完兵、练好队、跨过大西洋，英国早已经签了停战协定。
 
-德国首相贝特曼—霍尔韦格对这套设想忧心忡忡，怕把美国拖进战局会酿成大祸。可兴登堡与鲁登道夫更害怕另一件事：继续打消耗战，德国自己撑不到终点。在一众将领眼里，无限制潜艇战成了唯一看得见的出路。1917 年 2 月 1 日，德国正式宣布恢复无限制潜艇战——在划定的战区内，潜艇不再发出警告，凡是驶向协约国港口的商船，无论挂哪国国旗，一律击沉。
+德国首相贝特曼-霍尔韦格对这套设想忧心忡忡，怕把美国拖进战局会酿成大祸。可兴登堡与鲁登道夫更害怕另一件事：继续打消耗战，德国自己撑不到终点。在一众将领眼里，无限制潜艇战成了唯一看得见的出路。1917 年 2 月 1 日，德国正式宣布恢复无限制潜艇战——在划定的战区内，潜艇不再发出警告，凡是驶向协约国港口的商船，无论挂哪国国旗，一律击沉。
 
 起初几个月，海面上的数字似乎在印证霍尔岑多夫的预言。协约国与中立国商船的损失直线飙升，1917 年 4 月单月被击沉吨位更冲破八十万吨，大西洋航线一度拉响最高警报，连英国海军部自己都开始倒数库存粮食还能撑几周。但每一发射向商船的鱼雷，也在把华盛顿一步步推向宣战的边缘。
 
@@ -225,7 +228,7 @@ seriesOrder: 7
 
 ## 截获齐默尔曼电报
 
-1917 年 1 月 16 日，德国外交国务秘书 **阿图尔·齐默尔曼（Arthur Zimmermann）** 向驻墨西哥公使发出一封加密电报：德国将于 2 月 1 日重启无限制潜艇战；如果美国因此参战，公使便向墨西哥提议结盟作战，德国提供财政援助，并支持墨西哥收复在美墨战争中失去的得克萨斯、新墨西哥和亚利桑那三州，还顺带请墨西哥出面拉拢已经站在协约国一边的日本倒戈。
+1917 年 1 月 16 日，德国外交国务秘书（相当于外交大臣） **阿图尔·齐默尔曼（Arthur Zimmermann）** 向驻墨西哥公使发出一封加密电报：德国将于 2 月 1 日重启无限制潜艇战；如果美国因此参战，公使便向墨西哥提议结盟作战，德国提供财政援助，并支持墨西哥收复在美墨战争中失去的得克萨斯、新墨西哥和亚利桑那三州，还顺带请墨西哥出面拉拢已经站在协约国一边的日本倒戈。
 
 密电刚发出，就被英国海军部代号 **“40 号房间”（Room 40）** 的密码破译机构截获译出。伦敦如获至宝，却不敢立刻摊牌：一旦直接交到华盛顿手里，德国人转头就会察觉跨大西洋海底电缆和最新密码本已经泄密。英国情报人员索性在墨西哥城做了一手局，弄到柏林经商业电报线转发、改用旧版 13040 号密码加密的另一份电文副本，让它看起来像是在墨西哥当地截获的情报，这才在 2 月下旬郑重转交给美国。
 
@@ -235,7 +238,7 @@ seriesOrder: 7
 
 大洋彼岸的怀疑声瞬间戛然而止。齐默尔曼一句坦白，亲手替伦敦扫清了所有障碍，也彻底砸碎了美国国内孤立主义者的最后防线。
 
-[grid] ![1917 年齐默尔曼电报的密码文本，美国国家档案馆藏](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Zimmermann_Telegram.webp) ![齐默尔曼电报破译后的英文译文，美国国家档案馆藏](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Zimmermann-telegramm-offen.webp) [/grid]
+[grid] ![1917 年齐默尔曼电报的密码文本，美国国家档案馆藏](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Zimmermann_Telegram.webp) ![1917 年齐默尔曼电报破译后的英文译文，美国国家档案馆藏](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Zimmermann-telegramm-offen.webp) [/grid]
 
 ## 宣战之后，大军还在路上
 
@@ -265,7 +268,7 @@ seriesOrder: 7
 
 冬宫与政府在政治上也早已成了孤家寡人。1905 年革命之后，俄国虽然有了国家杜马，大臣任免却仍全凭沙皇一人心意；连杜马里的温和自由派和保守贵族都恳求尼古拉二世组建一个能赢得社会信任的政府，沙皇仍死守专制权柄寸步不让。自 1915 年秋亲自接掌最高统帅权起，前线每一次败仗的账都直接算到了皇室头上；后方大臣走马灯似的换了一茬又一茬，坊间关于皇后亚历山德拉与拉斯普京干政的流言更是满天飞。1916 年底，几名皇室贵族亲手刺杀了拉斯普京，却发现除掉一个宠臣根本救不了整个体制——街头百姓、杜马议员和前线将领，几乎没人再相信沙皇能把国家带出泥潭。
 
-> [!NOTE]
+> [!TIP]
 > **俄历与公历中的革命日期**
 >
 > 本文日期统一采用公历，事件名称沿用俄历惯称：“二月革命”始于俄历 2 月 23 日（公历 3 月 8 日），“十月革命”主要夺权行动发生在俄历 10 月 25 日前后（公历 11 月 7 日前后）。
@@ -320,8 +323,6 @@ seriesOrder: 7
 
 法军正在疗伤，英军总司令 **道格拉斯·黑格（Douglas Haig）** 决定在比利时佛兰德斯出手。他既有为法军分担压力、防止德军腾出手来收拾法国的战略考量，也一直惦记着从伊普尔突出部向东北打出去，直插比利时海岸，端掉盘踞在奥斯坦德和泽布吕赫的德国潜艇基地——尽管海军方面其实清楚，德国潜艇主力并不全靠比利时港口，可这一目标成了说服伦敦内阁放行的关键筹码。
 
-![1917 年第三次伊普尔战役的主要推进方向与战线变化，西点军校战后绘图](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/USMA_-_Third_Battle_of_Ypres.webp)
-
 序幕打得相当漂亮。6 月 7 日凌晨，英军第二集团军在伊普尔南侧的梅西讷岭底下，同时引爆了十九处耗时一年多挖成的巨型坑道地雷，近五百吨炸药掀翻了整座山脊，据说连海峡对岸伦敦唐宁街都能听见闷响，英军随即一鼓作气拿下高地。然而，梅西讷岭的速胜没能立刻衔接到主攻。整整七周之后，7 月 31 日，第三次伊普尔战役——后世更习惯用它最后争夺的那座村庄来命名，即 **帕斯尚尔战役（Battle of Passchendaele）** ——才正式打响。
 
 佛兰德斯平原地势低洼，地下水位极浅，全靠几百年修出来的沟渠系统排水。战前持续十余天的四百余万发重炮轰击，把整片大地的排水网炸成了筛子；紧接着，八月的暴雨倾盆而下，整片战场化作无边无际的泥沼。泥浆吞噬的不只是步兵的军靴，更卡死了整支军队的喉咙：重炮陷在泥里拉不动，弹药车寸步难行，炮台一开火就往下沉，连伤员都要六八个担架兵抬着在泥里跋涉几小时才能送回后方。
@@ -335,15 +336,17 @@ seriesOrder: 7
 
 9 月天公短暂放晴，指挥风格稳健的普卢默接手主攻，改打目标有限、火力密不透风的“稳扎稳打”（Bite and Hold）战法，连续啃下了几道山脊。可局部的顺手，反而让司令部误判德军已经摇摇欲坠，决定趁势猛攻帕斯尚尔高地。结果 10 月雨季卷土重来，炮兵根本来不及拖进烂泥里重新展开，步兵就被推上了阵地。
 
-10 月 12 日，新西兰师在缺乏有效炮火准备的情况下向贝勒维高地发起进攻，成了新西兰军事史上伤亡最惨重的“最黑暗一日”。一周后，奥塔哥团士兵 **伦纳德·哈特（Leonard Hart）** 在写给父母的信里，记下了那场绝望的冲锋：他们顶着泥水好不容易爬到山脊前，才发现德军的铁丝网完好无损，钢筋混凝土机枪碉堡像钉子一样立在前面；宽阔的防线上只有几处狭窄缺口，每次只容三四个人侧身钻过去，冲上去的同伴成片倒在交叉火力下。没过多久，连里的军官非死即伤，幸存的士兵挤在灌满泥水的弹坑里，连探头转移到下一个弹坑都是在赌命。
+10 月 12 日，新西兰师在缺乏有效炮火准备的情况下向贝勒维高地发起进攻，成了新西兰军事史上伤亡最惨重的“最黑暗一日”。一周后，奥塔哥团士兵 **伦纳德·哈特（Leonard Hart）** 在秘密寄给父母的信里痛陈惨状：德军铁丝网几乎完好无损、机枪碉堡像钉子般矗立，宽阔防线上只有几处每次容三四人侧身钻过的窄口，“数十人挂在铁丝网上，就在幸存战友的眼皮底下被射倒……可报纸照样会宣布又一场辉煌胜利，除了亲历者，没人会知道真相。”
 
 直到 10 月下旬，加拿大军团接替精疲力竭的澳新部队，花足时间修路、拖炮、步步清剿，才在 11 月 6 日踏进了早已夷为平地的帕斯尚尔村废墟，整场战役于 11 月 10 日草草收尾。三个多月下来，战线往前挪了不到八公里，离比利时海岸还隔着遥不可及的距离，英德双方却又在这片泥海里填进了数十万条人命与伤残。
+
+![1917 年第三次伊普尔战役的主要推进方向与战线变化，西点军校战后绘图](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/USMA_-_Third_Battle_of_Ypres.webp)
 
 ## 卡波雷托的渗透，康布雷的坦克
 
 帕斯尚尔刚一落幕，1917 年深秋的欧洲战场上，却先后冒出了两场截然不同、预示着未来战争模样的战役。
 
-第一声惊雷响在意大利北部的 **卡波雷托（Caporetto）**。自 1915 年参战以来，意大利陆军在伊松佐河谷反复发动了十一次血腥攻势，打得筋疲力尽，军纪也日益松弛。1917 年 10 月 24 日清晨，抽调了七个精锐德军师前来助战的奥德联军，在浓雾掩护下突然发起奇袭。德军没有用绵延数日的传统炮轰，而是以短促猛烈的毒气弹与高爆弹混合突击瘫痪意军指挥所和炮兵阵地，紧接着派出装备轻机枪、火焰喷射器和手榴弹的突击小分队，专挑河谷缝隙穿插 **渗透**，绕过正面的坚固堡垒直插意军后方。意大利第二集团军防线顷刻崩盘，整条战线一口气向后溃退了一百多公里，直到皮亚韦河才在英法紧急驰援下勉强站住脚。这一仗，意军单是被俘人数就高达二十六万五千至二十七万五千人，奥德联军的新式渗透战法初次大规模亮相，便展露出惊人的威力。
+第一声惊雷响在意大利北部的 **卡波雷托（Caporetto）**。自 1915 年参战以来，意大利陆军在伊松佐河谷反复发动了十一次血腥攻势，打得筋疲力尽，军纪也日益松弛。1917 年 10 月 24 日清晨，抽调了七个精锐德军师前来助战的奥德联军，在浓雾掩护下突然发起奇袭。德军没有用绵延数日的传统炮轰，而是以短促猛烈的毒气弹与高爆弹混合突击瘫痪意军指挥所和炮兵阵地，紧接着派出装备轻机枪、火焰喷射器和手榴弹的突击小分队，专挑河谷缝隙穿插 **渗透**，绕过正面的坚固堡垒直插意军后方。意大利第二集团军防线顷刻崩盘，整条战线一口气向后溃退了一百多公里，直到皮亚韦河才在英法紧急驰援下勉强站住脚。这一仗，意军单是被俘人数就高达 26.5 万至 27.5 万人，奥德联军的新式渗透战法初次大规模亮相，便展露出惊人的威力。
 
 不到一个月后，11 月 20 日，西线英军也在法国北部的 **康布雷（Cambrai）** 拿出了自己的新答卷。与佛兰德斯的烂泥不同，康布雷一带是坚实干燥的白垩土高地，适合重型车辆通行。英军第三集团军司令朱利安·宾（Julian Byng）吸取了索姆河与帕斯尚尔的教训，决定放弃暴露意图的战前长炮击，改用航空侦察、声测定位、单炮弹道校准和实时气象数据，提前算出精准的射击参数——这被称为 **无试射预测炮击**。11 月 20 日拂晓六点二十分，一千多门英军火炮在毫无征兆的情况下同时爆发出怒吼，紧随其后的不是孤零零的步兵线，而是三百七十多辆集中投入的 Mark IV 坦克，带着步兵和航空兵一同压向德军引以为傲的兴登堡防线。
 
@@ -378,7 +381,7 @@ seriesOrder: 7
 
 真正攥着首都工厂、铁路和驻军的，是另一头的 **彼得格勒工兵代表苏维埃**。历史书把这称作 **“双重政权”**：临时政府有合法政府的招牌，却没有实权；苏维埃手里握着枪和工人，早期掌权的孟什维克与社会革命党领导人却又遵循教条，认为俄国得先经过资产阶级民主阶段，不肯自己出面组阁，只愿从旁“有条件支持”临时政府。
 
-> [!NOTE]
+> [!TIP]
 > **“苏维埃”当时并不等于“布尔什维克”**
 >
 > Soviet 是俄语中“委员会”或“代表会议”的音译，1905 年革命时已经出现这类组织。1917 年春，彼得格勒苏维埃主要由孟什维克和社会革命党等力量领导，布尔什维克尚未取得优势。苏联这个国家则到 1922 年才成立。
@@ -425,7 +428,7 @@ seriesOrder: 7
 
 ![1917 年秋，彼得格勒斯莫尔尼宫的入口，彼得·诺维茨基摄](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/The_entrance_to_the_Smolny_October_1917.webp)
 
-11 月 6 日夜至 7 日晨（俄历 10 月 24 至 25 日），行动几乎是在平静中完成的。没有惊天动地的巷战，赤卫队和起义士兵按图索骥，逐一接管了涅瓦河上的桥梁、火车站、电报局、电话总机、发电厂和国家银行。克伦斯基一早溜出城去前线搬救兵，结果一路上根本找不到愿意替临时政府卖命的整编部队。留在冬宫里的部长们，身边只剩下几百名士官生和一支妇女营在孤零零地站岗。7 日夜至 8 日凌晨，在阿芙乐尔号巡洋舰一声炮响和零星交火之后，起义者冲进冬宫，把束手无策的部长们全部逮捕。
+11 月 6 日夜至 7 日晨（俄历 10 月 24 至 25 日），行动几乎是在平静中完成的。没有惊天动地的巷战，赤卫队和起义士兵按图索骥，逐一接管了涅瓦河上的桥梁、火车站、电报局、电话总机、发电厂和国家银行。克伦斯基一早溜出城去前线搬救兵，结果一路上根本找不到愿意替临时政府卖命的整编部队。留在冬宫里的部长们，身边只剩下几百名士官生和一支妇女营在孤零零地站岗。7 日夜至 8 日凌晨，在“阿芙乐尔”号巡洋舰一声炮响和零星交火之后，起义者冲进冬宫，把束手无策的部长们全部逮捕。
 
 ![1917 年 11 月 7 日，军事革命委员会宣布临时政府被推翻的《告俄国公民书》](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Milrevkom_proclamation.webp)
 
@@ -437,7 +440,7 @@ seriesOrder: 7
 | 尼古拉二世退位 | 3 月 15 日 | 3 月 2 日 |
 | 俄军夏季攻势开始 | 7 月 1 日 | 6 月 18 日 |
 | 七月危机主要示威与镇压 | 7 月 16—20 日 | 7 月 3—7 日 |
-| 科尔尼洛夫事件 | 9 月 | 8 月末 |
+| 科尔尼洛夫事件 | 9 月 9—13 日 | 8 月 27—31 日 |
 | 彼得格勒主要夺权行动 | 11 月 6—8 日 | 10 月 24—26 日 |
 
 回头把 1917 年的法军和俄军摆在一起，反差格外耐人寻味。两边都在春天打烂了进攻，两边都爆发了大规模抗命，可法军挺了过来，俄军却土崩瓦解。差别不在士兵怕不怕死，而在军队背后的国家机器是否还在运转：法国的政府、议会与指挥系统没有垮，贝当能端出热饭、兑现休假，又能说服士兵“打下去是为了把侵略者赶出法国国土”；俄国的旧政权却连同军官权威一起碎了，临时政府、苏维埃与士兵委员会连谁有权下令都扯不清，而对几百万穿着军装的俄国农民来说，与其在加利西亚白白送命，不如趁着村里正在分地，赶紧扛着枪回家分一份属于自己的田。
@@ -591,7 +594,7 @@ seriesOrder: 7
 
 27. **加拿大退伍军人事务部 — Battle of Passchendaele**  
     加拿大军团接替澳新部队、先修路拖炮再步步清剿的作战部署。  
-    [战役专题](https://www.veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-passchendaele?wbdisable=true)
+    [战役专题](https://www.veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-passchendaele)
 
 28. **加拿大退伍军人事务部 — Passchendaele Canadian Memorial**  
     11 月 6 日夺占帕斯尚尔村废墟与 11 月 10 日整场战役正式收尾的时间节点说明。  
@@ -654,7 +657,7 @@ seriesOrder: 7
 
 3. **1917 年齐默尔曼电报的密码文本，美国国家档案馆藏**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Zimmermann_Telegram.jpeg)。文书由德国外交部门发出；美国国家档案馆，Record Group 59，NAID 302025。使用该馆公开的密码电报影像，馆藏使用限制为 Unrestricted，发布版本标注无已知版权限制。
 
-4. **齐默尔曼电报破译后的英文译文，美国国家档案馆藏**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Zimmermann-telegramm-offen.jpg)。美国国家档案馆保存的破译英文译文影像，具体打字制作人员未署名；Commons 文件页标注为美国公有领域。
+4. **1917 年齐默尔曼电报破译后的英文译文，美国国家档案馆藏**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Zimmermann-telegramm-offen.jpg)。美国国家档案馆保存的破译英文译文影像，具体打字制作人员未署名；Commons 文件页标注为美国公有领域。
 
 5. **1917 年 4 月 2 日，威尔逊向美国国会提出对德宣战请求**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:President_Woodrow_Wilson_asking_Congress_to_declare_war_on_Germany%2C_2_April_1917.jpg)。原摄影者不详；美国国会图书馆，LCCN 2002716887，数字编号 cph.3g10297。所用托管版本调整明暗、减轻网点并修补破损和污点；Commons 标注为美国公有领域，馆藏标注无已知出版限制。
 
@@ -668,9 +671,9 @@ seriesOrder: 7
 
 10. **1917 年 7—9 月，贵妇小径一带已被法军占领的德军战壕，夏尔·桑西耶摄**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Charles_Sensier%27s_Journal_during_the_Great_War_-_French_soldiers_in_captured_German_trenches%2C_Chemin_des_Dames%2C_1917.jpg)。摄影：Charles Sensier；来自其一战日记，经 Europeana 1914–1918 项目收录（贡献记录 10361）。所用版本由 Le Petit Chat 于 2024 年从日记扫描页中裁出，本文未另作裁剪或改色；拍摄时间为 1917 年 7—9 月。[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
-11. **1917 年第三次伊普尔战役的主要推进方向与战线变化，西点军校战后绘图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:USMA_-_Third_Battle_of_Ypres.jpg)。美国军事学院（西点军校）历史系制作，刊于《A Short Military History of World War I — Atlas》（1950）。此图为战后教学地图；美国联邦政府职务作品，Commons 标注为美国公有领域。
+11. **1917 年 10 月 29 日，澳大利亚炮兵穿过伊普尔附近城堡林的木板路**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Chateau_Wood_Ypres_1917.jpg)。摄影：Frank Hurley；澳大利亚战争纪念馆，E01220；帝国战争博物馆亦收录为 E(AUS) 1220。Commons 标注为历史官方摄影的公有领域作品。
 
-12. **1917 年 10 月 29 日，澳大利亚炮兵穿过伊普尔附近城堡林的木板路**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Chateau_Wood_Ypres_1917.jpg)。摄影：Frank Hurley；澳大利亚战争纪念馆，E01220；帝国战争博物馆亦收录为 E(AUS) 1220。Commons 标注为历史官方摄影的公有领域作品。
+12. **1917 年第三次伊普尔战役的主要推进方向与战线变化，西点军校战后绘图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:USMA_-_Third_Battle_of_Ypres.jpg)。美国军事学院（西点军校）历史系制作，刊于《A Short Military History of World War I — Atlas》（1950）。此图为战后教学地图；美国联邦政府职务作品，Commons 标注为美国公有领域。
 
 13. **1917 年 10 月，法国瓦伊附近的英军 Mark IV 坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Battle_of_Cambrai%2C_November-december_1917_Q6284.jpg)。摄影：John Warwick Brooke；帝国战争博物馆，Q 6284，Ministry of Information First World War Official Collection。文件归入康布雷战役影像，但明确标注拍摄时间为 1917 年 10 月 21 日、地点为 Wailly；本文按实际拍摄信息使用。Commons 标注为英国政府版权到期的公有领域作品。
 

@@ -10,28 +10,24 @@ seriesOrder: 3
 
 <style>
 /* =========================================================
- * 历史文章统一图片布局
- * 仅需按文章维护“地图选择器”和“右浮人物选择器”两组列表；
- * 其余参数与布局规则保持一致。
+ * 图片布局
  * ========================================================= */
 
+/* ---------- [基础块] 默认一般图片 ----------
+ * 用途：统一普通居中图片的最大宽度、边距与图注行高。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
 .custom-md {
-  --history-photo-max-width: 38rem;
-  --history-portrait-width: 14rem;
-  --history-portrait-mobile-width: 18rem;
-  --history-map-max-height: 44rem;
-  --history-grid-image-height: 26rem;
-  --history-grid-gap: 1.25rem;
+  --post-photo-max-width: 38rem;
 }
 
-/* ---------- 默认：一般历史照片 ---------- */
 .custom-md center {
   display: block;
 }
 
 .custom-md center > figure {
   width: 100%;
-  max-width: var(--history-photo-max-width);
+  max-width: var(--post-photo-max-width);
   margin: 1.5rem auto;
 }
 
@@ -48,142 +44,151 @@ seriesOrder: 3
   line-height: 1.5;
 }
 
-/* ---------- 地图 / 战线 / 地缘格局图：宽幅展示 ---------- */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Northern-part-of-Western-front-1915-16.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/NYTMap2ndBattleOfYpres1915.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Movements-of-RMS-Lusitania-and-SM-U-20.svg"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Graphic-map-of-the-Dardanelles.webp"]),
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Russian-retreat-1915-es.svg"]) {
+/* 基础块移动端适配（随块保留） */
+@media (max-width: 640px) {
+  .custom-md center > figure {
+    max-width: 100%;
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] 地图 / 宽幅大图：全宽展示 ----------
+ * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
+ * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
+ */
+.custom-md center:has(> figure > img[src*="Northern-part-of-Western-front-1915-16."]),
+.custom-md center:has(> figure > img[src*="NYTMap2ndBattleOfYpres1915."]),
+.custom-md center:has(> figure > img[src*="Movements-of-RMS-Lusitania-and-SM-U-20."]),
+.custom-md center:has(> figure > img[src*="Graphic-map-of-the-Dardanelles."]),
+.custom-md center:has(> figure > img[src*="Russian-retreat-1915-es."]) {
+  --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Northern-part-of-Western-front-1915-16.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/NYTMap2ndBattleOfYpres1915.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Movements-of-RMS-Lusitania-and-SM-U-20.svg"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Graphic-map-of-the-Dardanelles.webp"]) > figure,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Russian-retreat-1915-es.svg"]) > figure {
-  width: 100%;
+.custom-md center:has(> figure > img[src*="Northern-part-of-Western-front-1915-16."]) > figure,
+.custom-md center:has(> figure > img[src*="NYTMap2ndBattleOfYpres1915."]) > figure,
+.custom-md center:has(> figure > img[src*="Movements-of-RMS-Lusitania-and-SM-U-20."]) > figure,
+.custom-md center:has(> figure > img[src*="Graphic-map-of-the-Dardanelles."]) > figure,
+.custom-md center:has(> figure > img[src*="Russian-retreat-1915-es."]) > figure {
   max-width: none;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Northern-part-of-Western-front-1915-16.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/NYTMap2ndBattleOfYpres1915.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Movements-of-RMS-Lusitania-and-SM-U-20.svg"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Graphic-map-of-the-Dardanelles.webp"]) img,
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Russian-retreat-1915-es.svg"]) img {
+.custom-md center:has(> figure > img[src*="Northern-part-of-Western-front-1915-16."]) img,
+.custom-md center:has(> figure > img[src*="NYTMap2ndBattleOfYpres1915."]) img,
+.custom-md center:has(> figure > img[src*="Movements-of-RMS-Lusitania-and-SM-U-20."]) img,
+.custom-md center:has(> figure > img[src*="Graphic-map-of-the-Dardanelles."]) img,
+.custom-md center:has(> figure > img[src*="Russian-retreat-1915-es."]) img {
   width: 100%;
-  max-width: 100%;
-  max-height: var(--history-map-max-height);
+  max-height: var(--post-wide-max-height);
   object-fit: contain;
 }
 
-/* ---------- 单独出现的纵向人物肖像：桌面端右浮 ---------- */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Churchill-Admiralty-Uniform-1914.webp"]) {
+@media (max-width: 640px) {
+  .custom-md center:has(> figure > img[src*="Northern-part-of-Western-front-1915-16."]) img,
+  .custom-md center:has(> figure > img[src*="NYTMap2ndBattleOfYpres1915."]) img,
+  .custom-md center:has(> figure > img[src*="Movements-of-RMS-Lusitania-and-SM-U-20."]) img,
+  .custom-md center:has(> figure > img[src*="Graphic-map-of-the-Dardanelles."]) img,
+  .custom-md center:has(> figure > img[src*="Russian-retreat-1915-es."]) img {
+    max-height: none;
+  }
+}
+
+/* ---------- [按需模块] 单独纵向人物肖像 / 竖图：桌面端右浮 ----------
+ * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
+ * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
+ */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Churchill-Admiralty-Uniform-1914."]) {
+  --post-portrait-width: 14rem;
+  --post-portrait-mobile-width: 18rem;
   float: right;
-  width: min(34%, var(--history-portrait-width));
+  width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Churchill-Admiralty-Uniform-1914.webp"]) > figure {
-  width: 100%;
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Churchill-Admiralty-Uniform-1914."]) > figure {
   max-width: none;
   margin: 0;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Churchill-Admiralty-Uniform-1914.webp"]) img {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Churchill-Admiralty-Uniform-1914."]) img {
   width: 100%;
-  max-width: 100%;
   max-height: 20rem;
   object-fit: contain;
 }
 
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Churchill-Admiralty-Uniform-1914.webp"]) figcaption {
+.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Churchill-Admiralty-Uniform-1914."]) figcaption {
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
-/* ---------- [grid]：仅用于直接相关的两张图片 ---------- */
+/* 清除浮动（随右浮模块保留，确保后续独立图片/图表/表格/代码块/标题/引用/分隔线与 [grid] 避开前方右浮图） */
+.custom-md center:not(:where(.image-grid *)):has(> figure > img),
+.custom-md blockquote,
+.custom-md .callout,
+.custom-md h1,
+.custom-md h2,
+.custom-md h3,
+.custom-md hr,
+.custom-md table,
+.custom-md .horizontal-scroll-container,
+.custom-md .diagram-container,
+.custom-md .expressive-code,
 .custom-md .image-grid {
-  display: grid !important;
+  clear: both;
+}
+
+@media (max-width: 640px) {
+  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Churchill-Admiralty-Uniform-1914."]) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
+ * 用途：统一强相关双图的高度、间距与图注字号，移动端自动回退单列。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
+.custom-md .image-grid {
+  --post-grid-image-height: 26rem;
+  --post-grid-gap: 1.25rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--history-grid-gap);
+  gap: var(--post-grid-gap);
   align-items: start;
   width: 100%;
-  clear: both;
   margin: 1.5rem 0;
 }
 
 .custom-md .image-grid > center {
-  display: block;
-  float: none !important;
   width: 100% !important;
   min-width: 0;
   margin: 0 !important;
 }
 
 .custom-md .image-grid > center > figure {
-  width: 100%;
   max-width: none;
   margin: 0;
 }
 
 .custom-md .image-grid > center > figure > img {
-  display: block;
   width: 100%;
-  height: var(--history-grid-image-height);
-  max-width: 100%;
+  height: var(--post-grid-image-height);
   margin: 0 auto;
   object-fit: contain;
 }
 
 .custom-md .image-grid > center > figure > figcaption {
-  margin-top: 0.5rem;
   font-size: 0.85rem;
-  line-height: 1.5;
 }
 
-/* ---------- 清除浮动：避免人物图侵入提示块、标题和下一章节 ---------- */
-.custom-md blockquote,
-.custom-md h1,
-.custom-md h2,
-.custom-md h3,
-.custom-md hr,
-.custom-md .image-grid {
-  clear: both;
-}
-
-/* ---------- 移动端：全部回归保守单列 ---------- */
 @media (max-width: 640px) {
-  .custom-md center > figure {
-    width: 100%;
-    max-width: 100%;
-    margin: 1.25rem auto;
-  }
-
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Churchill-Admiralty-Uniform-1914.webp"]) {
-    float: none;
-    width: min(100%, var(--history-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
-
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Northern-part-of-Western-front-1915-16.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/NYTMap2ndBattleOfYpres1915.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Movements-of-RMS-Lusitania-and-SM-U-20.svg"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Graphic-map-of-the-Dardanelles.webp"]) img,
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Russian-retreat-1915-es.svg"]) img {
-    width: 100%;
-    height: auto;
-    max-height: none;
-  }
-
   .custom-md .image-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
   .custom-md .image-grid > center > figure > img {
-    width: 100%;
     height: auto;
     max-height: 30rem;
   }
@@ -213,8 +218,6 @@ seriesOrder: 3
 >
 > 西线部队通常不会永远钉死在最前沿，而是在火线壕、支援阵地、预备阵地与后方宿营地之间轮换；只是撤到后排依然要扛木料、修工事和复训，谈不上真正喘息。
 
-![1915—1916 年西线北部主要战区示意图](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Northern-part-of-Western-front-1915-16.webp)
-
 战壕其实并非铜墙铁壁、攻不进去。只要集中足够多的火炮把胸墙掀翻、派大批步兵硬冲，夺下一段前沿战壕其实并不稀奇。1915 年真正把各国将军逼疯的，是一个此前军校课本从未教过的难题：**冲进第一道战壕之后，接下来怎么打？**
 
 ## 新沙佩勒的僵局
@@ -226,6 +229,8 @@ seriesOrder: 3
 ![1915 年费斯蒂贝尔战场上，皇家明斯特燧发枪团军官操作机枪](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Royal-Munster-Fusiliers-on-the-Western-Front.webp)
 
 一场令进攻者绝望的速度差就此暴露无遗：**越成功的进攻者，越要徒步爬过被自己炸成烂泥的陌生土地，离大炮、通信线和弹药箱越来越远；越后退的防守者，反而越靠近完好的铁路、预备队和提前测好射界的火力陷阱。** 1915 年春夏秋三季，法军在阿图瓦和香槟、英军在奥贝尔岭、费斯蒂贝尔与洛斯轮番强攻，倒下数十万士兵，地图上的战线却几乎纹丝不动。
+
+![1915—1916 年西线北部主要战区示意图](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Northern-part-of-Western-front-1915-16.webp)
 
 ## 炮弹危机：前线打空了，伦敦先乱了
 
@@ -254,13 +259,13 @@ seriesOrder: 3
 
 1915 年 4 月 22 日下午五点，比利时伊普尔北郊微风吹向西南。哈伯亲自守在前沿阵地督战。随着一声令下，德军工兵同时拧开了沿四英里战线秘密埋设的近六千只钢瓶阀门——超过 **150 吨液态氯气** 嘶嘶喷涌而出，在暮色中翻滚成两道诡异的黄绿色浓雾，贴着地面无声无息地漫过了无人区。
 
-![1915 年第二次伊普尔战役初期战线与德军毒气攻击区域示意图](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/NYTMap2ndBattleOfYpres1915.webp)
-
 氯气比空气沉，一溜进战壕和地下掩体就赖着不走。迎面撞上这团绿雾的是法国本土领土师和北非阿尔及利亚散兵。从未见过化学武器的士兵根本不知道空气里混进了什么魔鬼，只觉得双眼剧痛、肺部像灌进了滚烫的酸液，无数人捂着喉咙、口吐黄绿色泡沫在泥地里翻滚窒息。防线迅速崩塌，法军溃退，协约国战线赫然被撕开一道六公里宽的大缺口——这就是载入战争史的 **第二次伊普尔战役（Second Battle of Ypres）**。
 
-![加拿大官方战争艺术中的第二次伊普尔战役场景](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/The-Second-Battle-of-Ypres.webp)
+![1917 年加拿大官方战争艺术中的第二次伊普尔战役场景](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/The-Second-Battle-of-Ypres.webp)
 
-荒诞的是，连德军高层自己都没料到这批氯气竟能撕出这么大的窟窿。这次攻击原本只是一场半信半疑的实战测试，德军压根没在后方囤积准备向海峡港口猛插的预备队；冲锋的德军步兵自己也没配像样的面具，看着前面漂浮的毒云同样心里发毛，推进得畏首畏尾。就在这宝贵的间隙里，侧翼的加拿大第 1 师官兵临危顶上——一名曾学过化学的加拿大军医急中生智，大喊着让大家拿尿液或水浸湿手帕捂住口鼻（尿素和水分能中和部分氯气），硬是靠血肉之躯堵住了摇摇欲坠的缺口。激战拖了一个多月，德军只往前蹭了几公里，海峡港口依旧遥不可及。
+荒诞的是，连德军高层自己都没料到这批氯气竟能撕出这么大的窟窿。这次攻击原本只是一场半信半疑的实战测试，德军压根没在后方囤积准备向海峡港口猛插的预备队；冲锋的德军步兵自己也没配像样的面具，看着前面漂浮的毒云同样心里发毛，推进得畏首畏尾。就在这宝贵的间隙里，侧翼的加拿大第 1 师官兵临危顶上——一名曾学过化学的加拿大军医急中生智，大喊着让大家拿尿液或水浸湿手帕捂住口鼻（尿素和水分能中和部分氯气），硬是靠血肉之躯堵住了缺口。激战拖了一个多月，德军只往前蹭了几公里，海峡港口依旧遥不可及。
+
+![1915 年第二次伊普尔战役初期战线与德军毒气攻击区域示意图](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/NYTMap2ndBattleOfYpres1915.webp)
 
 ## 谁也拴不住的风
 
@@ -270,7 +275,7 @@ seriesOrder: 3
 
 ![1915 年佩戴早期防毒面具的法国士兵](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/French-soldiers-wearing-gas-masks-1915.webp)
 
-为了绕开防毒面具和糟糕的风向，双方又竞相推出毒性更强、几乎无色无味的 **光气**，后来更发展出连皮肤都会溃烂起泡的 **芥子气**，改用炮弹直接打进敌阵。化学战给整整一代人刻下了终生肺病与恐怖阴影，却依然没能替任何一方敲开胜利的大门。
+为了绕开防毒面具和糟糕的风向，双方又竞相推出毒性更强、几乎无色无味的 **光气**，后来更发展出连皮肤都会溃烂起泡的 **芥子气**，改用炮弹直接打进敌阵。化学战给整整一代人刻下了终生肺病与绵延战后的恐惧，从此把毒云和防毒面具焊死在了西线的日常里。
 
 > [!NOTE]
 > **被踩碎的海牙红线**
@@ -300,30 +305,30 @@ seriesOrder: 3
 
 这纸公告把大西洋变成了雷区。往来英美之间的远洋邮轮既装着英国和美国的平民旅客，货舱里又往往塞着美国工厂运往英国的步枪子弹和军需品。潜艇艇长在潜望镜里能看见船影，却看不见柏林最怕惹毛的华盛顿。三个月后，那颗悬在德美关系头顶的炸弹终于引爆了。
 
-## 卢西塔尼亚号的最后十八分钟
+## “卢西塔尼亚”号的最后十八分钟
 
-1915 年 5 月 1 日，英国冠达邮轮公司引以为傲的豪华巨轮 **卢西塔尼亚号（RMS Lusitania）** 从纽约启航，满载近两千名乘客和船员驶往利物浦。绝大多数旅客压根没把潜艇威胁放在心上，坚信这艘世界上跑得最快的客轮绝不会成为鱼雷目标。
+1915 年 5 月 1 日，英国冠达邮轮公司引以为傲的豪华巨轮 **“卢西塔尼亚”号（RMS Lusitania）** 从纽约启航，满载近两千名乘客和船员驶往利物浦。绝大多数旅客压根没把潜艇威胁放在心上，坚信这艘世界上跑得最快的客轮绝不会成为鱼雷目标。
 
-![1915 年 5 月 1 日离开纽约前的卢西塔尼亚号，这是其最后一批照片之一](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Last-photo-of-Lusitania-May-1-1915.webp)
+![1915 年 5 月 1 日离开纽约前的“卢西塔尼亚”号，这是其最后一批照片之一](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Last-photo-of-Lusitania-May-1-1915.webp)
 
 可就在启航前的纽约报纸上，一幕诡异的排版已经印成了白纸黑字——冠达邮轮光鲜亮丽的售票广告旁边，赫然并排登着德国驻美使馆的黑框警告，冷冰冰地提醒旅客进入英国周边战区“风险自负”。
 
-![1915 年 4 月美国报纸上与卢西塔尼亚号广告并列刊登的德国使馆航行警告](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Lusitania-warning.webp)
+![1915 年 4 月美国报纸上与“卢西塔尼亚”号广告并列刊登的德国使馆航行警告](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Lusitania-warning.webp)
 
-5 月 7 日午后，卢西塔尼亚号驶近爱尔兰南部外海。由于海面起雾，老船长威廉·特纳减慢了航速，而且没有按海军部建议走出规避潜艇的“之”字形航线。下午两点多，潜伏在水下的德国 **U-20 潜艇** 艇长 **瓦尔特·施维格（Walther Schwieger）** 透过潜望镜，看见一艘四根烟囱的巨型轮船正笔直朝自己的射界撞过来。
+5 月 7 日午后，“卢西塔尼亚”号驶近爱尔兰南部外海。由于海面起雾，老船长威廉·特纳减慢了航速，而且没有按海军部建议走出规避潜艇的“之”字形航线。下午两点多，潜伏在水下的德国 **U-20 潜艇** 艇长 **瓦尔特·施维格（Walther Schwieger）** 透过潜望镜，看见一艘四根烟囱的巨型轮船正笔直朝自己的射界撞过来。
 
-施维格当时并不知道这艘船叫卢西塔尼亚号。他下令发射了一枚鱼雷。鱼雷精准命中船体右舷，紧接着，船腹深处爆发出第二声震耳欲聋的剧烈轰鸣——究竟是锅炉、煤尘还是货舱军火引发了二次爆炸，后世为此争论了一个世纪。巨轮猛烈右倾，左舷的救生艇全卡在倾斜的船身吊架上放不下去，甲板上哭喊声一片。施维格在潜望镜里目睹着这艘巨轮以惊人的速度一头扎进海水，事后在战时航海日志里写下了罕见的震动——看着那片挣扎求生的人群，他自言无法再射出第二枚鱼雷。
+施维格当时并不知道这艘船叫“卢西塔尼亚”号。他下令发射了一枚鱼雷。鱼雷精准命中船体右舷，紧接着，船腹深处爆发出第二声震耳欲聋的剧烈轰鸣——究竟是锅炉、煤尘还是货舱军火引发了二次爆炸，后世为此争论了一个世纪。巨轮猛烈右倾，左舷的救生艇全卡在倾斜的船身吊架上放不下去，甲板上哭喊声一片。施维格在潜望镜里目睹着这艘巨轮以惊人的速度一头扎进海水，事后在战时航海日志里直白地写下：“面对这群拼命求生的人，我实在无法射出第二枚鱼雷。”
 
 短短十八分钟，这艘三万吨巨轮便消失在冰冷的大西洋海面。**约 1,198 人遇难，其中包括 128 名美国公民**，无数妇女和儿童连救生衣都没来得及系好便葬身鱼腹。
 
-![U-20 与卢西塔尼亚号在 1915 年 5 月初的航行路线示意图](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Movements-of-RMS-Lusitania-and-SM-U-20.svg)
+![U-20 与“卢西塔尼亚”号在 1915 年 5 月初的航行路线示意图](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Movements-of-RMS-Lusitania-and-SM-U-20.svg)
 
 大西洋彼岸一片哗然。尽管柏林强硬辩称货舱里确实装着四百多万发步枪弹药，但在愤怒的美国公众眼里，不经警告直接将上千名手无寸铁的平民送入海底，完全踩穿了文明底线。美国总统威尔逊一边压住国内高涨的主战声浪，冷静表示一个国家有时可以“骄傲到不屑于动武”，一边连续向柏林递交措辞严厉的外交照会。生怕此刻就把美国这个工业巨人逼进协约国阵营，德国只得暂时踩下刹车，收紧了对大型客轮和部分商船的攻击限制。潜艇战就此卡进两难：绑住手脚就掐不死英国的海运补给，放开手脚又随时可能引来大洋彼岸的强敌。
 
 > [!NOTE]
 > **没有立刻开战，却埋下了决裂的引信**
 >
-> 卢西塔尼亚号沉没并没有让美国在 1915 年立刻宣战，却深刻改写了美国公众对德国的观感。当德国在 1917 年孤注一掷重启无限制潜艇战时，这场 1915 年埋下的裂痕将直接把美国送上西线战场。
+> “卢西塔尼亚”号沉没并没有让美国在 1915 年立刻宣战，却深刻改写了美国公众对德国的观感。当德国在 1917 年决定重启无限制潜艇战时，这场 1915 年埋下的裂痕将直接把美国送上西线战场。
 
 ---
 
@@ -337,7 +342,7 @@ seriesOrder: 3
 
 替这场远征摇旗呐喊最起劲的，是年富力强、雄心勃勃的英国第一海军大臣 **温斯顿·丘吉尔（Winston Churchill）**。他盘算着动用一批即将退役的老式战列舰强打海峡，不用从西线抽调陆军就能赢下一场大捷。
 
-> [!NOTE]
+> [!TIP]
 > **第一海军大臣与第一海务大臣**
 >
 > 第一海军大臣（First Lord of the Admiralty）是主管海军的文官内阁大臣，丘吉尔当时担任此职；海军最高专业将领则是第一海务大臣（First Sea Lord），行动初期由 74 岁的传奇老将约翰·费舍尔（John Fisher）出任。
@@ -354,7 +359,7 @@ seriesOrder: 3
 
 [grid] ![1915 年 3 月 18 日达达尼尔海战中遭重创并被放弃的英国战列舰“无阻”号](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/HMS-Irresistible-abandoned-18-March-1915.webp) ![1915 年 4 月 25 日登陆加里波利半岛澳新军团湾的澳大利亚军队](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Landing-of-Australian-troops-at-ANZAC-Cove%2C-25-April-1915-slnsw.webp) [/grid]
 
-**4 月 25 日**，英、法以及首次作为独立军团登上世界大战舞台的 **澳新军团（ANZAC，澳大利亚与新西兰联军）**，向加里波利半岛发起两栖强攻。在半岛南端的 **赫勒斯角（Cape Helles）** V 海滩，英军把一艘改装运煤船 **“克莱德河号”（SS River Clyde）** 塞满两千名士兵，故意冲滩搁浅充当“特洛伊木马”。可船侧舱门一开，居高临下的奥斯曼机枪便把狭窄的登岸跳板锁成了死亡走廊，一拨拨冲出船舱的英国与爱尔兰士兵还没踩到沙滩就栽进海里，整片海湾被鲜血染得发暗。而在西岸，原本瞄准开阔海滩的澳新军团因黎明前海流偏航，稀里糊涂撞上了后来被称为 **澳新军团湾（ANZAC Cove）** 的狭窄礁滩——抬头便是刀削般的陡峭山崖与荆棘沟壑。
+**4 月 25 日**，英、法以及首次作为独立军团登上世界大战舞台的 **澳新军团（ANZAC，澳大利亚与新西兰联军）**，向加里波利半岛发起两栖强攻。在半岛南端的 **赫勒斯角（Cape Helles）** V 海滩，英军把一艘改装运煤船 **“克莱德河”号（SS River Clyde）** 塞满两千名士兵，故意冲滩搁浅充当“特洛伊木马”。可船侧舱门一开，居高临下的奥斯曼机枪便把狭窄的登岸跳板锁成了死亡走廊，一拨拨冲出船舱的英国与爱尔兰士兵还没踩到沙滩就栽进海里，整片海湾被鲜血染得发暗。而在西岸，原本瞄准开阔海滩的澳新军团因黎明前海流偏航，稀里糊涂撞上了后来被称为 **澳新军团湾（ANZAC Cove）** 的狭窄礁滩——抬头便是刀削般的陡峭山崖与荆棘沟壑。
 
 由德军将领利曼·冯·桑德斯统筹的奥斯曼守军早已严阵以待。最危急的时刻，奥斯曼第 19 师年轻师长 **穆斯塔法·凯末尔（Mustafa Kemal）** 不等上级请示，果断率部冲上关键山脊截击；当第 57 团弹药告罄准备后退时，他厉声喝住部队，下达了传颂至今的死战命令：“我不是命令你们进攻，我是命令你们去死！在我们战死的这段时间里，其他部队和指挥官就会赶来顶替我们的位置。”第 57 团几乎全军阵亡，却死死把登陆部队钉在了海滩边缘。
 
@@ -362,7 +367,7 @@ seriesOrder: 3
 
 战局刚一陷入僵持，伦敦顶层便先炸了锅。**5 月 15 日**——就在《泰晤士报》引爆炮弹危机的第二天——失去耐心的费舍尔与丘吉尔拍桌决裂，愤然辞职走人。两场风暴叠加直接掀翻了英国自由党政府，丘吉尔丢掉第一海军大臣宝座，远征军则在加里波利苦苦煎熬了整整八个月。
 
-这里的环境甚至比法国北部的战壕更令人窒息：两军战壕挤在悬崖坡顶，最近的地方伸手一扬就能把对方扔来的手榴弹接住再甩回去；地中海盛夏酷热难当，淡水靠船运、每人每天只分到一小壶，无人区里暴晒腐烂的遗体招来铺天盖地的黑苍蝇，痢疾和伤寒放倒的人比子弹还要多；熬到冬天，暴雨和寒潮又冻烂了无数双脚。8 月英军在苏夫拉湾（Suvla Bay）另辟登陆场的最后孤注一掷同样以惨败收场。
+这里的环境甚至比法国北部的战壕更令人窒息：两军战壕挤在悬崖坡顶，最近的地方伸手一扬就能把对方扔来的手榴弹接住再甩回去；地中海盛夏酷热难当，淡水靠船运、每人每天只分到一小壶，无人区里暴晒腐烂的遗体招来铺天盖地的黑苍蝇，痢疾和伤寒放倒的人比子弹还要多；熬到冬天，暴雨和寒潮又冻烂了无数双脚。8 月英军在苏夫拉湾（Suvla Bay）另辟登陆场的最后尝试同样无功而返。
 
 ![1915 年 6 月，加里波利赫勒斯角附近的英军 60 磅炮阵地](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/60-pounder-Cape-Helles-June-1915.webp)
 
@@ -372,7 +377,7 @@ seriesOrder: 3
 
 就在加里波利血流成河的同一个春天，协约国以为自己从南欧撬开了另一扇侧门。1914 年选择中立的意大利，随后大半年一直在交战双方之间待价而沽：奥匈帝国死活不肯割让自家境内的意大利语地区，英法俄却慷他人之慨画出一张诱人大饼。**1915 年 4 月 26 日**，意大利与协约国签下秘密 **《伦敦条约》**，换取战后割占特伦蒂诺、南蒂罗尔、的里雅斯特和达尔马提亚沿岸的承诺。**5 月 23 日，意大利正式向昔日盟友奥匈帝国宣战。**
 
-伦敦和巴黎满心指望这支生力军从背后捅穿奥匈软肋，谁知意军刚跨过东北部边境，就一头撞上了欧洲最险峻的天然堡垒——**伊松佐河（Isonzo）** 河谷与喀斯特高原。这里根本不是法国北部的松软泥土，而是刀削般的白色石灰岩山地，士兵连挖条战壕都要先拿风钻和炸药开山；炮弹砸在坚硬的岩壁上，飞溅的尖锐碎石片比弹片本身还要致命。面对如此天险，冷酷偏执的意大利总司令 **路易吉·卡多尔纳（Luigi Cadorna）** 却只会一味下令步兵正面强攻。光 1915 年下半年，意军就在伊松佐河接连打了四次血腥战役，付出超过二十万伤亡，战线却几乎原地踏步——此后两年，双方还将在这条短短的河谷里接连打到第十二次。南欧与地中海接连证明了一件事：绕开西线，照样绕不开战壕。
+伦敦和巴黎满心指望这支生力军从背后捅穿奥匈软肋，谁知意军刚跨过东北部边境，就一头撞上了欧洲最险峻的天然堡垒——**伊松佐河（Isonzo）** 河谷与喀斯特高原。这里根本不是法国北部的松软泥土，而是刀削般的白色石灰岩山地，士兵连挖条战壕都要先拿风钻和炸药开山；炮弹砸在坚硬的岩壁上，飞溅的尖锐碎石片比弹片本身还要致命。面对如此天险，冷酷偏执的意大利总司令 **路易吉·卡多尔纳（Luigi Cadorna）** 却只会一味下令步兵正面强攻。光 1915 年下半年，意军就在伊松佐河接连打了四次血腥战役，付出超过二十万伤亡——此后两年，双方还将在这条短短的河谷里接连打到第十二次。
 
 ---
 
@@ -382,7 +387,7 @@ seriesOrder: 3
 
 ## 戈尔利采突破与华沙陷落
 
-看着西线寸步难行、南边盟友奥匈又在喀尔巴阡山被俄军打得摇摇欲坠，德军最高统帅部决定在 1915 年先把重兵投向东方。5 月初，德国名将 **奥古斯特·冯·马肯森（August von Mackensen）** 统领德奥联军，在加利西亚西部的 **戈尔利采—塔尔努夫（Gorlice–Tarnów）** 一线秘密集中了上千门火炮和精锐步兵。
+看着西线寸步难行、南边盟友奥匈又在喀尔巴阡山被俄军打得险象环生，德军最高统帅部决定在 1915 年先把重兵投向东方。5 月初，德国名将 **奥古斯特·冯·马肯森（August von Mackensen）** 统领德奥联军，在加利西亚西部的 **戈尔利采—塔尔努夫（Gorlice–Tarnów）** 一线秘密集中了上千门火炮和精锐步兵。
 
 而对面的沙俄军队，早已虚弱到了令人心酸的地步。俄国军工产能跟不上消耗，炮弹严重短缺，有些炮兵连一天只准打三五发炮弹；步枪缺口更是惊人，以至于不少刚被送上前沿的俄国新兵手里甚至没有枪，只能空手或攥着木棍蹲在战壕后排，等着前排战友中弹倒下后再冲上去捡起带血的步枪。
 
@@ -392,7 +397,7 @@ seriesOrder: 3
 
 ![1915 年俄军从加利西亚和波兰大规模后撤路线示意图](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Russian-retreat-1915-es.svg)
 
-**8 月 5 日，德军骑兵趾高气扬地开进华沙。** 撤退途中，沙俄军方推行极其粗暴的焦土政策，不仅炸毁铁桥、烧毁庄稼、拆迁工厂，还强行驱赶大批西部边境的平民、尤其是被军方无端怀疑“通敌”的犹太人和德裔居民向内地迁徙。数以百万计衣衫褴褛的难民推着破车塞满了泥泞的乡道和铁路线，饥饿、斑疹伤寒与暴乱在后方蔓延；莫斯科和彼得格勒街头甚至爆发了盲目打砸德裔商铺的骚乱，整个帝国后方的社会秩序被扯出一道深不见底的口子。
+**8 月 5 日，德军骑兵趾高气扬地开进华沙。** 撤退途中，沙俄军方推行极其粗暴的焦土政策，不仅炸毁铁桥、烧毁庄稼、拆迁工厂，还强行驱赶大批西部边境的平民、尤其是被军方无端怀疑“通敌”的犹太人和德裔居民向内地迁徙。数以百万计衣衫褴褛的难民推着破车塞满了泥泞的乡道和铁路线，饥饿、斑疹伤寒与暴乱在后方蔓延；莫斯科和彼得格勒（1914 年开战后由圣彼得堡更名）街头甚至爆发了盲目打砸德裔商铺的骚乱，整个帝国后方的社会秩序被扯出一道深不见底的口子。
 
 [grid] ![1915 年俄军撤离华沙时的场景](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Ewakuacja-wojsk-rosyjskich-z-Warszawy-1915.webp) ![1915 年 8 月 5 日德军骑兵进入华沙](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Bundesarchiv-Bild-183-R42025%2C-Warschau%2C-Einmarsch-deutscher-Kavallerie.webp) [/grid]
 
@@ -503,23 +508,23 @@ seriesOrder: 3
 
 2. **1914 年英军野战筑垒手册中的战壕结构示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Trench_construction_diagram_1914.svg)。出自 E. J. Solano《Field Entrenchments: Spadework for Riflemen》（1914）。Wikimedia Commons 标注为公有领域。
 
-3. **1915—1916 年西线北部主要战区示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Northern_part_of_Western_front_1915-16.jpg)。来源：United States Military Academy, Department of History。美国政府作品，Wikimedia Commons 标注为公有领域。
+3. **1915 年费斯蒂贝尔战场上，皇家明斯特燧发枪团军官操作机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Royal_Munster_Fusiliers_on_the_Western_Front.jpg)。摄影：G. Sealey King 中尉；帝国战争博物馆（IWM），Q 113850。Commons 文件页标注为公有领域。
 
-4. **1915 年费斯蒂贝尔战场上，皇家明斯特燧发枪团军官操作机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Royal_Munster_Fusiliers_on_the_Western_Front.jpg)。摄影：G. Sealey King 中尉；帝国战争博物馆（IWM），Q 113850。Commons 文件页标注为公有领域。
+4. **1915—1916 年西线北部主要战区示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Northern_part_of_Western_front_1915-16.jpg)。来源：United States Military Academy, Department of History。美国政府作品，Wikimedia Commons 标注为公有领域。
 
-5. **1915 年第二次伊普尔战役初期战线与德军毒气攻击区域示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:NYTMap2ndBattleOfYpres1915.png)。来源：《New York Times Current History》，1915 年 6 月。Wikimedia Commons 标注为美国公有领域作品。
+5. **1917 年加拿大官方战争艺术中的第二次伊普尔战役场景**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Second_Battle_of_Ypres.png)。作者：Richard Jack，1917；Canadian War Museum / Library and Archives Canada。Wikimedia Commons 标注为公有领域。
 
-6. **加拿大官方战争艺术中的第二次伊普尔战役场景**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Second_Battle_of_Ypres.png)。作者：Richard Jack，1917；Canadian War Museum / Library and Archives Canada。Wikimedia Commons 标注为公有领域。
+6. **1915 年第二次伊普尔战役初期战线与德军毒气攻击区域示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:NYTMap2ndBattleOfYpres1915.png)。来源：《New York Times Current History》，1915 年 6 月。Wikimedia Commons 标注为美国公有领域作品。
 
 7. **1915 年佩戴早期防毒面具的法国士兵**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:French_soldiers_wearing_gas_masks_1915.jpg)。照片刊载于《Chicago Tribune》，1915 年 6 月 23 日。Wikimedia Commons 标注为美国公有领域作品。
 
 8. **第一次世界大战前夕的德国 U-20 潜艇**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:U_20_submarine_(Germany)_-_from,_U-Boote_Kiel_1914_(cropped).jpg)。1914 年基尔港德国潜艇照片，George Grantham Bain Collection / Library of Congress。Wikimedia Commons 标注无已知版权限制。
 
-9. **1915 年 5 月 1 日离开纽约前的卢西塔尼亚号，这是其最后一批照片之一**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Last_photo_of_Lusitania_May_1_1915.jpg)。作者：G. R. Rance；Imperial War Museums，Q 48349。Wikimedia Commons 标注为公有领域。
+9. **1915 年 5 月 1 日离开纽约前的“卢西塔尼亚”号，这是其最后一批照片之一**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Last_photo_of_Lusitania_May_1_1915.jpg)。作者：G. R. Rance；Imperial War Museums，Q 48349。Wikimedia Commons 标注为公有领域。
 
-10. **1915 年 4 月美国报纸上与卢西塔尼亚号广告并列刊登的德国使馆航行警告**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Lusitania_warning.jpg)。1915 年 4 月美国报纸广告资料，作者不详。Wikimedia Commons 标注为美国公有领域作品。
+10. **1915 年 4 月美国报纸上与“卢西塔尼亚”号广告并列刊登的德国使馆航行警告**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Lusitania_warning.jpg)。1915 年 4 月美国报纸广告资料，作者不详。Wikimedia Commons 标注为美国公有领域作品。
 
-11. **U-20 与卢西塔尼亚号在 1915 年 5 月初的航行路线示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Movements_of_RMS_Lusitania_and_SM_U-20.svg)。作者：Fangz；根据 Bailey 与 Ryan 的《The Lusitania Disaster》及英国海军第 40 室记录整理航线。以 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+11. **U-20 与“卢西塔尼亚”号在 1915 年 5 月初的航行路线示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Movements_of_RMS_Lusitania_and_SM_U-20.svg)。作者：Fangz；根据 Bailey 与 Ryan 的《The Lusitania Disaster》及英国海军第 40 室记录整理航线。以 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
 12. **1914 年身穿海军部礼服的英国第一海军大臣温斯顿·丘吉尔**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Churchill_Admiralty_Uniform_1914.jpg)。摄影者不详，拍摄日期为 1914 年 9 月 16 日；Commons 文件页所列来源为 CBS News 图像，标注为美国公有领域。
 
@@ -538,6 +543,3 @@ seriesOrder: 3
 19. **1915 年俄军撤离华沙时的场景**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Ewakuacja_wojsk_rosyjskich_z_Warszawy_1915.jpg)。摄影者不详，华沙历史明信片与照片收藏。Wikimedia Commons 标注为公有领域。
 
 20. **1915 年 8 月 5 日德军骑兵进入华沙**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-R42025,_Warschau,_Einmarsch_deutscher_Kavallerie.jpg)。摄影：Alfred Kühlewindt；德国联邦档案馆（Bundesarchiv），Bild 183-R42025。Commons 文件页标注为公有领域，并保留 [CC BY-SA 3.0 Germany](https://creativecommons.org/licenses/by-sa/3.0/de/) 授权；托管版本曾裁去边框。
-
-> [!NOTE]
-> Wikimedia Commons 上的历史图片可能来自不同国家、不同年代与不同馆藏，其版权状态并不完全一致。本文在配图来源中按照文件页当前标注说明作者、馆藏与授权信息；若用于转载、商业发布或二次创作，仍应以对应 Commons 文件页及原馆藏机构的最新授权说明为准。

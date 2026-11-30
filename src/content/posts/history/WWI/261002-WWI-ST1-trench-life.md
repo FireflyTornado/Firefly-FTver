@@ -10,28 +10,24 @@ seriesOrder: 5
 
 <style>
 /* =========================================================
- * 历史文章统一图片布局
- * 本文无单独纵向人物肖像；
- * 其余参数与布局规则沿用历史文章统一模板。
+ * 图片布局
  * ========================================================= */
 
+/* ---------- [基础块] 默认一般图片 ----------
+ * 用途：统一普通居中图片的最大宽度、边距与图注行高。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
 .custom-md {
-  --history-photo-max-width: 38rem;
-  --history-portrait-width: 14rem;
-  --history-portrait-mobile-width: 18rem;
-  --history-map-max-height: 44rem;
-  --history-grid-image-height: 26rem;
-  --history-grid-gap: 1.25rem;
+  --post-photo-max-width: 38rem;
 }
 
-/* ---------- 默认：一般历史照片 ---------- */
 .custom-md center {
   display: block;
 }
 
 .custom-md center > figure {
   width: 100%;
-  max-width: var(--history-photo-max-width);
+  max-width: var(--post-photo-max-width);
   margin: 1.5rem auto;
 }
 
@@ -48,97 +44,37 @@ seriesOrder: 5
   line-height: 1.5;
 }
 
-/* ---------- 战线 / 阵地俯视图：宽幅展示 ---------- */
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/Aerial_view_Loos-Hulluch_trench_system_July_1917.webp"]) {
-  width: 100%;
-  clear: both;
-}
-
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/Aerial_view_Loos-Hulluch_trench_system_July_1917.webp"]) > figure {
-  width: 100%;
-  max-width: none;
-}
-
-.custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/Aerial_view_Loos-Hulluch_trench_system_July_1917.webp"]) img {
-  width: 100%;
-  max-width: 100%;
-  max-height: var(--history-map-max-height);
-  object-fit: contain;
-}
-
-/* ---------- [grid]：仅用于直接相关的两张图片 ---------- */
-.custom-md .image-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--history-grid-gap);
-  align-items: start;
-  width: 100%;
-  clear: both;
-  margin: 1.5rem 0;
-}
-
-.custom-md .image-grid > center {
-  display: block;
-  float: none !important;
-  width: 100% !important;
-  min-width: 0;
-  margin: 0 !important;
-}
-
-.custom-md .image-grid > center > figure {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-}
-
-.custom-md .image-grid > center > figure > img {
-  display: block;
-  width: 100%;
-  height: var(--history-grid-image-height);
-  max-width: 100%;
-  margin: 0 auto;
-  object-fit: contain;
-}
-
-.custom-md .image-grid > center > figure > figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-/* ---------- 清除浮动 ---------- */
-.custom-md blockquote,
-.custom-md h1,
-.custom-md h2,
-.custom-md h3,
-.custom-md hr,
-.custom-md .image-grid {
-  clear: both;
-}
-
-/* ---------- 移动端：全部回归保守单列 ---------- */
+/* 基础块移动端适配（随块保留） */
 @media (max-width: 640px) {
   .custom-md center > figure {
-    width: 100%;
     max-width: 100%;
     margin: 1.25rem auto;
   }
+}
 
-  .custom-md center:has(> figure > img[src="https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/Aerial_view_Loos-Hulluch_trench_system_July_1917.webp"]) img {
-    width: 100%;
-    height: auto;
+/* ---------- [按需模块] 地图 / 宽幅大图：全宽展示 ----------
+ * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
+ * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
+ */
+.custom-md center:has(> figure > img[src*="Aerial_view_Loos-Hulluch_trench_system_July_1917."]) {
+  --post-wide-max-height: 44rem;
+  width: 100%;
+  clear: both;
+}
+
+.custom-md center:has(> figure > img[src*="Aerial_view_Loos-Hulluch_trench_system_July_1917."]) > figure {
+  max-width: none;
+}
+
+.custom-md center:has(> figure > img[src*="Aerial_view_Loos-Hulluch_trench_system_July_1917."]) img {
+  width: 100%;
+  max-height: var(--post-wide-max-height);
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .custom-md center:has(> figure > img[src*="Aerial_view_Loos-Hulluch_trench_system_July_1917."]) img {
     max-height: none;
-  }
-
-  .custom-md .image-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .custom-md .image-grid > center > figure > img {
-    width: 100%;
-    height: auto;
-    max-height: 30rem;
   }
 }
 </style>
@@ -500,7 +436,7 @@ seriesOrder: 5
 
 刚放下背包没多久，洗澡的命令就传下来了。你拎着换洗物品排着长队走进师属浴场。当带着刺鼻消毒水味的热水浇在冻僵起皮的身上时，皮肤一阵发麻，紧接着整个人像化开了一样。满是泥壳和虱子的羊毛制服被统一收走送进蒸汽箱熏蒸除虱，你换上一身刚洗过、布料粗糙却干爽的新衣，感觉自己终于重新像个活人。
 
-![1918 年法国伯特兰库尔，刚离开战壕的新西兰士兵在师属浴场外等待；类似浴场用于让撤出一线的部队洗浴和处理虱患](https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/New_Zealand_soldiers_recently_in_the_trenches_outside_the_Divisional_Baths%2C_France_%2821499630725%29.webp)
+![1918 年 5 月法国伯特兰库尔，刚离开战壕的新西兰士兵在师属浴场外排队等待](https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/New_Zealand_soldiers_recently_in_the_trenches_outside_the_Divisional_Baths%2C_France_%2821499630725%29.webp)
 
 回到谷仓，刮干靴子上的硬泥、换上干袜子、把步枪和防毒面具仔细拆检一遍，再去军医帐篷排了个长队——脚后跟那块磨烂化脓的皮已经忍了四天，旁边还有捂着腮帮子治牙痛的同伴。等这一圈忙完，天也黑透了。
 
@@ -508,7 +444,7 @@ seriesOrder: 5
 
 今晚不用站哨，也不用摸黑去剪铁丝网。你倒进干草堆里，几乎是沾地就沉沉睡了过去。
 
-![1914 年第一次伊普尔战役期间，一批英军士兵在谷仓内休息；地面铺着稻草和毯子，步枪与个人装备靠墙放置](https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/large_000000.webp)
+![1914 年第一次伊普尔战役期间，一批英军士兵在铺满稻草的谷仓内休息](https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/large_000000.webp)
 
 ## 撤进谷仓之后
 
@@ -529,7 +465,7 @@ seriesOrder: 5
 
 ---
 
-# 后方“休整”的真相｜离开前线不意味能闲着
+# 后方“休整”的真相｜离开前线不等于能闲着
 
 第二天一早，尖锐的哨声照样把你从干草堆里掀了起来。
 
@@ -557,14 +493,7 @@ seriesOrder: 5
 
 ## 让前线吃上热食
 
-让前线士兵吃上一口热饭，背后是一条环环相扣、最后全靠人力硬扛的供应链：
-
-| 环节 | 主要工作 |
-| --- | --- |
-| 后方大宗运输 | 靠铁路、卡车与骡马逐级运抵战区 |
-| 营、连补给点 | 按人头领取、分份并在后方统一烹调 |
-| 配给搬运队 | 人力扛着大锅和口粮箱钻进交通壕 |
-| 前沿分发 | 按各排守备位置和站岗轮次逐一分送 |
+把成吨口粮从后方补给站逐级分装、在营连炊事点烹调，再由搬运队连夜扛进狭窄的交通壕，本身就是一场严密的兵力调度。
 
 ![1917 年 1 月，法国鲁昂的一处英军补给站堆放着大量装箱口粮](https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/British_Army_on_the_Western_Front_1914-1918_Q1766.webp)
 
@@ -582,7 +511,7 @@ seriesOrder: 5
 
 前线那些事，既不能写，也不想写。于是你像往常一样先写法国的天气，写自己一切都好、刚洗过澡、吃了一顿煎蛋薯条，最后问家里近况。如果这两天刚好收到家里寄来的包裹，里面的巧克力、袜子和香烟总会拿出来和同排的人分一分。
 
-![1917 年法国圣皮埃尔一处 YMCA 小屋内部，士兵可以在这类设施中休息、阅读和购买简单饮食](https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/The_Young_Mens_Christian_Association_on_the_Western_Front%2C_1914-1918_Q5402.webp)
+![1917 年法国圣皮埃尔一处 YMCA 小屋内部](https://img.nightbugclub.cn/posts/history/WWI/261002-WWI-ST1-trench-life/The_Young_Mens_Christian_Association_on_the_Western_Front%2C_1914-1918_Q5402.webp)
 
 寄完信，你顺手翻了几页桌上的旧伦敦报纸——赛马预告、百货折扣、议会辩论。你盯着印着大衣广告的那一版发了一会儿呆，合上了报纸。
 
@@ -803,17 +732,17 @@ seriesOrder: 5
 
 11. **1915 年法国，一处宿营地外的两名英军士兵正在刮胡子**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British_soldiers_in_billets_France_%28Photo_24-318%29.jpg)。H. D. Girdwood 摄，British Library Photo 24/(318)；英国政府作品，Commons 标记为公有领域。该系列照片具有宣传摄影背景，部分画面可能经过摆拍，因此本文仅将其用于展示宿营环境与日常清洁场景。
 
-12. **1918 年法国伯特兰库尔，刚离开战壕的新西兰士兵在师属浴场外等待；类似浴场用于让撤出一线的部队洗浴和处理虱患**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:New_Zealand_soldiers_recently_in_the_trenches_outside_the_Divisional_Baths,_France_%2821499630725%29.jpg)。Henry Armytage Sanders 摄；原藏于 Alexander Turnbull Library / National Library of New Zealand。照片记录士兵离开前线后等待进入师属浴场的情景。
+12. **1918 年 5 月法国伯特兰库尔，刚离开战壕的新西兰士兵在师属浴场外排队等待**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:New_Zealand_soldiers_recently_in_the_trenches_outside_the_Divisional_Baths,_France_%2821499630725%29.jpg)。Henry Armytage Sanders 摄；原藏于 Alexander Turnbull Library / National Library of New Zealand（馆藏号 1/2-013160-G）；版权期限届满，属公有领域。
 
-13. **1914 年第一次伊普尔战役期间，一批英军士兵在谷仓内休息；地面铺着稻草和毯子，步枪与个人装备靠墙放置**：[Imperial War Museums 馆藏页](https://www.iwm.org.uk/collections/item/object/205306673)。馆藏编号 Q 57278；照片展示一批英军士兵在木制谷仓内休息，地面铺有稻草和毯子，步枪及个人装备靠墙摆放，可用于观察西线早期临时 billet 的内部环境。
+13. **1914 年第一次伊普尔战役期间，一批英军士兵在铺满稻草的谷仓内休息**：[Imperial War Museums 馆藏页](https://www.iwm.org.uk/collections/item/object/205306673)。Imperial War Museums 馆藏，编号 Q 57278；一战英国官方摄影作品，英国皇家版权期限届满，属公有领域。
 
 14. **一战期间，英军士兵在法国埃塔普勒附近的“Bull Ring”训练营进行刺刀训练**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_British_Army_on_the_Western_Front_1914-1918_Q33326.jpg)。英国官方摄影师摄；Imperial War Museums 馆藏编号 Q 33326；英国政府作品，Commons 标记为公有领域。
 
-15. **1917 年 3 月阿拉斯附近，英军第 6 营女王皇家团的配给搬运队抬着食物容器进入交通壕**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_British_Army_on_the_Western_Front,_1914-1918_Q4838.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏编号 Q 4838。照片记录配给搬运队携带食物容器进入并沿交通壕前进。
+15. **1917 年 3 月阿拉斯附近，英军第 6 营女王皇家团的配给搬运队抬着食物容器进入交通壕**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_British_Army_on_the_Western_Front,_1914-1918_Q4838.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏编号 Q 4838；英国政府作品，Commons 标记为公有领域。
 
 16. **1917 年 1 月，法国鲁昂的一处英军补给站堆放着大量装箱口粮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British_Army_on_the_Western_Front_1914-1918_Q1766.jpg)。Ernest Brooks 摄；Imperial War Museums 馆藏编号 Q 1766；英国政府作品，Commons 标记为公有领域。
 
-17. **1917 年法国圣皮埃尔一处 YMCA 小屋内部，士兵可以在这类设施中休息、阅读和购买简单饮食**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Young_Men%27s_Christian_Association_on_the_Western_Front,_1914-1918_Q5402.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏编号 Q 5402；英国政府作品，Commons 标记为公有领域。
+17. **1917 年法国圣皮埃尔一处 YMCA 小屋内部**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Young_Men%27s_Christian_Association_on_the_Western_Front,_1914-1918_Q5402.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏编号 Q 5402；英国政府作品，Commons 标记为公有领域。
 
 18. **1918 年 5 月，英军“The Queerios”慰问演出团在蒙特勒伊附近为军人表演**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Entertainment_in_the_British_Army_on_the_Western_Front,_1914-1918_Q8959.jpg)。David McLellan 摄；Imperial War Museums 馆藏编号 Q 8959；英国政府作品，Commons 标记为公有领域。
 

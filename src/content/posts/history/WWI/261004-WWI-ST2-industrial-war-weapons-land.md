@@ -10,18 +10,15 @@ seriesOrder: 6
 
 <style>
 /* =========================================================
- * 历史文章统一图片布局
- * 本文无单独纵向人物肖像与地图；
- * 其余参数与布局规则沿用历史文章统一模板。
+ * 图片布局
  * ========================================================= */
 
+/* ---------- [基础块] 默认一般图片 ----------
+ * 用途：统一普通居中图片的最大宽度、边距与图注行高。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
 .custom-md {
-  --history-photo-max-width: 38rem;
-  --history-portrait-width: 14rem;
-  --history-portrait-mobile-width: 18rem;
-  --history-map-max-height: 44rem;
-  --history-grid-image-height: 26rem;
-  --history-grid-gap: 1.25rem;
+  --post-photo-max-width: 38rem;
 }
 
 .custom-md center {
@@ -30,7 +27,7 @@ seriesOrder: 6
 
 .custom-md center > figure {
   width: 100%;
-  max-width: var(--history-photo-max-width);
+  max-width: var(--post-photo-max-width);
   margin: 1.5rem auto;
 }
 
@@ -47,68 +44,83 @@ seriesOrder: 6
   line-height: 1.5;
 }
 
-.custom-md .image-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--history-grid-gap);
-  align-items: start;
+/* 基础块移动端适配（随块保留） */
+@media (max-width: 640px) {
+  .custom-md center > figure {
+    max-width: 100%;
+    margin: 1.25rem auto;
+  }
+}
+
+/* ---------- [按需模块] 地图 / 宽幅大图：全宽展示 ----------
+ * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
+ * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
+ */
+.custom-md center:has(> figure > img[src*="MASINT-WWI-SoundRanging."]) {
+  --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
+}
+
+.custom-md center:has(> figure > img[src*="MASINT-WWI-SoundRanging."]) > figure {
+  max-width: none;
+}
+
+.custom-md center:has(> figure > img[src*="MASINT-WWI-SoundRanging."]) img {
+  width: 100%;
+  max-height: var(--post-wide-max-height);
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .custom-md center:has(> figure > img[src*="MASINT-WWI-SoundRanging."]) img {
+    max-height: none;
+  }
+}
+
+/* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
+ * 用途：统一强相关双图的高度、间距与图注字号，移动端自动回退单列。
+ * 用法：整块原样复制，不改参数；下方移动端规则须随块保留。
+ */
+.custom-md .image-grid {
+  --post-grid-image-height: 26rem;
+  --post-grid-gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--post-grid-gap);
+  align-items: start;
+  width: 100%;
   margin: 1.5rem 0;
 }
 
 .custom-md .image-grid > center {
-  display: block;
-  float: none !important;
   width: 100% !important;
   min-width: 0;
   margin: 0 !important;
 }
 
 .custom-md .image-grid > center > figure {
-  width: 100%;
   max-width: none;
   margin: 0;
 }
 
 .custom-md .image-grid > center > figure > img {
-  display: block;
   width: 100%;
-  height: var(--history-grid-image-height);
-  max-width: 100%;
+  height: var(--post-grid-image-height);
   margin: 0 auto;
   object-fit: contain;
 }
 
 .custom-md .image-grid > center > figure > figcaption {
-  margin-top: 0.5rem;
   font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-.custom-md blockquote,
-.custom-md h1,
-.custom-md h2,
-.custom-md h3,
-.custom-md hr,
-.custom-md .image-grid {
-  clear: both;
 }
 
 @media (max-width: 640px) {
-  .custom-md center > figure {
-    width: 100%;
-    max-width: 100%;
-    margin: 1.25rem auto;
-  }
-
   .custom-md .image-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
   .custom-md .image-grid > center > figure > img {
-    width: 100%;
     height: auto;
     max-height: 30rem;
   }
@@ -129,19 +141,13 @@ seriesOrder: 6
 
 一战最普及的单兵武器是栓动步枪。到 1914 年，欧洲主要陆军都已完成向**无烟火药、小口径、弹仓供弹**的转型：射手抬起枪机柄向后拉出空壳，向前推入下一发子弹并锁紧闭锁，即可再次击发。但落实到弹仓容量、枪机手感和工业产能上，各国走出的路子却各有脾气。
 
-| 代表步枪 | 国家 | 弹仓 / 供弹特点 | 核心特征 |
-| --- | --- | --- | --- |
-| 李-恩菲尔德 Mk III | 英国 | 10 发盒式弹仓，5 发桥夹装填 | 弹容量大、枪机循环极快，全枪较短，步骑兵通用 |
-| 毛瑟 98 式 | 德国 | 5 发内置弹仓，桥夹装填 | Mauser 98 枪机坚固可靠，成为后世军用栓动步枪的标杆 |
-| 勒贝尔 M1886/93 | 法国 | 8 发管状弹仓，逐发装填 | 无烟火药时代的开山之作，但管状弹仓到一战已明显落伍 |
-
 ## 英国人的“短步枪”：李-恩菲尔德
 
 **短弹匣李-恩菲尔德步枪（Short Magazine Lee-Enfield）** 这个中文译名常让人误会——“Short”并不是指弹匣短，而是指**整支枪比英军过去的长步枪短了一截**。20 世纪初，英国陆军想用一种长度同时打发步兵和骑兵，于是在 1903 年推出 SMLE，并在 1907 年定型了经典的 Mk III。
 
 它最抢眼的配置是 **10 发盒式弹仓**——对比德军毛瑟 98 的 5 发弹仓，英国步兵一次压进两片 5 发桥夹就能多打一倍子弹。再加上 Lee 系列独特的 **闭锁时待击（cock-on-closing）** 枪机，后拉只负责开锁抽壳、前推闭锁才压缩击针簧，配合靠后的枪机柄，开合顺滑得像抹了油。战前英军正规军靠这支枪苦练出著名的 **“疯狂一分钟”（Mad Minute）** 速射绝活，1914 年蒙斯之战中，英国步兵齐射打出的恐怖射速甚至一度让德军误以为对面架满了一排机枪。
 
-[grid] ![瑞典陆军博物馆收藏的 李-恩菲尔德 Mk III 步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Lee-Enfield_Mk_III_%28No_1_Mk_3%29_-_AM.032056_%28LHS%29.webp) ![一战时期安装 Pattern 1907（1907式）刺刀的李-恩菲尔德步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/SMLE_rifle_with_bayonet_fixed.webp) [/grid]
+[grid] ![瑞典陆军博物馆收藏的李-恩菲尔德 Mk III 步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Lee-Enfield_Mk_III_%28No_1_Mk_3%29_-_AM.032056_%28LHS%29.webp) ![一战时期安装 Pattern 1907（1907 式）刺刀的李-恩菲尔德步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/SMLE_rifle_with_bayonet_fixed.webp) [/grid]
 
 实战一打响，工业量产的压力立刻倒逼英国人给 SMLE“做减法”。原版 Mk III 身上还留着远距离齐射瞄具、弹匣隔断器这类精致却鸡肋的战前零件；1915—1916 年间，英国果断砍掉这些多余工序，推出了标准的“战时省料赶工版”——**Mk III\***，把生产效率拉满了上去。
 
@@ -156,7 +162,7 @@ seriesOrder: 6
 
 不过，机械设计再经典，也不见得吃得消西线的泥沟。毛瑟 98 是典型的战前长步枪，装上刺刀后全长超过一米七，在开阔地摆横队气势十足，一钻进曲折狭窄的战壕，转身都容易磕墙。战争期间，德国不得不给突击部队、骑兵和专业兵种广泛配发更短巧的 **毛瑟 98AZ 卡宾枪**。
 
-![德国毛瑟98式步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Gewehr_98.webp)
+![德国毛瑟 98 式步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Gewehr_98.webp)
 
 ## 勒贝尔 M1886/93：起了个大早，赶了个晚集
 
@@ -172,15 +178,7 @@ seriesOrder: 6
 
 ## 其他参战国的制式步枪
 
-俄、奥匈、意、美同样围绕“无烟火药 + 栓动枪机”各走各路，在枪机手感和工业现实上分出了鲜明差别：
-
-| 步枪 | 主要使用国 | 供弹 / 枪机特点 | 核心特征 |
-| --- | --- | --- | --- |
-| 莫辛-纳甘 M1891 | 俄罗斯帝国 | 5 发内置弹仓，桥夹装填 | 俄军主力步枪，战时靠海外代工补齐产能 |
-| 曼利夏 M1895 | 奥匈帝国 | 5 发漏夹，直拉式枪机 | 不必旋转枪机柄，直接前后拉动即可循环 |
-| 卡尔卡诺 M91 | 意大利 | 6 发漏夹 | 6.5 mm 小口径，构成意军单兵火力主体 |
-| M1903 斯普林菲尔德 | 美国 | 5 发内置弹仓，桥夹装填 | 美军战前制式步枪，深受毛瑟路线影响 |
-| M1917 恩菲尔德 | 美国 | .30-06，内置弹仓 | 由英国 P14 代工线转产，实际扛起了美国远征军的大梁 |
+俄、奥匈、意、美同样围绕“无烟火药 + 栓动枪机”各走各路，在枪机手感和工业现实上分出了鲜明差别。
 
 [grid] ![瑞典陆军博物馆收藏的俄国莫辛-纳甘 M1891 步兵步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Mosin-Nagant_M1891_-_Ryssland_-_AM.032971.webp) ![瑞典陆军博物馆收藏的奥匈曼利夏 M1895 直拉式步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Mannlicher_M1895_from_the_Swedish_Army_Museum.webp) [/grid]
 
@@ -188,7 +186,7 @@ seriesOrder: 6
 
 奥匈的 **曼利夏 M1895** 则采用直拉式枪机，把旋转闭锁藏进内部螺旋槽里，在靶场上前后一拉一推射速极快；可一进东线泥浆和阿尔卑斯冰雪，直拉结构缺乏旋转杠杆的初抽力，遇上脏弹壳或结霜时比传统旋转枪机更容易卡死。意大利的 **卡尔卡诺 M91** 则用 6 发金属漏夹，连弹带夹一起压进弹仓，打完最后一发后空漏夹会自动从底口掉出去，装填干脆利落。
 
-[grid] ![瑞典陆军博物馆收藏的意大利 Carcano M1891 步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Carcano_M1891.webp) ![瑞典陆军博物馆收藏的美国 M1917 Enfield 步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/M1917_Enfield_right_side.webp) [/grid]
+![瑞典陆军博物馆收藏的意大利 Carcano M1891 步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Carcano_M1891.webp)
 
 ### 替美军扛大梁的 M1917 恩菲尔德
 
@@ -196,17 +194,19 @@ seriesOrder: 6
 
 巧在温彻斯特、雷明顿及其埃迪斯通工厂此前一直在替英国代工 **P14 恩菲尔德步枪**，机床、模具和熟练工人全都是现成的。美国军方当机立断：保留 P14 的成熟结构，直接改膛发射美军 .30-06 子弹，火速转产为 **M1917 恩菲尔德步枪**。由于原有 .303 弹仓更宽裕，改口径后实际能塞进 6 发 .30-06，不过标准桥夹仍是 5 发。结果一战中大多数美国远征军士兵手里攥着的其实是这支“借壳上市”的 M1917，风头却在战后全被留作狙击与精射标杆的 M1903 抢走了。
 
+[grid] ![瑞典陆军博物馆收藏的美国 M1903 斯普林菲尔德步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/M1903_Springfield_-_USA_-_30-06_-_Armemuseum.webp) ![瑞典陆军博物馆收藏的美国 M1917 Enfield 步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/M1917_Enfield_right_side.webp) [/grid]
+
 ## 半自动步枪登上战场
 
 如果只看 1914 年的装备表，一战似乎仍是栓动步枪的天下；但停战之前，**扣一下扳机就能自动完成抛壳上膛的半自动步枪，甚至能切换连发模式的自动步枪，就已经出现在了前线。**
 
 ### 法军的实用主义：RSC M1917
 
-法国在 1917 年正式列装的 **RSC M1917（Fusil Automatique Modèle 1917）**，直接沿用现役 8×50 mmR 勒贝尔弹药，省去了重建弹药补给线的麻烦。它靠导气机构借用火药燃气驱动枪机自动循环：开火后燃气推动枪机自动后退抽壳，随即复进推入下一发子弹并重新闭锁，射手只需再次扣动扳机即可击发。
+法国在 1917 年正式列装的 **RSC M1917**（Fusil Automatique Modèle 1917），直接沿用现役 8×50 mmR 勒贝尔弹药，省去了重建弹药补给线的麻烦。它靠导气机构借用火药燃气驱动枪机自动循环：开火后燃气推动枪机自动后退抽壳，随即复进推入下一发子弹并重新闭锁，射手只需再次扣动扳机即可击发。
 
 ![保存至今的法国 RSC M1917 半自动步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/FSA-1917-detoured.webp)
 
-1917—1919 年间，RSC M1917 及后续改型共制造了约八万多支，成为一战列装规模最大的制式半自动步枪。
+1917—1919 年间，RSC M1917 及后续改型共制造了约八万多支，成为一战列装规模最大的制式半自动步枪。不过前线老兵对它其实又爱又恨：空枪就重达 5.25 公斤、枪身偏长，在齐腰深的泥沟里不仅笨重，精密的导气机构也怕泥沙，还得配用专门的 5 发漏夹。法军后来专门推出减重缩短、并改用通用贝蒂埃漏夹的 **RSC 1918**，才算把它的手感拉回顺手区间。
 
 ### 提前三十年的费德洛夫自动步枪
 
@@ -216,19 +216,12 @@ seriesOrder: 6
 
 据图拉国家武器博物馆记载，1916 年 12 月，第 189 伊兹梅尔团下属的一个专门连队就带着这种武器奔赴前线，俄军飞行员也曾用过它。虽然产量稀少、结构娇贵，但它已经隐约指向了后世突击步枪的核心命题：**与其把全威力步枪弹硬塞进轻武器里震得人找不着北，不如换一种威力适中、更好控制的弹药。**
 
-| 武器 | 弹药 | 射击方式 | 一战状态 | 技术路线 |
-| --- | --- | --- | --- | --- |
-| RSC M1917 | 8×50 mmR 勒贝尔 | 半自动 | 约八万余支投入法军 | 让制式步枪实现自动装填 |
-| BAR M1918 | .30-06 | 单发 / 全自动 | 战争末期少量投入 | 全威力自动步枪 |
-| 费德洛夫自动步枪 | 6.5×50 mmSR 有坂弹 | 单发 / 全自动 | 极少量前线试验性列装 | 较低后坐力弹药 + 单兵自动火力 |
-| MP 18 | 9×19 mm | 全自动 | 1918 年投入突击部队 | 放弃远射程，专攻近战 |
-
 > [!NOTE]
 > 同期进入视野的半自动步枪还包括法国 **默尼耶 A6（Meunier A6）**，以及墨西哥设计、被德国采购并少量发给航空兵和地面部队的 **蒙德拉贡（Mondragón）** 步枪。
 
 ## 步枪开始“长出附件”
 
-固定战线把步兵钉死在泥沟里，各国于是围绕手里这支长步枪不断“打补丁”：装上瞄准镜当狙击枪、在枪口接上发射筒打榴弹、再配齐趁手的近战家伙。
+固定战线把步兵钉死在泥沟里，各国于是围绕手里这支长步枪不断“打补丁”：装上瞄准镜当狙击枪、在枪口接上发射筒打榴弹。
 
 ### 狙击步枪：把几秒钟的露头变成致命错误
 
@@ -242,19 +235,9 @@ seriesOrder: 6
 
 敌人缩在百米外的战壕拐角或反斜面后面时，步枪弹打不着弯，手榴弹又扔不到。最粗暴的早期方案是**杆式枪榴弹**（如英国 No. 3、No. 23）：给榴弹焊一根铁杆插进步枪枪管，用空包弹轰出去。但这招极其费枪——后坐力大到射手只能把枪托顶在地上，铁杆还把膛线磨得稀烂，动辄把枪托震裂。
 
-英国人随后改用套在枪口外的**杯式发射器（cup discharger）**，法国则普及了更加精巧的 **Viven-Bessières（VB）枪榴弹**：榴弹正中留了一条贯通孔，发射时普通实弹直接从孔里穿过去，燃气顺带把榴弹推出发射筒并引燃引信，连换空包弹的麻烦都省了。步兵由此补上了手榴弹与迫击炮之间的火力空档：
+英国人随后改用套在枪口外的**杯式发射器（cup discharger）**，法国则普及了更加精巧的 **Viven-Bessières（VB）枪榴弹**：榴弹正中留了一条贯通孔，发射时普通实弹直接从孔里穿过去，燃气顺带把榴弹推出发射筒并引燃引信，连换空包弹的麻烦都省了。手榴弹受臂力所限、迫击炮又离不开专门班组，枪榴弹正好让普通步兵随手补上了两者之间的近中程曲射火力空档。
 
 [grid] ![一战期间法国士兵向美军海军陆战队演示 VB 枪榴弹发射器](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/111-SC-2123_-_French_Soldiers_demonstrating_use_of_rifle_grenades_-_NARA_-_55165599_%28cropped%29.webp) ![1916 年 Viven-Bessières 枪榴弹结构图](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Gewehr-Granate_VB.webp) [/grid]
-
-| 武器 | 典型距离 | 优势 | 局限 |
-| --- | --- | --- | --- |
-| 手榴弹 | 极近距离 | 轻便灵活，随手可抛 | 完全受臂力限制 |
-| 枪榴弹 | 近—中距离 | 普通步枪就能客串曲射火力 | 后坐力大，装填与瞄准偏慢 |
-| 轻型迫击炮 | 更远距离 | 弹道陡、射速快、装药更重 | 需要专门武器与弹药组 |
-
-### 近战大杂烩
-
-战前陆军总把“步枪加刺刀”当成现代长矛来练，结果真钻进曲里拐弯的战壕肉搏，一米七的大家伙连调头都费劲。一线士兵很快用脚投票，掏出了五花八门的短家伙：卡宾枪、壕沟刀、磨快刃口的工兵铲、手枪，甚至自己拿木棒钉上铁钉和齿轮攒出来的土制狼牙棒。
 
 ---
 
@@ -266,7 +249,9 @@ seriesOrder: 6
 
 1880 年代，海勒姆·马克沁（Hiram Maxim）跳出了手摇加特林的框框，直接用**每发子弹自带的后坐能量**驱动下一轮循环：击发后枪管与枪机共同后坐、开锁抛壳、弹链进弹、重新闭锁击发，周而复始。
 
-连射带来的头号麻烦是**枪管过热**，马克沁的解法是给枪管套上一只硕大的水冷套筒。打急了眼，水套里的冷却水真会像烧开水一样咕嘟咕嘟冒白汽——机枪组还得接根橡胶管把蒸汽导进水桶里冷凝循环，不然一柱白烟升上天空，等于直接给对面炮兵发坐标。到 1914 年，英、德、俄等国早已装备了马克沁家族的看家型号，其中最负盛名的就是英国 **维克斯（Vickers）** 与德国 **MG 08**。
+![海勒姆·马克沁与其发明的早期全自动马克沁机枪历史照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/The_Invention_of_the_Machine_Gun_Hiram_Maxim_Q81725.webp)
+
+连射带来的头号麻烦是**枪管过热**，马克沁的解法是给枪管套上一只硕大的水冷套筒。打急了眼，水套里的冷却水真会像烧开水一样咕嘟咕嘟冒白汽——机枪组还得接根橡胶管把蒸汽导进水桶里冷凝循环，不然一柱白烟升上天空，等于直接给对面炮兵发坐标。到 1914 年，英、德、俄等国早已装备了马克沁家族的看家型号，其中最负盛名的就是英国 **维克斯**（Vickers）与德国 **MG 08**。
 
 ## 维克斯与 MG 08：同宗同源的西线死神
 
@@ -274,7 +259,7 @@ seriesOrder: 6
 
 而且一战重机枪干的并不只是“看见人再平射扫倒”的活。英军机枪军团甚至把水冷重机枪玩出了炮兵的花样——给维克斯配上测斜仪、按地图坐标算好射角，像迫击炮一样大仰角朝天连射，让成千上万发子弹划出高抛物线越过山脊，持续不断地砸向两三公里外德军的交通壕和补给路口，打出一场防不胜防的**间接火力“子弹雨”**。
 
-[grid] ![1916 年索姆河战役期间的英军 维克斯重机枪组](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Vickers_machine_gun_crew_with_gas_masks.webp) ![德国 MG 08 重机枪与滑橇式枪架](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Maschinengewehr_08_%28MG_08%29_on_sled_mount_-_Braunschweigisches_Landesmuseum_-_DSC04729.webp) [/grid]
+[grid] ![1916 年索姆河战役期间的英军维克斯重机枪组](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Vickers_machine_gun_crew_with_gas_masks.webp) ![德国 MG 08 重机枪与滑橇式枪架](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Maschinengewehr_08_%28MG_08%29_on_sled_mount_-_Braunschweigisches_Landesmuseum_-_DSC04729.webp) [/grid]
 
 ## 绕开马克沁专利：各国的另类重机枪
 
@@ -308,7 +293,9 @@ seriesOrder: 6
 
 ## 勃朗宁 M1917：姗姗来迟的美国重机枪
 
-1917 年 5 月，枪械大师约翰·摩西·勃朗宁设计的 **勃朗宁 M1917 水冷重机枪** 通过美军测试。它在定位上和维克斯一样——水冷、弹链、.30-06 弹药、班组操作——但内部换成了勃朗宁自己的短后坐机构，连打数万发不卡壳的测试表现惊艳了美国陆军。可惜美国参战晚、扩产与跨洋海运耗时漫长，M1917 直到 1918 年秋天的最后关头才真正赶上西线前线。
+1917 年 5 月，枪械大师约翰·摩西·勃朗宁在春田兵工厂拿出自己设计的 **勃朗宁 M1917 水冷重机枪** 参加美军选型测试。它在定位上和维克斯一样——水冷、布弹带、.30-06 弹药、班组操作——但内部换成了勃朗宁极其精炼的短后坐机构。测试现场直接成了它的封神名场面：样枪一口气连打 **20,000 发子弹零故障**，惊呆的评委又要求继续加测两万发，直到快打满四万发才出现一次小零件断裂；另一挺样枪更跑出了连续 48 分钟倾泻两万余发的耐力纪录。
+
+美军当场拍板列装，可惜美国参战晚、扩产与跨洋海运耗时漫长，M1917 直到 1918 年秋天的最后关头才真正赶上西线前线。但这份近乎变态的可靠性让它在一战后丝毫没有过时，改款后的 M1917A1 与衍生出的风冷 M1919 一直跟着美军打完了整个二战。
 
 [grid] ![美国陆军中尉 Val Browning 与 Browning M1917 重机枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Val_Browning_M1917.webp) ![美国陆军通信兵资料中的 1918 年 Browning M1917 水冷重机枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Browning_Heavy_Machine_Gun%2C_water_cooled%2C_M1917%2C_1918%2C_WWI_%2832916860696%29.webp) [/grid]
 
@@ -320,7 +307,7 @@ seriesOrder: 6
 
 而真正把轻机枪推向全军普及的，是 **刘易斯轻机枪（Lewis）**。这挺枪出自美国军官艾萨克·刘易斯之手，美国陆军最初没看上眼，反倒被英国人当成宝贝大规模列装。它砍掉水套，改用粗壮的铝制散热片护罩靠气流散热，枪顶扣着一只极具辨识度的平底圆盘弹盘，加上枪托和两脚架，一个小班组拎起来就能跟着进攻步兵推进。战争中后期，英军把维克斯集中进专门的机枪军团打阵地压制，把刘易斯直接下放到步兵排，彻底改写了步兵班排的火力生态。
 
-![1918 年阿兹布鲁克战役期间的英军 刘易斯轻机枪组](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/British_Lewis_gun_team_Battle_of_Hazebrouck_1918_IWM_Q_10902.webp)
+![1918 年阿兹布鲁克战役期间的英军刘易斯轻机枪组](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/British_Lewis_gun_team_Battle_of_Hazebrouck_1918_IWM_Q_10902.webp)
 
 ## 绍沙轻机枪（Chauchat）：恶名远扬的“卡壳之王”
 
@@ -328,9 +315,9 @@ seriesOrder: 6
 
 它在军迷圈里的名声惨到几乎成了“工业垃圾”的代名词：握持手感别扭、连射容易过热，最绝的是那只半月形弹匣侧面开着大片观察口——在泥浆飞溅的西线战壕里，这简直等于给烂泥立了块“欢迎光临”的牌子，泥沙一灌进去就当场罢工。不过平心而论，网上骂得最狠的那些段子，大半是拿**仓促改成 .30-06 口径、公差做得一塌糊涂的美军版绍沙**去鞭尸法国原版；8 毫米原版固然槽点拉满，但在 1915—1917 年那个青黄不接的档口，它实打实给进攻中的法军小队撑起了伴随自动火力，总比让步兵光着膀子冲机枪阵地强得多。
 
-[grid] ![1918 年索姆地区法军士兵操作 绍沙轻机枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/French_soldier_with_Chauchat_taken_by_Jacques_Ridel_in_Le_Monchel_May_1918.webp) ![博物馆收藏的绍沙Mle 1915 轻机枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Chauchat_1_%2850643241222%29_%28cropped%29.webp) [/grid]
+[grid] ![1918 年索姆地区法军士兵操作绍沙轻机枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/French_soldier_with_Chauchat_taken_by_Jacques_Ridel_in_Le_Monchel_May_1918.webp) ![博物馆收藏的绍沙 Mle 1915 轻机枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Chauchat_1_%2850643241222%29_%28cropped%29.webp) [/grid]
 
-## 减重版 MG 08/15
+## 减重版 MG 08
 
 当英法都在从头研发风冷轻机枪时，德国走了一条务实得近乎粗暴的捷径：直接拿现成的 MG 08 减重改装，造出了 **MG 08/15**。它依然保留马克沁短后坐机构、水冷套筒和弹链供弹，只是削薄机匣和散热筒，装上木制枪托、手枪握把和两脚架。
 
@@ -344,16 +331,7 @@ seriesOrder: 6
 
 ![1918 年 2 月，John Browning 之子 Val Browning 中尉手持 M1918 BAR](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Val_Browning_M1918_BAR.webp)
 
-把一战后期的四条单兵自动火力路线摆在一起，它们有一个绕不开的共同瓶颈——**全部还在打全威力步枪弹**：
-
-| 武器 | 弹药 | 设计思路 | 接近后世哪类武器 |
-| --- | --- | --- | --- |
-| MG 08/15 | 全威力步枪弹 | 把重机枪拼命减重 | 通用 / 轻机枪早期过渡 |
-| 刘易斯 | 全威力步枪弹 | 从头设计可携行风冷机枪 | 轻机枪 |
-| 绍沙 | 全威力步枪弹 | 追求低成本单兵/小组伴随火力 | 自动步枪 / 轻机枪 |
-| BAR M1918 | 全威力步枪弹 | 让单兵变成移动自动火力点 | 自动步枪 |
-
-射程和穿透力是保住了，但枪重、弹重和凶猛的后坐力怎么也压不下来。这笔账，要留给后面的冲锋枪来换个思路算。
+把 MG 08/15、刘易斯、绍沙与 BAR 这四条单兵自动火力路线摆在一起，它们有一个绕不开的共同瓶颈——**全部还在打全威力步枪弹**：射程和穿透力是保住了，但枪重、弹重和凶猛的后坐力怎么也压不下来。这笔账，要留给后面的冲锋枪来换个思路算。
 
 > [!NOTE]
 > 战场上还能见到更早期的导气式机枪，如绰号“土豆挖掘机”的柯尔特-勃朗宁 M1895（Colt-Browning M1895），以及轻型哈奇开斯 M1909 / 贝内-梅西耶（Benét–Mercié）。
@@ -364,25 +342,17 @@ seriesOrder: 6
 
 并非所有军人都方便扛一支一米多长的步枪。军官、机枪手、炮兵、坦克乘员和飞行员本就需要轻便的自卫武器，而一战狭窄的交通壕和地下掩体又把交战距离猛压缩到十几米甚至几步远。于是手枪领域出现了耐人寻味的过渡局面：**老牌左轮没有立刻退场，半自动手枪则开始猛加弹容、装枪托，试图越界干起“近战主力”的活。**
 
-## 左轮与半自动并存
+## 左轮与半自动并存：从韦伯利、鲁格到半月弹夹
 
-到一战前夕，德国的 **鲁格 P08（Luger P08）** 与美国的 **柯尔特 M1911** 已经证明了军用半自动手枪的成熟——靠后坐能量自动抛壳上膛、换弹匣快、装弹多。但传统左轮手枪胜在结构直白皮实，遇到哑火只需再扣一次扳机就能转到下一发，因此英国的 **韦伯利 Mk VI（Webley）**、法国的 **M1892** 和俄国的 **纳甘 M1895** 照样打满了整场大战。
+到一战前夕，德国的 **鲁格 P08**（Luger P08）与美国的 **柯尔特 M1911** 已经证明了军用半自动手枪的成熟——靠后坐能量自动抛壳上膛、换弹匣快、装弹多。但传统左轮手枪胜在结构直白皮实，遇到哑火只需再扣一次扳机就能转到下一发，因此英国的 **韦伯利 Mk VI**（Webley）、法国的 **M1892** 和俄国的 **纳甘 M1895** 照样打满了整场大战。
 
 [grid] ![博物馆收藏的德国 Luger P08（鲁格 P08）半自动手枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Luger_P08_%286971793777%29.webp) ![美国陆军 1912 年手册中的 Colt M1911 半自动手枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Colt_M1911_Pistol_from_1912_Army_manual.webp) [/grid]
 
-## 装上枪托与弹鼓的“炮兵鲁格”
+更绝的妥协出现在 1917 年的美军身上。美军大扩军时，制式半自动手枪 **M1911** 的产能根本跟不上，美国军方索性拉来柯尔特和史密斯-韦森一起造 **M1917 左轮手枪** 救场。麻烦在于 M1911 打的是无底缘的 .45 ACP 弹，而传统左轮全靠弹壳底缘定位和退壳。美国工程师拿出一片巧妙的薄金属夹——**半月形弹夹**（half-moon clip），把三发 .45 ACP 扣成一组直接塞进转轮，既解决了定位又方便一齐退壳，让半自动手枪和两家厂的左轮吃上了同一口弹药锅。
 
-标准鲁格 P08 使用 9×19 mm 帕拉贝鲁姆手枪弹，8 发弹匣。为了让炮兵等专业兵种获得比普通手枪更稳、又比步枪轻巧的自卫武器，德国人推出了加长枪管、带可调表尺和木制枪托的 **LP 08（Lange Pistole 08，“炮兵鲁格”）**，后来更给它配上了 32 发 **TM 08 蜗形弹鼓**。
+[grid] ![巴黎陆军博物馆收藏的英国韦伯利 Mk VI 左轮手枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Webley_Mark_VI-IMG_7367-white.webp) ![配备半月形弹夹与 .45 口径弹药的美国 M1917 左轮手枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/M1917_revolver.webp) [/grid]
 
-![安装木制枪托与 32 发 Trommelmagazin 08 弹鼓的 Lange Pistole 08（LP 08，“炮兵鲁格”）](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Arty08.webp)
-
-原本是给炮兵防身的家伙，一进堑壕战立刻被突击部队抢走了：9 mm 手枪弹后坐力温和、木枪托能抵肩瞄准，32 发大弹鼓更是把副武器火力直接翻了四倍。它离真正的冲锋枪，其实只差“能连发”这一层窗户纸。
-
-## 美国 M1911 与 M1917：靠一片小铁夹打通两种武器
-
-1917 年美军大扩军时，制式半自动手枪 **M1911** 的产能根本跟不上，美国军方索性拉来柯尔特和史密斯-韦森一起造 **M1917 左轮手枪** 救场。麻烦在于 M1911 打的是无底缘的 .45 ACP 弹，而传统左轮全靠弹壳底缘定位和退壳。美国工程师拿出一片巧妙的薄金属夹——**半月形弹夹（half-moon clip）**，把三发 .45 ACP 扣成一组直接塞进转轮，既解决了定位又方便一齐退壳，让半自动手枪和两家厂的左轮吃上了同一口弹药锅。
-
-## 各国手枪百态
+各国主力制式与战时应急手枪同样各具奇招：
 
 | 武器 | 主要使用国 | 类型 / 弹药 | 亮点与背景 |
 | --- | --- | --- | --- |
@@ -395,6 +365,14 @@ seriesOrder: 6
 | 毛瑟 C96“红 9” | 德国 | 9×19 mm，半自动 | 为补充 P08 产能改制的 9 mm 型；怕士兵装混 7.63 mm 弹炸膛，干脆在木握把上刻了个硕大红漆“9”，堪称硬核防呆设计 |
 | M1911 | 美国 | .45 ACP，半自动 | 坚固耐用、换匣迅速，开启百年军用半自动手枪经典路线 |
 | M1917 左轮 | 美国 | .45 ACP，左轮 | 靠半月形弹夹兼容 .45 ACP，用成熟左轮产能补齐缺口 |
+
+## 装上枪托与弹鼓的“炮兵鲁格”
+
+标准鲁格 P08 使用 9×19 mm 帕拉贝鲁姆手枪弹，8 发弹匣。为了让炮兵等专业兵种获得比普通手枪更稳、又比步枪轻巧的自卫武器，德国人推出了加长枪管、带可调表尺和木制枪托的 **LP 08**（Lange Pistole 08，“炮兵鲁格”），后来更给它配上了 32 发 **TM 08 蜗形弹鼓**。
+
+![安装木制枪托与 32 发 Trommelmagazin 08 弹鼓的 Lange Pistole 08（LP 08，“炮兵鲁格”）](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Arty08.webp)
+
+原本是给炮兵防身的家伙，一进堑壕战立刻被突击部队抢走了：9 mm 手枪弹后坐力温和、木枪托能抵肩瞄准，32 发大弹鼓更是把副武器火力直接翻了四倍。它离真正的冲锋枪，其实只差“能连发”这一层窗户纸。
 
 ---
 
@@ -420,7 +398,7 @@ seriesOrder: 6
 
 它发射 9×19 mm 帕拉贝鲁姆手枪弹，最初直接借用了“炮兵鲁格”那套 32 发 **TM 08 蜗形弹鼓**。单枪管、木肩托、单兵携行、全自动泼水，后世冲锋枪的经典长相至此基本定型。不过它也远谈不上“完美”——那只蜗形弹鼓不仅又沉又容易磕碰，装弹还费劲到必须靠专用装弹器，战后很快就老老实实改成了直弹匣。而且它直到 **1918 年 8 月**才陆续发到突击部队手里，为时已晚。
 
-![Braunschweigisches Landesmuseum 收藏的 Bergmann MP 18,I，配 32 发蜗牛形弹鼓](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Bergmann_MP18.1_submachine_gun_with_drum_magazine%2C_Theodor_Bergmann%2C_Suhl%2C_Germany%2C_1918-1920_AD_-_Braunschweigis.webp)
+![Braunschweigisches Landesmuseum 收藏的 Bergmann MP 18,I，配 32 发蜗形弹鼓](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Bergmann_MP18.1_submachine_gun_with_drum_magazine%2C_Theodor_Bergmann%2C_Suhl%2C_Germany%2C_1918-1920_AD_-_Braunschweigis.webp)
 
 ### 为什么自由枪机成了冲锋枪的密码？
 
@@ -434,15 +412,11 @@ seriesOrder: 6
 
 ## 全自动“手枪”：另一种野路子
 
-奥匈帝国则试过更省事的招数——**直接把现役半自动手枪改成全自动**，代表作是加长固定弹仓、配上木枪托的 **斯泰尔 M1912/P16**。它握起来始终像一支“装了枪托的超大号连发手枪”，连射跳动惊人，没能成为主流。回看 1915—1918 年这几款同台竞技的武器，你会发现当时没人提前看过答案，各国都在拿手头现成的零件反复试错：
+为了在阿尔卑斯山和伊松佐河的近战里硬刚意军的 Villar Perosa，奥匈帝国试过一条更省事的野路子——**直接把现役半自动手枪改成全自动**，代表作就是加长固定弹仓、配上快慢机与木枪托的 **斯泰尔 M1912/P16**。
 
-| 武器 | 国家 | 形态 | 弹药 | 演进坐标 |
-| --- | --- | --- | --- | --- |
-| LP 08 | 德国 | 带枪托高容量半自动手枪 | 9×19 mm | 凑齐了手枪弹、枪托与大弹鼓，唯独缺全自动 |
-| 斯泰尔 M1912/P16 | 奥匈 | 全自动手枪 | 9×23 mm Steyr | 直接把现役手枪改连发 |
-| Villar Perosa M1915 | 意大利 | 双联短程自动武器 | 9 mm Glisenti | 手枪弹全自动，但按超轻机枪方式操作 |
-| OVP M1918 | 意大利 | 单管肩射自动武器 | 9 mm Glisenti | 把 Villar Perosa 劈成一半装进枪托 |
-| MP 18,I | 德国 | 单兵肩射冲锋枪 | 9×19 mm | 1918 年实战列装，定下现代冲锋枪基本组合 |
+它把握把底端硬生生拉长，做成 16 发内置弹仓（得连压两排 8 发桥夹才能装满），连发射速更是飙到每分钟 **800—900 发**。结果一扣扳机，短短一秒出头就把整仓子弹泼空，枪口上跳得像脱缰野马，装上木枪托也压不住。最终它还是没能取代正牌冲锋枪，但回看 1915—1918 年间 LP 08、斯泰尔连发手枪、Villar Perosa、OVP 到 MP 18 的一路摸索，其实没人提前看过标准答案，各国都在拿手头现成的零件反复试错。
+
+![德国科布伦茨国防技术研究收藏馆保存的奥匈斯泰尔 M1912/P16 全自动手枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/13.02_Maschinenpistole_M_1912-16.webp)
 
 ---
 
@@ -454,7 +428,7 @@ seriesOrder: 6
 
 1897 年定型的 **M1897 式 75 毫米野战炮**（法军昵称“75 小姐”）最硬核的发明是**液气式后坐复进系统**：开火时整座炮架钉死在地上纹丝不动，只有炮管顺着滑轨后缩，靠液体节流和压缩气体吃掉后坐力，再把炮管平稳送回原位。配上快开炮闩、定装炮弹和炮盾，炮手连着拉绳子就能打出惊人的射速。
 
-![法国 M1897式75毫米野战炮（法国75炮）](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/French_75_mm_field_gun_and_limber_-_Imperial_War_Museum_1.webp)
+![法国 M1897 式 75 毫米野战炮（法国 75 炮）](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/French_75_mm_field_gun_and_limber_-_Imperial_War_Museum_1.webp)
 
 1914 年前，法国陆军几乎迷信这门速射神炮能包打天下。可真进入战壕僵持后，75 炮弹丸偏轻、弹道平直的短板瞬间暴露——扫射暴露在开阔地的步兵固然威风，面对德军挖在山坡反斜面里的深掩体和混凝土工事，平射炮弹根本砸不进去，必须换更大口径、高弧弹道的榴弹炮来啃硬骨头。
 
@@ -467,7 +441,7 @@ seriesOrder: 6
 >
 > 英国传统火炮习惯按弹丸标称重量命名，“18 磅”约合 8.2 千克（口径约 83.8 毫米）；法德等大陆国家则习惯直接标炮管口径。
 
-[grid] ![1914 年加拿大瓦尔卡捷营地的 QF 18磅炮 野战炮](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/QF_18-pounder_Valcartier_Quebec_1914.webp) ![都柏林 Collins Barracks 馆藏的 QF 18磅炮 野战炮](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/QF_18_Pounder_at_Collins_Barracks.webp) [/grid]
+[grid] ![1914 年加拿大瓦尔卡捷营地的 QF 18 磅野战炮](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/QF_18-pounder_Valcartier_Quebec_1914.webp) ![都柏林 Collins Barracks 馆藏的 QF 18 磅野战炮](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/QF_18_Pounder_at_Collins_Barracks.webp) [/grid]
 
 德军的对应主力则是 **7.7 厘米 FK 96 n.A. 野战炮**。相比战前迷信轻炮的法军，德国从一开始就把野战炮与中重型榴弹炮打包编组，在 1914—1915 年的工事对抗中占尽了先手。
 
@@ -475,9 +449,11 @@ seriesOrder: 6
 
 ## 当轻野炮啃不动工事：重型榴弹炮登场
 
-要想把炮弹越过山脊和胸墙、一头砸进敌军深掩体，就得靠大仰角射击的重型榴弹炮——比如英军的 **9.2 英寸榴弹炮**，以及德军的 150 毫米 sFH 重榴弹炮和 210 毫米重迫击炮（Mörser）。口径每往上涨一圈，威力暴增的同时，后勤压力也跟着成倍暴涨：铁路专列、重型牵引车、成山的炮弹囤积场、炮兵测绘与校射通信，缺一不可。
+要想把炮弹越过山脊和胸墙、一头砸进敌军深掩体，就得靠大仰角、高弧弹道的重型榴弹炮。英军逐步普及了 6 英寸与 **9.2 英寸重型榴弹炮**，专门拆毁混凝土掩体和纵深交通枢纽；德国则仗着战前打下的重炮底子，成建制铺开 150 毫米 **sFH 02 / sFH 13 重榴弹炮**，以及炮管更粗短、专砸坚固要塞与深地下工事的 **21 厘米重迫击炮**（21 cm Mörser 10 / 16）。
 
-![1917 年阿拉斯战役前，英军 9.2 英寸榴弹炮隐藏在伪装网下](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/9.2inchHowitzer91stBatteryRGAArras1April1917.webp)
+口径每往上涨一圈，单发毁伤成倍跃升，可背后的工业和后勤压力也跟着呈几何级暴涨：动辄数吨重的炮身和拆解炮架离不开铁路专列与重型牵引车，每门重炮背后都堆着小山般的炮弹囤积场，还得配上整套测绘、气象与校射通信系统。
+
+[grid] ![1917 年阿拉斯战役前，英军 9.2 英寸榴弹炮隐藏在伪装网下](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/9.2inchHowitzer91stBatteryRGAArras1April1917.webp) ![德国德累斯顿联邦国防军军事史博物馆展出的 1918 年克虏伯 21 厘米 Mörser 16 重迫击炮](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/21-cm-Morser_16.webp) [/grid]
 
 ## 榴霰弹、高爆弹与引信：选错弹种，一百万发也白打
 
@@ -485,7 +461,7 @@ seriesOrder: 6
 
 今天英文 *shrapnel* 常被泛指爆炸破片，但历史上的榴霰弹其实更像**一颗飞在天上的巨型霰弹筒**——弹体里塞满铅丸，飞到目标上空时由时间引信点燃少量推药，把弹丸朝前方地面泼成一阵铁雨。它对付开阔地上的行军纵队堪称梦魇，可一旦敌人钻进深掩体、或者你需要剪断成排铁丝网，从天而降的铅丸根本啃不动钢筋水泥和钢丝——1916 年索姆河开战前，英军倾泻了海量以榴霰弹为主的炮弹，结果德军深掩体和铁丝网大多完好无损，直接酿成开战首日的惨重血案。
 
-[grid] ![1915 年英军 18磅炮 Mk VI 榴霰弹结构图，可见内部大量弹丸](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/18pdrShrapnelDiagram1.webp) ![1916 年英军 18磅炮 高爆弹结构图](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/18pdrHEShellDiagram.webp) [/grid]
+[grid] ![1915 年英军 18 磅炮 Mk VI 榴霰弹结构图，可见内部大量弹丸](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/18pdrShrapnelDiagram1.webp) ![1916 年英军 18 磅炮高爆弹结构图](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/18pdrHEShellDiagram.webp) [/grid]
 
 随着战壕越挖越深，塞满烈性炸药、靠冲击波与弹体破片硬拆工事的**高爆弹**迅速反客为主。而配合高爆弹一起进化的，则是决定起爆瞬间的**引信**：除了适合空爆的**时间引信**，还有钻进地下掩体再炸的**延迟引信**，以及一碰地面甚至一擦铁丝网就瞬间炸开的**瞬发碰炸引信**——英军著名的 No. 106 引信，终于解决了以往高爆弹钻进烂泥里炸出一个大坑、却炸不断地面铁丝网的顽疾。
 
@@ -502,7 +478,11 @@ seriesOrder: 6
 
 ## 超重炮：声势惊人，但性价比极低
 
-一战也诞生过不少把工程师想象力拉到极致的超级巨炮——轰塌比利时要塞的德国 420 毫米 **“大贝尔莎”（Big Bertha）**，以及 1918 年从一百多公里外把炮弹送上平流层砸向巴黎的 **“巴黎炮”**。它们制造的心理震慑远大于实际战术价值：运输拆装动辄数天、射速慢得按小时算、炮管打几十发就报废、炮弹贵到离谱，注定只能客串特种攻城或战略恐吓，永远取代不了踏踏实实打满全场的野战炮与榴弹炮。
+一战也诞生过不少把工程师想象力拉到极致的超级巨炮。开战头一个月，德国克虏伯造出的 420 毫米攻城重炮 **“大贝尔塔”**（Dicke Bertha）就靠着重达八百多公斤的巨型穿甲高爆弹，几天内把比利时号称固若金汤的列日与那慕尔混凝土要塞砸得支离破碎。
+
+到 1918 年春，德国又搬出了更加科幻的 **“巴黎炮”**（Paris-Geschütz）：三十多米长的超长身管以超过 50° 仰角开火，把炮弹一路送上约 **40 公里高的平流层**，借稀薄空气大幅减阻，竟然从 **120 多公里外** 隔空砸进了巴黎市区，开炮前甚至得把地球自转偏转算进弹道表。更离谱的是炮管磨损——每打一发，炙热燃气就会把内膛刮宽一圈，所以每一发炮弹都必须按发射序号越造越粗，整根炮管打上六七十发就得拆回克虏伯工厂重新镗扩。它们制造的心理震慑远大于实际战术价值：运输拆装动辄数天、射速慢得按小时算、造价贵到离谱，注定只能客串特种攻城或战略恐吓，永远取代不了踏踏实实打满全场的野战炮与榴弹炮。
+
+[grid] ![一战期间部署在阵地上的德国 420 毫米“大贝尔塔”攻城重炮历史照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Dicke_Bertha.Big_Bertha.webp) ![1918 年德军借助铁道龙门吊组装“巴黎炮”的历史照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Parisgesch1.webp) [/grid]
 
 ---
 
@@ -518,12 +498,7 @@ seriesOrder: 6
 
 德国人最著名的则是 **木柄手榴弹（Stielhandgranate）**，因为那根显眼的长木柄，被协约国士兵戏称为 **“土豆捣碎器”（Potato Masher）**。长柄提供了额外杠杆，让德军能把它甩得更远；它不像米尔斯那样强调破片杀伤，而是偏重装药的爆炸冲击波，进攻清壕时也不容易误伤自己人。
 
-![原装1917型德国木柄手榴弹](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Stielhandgranate17.webp)
-
-| 武器 | 设计侧重 | 典型特点 |
-| --- | --- | --- |
-| 米尔斯手榴弹 | 破片杀伤、紧凑顺手 | 体积小巧，士兵兜里能塞好几颗 |
-| 木柄手榴弹 | 远投杠杆与爆破冲击 | 扔得更远，外形极具辨识度 |
+![原装 1917 型德国木柄手榴弹](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Stielhandgranate17.webp)
 
 ## 惹出外交风波的“战壕清道夫”：温彻斯特 M1897
 
@@ -549,7 +524,7 @@ seriesOrder: 6
 
 英国工程师威尔弗雷德·斯托克斯（Wilfred Stokes）设计的 **3 英寸斯托克斯迫击炮** 简直是极简工程的奇迹：一根滑膛铁管、一块底板、一副两脚架，简陋得像五金店里拼出来的。管底焊死一根固定击针，炮手只需把炮弹从炮口往里一丢，炮弹滑到底部自己撞响底火飞出去，连开闭炮闩的动作都省了，射速快得惊人，直接定下了现代迫击炮百年的祖宗规矩。
 
-![一战时期的3英寸斯托克斯迫击炮](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/The_Portuguese_Expeditionary_Corps_on_the_Western_Front%2C_1917-1918_Q6440.webp)
+![一战时期的 3 英寸斯托克斯迫击炮](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/The_Portuguese_Expeditionary_Corps_on_the_Western_Front%2C_1917-1918_Q6440.webp)
 
 德国人的 **7.6 厘米轻型掷雷器（leichter Minenwerfer）** 则走了截然相反的德式精密路线。它脱胎于日俄战争的攻城经验，更像一门等比例缩小的战壕火炮：带膛线炮管、后膛装填、带后坐缓冲和精密高低方向机，1916 年改出的新式（n.A.）型号减重后加装了旋转底座，战争后期甚至能放平炮管直射冲过来的坦克。
 
@@ -572,15 +547,31 @@ seriesOrder: 6
 
 [grid] ![一战期间法军使用的“蚱蜢”（Sauterelle）战壕弹射弩](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/A_Sauterelle_LCCN2014699838.webp) ![1916 年索姆河战役期间的英军 2 英寸“糖苹果”迫击炮弹](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/ToffeeAppleBombs1916.webp) [/grid]
 
-## 火焰喷射器与堑壕刀：越是工业化，肉搏越原始
+## 火焰喷射器：已发现喷火兵装备！
 
-德国率先把现代军用**火焰喷射器**系统投入实战——用压缩气体把燃烧油料顺着喷枪喷进掩体入口和战壕死角。它制造的心理恐慌无与伦比，但射程短、背罐死沉，操作手背着一桶易燃油料往前凑，自然成了对面所有步枪和机枪的第一号靶子。
+德国率先把现代军用**火焰喷射器**系统投入实战，还专门编组了火焰喷射工兵分队。这套玩意儿的原理非常粗暴——靠压缩气体把燃烧油料顺着喷枪猛压出去，让烈焰和滚滚黑烟直接灌进掩体入口和战壕死角。
+
+德军主要把它们分成轻重两路：重型的**大型火焰喷射器**（Grossflammenwerfer）储油量大、喷得更远，但笨重得只能固定或半固定架在前沿战壕里；真正跟着步兵往对面壕沟里冲的，是便携式的**轻型火焰喷射器**（Kleinflammenwerfer，简称 Kleif），通常由双人小组搭档——一人弓着腰背起沉重的油料与加压气罐，另一人端着喷管顶在最前头。1915 年投入实战后，它制造的心理恐慌无与伦比，常常几秒烈焰就能把掩体里的守军活活逼出来。但代价同样惨重：射程短、喷油时间只有短短十几秒、背罐死沉，操作手背着一桶加压易燃油料往对面凑，自然成了对面所有步枪和机枪的第一号优先靶子。
 
 [grid] ![1916 年德军 Double Kleif M.1915 火焰喷射器小组](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/A_squad_with_Double_Kleif_M.1915_Flammenwerfer.webp) ![美国档案中的德国火焰喷射器实物照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/111-SC-2076_-_Chemical_Warfare_Service_-_German_flamethrower_or_flame_projector_-_NARA_-_55165505.webp) [/grid]
 
-更讽刺的是，工业化战争并没有淘汰冷兵器。夜袭、钻掩体、窄沟肉搏时开枪容易暴露位置，长步枪又转不开身，于是前线反而冒出了大量最原始的搏命工具——除了士兵私购的匕首、磨利的工兵铲和带钉狼牙棒，美军甚至正式配发了带金属指虎护拳的 **M1917 堑壕刀**，一眼就能看出它生来只干一件事：近身白刃搏命。
+## 回归最原始的肉搏
 
-![美国 Fort Lewis 军事博物馆收藏的 M1917 堑壕刀](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/U.S._M1917_trench_knife.webp)
+前面写了一大堆全自动火器、迫击炮和烈焰喷枪，可一战最讽刺的画面偏偏出在最前沿的泥沟里：**工业化战争非但没有淘汰冷兵器，反而把中世纪的肉搏行头全给召回了战场。**
+
+原因实在太现实了。一支上好长刺刀的制式栓动步枪动辄接近一米七，在宽不过一两米、拐弯抹角的战壕里根本转不开身；更别提夜间摸进敌方战壕抓舌头时，只要扣动一次扳机，枪口焰和枪声立刻就会把整条防线的照明弹和机枪全招过来。想要在黑漆漆的泥沟里悄悄解决对手，步兵们只能回头找最顺手、最安静的近身家伙。
+
+最早派上大用场的，是人手一把的**短柄工兵铲**——把铲刃边缘在磨石上蹭得雪亮，挖土时是工具，钻进对面战壕反手劈下去就是一把极其趁手的短斧，连雷马克在《西线无战事》里都专门写过老兵宁可拎工兵铲也不爱端刺刀。与此同时，各国前线涌现出五花八门的**战壕匕首**（Trench Knife）：早期法军连正式短刀都供不上，干脆让前线铁匠把铁丝网钢桩或废旧刺刀条重新锻打弯曲，敲出一种细长四棱钢锥，外号 **“法国钉”**（Clou français），直到 1916 年才配发正经的 Mle 1916 战壕匕首；德军则大规模装备及私购造型更规整的**德式战壕匕首**（Grabendolch），单刃短剑身配上防滑刻槽木柄和金属鞘，别在腰带或靴筒里抬手就能拔出来。
+
+[grid] ![伦敦帝国战争博物馆展示的法军一战“法国钉”式战壕匕首](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/French_WWI_trench_knife_IWM.webp) ![伦敦帝国战争博物馆展示的德军一战战壕匕首与刀鞘](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/German_WWI_trench_knife_IWM.webp) [/grid]
+
+比匕首更让人头皮发麻的，是各路士兵就地取材攒出来的**战壕棍**（Trench Club）。夜间突击队钻进敌方战壕后，首要任务往往不是大打出手，而是无声敲晕哨兵或干脆一击毙命。于是前线工兵铺瞬间变成了中世纪铁匠房：截一段趁手的硬木棍，头上灌铅配重，外圈密密麻麻缠紧钢丝，再钉上一圈铁钉、套上废旧齿轮甚至马蹄铁齿——活脱脱一根穿越回二十世纪的狼牙棒。下面这件藏在英国约克城堡博物馆的一战实物，光看缠满钢丝与铁钉的木棒头，就能瞬间明白为什么老兵对夜袭肉搏谈之色变。
+
+![英国约克城堡博物馆收藏的一战缠丝带钉木制战壕棍](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Crudely_shaped_trench_club_from_World_War_One_-_YORCM1960_145_8.webp)
+
+连工业化程度最高、最后参战的美军，也老老实实承认了战壕肉搏的残酷现实，干脆由军械部门直接拍板，把“指虎 + 匕首”做成了制式装备。1917 年配发的 **M1917 堑壕刀** 带着金属护拳和 9 英寸三棱长刺，专攻刺穿厚重军大衣；可前线很快吐槽三棱刀身没法切绳子、开罐头，功能太单一。于是 1918 年美军又推出了名气更大的 **M1918 Mark I 堑壕刀**——换回双刃剑身，握把干脆铸成一整块带尖刺的厚重黄铜指虎，尾部还多出一颗用来砸击的尖锥配重。从头到尾每一毫米都写着同一行字：**不讲体面，只为近身搏命。**
+
+[grid] ![美国 Fort Lewis 军事博物馆收藏的 M1917 堑壕刀](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/U.S._M1917_trench_knife.webp) ![史密森尼学会藏品档案中的美军 M1918 Mark I 黄铜指虎堑壕刀](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/M1918_Trench_Knife.webp) [/grid]
 
 ---
 
@@ -610,15 +601,25 @@ seriesOrder: 6
 
 它压根不是精密火炮，就是一根 8 英寸粗的廉价铁管，以 45° 角成排埋进泥地里，底下塞药包、上面装一只圆筒毒气弹，再拿电线串起来同时点火。思路简单粗暴：不指望一根炮管反复打准，而是趁夜一口气埋下几十上百根铁管，一按电钮瞬间把成吨毒气糊到敌军脸上。当然代价也不小——连夜挖坑埋管动静大、打完一轮极难重装，要是在埋设时被对面侦察机盯上，立刻就会招来一顿毁灭性炮火覆盖。
 
-[grid] ![一战期间英军士兵为一组 利文斯投射器 装填毒气弹](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Livens_gas_projector_loading.webp) ![1917 年加拿大部队使用的 利文斯投射器 阵地](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/CWM_-_Livens_Projector.webp) [/grid]
+[grid] ![一战期间英军士兵为一组利文斯投射器装填毒气弹](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Livens_gas_projector_loading.webp) ![1917 年加拿大部队使用的利文斯投射器阵地](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/CWM_-_Livens_Projector.webp) [/grid]
 
 ---
 
 # 钢盔与单兵护甲的“文艺复兴”
 
-1914 年夏天踏上战场的欧洲步兵，脑袋上几乎毫无防护：法军戴着显眼的红蓝软军帽，英军戴着呢子大檐帽，德军则顶着标志性的带尖刺 **皮质尖顶盔（Pickelhaube）**——威风归威风，挡起高爆炮弹砸下来的铁片来跟纸糊的差不多。开战头一年，各方头部弹片伤亡高得惊人。
+## 三大钢盔的诞生：告别呢子帽与皮尖顶盔
 
-于是 1915—1916 年间，现代军用钢盔在西线集体诞生：法国率先普及了造型优雅、带顶部防撞脊的 **亚德里安钢盔（Adrian）**，英国冲压出单片宽檐、专挡天降碎片的 **布罗迪钢盔（Brodie）**，德国则换装了护颈面积极大、轮廓延续数十年的 **M1916 钢盔（Stahlhelm）**。这些薄钢板挡不住步枪子弹直射，却实打实救下了无数原本会被炮弹破片夺走的性命。
+1914 年夏天踏上战场的欧洲步兵，脑袋上几乎毫无防护：法军戴着显眼的红蓝软军帽，英军戴着呢子大檐帽，德军则顶着标志性的带尖刺 **皮质尖顶盔**（Pickelhaube）——威风归威风，挡起高爆炮弹砸下来的铁片来跟纸糊的差不多。开战头一年，各方头部弹片伤亡高得惊人。
+
+协约国率先把薄钢板搬上了士兵头顶：1915 年，法国普及了造型优雅、带顶部防撞加强脊的 **亚德里安钢盔**（Adrian）；英国紧随其后，用冲压工艺批量造出单片宽檐、专挡天降碎片的 **布罗迪钢盔**（Brodie），便宜好造到连后来的美国远征军也直接沿用。
+
+[grid] ![瑞士埃斯塔瓦耶历史博物馆收藏的一战法军 M1915 亚德里安钢盔](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Adrian_helmet_IMG_5121.webp) ![一战英军 Mk I 布罗迪钢盔博物馆实物档案](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/World_War_I_British_Mark_1_Brodie_Combat_Helmet.webp) [/grid]
+
+德国在 1916 年换装的 **M1916 / M1918 钢盔**（Stahlhelm）则走出了保护最周全的路线——深兜后脑、向下延展的护颈与两侧透气兼装额甲的标志性凸耳，防护面积远超平檐的布罗迪盔，其经典轮廓一直影响现代军用防弹头盔至今。这些薄钢盔挡不住步枪子弹近距直射，却实打实救下了无数原本会被炮弹破片夺走的性命。
+
+![维也纳军事史博物馆展出的一战德军 M1918 钢盔](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Stahlhelm_M18_Wien.webp)
+
+## 胸甲与锁子甲面罩的短暂复活
 
 更有意思的是，面对战壕里铺天盖地的弹片、冷枪和近战搏杀，连中世纪的**重型金属护甲**都在一战短暂复活了。德国为前沿哨兵、机枪手和突击队配发了由几片厚重钢板铰接而成的 **Sappenpanzer 胸甲**——因层叠护腹像龙虾尾，协约国士兵戏称它为“龙虾甲”；虽然重达十公斤左右、穿着跑不动路，但蹲在固定哨位上确实能扛住远距离步枪弹和弹片。而第一批钻进早期英国坦克的乘员，由于最怕敌军子弹震飞装甲内壁的金属碎屑扎瞎眼睛，还专门戴上了挂着细密钢丝链甲的**防碎屑面罩**——二十世纪最前沿的装甲战车里，坐着的竟然是一群戴着中世纪锁子甲面罩的驾驶员。
 
@@ -639,13 +640,13 @@ seriesOrder: 6
 >
 > 英语 *tank* 本意是储水箱。英国研发初期为了给运输和制造打掩护，故意把这些铁家伙伪装成运往前线的水箱，这个保密代号阴差阳错沿用至今。
 
-![1915 年试验中的 “小威利” 坦克原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Little_Willie1915.webp)
+![1915 年试验中的“小威利”坦克原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Little_Willie1915.webp)
 
 工程师威廉·特里顿（William Tritton）与沃尔特·威尔逊（Walter Wilson）索性大开脑洞：把履带直接整圈绕过车体，拉出前后高高翘起的菱形轮廓，由此诞生了原型车 **“母亲”号（Mother）** 以及第一款投入实战的 **马克 I 型坦克（Mark I）**。为了不把重心抬得太高，主炮没装在车顶，而是塞进了车体两侧突出的 **炮廓（sponson）** 里，并分出两种性别：装备两门 6 磅炮外加机枪、专拆火力点的叫 **“雄性”（Male）**，清一色装机枪、专防敌军步兵贴身围攻的叫 **“雌性”（Female）**。
 
-[grid] ![1916 年英国马克 I 型坦克与乘员](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Mark_I_series_tank.webp) ![1916 年 9 月 15 日弗莱尔—库尔斯莱特战斗前的马克 I 型“Clan Leslie”坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Tank_preparing_to_advance_at_Flers-Courcelette_15-09-1916_IWM_Q_5574.webp) [/grid]
+[grid] ![1916 年英国马克 I 型坦克与乘员](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Mark_I_series_tank.webp) ![1916 年 9 月 15 日弗莱尔—库尔瑟莱特战斗前的马克 I 型“Clan Leslie”坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Tank_preparing_to_advance_at_Flers-Courcelette_15-09-1916_IWM_Q_5574.webp) [/grid]
 
-1916 年 9 月 15 日，马克 I 型在索姆河战役的弗莱尔—库尔斯莱特迎来首秀。虽然把对面德军吓得不轻，但机械故障和泥坑先一步干掉了大片车辆，真正开进无人区的远少于计划。乘员舱里的日子更是地狱：裸露的发动机、滚烫的变速箱和八名乘员全挤在一个铁壳里，高温、震耳欲聋的噪声、呛人的废气和油烟混作一团，哪怕对面子弹没打穿钢板，也能震飞装甲内侧的金属碎屑扎瞎乘员的眼睛——说是乘车作战，不如说是和一台漏油喷烟的拖拉机发动机一起关进了移动铁皮蒸笼。
+1916 年 9 月 15 日，马克 I 型在索姆河战役的弗莱尔—库尔瑟莱特迎来首秀。虽然把对面德军吓得不轻，但机械故障和泥坑先一步干掉了大片车辆，真正开进无人区的远少于计划。乘员舱里的日子更是地狱：裸露的发动机、滚烫的变速箱和八名乘员全挤在一个铁壳里，高温、震耳欲聋的噪声、呛人的废气和油烟混作一团，哪怕对面子弹没打穿钢板，也能震飞装甲内侧的金属碎屑扎瞎乘员的眼睛——说是乘车作战，不如说是和一台漏油喷烟的拖拉机发动机一起关进了移动铁皮蒸笼。
 
 ## 量产主力马克 IV，和单人驾驶的马克 V
 
@@ -669,33 +670,37 @@ seriesOrder: 6
 
 重型坦克啃开缺口后，英军需要一种能迅速钻进敌后扩大战果的快车——于是装了两台汽车发动机、最高时速超过 8 英里（约重坦两倍）、浑身架满哈奇开斯机枪的 **A 型中型“惠比特”坦克（Whippet）** 应运而生，拉开了后来重型突破与快速巡洋坦克分工的序幕。
 
-[grid] ![1918 年 8 月法国 Grevillers 附近跨越战壕的 A型中型“惠比特”坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Whippet%2C_Aug_1918.webp) ![布鲁塞尔皇家军事博物馆收藏的 A型中型“惠比特”坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Whippet.webp) [/grid]
+[grid] ![1918 年 8 月法国 Grevillers 附近跨越战壕的 A 型中型“惠比特”坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Whippet%2C_Aug_1918.webp) ![布鲁塞尔皇家军事博物馆收藏的 A 型中型“惠比特”坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Whippet.webp) [/grid]
 
 而真正一锤定音改写后世一百年的，是法国小巧玲珑的 **雷诺 FT 轻型坦克（Renault FT）**。全车只有两名乘员（前排驾驶员、后方炮塔里车长兼炮手），可装机枪或 37 毫米炮，最关键的是它首次集齐了现代坦克的黄金布局——**前驾驶、中战斗室加 360° 旋转炮塔、后置发动机**。
 
-[grid] ![1918 年 9 月 26 日，阿贡森林前线与美军共同前进的两辆法国雷诺 FT](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/American_troops_going_forward_to_the_battle_line_in_the_Forest_of_Argonne._France%2C_September_26%2C_1918._-_NARA_-_5.webp) ![保存于博物馆中的 雷诺 FT轻型坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Renault_FT_%E2%80%98753%E2%80%99_%2837632013970%29.webp) [/grid]
+[grid] ![1918 年 9 月 26 日，阿贡森林前线与美军共同前进的两辆法国雷诺 FT](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/American_troops_going_forward_to_the_battle_line_in_the_Forest_of_Argonne._France%2C_September_26%2C_1918._-_NARA_-_5.webp) ![保存于博物馆中的雷诺 FT 轻型坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Renault_FT_%E2%80%98753%E2%80%99_%2837632013970%29.webp) [/grid]
 
 比起动辄塞进七八个人、一坏就堵路的庞然大物，雷诺 FT 小巧灵活、极适合大规模量产并分散配属步兵。1918 年大量投入前线后立刻惊艳全球，战后引来各国争相采购仿制。
 
 ## 只造了 20 辆的德军 A7V
 
-德国在 1918 年才姗姗来迟地拿出国产 **A7V 重型坦克**——方方正正活像一座装了 57 毫米主炮和六挺 MG 08 机枪的移动碉堡，车里足足塞了十八名乘员。1918 年 4 月 24 日，在维莱-布勒托讷，英军马克 IV 型与德军 A7V 正面撞上，打响了人类历史上第一场坦克对坦克的战斗。不过德国工业早已被拖到极限，A7V 统共只造了约 **20 辆**；真正在西线替德军装甲部队挑大梁的，反而是从战场拖回来、刷上硕大铁十字的**缴获英军马克坦克**。
+德国在 1918 年才姗姗来迟地拿出国产 **A7V 重型坦克**——方方正正活像一座装了 57 毫米主炮和六挺 MG 08 机枪的移动碉堡，车里足足塞了十八名乘员。1918 年 4 月 24 日，在维莱布勒托讷，英军马克 IV 型与德军 A7V 正面撞上，打响了人类历史上第一场坦克对坦克的战斗。
+
+不过 A7V 实战里的毛病同样惊人：高大笨重的箱式车体硬扣在一条相对窄短的霍尔特履带底盘上，重心奇高、离地间隙小，稍微遇到陡坡或深弹坑就动不动卡底甚至一头侧翻；车厢里十八个人挤在滚烫的发动机四周，内部环境堪比移动桑拿房。加上德国工业早已被拖到极限，A7V 统共只造了约 **20 辆**；真正在西线替德军装甲部队挑大梁的，反而是从战场拖回来、刷上硕大铁十字的**缴获英军马克坦克**。
 
 [grid] ![1918 年德国 A7V“Wotan”坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/A7V_Wotan.webp) ![1918 年新西兰士兵检查被俘获的德国 A7V“Schnuck”坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/A7V_tank%2C_Sept_1918.webp) [/grid]
 
 ---
 
-# 反装甲的矛与盾
+# 猎杀坦克：以我之矛，攻彼之盾
 
-1916 年 9 月英军坦克第一次碾过无人区时，德军步兵手里根本没有专门对付这堆铁疙瘩的家伙。但在短短两年里，人类历史上第一套完整的反坦克武器谱系就在西线被逼了出来——从步兵随手捆出来的土法炸药包，到世界第一门专用反坦克炮与第一代反坦克雷场，矛与盾的赛跑从此再没停过。
+当坦克第一次碾过无人区时，德军步兵手里根本没有专门对付这堆铁疙瘩的家伙。但在短短两年里，人类历史上第一套完整的反坦克武器谱系就在西线被逼了出来——从步兵随手捆出来的土法炸药包，到世界第一门专用反坦克炮与第一代反坦克雷场，矛与盾的赛跑从此再没停过。
 
-## 早期土法：倒装子弹与集束手榴弹
+## 早期土法：集束手榴弹与 Flachmine 17
 
 面对突然压过来的钢铁怪兽，德军步兵最初能想到的全是用现成家伙拼命：挖超宽反坦克壕、拿全排步枪和机枪朝观察缝猛攒射，甚至在领到专用穿甲弹之前，有士兵病急乱投医地把普通子弹弹头拔出来**倒插回弹壳里**近距离打装甲，指望靠钝底撞击薄钢板震飞内壁碎屑——实战效果微乎其微，还差点先把自己枪膛毁了。
 
-真正让步兵敢跟坦克贴身周旋的土法杀手锏，是德军经典的 **集束手榴弹（Geballte Ladung）**：拆掉六七颗木柄手榴弹的木柄，把装药弹头牢牢捆在一根完整木柄手榴弹四周，凑成一只威力暴涨的“手榴弹花束”。趁笨重的早期坦克爬沟减速时，突击兵扑上去往车顶薄装甲或履带底下塞上一捆，一炸就能让整辆坦克原地断腿瘫痪。
+真正让步兵敢跟坦克贴身周旋的土法杀手锏，是德军经典的 **集束手榴弹**（Geballte Ladung）：拆掉六七颗木柄手榴弹的木柄，把装药弹头牢牢捆在一根完整木柄手榴弹四周，凑成一只威力暴涨的“手榴弹花束”。趁笨重的早期坦克爬沟减速时，突击兵扑上去往车顶薄装甲或履带底下塞上一捆，一炸就足以让整辆坦克瘫痪。
 
 ![德国科布伦茨国防技术研究收藏馆展示的德军集束木柄手榴弹（Geballte Ladung）](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Geballte_Ladung_Koblenz.webp)
+
+与此同时，德国工兵率先把反装甲战场铺进了泥土下面。早期德军还会临时把大口径炮弹埋在地下当诡雷，1916 年后干脆大规模量产了人类第一代制式反坦克地雷——**Flachmine 17**。它外表朴素得像一只扁平木盒，盒内装满烈性炸药、顶盖装着四根弹簧触发撞针，足以摧毁重型坦克的履带。整个一战期间德国生产了超过三百万枚这类地雷，并开始在坦克必经之路上成片布设，人类历史上第一批成体系的反坦克雷场也就此成形。
 
 ## K 型穿甲弹与毛瑟 M1918 反坦克步枪
 
@@ -703,11 +708,11 @@ seriesOrder: 6
 
 1918 年，德国人拿出了简单粗暴到极致的答案——**毛瑟 M1918 反坦克步枪（Tankgewehr）**。逻辑直白得令人发笑：**普通毛瑟打不穿？那就等比例放大！** 口径直接飙到约 13 毫米，全枪长达 1.7 米、重近 18 公斤，必须由两人小组伺候、架在两脚架上单发装填，靠硕大的实心穿甲弹凿穿薄装甲。代价是后坐力凶残到离谱——没有制退器的枪托一发就能把射手肩膀震得发紫，老兵甚至流传连打几发肩膀就能脱臼。
 
-[grid] ![1918 年英军军官在德军战壕中查看缴获的 M1918 反坦克步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Two_of_our_officers_with_a_German_anti-tank_gun_%284687973105%29.webp) ![法国陆军博物馆收藏的 毛瑟 M1918 反坦克步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Mauser_Tank-Gewehr_M1918.webp) [/grid]
+[grid] ![1918 年英军军官在德军战壕中查看缴获的 M1918 反坦克步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Two_of_our_officers_with_a_German_anti-tank_gun_%284687973105%29.webp) ![法国陆军博物馆收藏的毛瑟 M1918 反坦克步枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Mauser_Tank-Gewehr_M1918.webp) [/grid]
 
-## 直射野炮、TaK 1918 与误叫“火箭炮”的步兵炮
+## 大炮放平、TaK 1918 与误叫“火箭炮”的步兵炮
 
-真正让一战坦克损失最惨重的，其实并不是反坦克步枪，而是**火炮平射**。德军很快摸出规律：把 77 毫米野战炮和 7.6 厘米轻型掷雷器拉到隐蔽前沿，放平炮管装上穿甲弹直接瞄准慢吞吞的坦克，一炮就能让整个铁盒起火报废。
+真正让一战坦克损失最惨重的，其实并不是反坦克步枪，而是**火炮平射**。德军很快摸出规律：把 77 毫米野战炮和 7.6 厘米轻型掷雷器拉到隐蔽前沿，放平炮管装上穿甲弹直接瞄准慢吞吞的坦克，一炮就能把那些大铁盒子掀翻。
 
 为了给前沿步兵配发一种更轻巧、专司打坦克的直射火炮，莱茵金属公司在 1918 年推出了**世界第一款专门研制的反坦克炮——3.7 厘米 TaK 1918（Tankabwehrkanone）**。它采用刚性炮架、结构紧凑轻便，能发射 37 毫米实心穿甲弹，拉开了一战后各国轻型反坦克炮的序幕。
 
@@ -717,82 +722,61 @@ seriesOrder: 6
 
 [grid] ![英国维克斯-克雷福德 1.59 英寸速射炮（俗称“火箭炮”）历史照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Vickers_Crayford_1.59-inch_gun.webp) ![1917 年英国维克斯-克雷福德 1.59 英寸炮弹药结构图（燃烧弹与穿甲弹）](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Vickers_Crayford_1.59-inch_ammo_1917.webp) [/grid]
 
-## 第一代反坦克地雷：Flachmine 17
-
-除了拿枪炮直轰，德国还率先把反装甲战场铺进了泥土下面。1916 年后，德国大规模量产了 **Flachmine 17 反坦克地雷**——一只装满烈性炸药的扁平木盒，顶盖装着四根弹簧触发撞针，重型坦克履带一碾上去就会轰然引爆。整个一战期间德国生产了超过三百万枚这类地雷，并开始在坦克必经之路上成片布设，人类历史上第一批成体系的反坦克雷场也就此成形。
-
-| 反坦克手段 | 典型代表 | 核心思路与局限 |
-| --- | --- | --- |
-| 土法爆破 | 集束木柄手榴弹 | 步兵贴身塞履带或车顶，风险极高但近战管用 |
-| 步枪穿甲 | K 型穿甲弹 → 毛瑟 M1918 | 从换钢芯弹升级到 13 毫米大号步枪，后坐力凶残且面对厚甲乏力 |
-| 火炮直射 | 77 毫米野战炮直射、3.7 厘米 TaK 1918 | 一战击毁坦克的头号杀手，催生第一代专用反坦克炮 |
-| 便携轻步兵炮 | 维克斯-克雷福德 1.59 英寸炮 | 误称“火箭炮”的轻型后膛炮，定位很快被廉价迫击炮挤占 |
-| 反坦克地雷 | Flachmine 17 | 扁平木盒配四撞针，成片布雷瘫痪履带，开启反坦克雷场史 |
-
 ---
 
 # 差一点改写战场的实验兵器
 
-如果只看大规模列装的制式装备，一战技术演进会显得整齐得像一条直线。其实 1914—1918 年间，各国兵工厂里塞满了脑洞大开的样枪和原型车——有的技术超前却被工业产能拖死，有的差点拿到大订单却被 1918 年 11 月的停战叫停，还有一些干脆成了连官方名字都没留全的历史孤品。
-
-| 命运归宿 | 典型代表 | 没能成为制式主力的原因 |
-| --- | --- | --- |
-| 思路亮眼，工业跟不上 | 刘将军步枪 | 设备采购、组织与时间受限 |
-| 表现不错，但已有成熟竞品 | 霍特自动步枪 | 刘易斯轻机枪已铺满整套体系 |
-| 临门一脚，被停战叫停 | 法夸尔-希尔、佩德森装置 | 1918 年停战让战时急单瞬间清零 |
-| 原型未及成熟，战后逆袭 | 汤普森前身“歼灭者” | 没赶上一战，却在战后大红大紫 |
-| 概念超前，可靠度未达标 | Ribeyrolles 1918、伯顿机关枪 | 弹药与机构尚未走通 |
-| 史料稀少，自带神秘滤镜 | Hellriegel 1915、施瓦茨洛泽冲锋枪 | 仅存少量照片或孤品，未见前线列装 |
-| 迷信巨舰思维，尺度失控 | FCM 2C、K-Wagen | 太重太慢太烧钱，且被停战叫停 |
-| 坦克长相还在摸索试错 | A7V-U、LK II、沙皇坦克、军用梁龙、骨架坦克 | 各国仍在履带、巨轮与传动间大胆试验 |
+如果只看大规模列装的制式装备，一战技术演进会显得整齐得像一条直线。其实 1914—1918 年间，各国兵工厂里塞满了脑洞大开的样枪和原型车——有的输给后勤惯性，有的撞上 1918 年 11 月的停战终场哨，还有的干脆把全车的昂贵构想败给了一个不起眼的小零件。
 
 ## 自动步枪与冲锋枪的十字路口
 
 ### 刘将军步枪：中国最早的半自动步枪探索
 
-由汉阳兵工厂总办刘庆恩主持研制的 **刘将军步枪（General Liu Rifle）**，堪称一战时期最值得记一笔的半自动步枪方案之一。它发射 7.92 毫米毛瑟弹，采用少见的枪口集气式结构，最贴心的设计是旋转枪口导气箍就能在**半自动与传统栓动之间一键切换**——万一自动机构坏了，照样当普通栓动步枪接着打，极符合当时军界对新技术的谨慎心态。样枪曾在国内和美国春田兵工厂进行测试（1915 年样枪今藏瑞典陆军博物馆），最终因赴美采购设备和生产组织重重受阻，遗憾未能量产。
+一战军界对半自动步枪最深的顾虑只有一句：万一自动机构在泥沟里卡壳，士兵手里岂不是只剩一根烧火棍？汉阳兵工厂总办刘庆恩主持研制的 **刘将军步枪（General Liu Rifle）**，给出的解法堪称当时最懂军方心思的“双保险”——发射 7.92 毫米毛瑟弹、采用枪口集气式原理，只需旋转枪口导气箍，就能在**半自动与传统栓动之间一键切换**。即便自动机构罢工，拧一下开关照样能当普通毛瑟步枪接着打。这支 1915 年样枪（今藏瑞典陆军博物馆）曾远赴美国春田兵工厂接受测试，可惜跨洋采购机器设备与组织量产的现实门槛太高，最终还是卡在了工业落地这一关。
 
 ![瑞典陆军博物馆收藏的 1915 年刘将军步枪试验枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/General_Liu_rifle_-_1915.webp)
 
 ### 输给成熟体系的霍特与法夸尔-希尔
 
-加拿大发明家约瑟夫·霍特（Joseph Huot）打起了仓库里大批退役罗斯步枪的主意，直接拿旧步枪机匣魔改出配 25 发弹鼓的 **霍特自动步枪（Huot）**。测试表现其实相当体面，但英加军队手里已经铺满了成熟的刘易斯轻机枪——一套新枪如果只是“还不错”，根本打不动已经跑顺的整套后勤与训练体系。
+工业大战里，挡住一款新枪的往往不是“好不好用”，而是**成熟的供应链与宽裕的时间表**。
 
-[grid] ![Major Robert Blair 与 霍特自动步枪试验枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Major_Robert_Blair_with_Huot.webp) ![霍特自动步枪与刘易斯轻机枪的比较照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Huot_and_Lewis_-_1.webp) [/grid]
+加拿大发明家约瑟夫·霍特（Joseph Huot）瞄准仓库里大批退役罗斯步枪，直接拿旧机匣魔改出配 25 发弹鼓的 **霍特自动步枪（Huot）**。按理说废物利用够省钱，靶场测试其实也相当体面，可英加部队手里早就铺满了跑顺手的刘易斯轻机枪——新枪如果只是“不差”，根本撬不动整套既有的弹药、配件和训练体系。
 
-英国的 **法夸尔-希尔步枪（Farquhar-Hill）** 更可惜：导气式半自动、.303 弹药配大弹鼓，1918 年连正式军方制式编号（Pattern 1918）和大额采购意向都批下来了，偏偏 11 月停战钟声敲响，新生产线也就随之胎死腹中。
+[grid] ![Major Robert Blair 与霍特自动步枪试验枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Major_Robert_Blair_with_Huot.webp) ![霍特自动步枪与刘易斯轻机枪的比较照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Huot_and_Lewis_-_1.webp) [/grid]
+
+英国的 **法夸尔-希尔步枪（Farquhar-Hill）** 更可惜：导气式半自动、.303 弹药配大弹鼓，连军方正式制式编号（Pattern 1918）和大额采购意向都批了下来，偏偏 1918 年 11 月停战钟声敲响，新生产线还没来得及转起来就被一纸令下叫停。
 
 ### 给栓动步枪装“外挂”：佩德森装置
 
-美国设计师约翰·佩德森（John Pedersen）另辟蹊径，不想让士兵扔掉 M1903，而是造了一套堪称“硬件外挂”的 **佩德森装置（Pedersen Device）**——远射时照常打 .30-06 栓动步枪，准备跳进战壕肉搏时，抽出原装枪机，塞进这套发射弱威力专用 .30 弹、配长弹匣的半自动总成（为此专门在 M1903 Mk I 机匣侧面开了抛壳口）。
+1918 年美军军械清单里藏着一个古怪的保密代号——“1918 型 .30 自动手枪”。拆开箱子，里面压根不是手枪，而是约翰·佩德森（John Pedersen）替 M1903 步枪打造的“硬件外挂”：**佩德森装置（Pedersen Device）**。远射时步兵照旧打 .30-06 栓动步枪，准备跳进战壕近战时，把原装枪机抽出来揣兜里，换上这套发射弱威力专用 .30 弹、配长弹匣的半自动总成（为此专门在 M1903 Mk I 机匣侧面开了抛壳口）。
 
-[grid] ![Springfield Armory Museum 保存的 佩德森装置](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/U.S._AUTOMATIC_PISTOL%2C_CAL..30%2C_MODEL_OF_1918_%28PEDERSEN_DEVICE%29.webp) ![安装 佩德森装置 的 M1903 Mk I 与相关套件](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Kit_for_Pedersen_Device.webp) [/grid]
+[grid] ![Springfield Armory Museum 保存的佩德森装置](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/U.S._AUTOMATIC_PISTOL%2C_CAL..30%2C_MODEL_OF_1918_%28PEDERSEN_DEVICE%29.webp) ![安装佩德森装置的 M1903 Mk I 与相关套件](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Kit_for_Pedersen_Device.webp) [/grid]
 
-美军把这批装备高度保密，对外代号故意起成“1918 型 .30 自动手枪”，一口气造了数万套，指望在 1919 年大反攻时打德军一个措手不及。结果战争提前结束了，而且真要让士兵同时揣两套弹药、还得在枪林弹雨里掏出原装枪机别弄丢，实战隐患实在太多，最终被锁进了历史仓库。
+美军一口气秘密造了数万套，指望在 1919 年大反攻时甩出一张王牌。可冷静下来细想，这套聪明方案在实战里堪称后勤噩梦：士兵得同时背两套完全不通用的弹药，还得在枪林弹雨的泥坑里把拆下来的原装枪机收好别弄丢——战争提前结束，反倒替它省去了一场残酷的实战检验。
 
 ### 汤普森冲锋枪的前传：“说服者”到“歼灭者”
 
-后来在禁酒令黑帮片和二战里大杀四方的 **汤普森冲锋枪**，源头同样扎根在一战。美国准将约翰·汤普森（John T. Thompson）一直想造一把专门清扫战壕的单兵近战连发神器，并给它起了个传世外号——**“战壕扫帚”（trench broom）**。
+有的实验枪错过了终场哨就此销声匿迹，也有的顺着同一条路走下去，直接定义了下一个十年。后来在黑帮片和二战里大杀四方的 **汤普森冲锋枪**，最初就是美国准将约翰·汤普森（John T. Thompson）为西线近战构想的 **“战壕扫帚”（trench broom）**。
 
-1916 年团队起初想拿所谓“布利什原理”承受 .30-06 步枪弹，被凶猛后坐力挫败后乖乖改用 .45 ACP 手枪弹。最早的弹带供弹原型叫 **“说服者”（Persuader）**，结果测试时连打几发就卡壳，谁也没说服；痛定思痛改结构后，1918 年造出了 **“歼灭者”（Annihilator）** 原型。虽然没赶上一战终场哨，但团队战后顺着它一路打磨，终于造出了名震天下的 **M1921 汤普森冲锋枪**。
+1916 年团队先试着用所谓“布利什原理”硬扛 .30-06 步枪弹，被后坐力教做人后乖乖换回 .45 ACP 手枪弹；最早的弹带供弹原型取名 **“说服者”（Persuader）**，结果靶场上连打几发就卡壳，谁也没说服。痛定思痛大改结构后，1918 年造出的 **“歼灭者”（Annihilator）** 终于跑顺了。虽然首批样枪还没运到欧洲就迎来了停战，团队却没散伙，战后一路打磨出了名震天下的 **M1921 汤普森冲锋枪**。
 
 [grid] ![1915 年的 John T. Thompson，后来 Auto-Ordnance 与汤普森冲锋枪项目的核心推动者](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/John_Taliaferro_Thompson%2C_U.S._Army_officer%2C_founder_of_the_Auto-Ordnance_Corporation%2C_and_inventor_of_the_Thomps.webp) ![战后由 Annihilator 系列继续演化而来的 Thompson Model 1921 冲锋枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Thompson_1921_submachine_gun.webp) [/grid]
 
 ### 超前概念：Ribeyrolles 1918 与伯顿机关枪
 
-法国的 **Ribeyrolles 1918** 已经开始用介于手枪弹和步枪弹之间的实验弹药打造单兵全自动武器，活像一支提前几十年闯进一战的早期突击步枪；不过可靠性和有效射程都没过关，很快折戟。美国温彻斯特工程师弗兰克·伯顿设计的 **伯顿机关枪（Burton LMR）** 更是奇特，同样用中等威力实验弹、支持单连发，机匣顶上甚至像兔耳朵一样斜插着两只弹匣方便快速切弹——可惜档案稀少到连科迪枪械博物馆都搞不清它原本究竟准备干什么用。
+当大多数人还在“全威力步枪弹”和“手枪弹”之间二选一时，极少数设计师已经摸到了现代中间威力弹的门槛。法国的 **Ribeyrolles 1918** 用实验性中间弹造出了一支外形酷似早期突击步枪的单兵全自动武器，无奈有效射程与可靠性都没过关；美国温彻斯特工程师弗兰克·伯顿设计的 **伯顿机关枪（Burton LMR）** 更加特立独行，同样打中等威力实验弹、支持单连发，机匣顶上还像兔耳朵一样斜插着两只弹匣方便快速切弹——只可惜原始档案残缺到连科迪枪械博物馆至今都难以敲定它的确切战术定位。
 
 ![Ribeyrolles 1918 自动卡宾枪的现代展示图](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Ribeyrolle1918.webp)
 
 ## 档案稀少的实验冲锋枪：Hellriegel 1915 与施瓦茨洛泽
 
-除了上述留有测试记录的样枪，还有两件只剩零星照片或孤品的奥匈实验自动武器，因在百年后的电子游戏里大放异彩而广为人知。
+比起上面这些至少留有测试结论的样枪，下面两件奥匈/德系孤品的成名轨迹更戏剧化——当年几乎没在档案里留下水花，一百年后却靠电子游戏火遍了全网。
 
-1915 年 10 月，奥匈靶场留下一组标为 **Standschütze Hellriegel M1915** 的试验照：它顶着粗壮的水冷套筒，却用一根独立通道从旁侧大弹鼓供弹，定位介于轻机枪与早期冲锋枪之间；但内部图纸、射速与产量全无档案可查。
+1915 年 10 月，奥匈靶场留下一组标为 **Standschütze Hellriegel M1915** 的黑白试验照：粗壮的水冷套筒、旁侧大弹鼓配独立供弹通道，看着介于轻机枪与早期冲锋枪之间，但内部图纸、射速与产量全是一片空白。
 
 [grid] ![1915 年奥匈军 Hellriegel 实验自动武器测试照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Brzostrelka_Hellriegel_-_1.webp) ![Hellriegel 实验武器及其供弹装置的另一张测试照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Brzostrelka_Hellriegel_-_3.webp) [/grid]
 
-另一件现藏于俄罗斯图拉的 9 毫米实验冲锋枪，常被网传误称为“SMG 08/18”或“马克沁 SMG”。按实物与 1921 年德国专利核对，它的设计者实为重机枪大师 **施瓦茨洛泽（Andreas Wilhelm Schwarzlose）**——机匣侧面采用大型多列刚性供弹盒依次供弹，结构相当奇特，同样没有批量列装记录。
+另一件现藏于俄罗斯图拉的 9 毫米实验冲锋枪，则背了多年“SMG 08/18”或“马克沁 SMG”的误传外号。拿图拉实物对照 1921 年德国专利一查，真正的作者是重机枪大师 **施瓦茨洛泽（Andreas Wilhelm Schwarzlose）**——机匣侧面塞进一只多列刚性供弹盒依次进弹，构思奇巧，同样止步于试验阶段。
 
 ![今天保存的神秘 9 mm 施瓦茨洛泽实验冲锋枪](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Schwarzlose_SMG.webp)
 
@@ -800,52 +784,51 @@ seriesOrder: 6
 
 ## 坦克的狂想试验场：各国认真造出来的钢铁怪物
 
-到 1918 年，步枪、机枪和火炮的基本格局都已清晰，坦克却依然处在“没人知道标准答案”的混沌期——到底该造多巨型？该用履带还是巨轮？用齿轮变速还是油电混动？工程师们把天马行空的图纸全焊成了真家伙。
+如果说步枪和火炮到 1918 年已经跑出了清晰脉络，那坦克在停战前还处在“谁也没见过标准答案”的野生时代——多巨型才够硬？一定要用履带吗？机械变速还是油电直驱？工程师们把所有天马行空的图纸，全都真刀真枪焊成了钢铁。
 
 ### 陆地战舰梦：FCM 2C 与 K-Wagen
 
-法国 **FCM 2C 超重型坦克** 专为强砸一战防线而生：全重约 69 吨、车长十米、旋转炮塔架 75 毫米炮，可惜磨蹭到 1921 年才服役。它最荒诞的结局发生在二十年后的二战：这批一战遗老在 1940 年终于坐上铁路平板车奔赴前线，结果还没开上一炮，德军就炸断了铁轨，法军为了不留给敌人，只好在车皮上把它们亲手炸毁。
+最先上头的，是把海军无畏舰的巨舰大炮思维直接搬上陆地。法国 **FCM 2C 超重型坦克** 冲着正面碾碎一战防线立项，全重约 69 吨、车长十米、旋转炮塔架 75 毫米炮，磨蹭到 1921 年才服役；它最荒诞的一幕落在二十年后的 1940 年——这批一战遗老好不容易坐上铁路平板车奔赴二战前线，连一炮都没开出去，德军就炸断了铁轨，法军为了不留给敌人，只好在车皮上把它们亲手炸毁。
 
 ![1928 年演习中的法国 FCM 2C“Berry”](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Berry_in_1928_%28moar_contrast_%2B_cropped%29.webp)
 
-德国的 **K-Wagen（Großkampfwagen）** 比法国人更夸张——设计重量直奔 **120 吨**，车体两侧架四门 77 毫米炮和七挺机枪，重到铁路整车拉不动，必须拆成大块运到前线再当场像巨型乐高一样拼装。两辆原型车停战时已接近完工，最终全部拆毁。
+德国的 **K-Wagen（Großkampfwagen）** 在吨位狂想上走得更远——设计全重直奔 **120 吨**，车体两侧架四门 77 毫米炮和七挺机枪，重到铁路整车根本拉不动，只能拆成大块运到前线再像巨型乐高一样现场拼装。两辆原型车离完工只差临门一脚，停战令一来便全数拆毁。
 
 ![1918 年德国 K-Wagen 超重型坦克原型照片](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/German_K_Panzerkampfwagen_1918.webp)
 
 ### 德国的务实改进：A7V-U 与 LK II
 
-被 A7V 短履带跨壕无能坑怕了的德国，照着英国菱形布局造出了环绕式履带的 **A7V-U**，希望补齐越壕短板，但受限于战局与工期未能投产。
+一边画着 120 吨的超级大饼，德国工程师另一边也在老老实实给 A7V 补课。被 A7V 短履带搁浅坑怕了以后，德方干脆照着英国菱形布局造出环绕式履带的 **A7V-U**，专治越壕短板，只可惜战局和工期已经来不及等它投产。
 
 ![1918 年 A7V-U 原型车](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/A7V-U.webp)
 
-另一边，设计师约瑟夫·福尔默（Joseph Vollmer）则走了小巧易产的轻坦路线，基于汽车底盘造出 **LK II 轻型坦克**。战后停战令叫停了德军订单，瑞典却悄悄买走了一批散件，在北欧改装成瑞典陆军第一代坦克 **Stridsvagn m/21**，让德国轻坦在海外意外续上了命。
+反倒是约瑟夫·福尔默（Joseph Vollmer）基于汽车底盘造出的小巧 **LK II 轻型坦克** 意外逃过一劫：停战令砍掉了德军订单，瑞典却悄悄买走一批散件，在北欧组装改装成瑞典陆军第一代坦克 **Stridsvagn m/21**，让这套德国设计借壳续上了命。
 
 [grid] ![德国坦克博物馆展示的 LK II / Strv m/21 系车辆](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Leichter_Kampfwagen_II_%28Version_MG%29_%2839076260322%29.webp) ![LK II 的装甲与车体结构展示](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Leichter_Kampfwagen_II_Vernietete_Panzerung.webp) [/grid]
 
 ### 放弃履带的奇想：沙皇坦克与“军用梁龙”
 
-在履带一统江湖前，俄国工程师突发奇想造出了 **沙皇坦克（Tsar Tank）**——既然怕掉进壕沟，那就把轮子造到**直径九米**直接跨过去！结果这台巨型武装三轮车第一天实测就演砸了：两个九米大前轮威风凛凛，后面那个袖珍转向小轮却一头陷死在软泥坑里死活拔不出来——全车最贵的脑洞败给了一个最小的后轮，原地报废后愣是在俄国树林里当了好几年巨型废铁雕像。
+在履带一统江湖之前，怎么跨过宽壕沟还催生过两种令人过目难忘的魔幻构型。俄国 **沙皇坦克（Tsar Tank）** 的逻辑简单粗暴到极点：怕掉进壕沟？那就把前轮造到**直径九米**直接迈过去！结果这台巨型武装三轮车第一天实测就演砸了——两只九米巨轮威风凛凛，后面那个袖珍转向小轮却一头陷死在软泥坑里死活拔不出来。全车最贵的脑洞败给了一个最小的后轮，原地报废后愣是在俄国树林里当了好几年巨型废铁雕像。
 
 ![试验中的俄国沙皇坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Tsar_tank.webp)
 
-法国的 **Boirault Machine** 更加离谱：拿六个巨型钢框架首尾相连，像一条巨型履带一样绕着中央动力舱一格一格往前翻滚碾压铁丝网。它体积庞大、转向极难、爬得比蜗牛还慢，连法国人自己都忍不住给它起了个毒舌外号——**“军用梁龙”（Diplodocus militaris）**。
+法国的 **Boirault Machine** 则干脆把整台车变成了一条“会翻滚的巨型履带”：六个庞大钢框架首尾相连，绕着中央动力舱一格一格往前翻滚碾压铁丝网。它转向极难、爬得比蜗牛还慢，连法国人自己都忍不住赐了它一个毒舌外号——**“军用梁龙”（Diplodocus militaris）**。
 
 [grid] ![法国第一型 Boirault Machine 原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Appareil_Boirault_1914.webp) ![试验中行进的 Boirault Machine](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Boirault_machine_underway.webp) [/grid]
 
 ### 美国的三路实验：骨架、油电与福特 3 吨
 
-美国工程师在 1918 年一口气玩了三种极端路线：
-* **骨架坦克（Skeleton Tank）**：既然英国马克坦克长履带跨壕极好，干脆用钢管搭出 25 英尺长的镂空大框、只把中央小小的乘员舱包上装甲，把整车重量压到约 9 吨，只可惜开放骨架结构太脆，仅造一辆作罢。
+1918 年才正式切入坦克自研的美国，像是在时间紧迫下同时往三个相反极端押注。第一路赌**极致减重**：**骨架坦克（Skeleton Tank）** 看中英国马克坦克长履带的越壕本事，却嫌钢壳太沉，干脆用钢管搭出 25 英尺长的镂空大框、只把正中小小的乘员舱包上装甲，把整车重量压到约 9 吨——可惜开放骨架一挨炮火就太脆，仅造一辆作罢。
 
-![1918 年美国 骨架坦克 原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/AD1116719-014_Skeleton_Tank.webp)
+![1918 年美国骨架坦克原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/AD1116719-014_Skeleton_Tank.webp)
 
-* **霍尔特油电坦克（Holt Gas-Electric Tank）**：1918 年就超前玩起了 **“汽油机发电 → 电动机直驱履带”** 的油电混动传动（法国圣沙蒙也试过类似电传动），无奈当时电机笨重、动力匹配一塌糊涂，越野稀烂。
+第二路赌**超前动力**：**霍尔特油电坦克（Holt Gas-Electric Tank）** 在 1918 年就玩起了 **“汽油机发电 → 电动机直驱履带”** 的油电混动（法国圣沙蒙也走过类似电传动），无奈当时的电机笨重且动力匹配一塌糊涂，越野稀烂。
 
-![1918 年美国 霍尔特油电坦克 原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Holt_prototype_gas_electric_tank.webp)
+![1918 年美国霍尔特油电坦克原型](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Holt_prototype_gas_electric_tank.webp)
 
-* **福特 3 吨 M1918 坦克**：走向袖珍廉价路线，双人挤进由福特汽车零件拼出来的迷你装甲壳，指望用流水线海量倾销，最终因停战和实战能力有限被砍单。
+第三路则赌**汽车流水线倾销**：**福特 3 吨 M1918 坦克** 直接拿现成福特汽车零件攒出一只双人迷你装甲壳，盘算着靠海量廉价车海战术淹没防线，最终随着停战与实战定位尴尬一同被砍单。
 
-![1918 年 Aberdeen Proving Ground 的 福特3吨M1918坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Ford_Three-ton.webp)
+![1918 年 Aberdeen Proving Ground 的福特 3 吨 M1918 坦克](https://img.nightbugclub.cn/posts/history/WWI/261004-WWI-ST2-industrial-war-weapons-land/Ford_Three-ton.webp)
 
 ---
 
@@ -975,7 +958,7 @@ seriesOrder: 6
 
 29. **Armémuseum / DigitaltMuseum — Kinas första automatgevär（General Liu Rifle）**  
     瑞典陆军博物馆围绕馆藏 1915 年刘将军步枪整理的专文，涵括刘庆恩、汉阳兵工厂、枪口集气切栓结构及 1918 年春田兵工厂测试。  
-    [DigitaltMuseum：Kinas första automatgevär](https://preprod.digitaltmuseum.se/0211814746967/kinas-forsta-automatgevar)
+    [DigitaltMuseum：Kinas första automatgevär](https://digitaltmuseum.se/0211814746967/kinas-forsta-automatgevar)
 
 30. **Canadian War Museum — Huot-Ross Automatic Rifle**  
     加拿大霍特自动步枪改造自退役罗斯步枪机匣的原型档案及止步试验阶段的原因。  
@@ -1165,50 +1148,22 @@ seriesOrder: 6
     1916 年索姆河战前榴霰弹误配导致的破网失败及随后高爆弹、瞬发引信反客为主的战术教训。  
     [National Army Museum：Battle of the Somme](https://www.nam.ac.uk/explore/battle-somme)
 
-77. **莫尔日军事博物馆实物档案 — Sappenpanzer M1917 胸甲**  
-    瑞士莫尔日军事博物馆所藏德国 1917 年型铰接钢板胸甲（“龙虾甲”）的形制与前沿哨位防护记录。  
-    [Wikimedia Commons：Sappenpanzer M1917](https://commons.wikimedia.org/wiki/File:Sappenpanzer_model_1917-Morges_Inv_1010791-P5120277-gradient.jpg)
-
-78. **一战单兵护甲实物档案 — 英国早期坦克乘员防碎屑链甲面罩**  
-    早期英国坦克乘员佩戴的细密钢丝链甲面罩（Splatter Mask），防范装甲内壁震飞的金属碎屑伤眼。  
-    [Wikimedia Commons：Splatter Mask](https://commons.wikimedia.org/wiki/File:Splatter_Mask_%28WWI%29.jpg)
-
-79. **英国陆军部（War Office）1917 年档案 — 1.59-inch Vickers-Crayford Gun 照片**  
-    俗称“维克斯-克雷福德火箭炮”的 40 毫米轻型后膛步兵炮历史照片，呈现便携支架与身管形制。  
-    [Wikimedia Commons：1.59-inch Crayford gun photograph](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_photograph.jpg)
-
-80. **英国陆军部（War Office）1917 年档案 — 1.59-inch Crayford Gun 弹药结构图**  
-    1917 年官方燃烧弹与穿甲弹剖面图，印证其发射常规火药炮弹及燃烧尾迹得名“火箭炮”的由来。  
-    [Wikimedia Commons：1.59-inch Crayford gun ammunition diagrams](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_ammunition_diagrams_1917.jpg)
-
-81. **德国科布伦茨国防技术研究收藏馆 — 3.7 cm Tankabwehrkanone 1918**  
-    莱茵金属 1918 年世界首款专用反坦克炮 3.7 厘米 TaK 1918 的刚性炮架与紧凑构型实物档案。  
-    [Wikimedia Commons：3.7 cm Tankabwehrkanone 1918](https://commons.wikimedia.org/wiki/File:Tankabwehrkanone-in-Wehrtechnische-Studiensammlung_%28colfix%29.png)
-
-82. **德国科布伦茨国防技术研究收藏馆 — Geballte Ladung 集束手榴弹**  
-    德军以六七枚去柄弹头捆绑成“手榴弹花束”近身瘫痪坦克履带的土法反装甲实物记录。  
-    [Wikimedia Commons：Geballte Ladung](https://commons.wikimedia.org/wiki/File:NNNN-Geballte_Ladung.jpg)
-
-83. **德国专利 DE332625A（Andreas Wilhelm Schwarzlose，1921 年公布）**  
+77. **Deutsches Patent- und Markenamt（DPMA） — Patent DE332625A（Andreas Wilhelm Schwarzlose，1921）**  
     署名施瓦茨洛泽的冲锋枪工兵铲支架专利文献，与俄罗斯图拉所藏 9 毫米多列供弹盒实物相互印证。  
-    [德国专利商标局（DPMA）：DE000000332625A](https://depatisnet.dpma.de/DepatisNet/depatisnet?action=bibdat&docid=DE000000332625A)
+    [DPMA：DE000000332625A](https://depatisnet.dpma.de/DepatisNet/depatisnet?action=bibdat&docid=DE000000332625A)
 
-84. **美国国会图书馆馆藏照片 — 法军“蚱蜢”（Sauterelle）战壕弹射弩**  
-    1915 年法军靠弹簧蓄力无声投掷手榴弹的机械弹射弩实物历史影像。  
-    [Wikimedia Commons：Sauterelle 历史照片](https://commons.wikimedia.org/wiki/File:A_Sauterelle_LCCN2014699838.jpg)
-
-85. **帝国战争博物馆战时档案 — 英军 2 英寸“糖苹果”（Toffee Apple）迫击炮弹与 Flachmine 17**  
-    1916 年索姆河英军 42 磅圆球杆式“糖苹果”迫击炮弹及同期德军木盒反坦克地雷的形制部署记录。  
-    [Wikimedia Commons：Toffee Apple 迫击炮弹](https://commons.wikimedia.org/wiki/File:ToffeeAppleBombs1916.jpg)
+78. **Australian War Memorial — Anti-tank Mine: German Flachmine 17**  
+    1918 年 8 月于法国丘涅（Chuignes）缴获的德军 Flachmine 17 实物馆藏档案，记载其扁平木盒结构、装药与四枚顶置弹簧触发撞针。  
+    [Australian War Memorial：Flachmine 17（RELAWM04162）](https://www.awm.gov.au/collection/RELAWM04162)
 
 
 ## 二、文中配图来源
 
-1. **瑞典陆军博物馆收藏的 李-恩菲尔德 Mk III 步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Lee-Enfield_Mk_III_%28No_1_Mk_3%29_-_AM.032056_%28LHS%29.jpg)。瑞典陆军博物馆 Armémuseum / DigitaltMuseum 馆藏与图像；馆方将该图像释放至公有领域。
+1. **瑞典陆军博物馆收藏的李-恩菲尔德 Mk III 步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Lee-Enfield_Mk_III_%28No_1_Mk_3%29_-_AM.032056_%28LHS%29.jpg)。瑞典陆军博物馆 Armémuseum / DigitaltMuseum 馆藏与图像；馆方将该图像释放至公有领域。
 
-2. **一战时期安装 Pattern 1907（1907式）刺刀的李-恩菲尔德步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:SMLE_rifle_with_bayonet_fixed.jpg)。Imperial War Museums 馆藏，编号 Q 70901；摄影者不详，拍摄于 1914—1918 年；英国政府作品，Commons 标记为公有领域。
+2. **一战时期安装 Pattern 1907（1907 式）刺刀的李-恩菲尔德步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:SMLE_rifle_with_bayonet_fixed.jpg)。Imperial War Museums 馆藏，编号 Q 70901；摄影者不详，拍摄于 1914—1918 年；英国政府作品，Commons 标记为公有领域。
 
-3. **德国毛瑟98式步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Gewehr_98.jpg)。原物及图像来自瑞典陆军博物馆 Armémuseum / DigitaltMuseum；Commons 页面标记为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
+3. **德国毛瑟 98 式步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Gewehr_98.jpg)。原物及图像来自瑞典陆军博物馆 Armémuseum / DigitaltMuseum；Commons 页面标记为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
 
 4. **法国勒贝尔 Mle 1886 步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Lebel_Mle._1886.JPG)。原物及图像来自瑞典陆军博物馆 Armémuseum / DigitaltMuseum；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
@@ -1218,192 +1173,222 @@ seriesOrder: 6
 
 7. **瑞典陆军博物馆收藏的意大利 Carcano M1891 步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Carcano_M1891.jpg)。Armémuseum（瑞典陆军博物馆）馆藏与图像；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
-8. **瑞典陆军博物馆收藏的美国 M1917 Enfield 步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:M1917_Enfield_right_side.jpg)。Armémuseum（瑞典陆军博物馆）馆藏与图像；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+8. **瑞典陆军博物馆收藏的美国 M1903 斯普林菲尔德步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:M1903_Springfield_-_USA_-_30-06_-_Arm%C3%A9museum.jpg)。瑞典陆军博物馆 Armémuseum 馆藏与图像；馆方将其释放至公有领域。
 
-9. **保存至今的法国 RSC M1917 半自动步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:FSA-1917-detoured.jpg)。Quickload 摄制，拍摄对象为法国 RSC/FSA 1917 半自动步枪；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
+9. **瑞典陆军博物馆收藏的美国 M1917 Enfield 步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:M1917_Enfield_right_side.jpg)。Armémuseum（瑞典陆军博物馆）馆藏与图像；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-10. **芬兰军事博物馆收藏的 Fedorov Avtomat M1916 自动步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Fedorov_avtomat.jpg)。MKFI 摄于芬兰军事博物馆；作者将照片释放至公有领域。
+10. **保存至今的法国 RSC M1917 半自动步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:FSA-1917-detoured.jpg)。Quickload 摄制，拍摄对象为法国 RSC/FSA 1917 半自动步枪；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
-11. **1918 年 5 月，法国 Badonviller，一支带光学瞄准镜并经过伪装的美军 Springfield 狙击步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:American_First_World_War_Official_Exchange_Collection_Q103350.jpg)。美国官方摄影人员摄；Imperial War Museums 馆藏编号 Q 103350 / 美国档案编号 111-SC-13239；美国政府作品，Commons 标记为公有领域。
+11. **芬兰军事博物馆收藏的 Fedorov Avtomat M1916 自动步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Fedorov_avtomat.jpg)。MKFI 摄于芬兰军事博物馆；作者将照片释放至公有领域。
 
-12. **一战期间法国士兵向美军海军陆战队演示 VB 枪榴弹发射器**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:111-SC-2123_-_French_Soldiers_demonstrating_use_of_rifle_grenades_-_NARA_-_55165599_%28cropped%29.jpg)。美国国家档案馆（NARA）馆藏，NAID 55165599；美国军事官方照片，Commons 标记为公有领域。
+12. **1918 年 5 月，法国 Badonviller，一支带光学瞄准镜并经过伪装的美军 Springfield 狙击步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:American_First_World_War_Official_Exchange_Collection_Q103350.jpg)。美国官方摄影人员摄；Imperial War Museums 馆藏编号 Q 103350 / 美国档案编号 111-SC-13239；美国政府作品，Commons 标记为公有领域。
 
-13. **1916 年 Viven-Bessières 枪榴弹结构图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Gewehr-Granate_VB.jpg)。Hmaag 根据 1916 年结构资料整理；以 CC0 方式释出。
+13. **一战期间法国士兵向美军海军陆战队演示 VB 枪榴弹发射器**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:111-SC-2123_-_French_Soldiers_demonstrating_use_of_rifle_grenades_-_NARA_-_55165599_%28cropped%29.jpg)。美国国家档案馆（NARA）馆藏，NAID 55165599；美国军事官方照片，Commons 标记为公有领域。
 
-14. **1916 年索姆河战役期间的英军 维克斯重机枪组**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Vickers_machine_gun_crew_with_gas_masks.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 3995；英国政府作品，Commons 标记为公有领域。
+14. **1916 年 Viven-Bessières 枪榴弹结构图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Gewehr-Granate_VB.jpg)。Hmaag 根据 1916 年结构资料整理；以 CC0 方式释出。
 
-15. **德国 MG 08 重机枪与滑橇式枪架**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Maschinengewehr_08_%28MG_08%29_on_sled_mount_-_Braunschweigisches_Landesmuseum_-_DSC04729.JPG)。Daderot 摄于德国 Braunschweigisches Landesmuseum；Commons 文件页将该图标记为公有领域。
+15. **海勒姆·马克沁与其发明的早期全自动马克沁机枪历史照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Invention_of_the_Machine_Gun;_Hiram_Maxim_Q81725.jpg)。Imperial War Museums 馆藏，编号 Q 81725；摄影者不详，Commons 页面标记为公有领域。
 
-16. **巴黎陆军博物馆收藏的 St. Étienne Mle 1907 机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mitrailleuse_Saint-Etienne_mod%C3%A8le_1907%2C_Mus%C3%A9e_de_l%27Arm%C3%A9e.jpg)。Rama 摄于巴黎陆军博物馆；按 [CC BY-SA 2.0 France](https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en) 等许可授权。
+16. **1916 年索姆河战役期间的英军维克斯重机枪组**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Vickers_machine_gun_crew_with_gas_masks.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 3995；英国政府作品，Commons 标记为公有领域。
 
-17. **博物馆收藏的 Hotchkiss M1914 重机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Hotchkiss%2C_1914.jpg)。Stanislav Kozlovskiy 摄于塞瓦斯托波尔黑海舰队博物馆；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
+17. **德国 MG 08 重机枪与滑橇式枪架**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Maschinengewehr_08_%28MG_08%29_on_sled_mount_-_Braunschweigisches_Landesmuseum_-_DSC04729.JPG)。Daderot 摄于德国 Braunschweigisches Landesmuseum；Commons 文件页将该图标记为公有领域。
 
-18. **罗马步兵博物馆收藏的 Schwarzlose M07/12 重机枪、弹箱与布质弹链**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Schwarzlose_MG_M07_12.jpg)。Rabax63 摄于罗马步兵博物馆；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+18. **巴黎陆军博物馆收藏的 St. Étienne Mle 1907 机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mitrailleuse_Saint-Etienne_mod%C3%A8le_1907%2C_Mus%C3%A9e_de_l%27Arm%C3%A9e.jpg)。Rama 摄于巴黎陆军博物馆；按 [CC BY-SA 2.0 France](https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en) 等许可授权。
 
-19. **1918 年皮亚韦河战线，意大利士兵搬运 FIAT–Revelli Modello 1914 重机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Italian_Army_-_World_War_I_-_Italian_troops_carry_a_Fiat%E2%80%93Revelli_Modello_1914_machine_gun_on_the_Piave_front%2C_1918.jpg)。Italian Army 提供的一战皮亚韦河战线照片；Commons VRTS 已确认授权，按 [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) 使用。
+19. **博物馆收藏的 Hotchkiss M1914 重机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Hotchkiss%2C_1914.jpg)。Stanislav Kozlovskiy 摄于塞瓦斯托波尔黑海舰队博物馆；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
-20. **美国陆军中尉 Val Browning 与 Browning M1917 重机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Val_Browning_M1917.jpg)。美国陆军历史照片，Army Heritage and Education Center 来源；美国联邦政府作品，公有领域。
+20. **罗马步兵博物馆收藏的 Schwarzlose M07/12 重机枪、弹箱与布质弹链**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Schwarzlose_MG_M07_12.jpg)。Rabax63 摄于罗马步兵博物馆；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-21. **美国陆军通信兵资料中的 1918 年 Browning M1917 水冷重机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Browning_Heavy_Machine_Gun%2C_water_cooled%2C_M1917%2C_1918%2C_WWI_%2832916860696%29.jpg)。美国陆军通信兵原始照片，由 National Museum of the U.S. Navy 提供；美国政府作品，公有领域。
+21. **1918 年皮亚韦河战线，意大利士兵搬运 FIAT–Revelli Modello 1914 重机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Italian_Army_-_World_War_I_-_Italian_troops_carry_a_Fiat%E2%80%93Revelli_Modello_1914_machine_gun_on_the_Piave_front%2C_1918.jpg)。Italian Army 提供的一战皮亚韦河战线照片；Commons VRTS 已确认授权，按 [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) 使用。
 
-22. **1916 年索姆河战役中英军展示缴获的德军武器，其中包括一挺麦德森轻机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Battle_of_the_Somme%2C_July-november_1916_Q132.jpg)。Royal Engineers No. 1 Printing Company 摄于 1916 年 7 月；Imperial War Museums 馆藏编号 Q 132；英国政府作品，公有领域。照片中的缴获武器包括德军使用的麦德森轻机枪。
+22. **美国陆军中尉 Val Browning 与 Browning M1917 重机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Val_Browning_M1917.jpg)。美国陆军历史照片，Army Heritage and Education Center 来源；美国联邦政府作品，公有领域。
 
-23. **1918 年阿兹布鲁克战役期间的英军 刘易斯轻机枪组**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British_Lewis_gun_team_Battle_of_Hazebrouck_1918_IWM_Q_10902.jpg)。T. K. Aitken 少尉摄；Imperial War Museums 馆藏，编号 Q 10902；英国政府作品，Commons 标记为公有领域。
+23. **美国陆军通信兵资料中的 1918 年 Browning M1917 水冷重机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Browning_Heavy_Machine_Gun%2C_water_cooled%2C_M1917%2C_1918%2C_WWI_%2832916860696%29.jpg)。美国陆军通信兵原始照片，由 National Museum of the U.S. Navy 提供；美国政府作品，公有领域。
 
-24. **1918 年索姆地区法军士兵操作 绍沙轻机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:French_soldier_with_Chauchat_taken_by_Jacques_Ridel_in_Le_Monchel_May_1918.jpg)。Jacques Ridel 摄于 1918 年 5 月；Commons 页面标记为公有领域。
+24. **1916 年索姆河战役中英军展示缴获的德军武器，其中包括一挺麦德森轻机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Battle_of_the_Somme%2C_July-november_1916_Q132.jpg)。Royal Engineers No. 1 Printing Company 摄于 1916 年 7 月；Imperial War Museums 馆藏编号 Q 132；英国政府作品，公有领域。照片中的缴获武器包括德军使用的麦德森轻机枪。
 
-25. **博物馆收藏的绍沙Mle 1915 轻机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Chauchat_1_%2850643241222%29_%28cropped%29.jpg)。National Guard Militia Museum 提供图像；Commons 页面标记为美国联邦政府作品 / 公有领域。
+25. **1918 年阿兹布鲁克战役期间的英军刘易斯轻机枪组**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British_Lewis_gun_team_Battle_of_Hazebrouck_1918_IWM_Q_10902.jpg)。T. K. Aitken 少尉摄；Imperial War Museums 馆藏，编号 Q 10902；英国政府作品，Commons 标记为公有领域。
 
-26. **1917 年卡波雷托战役中的德军突击分队，携带 MG 08/15**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Plotone_d%27assalto_tedesco_con_MG0815.jpg)。摄影者不详，1917 年；Commons 页面标记为公有领域。
+26. **1918 年索姆地区法军士兵操作绍沙轻机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:French_soldier_with_Chauchat_taken_by_Jacques_Ridel_in_Le_Monchel_May_1918.jpg)。Jacques Ridel 摄于 1918 年 5 月；Commons 页面标记为公有领域。
 
-27. **博物馆保存的 MG 08/15 轻量化马克沁机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:MG_08-15.JPG)。Richard Huber 摄于 2010 年德国展览；按 Commons 文件页所列 Creative Commons 许可使用。
+27. **博物馆收藏的绍沙 Mle 1915 轻机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Chauchat_1_%2850643241222%29_%28cropped%29.jpg)。National Guard Militia Museum 提供图像；Commons 页面标记为美国联邦政府作品 / 公有领域。
 
-28. **1918 年 2 月，John Browning 之子 Val Browning 中尉手持 M1918 BAR**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Val_Browning_M1918_BAR.jpg)。Dreyfuss 摄于 1918 年 2 月 19 日；美国陆军官方照片，Commons 标记为公有领域。
+28. **1917 年卡波雷托战役中的德军突击分队，携带 MG 08/15**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Plotone_d%27assalto_tedesco_con_MG0815.jpg)。摄影者不详，1917 年；Commons 页面标记为公有领域。
 
-29. **博物馆收藏的德国 Luger P08（鲁格 P08）半自动手枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Luger_P08_%286971793777%29.jpg)。Askild Antonsen 摄；原图来自 Flickr，经 Commons 审核为 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) 授权。
+29. **博物馆保存的 MG 08/15 轻量化马克沁机枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:MG_08-15.JPG)。Richard Huber 摄于 2010 年德国展览；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
-30. **美国陆军 1912 年手册中的 Colt M1911 半自动手枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Colt_M1911_Pistol_from_1912_Army_manual.png)。来自美国陆军军械部 1912 年 M1911 官方手册图版，后经数字整理；美国联邦政府作品，公有领域。
+30. **1918 年 2 月，John Browning 之子 Val Browning 中尉手持 M1918 BAR**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Val_Browning_M1918_BAR.jpg)。Dreyfuss 摄于 1918 年 2 月 19 日；美国陆军官方照片，Commons 标记为公有领域。
 
-31. **安装木制枪托与 32 发 Trommelmagazin 08 弹鼓的 Lange Pistole 08（LP 08，“炮兵鲁格”）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Arty08.jpg)。Kar98 摄 / 上传，展示装有木制枪托与 32 发 Trommelmagazin 08 弹鼓的 Lange Pistole 08；Commons 文件页提供 GFDL 与 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
+31. **博物馆收藏的德国 Luger P08（鲁格 P08）半自动手枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Luger_P08_%286971793777%29.jpg)。Askild Antonsen 摄；原图来自 Flickr，经 Commons 审核为 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) 授权。
 
-32. **Villar Perosa M1915 双联手枪弹自动武器**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Villar-Perosa_M15.jpg)。Atirador 摄于 2008 年，展示 Villar Perosa Modello 1915 双联自动武器；Commons 文件页提供 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 与 GFDL 授权。
+32. **美国陆军 1912 年手册中的 Colt M1911 半自动手枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Colt_M1911_Pistol_from_1912_Army_manual.png)。来自美国陆军军械部 1912 年 M1911 官方手册图版，后经数字整理；美国联邦政府作品，公有领域。
 
-33. **由 Villar Perosa 单侧机构发展而来的 OVP Modello 1918**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Ovp_1918.jpg)。Commons 文件页标注来源与作者为 Beretta、日期为 1918 年；页面按意大利摄影作品期限及 PD-1996 标记为公有领域。
+33. **巴黎陆军博物馆收藏的英国韦伯利 Mk VI 左轮手枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Webley_Mark_VI-IMG_7367-white.jpg)。Rama 摄于巴黎陆军博物馆（Musée de l’Armée），馆藏号 Inv. 13010；按 [CC BY-SA 3.0 France](https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en) 授权。
 
-34. **Braunschweigisches Landesmuseum 收藏的 Bergmann MP 18,I，配 32 发蜗牛形弹鼓**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Bergmann_MP18.1_submachine_gun_with_drum_magazine%2C_Theodor_Bergmann%2C_Suhl%2C_Germany%2C_1918-1920_AD_-_Braunschweigisches_Landesmuseum_-_DSC04716.JPG)。Daderot 摄于 Braunschweigisches Landesmuseum；Commons 文件页标明为可自由复用图像。
+34. **配备半月形弹夹与 .45 口径弹药的美国 M1917 左轮手枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:M1917_revolver.jpg)。Mcumpston 摄制，展示史密斯-韦森 M1917 左轮与半月形弹夹；作者将图像释放至公有领域。
 
-35. **法国 M1897式75毫米野战炮（法国75炮）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:French_75_mm_field_gun_and_limber_-_Imperial_War_Museum_1.jpg)。Emőke Dénes 摄于 Imperial War Museum London；Commons 页面提供 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 等许可。
+35. **安装木制枪托与 32 发 Trommelmagazin 08 弹鼓的 Lange Pistole 08（LP 08，“炮兵鲁格”）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Arty08.jpg)。Kar98 摄 / 上传，展示装有木制枪托与 32 发 Trommelmagazin 08 弹鼓的 Lange Pistole 08；Commons 文件页提供 GFDL 与 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
-36. **1914 年加拿大瓦尔卡捷营地的 QF 18磅炮 野战炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:QF_18-pounder_Valcartier_Quebec_1914.jpg)。1914 年拍摄；Commons 页面标记为公有领域。
+36. **Villar Perosa M1915 双联手枪弹自动武器**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Villar-Perosa_M15.jpg)。Atirador 摄于 2008 年，展示 Villar Perosa Modello 1915 双联自动武器；Commons 文件页提供 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 与 GFDL 授权。
 
-37. **都柏林 Collins Barracks 馆藏的 QF 18磅炮 野战炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:QF_18_Pounder_at_Collins_Barracks.jpg)。Emperor Gibus the 3rd 摄；按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
+37. **由 Villar Perosa 单侧机构发展而来的 OVP Modello 1918**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Ovp_1918.jpg)。Commons 文件页标注来源与作者为 Beretta、日期为 1918 年；页面按意大利摄影作品期限及 PD-1996 标记为公有领域。
 
-38. **1918 年摄影资料中的德国 7.7 cm FK 96 n.A. 野战炮与弹药**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:7.7_cm_FK_96_n.A._With_Ammunition.jpeg)。1919 年《Field Artillery Journal》转引的 1918 年照片；Commons 页面标记为公有领域。
+38. **Braunschweigisches Landesmuseum 收藏的 Bergmann MP 18,I，配 32 发蜗形弹鼓**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Bergmann_MP18.1_submachine_gun_with_drum_magazine%2C_Theodor_Bergmann%2C_Suhl%2C_Germany%2C_1918-1920_AD_-_Braunschweigisches_Landesmuseum_-_DSC04716.JPG)。Daderot 摄于 Braunschweigisches Landesmuseum；Commons 页面标记为公有领域（[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）。
 
-39. **Battlefields Park 展出的 7.7 cm FK 96 n.A. 野战炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:7.7_cm_FK_96_n.A._Battlefields_Park_01.jpg)。DXR 摄；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+39. **德国科布伦茨国防技术研究收藏馆保存的奥匈斯泰尔 M1912/P16 全自动手枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:13.02_Maschinenpistole_M_1912-16.jpg)。德国科布伦茨国防技术研究收藏馆之友协会摄制；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-40. **1917 年阿拉斯战役前，英军 9.2 英寸榴弹炮隐藏在伪装网下**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:9.2inchHowitzer91stBatteryRGAArras1April1917.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 6460；英国政府作品，Commons 标记为公有领域。
+40. **法国 M1897 式 75 毫米野战炮（法国 75 炮）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:French_75_mm_field_gun_and_limber_-_Imperial_War_Museum_1.jpg)。Emőke Dénes 摄于 Imperial War Museum London；Commons 页面提供 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 等许可。
 
-41. **1915 年英军 18磅炮 Mk VI 榴霰弹结构图，可见内部大量弹丸**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:18pdrShrapnelDiagram1.jpg)。来源为 1915 年《Shrapnel shell manufacture》，基于英国政府军械资料；公有领域。
+41. **1914 年加拿大瓦尔卡捷营地的 QF 18 磅野战炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:QF_18-pounder_Valcartier_Quebec_1914.jpg)。1914 年拍摄；Commons 页面标记为公有领域。
 
-42. **1916 年英军 18磅炮 高爆弹结构图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:18pdrHEShellDiagram.jpg)。来源为 1916 年《High-explosive shell manufacture》；美国版权到期，Commons 标记为公有领域。
+42. **都柏林 Collins Barracks 馆藏的 QF 18 磅野战炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:QF_18_Pounder_at_Collins_Barracks.jpg)。Emperor Gibus the 3rd 摄；按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
 
-43. **一战声测定位（Sound Ranging）反炮兵测绘原理示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:MASINT-WWI-SoundRanging.png)。Hcberkowitz 制作；按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授权。
+43. **1918 年摄影资料中的德国 7.7 cm FK 96 n.A. 野战炮与弹药**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:7.7_cm_FK_96_n.A._With_Ammunition.jpeg)。1919 年《Field Artillery Journal》转引的 1918 年照片；Commons 页面标记为公有领域。
 
-44. **1918 年 7 月，皇家苏格兰团突击队领取米尔斯手榴弹**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:11th_Royal_Scots_raiding_party_12-07-1918.jpg)。L. F. Bartholomew 摄；Imperial War Museums 馆藏，编号 Q 11750；英国政府作品，Commons 标记为公有领域。
+44. **Battlefields Park 展出的 7.7 cm FK 96 n.A. 野战炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:7.7_cm_FK_96_n.A._Battlefields_Park_01.jpg)。DXR 摄；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-45. **巴黎陆军博物馆收藏的英国 Mills Bomb Mk I（米尔斯手榴弹）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mills_bomb_Mk_I-997.493-IMG_7525-white.jpg)。Rama 摄，拍摄对象为巴黎陆军博物馆（Musée de l’Armée）馆藏；按 [CC BY-SA 3.0 France](https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en) 等许可授权。
+45. **1917 年阿拉斯战役前，英军 9.2 英寸榴弹炮隐藏在伪装网下**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:9.2inchHowitzer91stBatteryRGAArras1April1917.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 6460；英国政府作品，Commons 标记为公有领域。
 
-46. **原装1917型德国木柄手榴弹**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Stielhandgranate17.JPG)。Snipersnoop 摄；文件说明明确标注弹体为原装 1917 型 木柄手榴弹、拉绳为复制品；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 等许可授权。
+46. **德国德累斯顿联邦国防军军事史博物馆展出的 1918 年克虏伯 21 厘米 Mörser 16 重迫击炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:21-cm-M%C3%B6rser_16.jpg)。Billyhill 摄于德国德累斯顿联邦国防军军事史博物馆（Militärhistorisches Museum der Bundeswehr）；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-47. **美国国家枪械博物馆收藏、安装刺刀的 Winchester Model 1897 堑壕霰弹枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:M1897_with_bayonet.jpg)。Amendola90 摄于美国 National Firearms Museum；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
+47. **1915 年英军 18 磅炮 Mk VI 榴霰弹结构图，可见内部大量弹丸**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:18pdrShrapnelDiagram1.jpg)。来源为 1915 年《Shrapnel shell manufacture》，基于英国政府军械资料；公有领域。
 
-48. **一战时期的3英寸斯托克斯迫击炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Portuguese_Expeditionary_Corps_on_the_Western_Front,_1917-1918_Q6440.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 6440；英国政府作品，Commons 标记为公有领域。
+48. **1916 年英军 18 磅炮高爆弹结构图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:18pdrHEShellDiagram.jpg)。来源为 1916 年《High-explosive shell manufacture》；美国版权到期，Commons 标记为公有领域。
 
-49. **布鲁塞尔军事博物馆收藏的德国 7.58 cm leichter 掷雷器**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:German_7.58_cm_minenwerfer.jpg)。Max Smith 摄于 2006 年；作者将照片释放至公有领域。
+49. **一战声测定位（Sound Ranging）反炮兵测绘原理示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:MASINT-WWI-SoundRanging.png)。Hcberkowitz 制作；按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授权。
 
-50. **一战期间法军使用的“蚱蜢”（Sauterelle）战壕弹射弩**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A_Sauterelle_LCCN2014699838.jpg)。Bain News Service 收藏，现藏美国国会图书馆 Prints and Photographs Division；Commons 标记为公有领域。
+50. **一战期间部署在阵地上的德国 420 毫米“大贝尔塔”攻城重炮历史照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Dicke_Bertha.Big_Bertha.jpg)。一战时期德国 420 毫米攻城重炮历史档案照片；Commons 页面标记为公有领域。
 
-51. **1916 年索姆河战役期间的英军 2 英寸“糖苹果”迫击炮弹**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:ToffeeAppleBombs1916.jpg)。Ernest Brooks 摄于 1916 年；英国政府作品，Commons 标记为公有领域。
+51. **1918 年德军借助铁道龙门吊组装“巴黎炮”的历史照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Parisgesch1.JPG)。1918 年德军组装“巴黎炮”（Montage des Parisgeschützes）历史照片；Commons 页面标记为公有领域。
 
-52. **1916 年德军 Double Kleif M.1915 火焰喷射器小组**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A_squad_with_Double_Kleif_M.1915_Flammenwerfer.jpg)。Flickr 用户 Ww1 German Militaria Images 提供图像并以公有领域方式发布；Commons 页面标记为 Public Domain Mark。
+52. **1918 年 7 月，皇家苏格兰团突击队领取米尔斯手榴弹**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:11th_Royal_Scots_raiding_party_12-07-1918.jpg)。L. F. Bartholomew 摄；Imperial War Museums 馆藏，编号 Q 11750；英国政府作品，Commons 标记为公有领域。
 
-53. **美国档案中的德国火焰喷射器实物照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:111-SC-2076_-_Chemical_Warfare_Service_-_German_flamethrower_or_flame_projector_-_NARA_-_55165505.jpg)。美国国家档案馆（NARA）馆藏；Commons 页面标记为美国政府作品 / 公有领域。
+53. **巴黎陆军博物馆收藏的英国 Mills Bomb Mk I（米尔斯手榴弹）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mills_bomb_Mk_I-997.493-IMG_7525-white.jpg)。Rama 摄，拍摄对象为巴黎陆军博物馆（Musée de l’Armée）馆藏；按 [CC BY-SA 3.0 France](https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en) 等许可授权。
 
-54. **美国 Fort Lewis 军事博物馆收藏的 M1917 堑壕刀**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:U.S._M1917_trench_knife.jpg)。Thornfield Hall 摄于 Fort Lewis Military Museum；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+54. **原装 1917 型德国木柄手榴弹**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Stielhandgranate17.JPG)。Snipersnoop 摄；文件说明明确标注弹体为原装 1917 型木柄手榴弹、拉绳为复制品；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 等许可授权。
 
-55. **1918 年梅特伦前线佩戴呼吸器的皇家苏格兰团士兵**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:12th_Royal_Scots_in_gas_masks_25-06-1918.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 6775；英国政府作品，Commons 标记为公有领域。
+55. **美国国家枪械博物馆收藏、安装刺刀的 Winchester Model 1897 堑壕霰弹枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:M1897_with_bayonet.jpg)。Amendola90 摄于美国 National Firearms Museum；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
-56. **一战期间英军士兵为一组 利文斯投射器 装填毒气弹**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Livens_gas_projector_loading.jpg)。Imperial War Museums 馆藏编号 Q 14945；一战英国官方摄影作品，Commons 标记为公有领域。
+56. **一战时期的 3 英寸斯托克斯迫击炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:The_Portuguese_Expeditionary_Corps_on_the_Western_Front,_1917-1918_Q6440.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 6440；英国政府作品，Commons 标记为公有领域。
 
-57. **1917 年加拿大部队使用的 利文斯投射器 阵地**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:CWM_-_Livens_Projector.jpg)。Canadian War Museum George Metcalf Archival Collection，编号 19930013-348；历史照片，Commons 页面标记为公有领域。
+57. **布鲁塞尔军事博物馆收藏的德国 7.58 cm leichter 掷雷器**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:German_7.58_cm_minenwerfer.jpg)。Max Smith 摄于 2006 年；作者将照片释放至公有领域。
 
-58. **瑞士莫尔日军事博物馆收藏的德国 M1917 型 Sappenpanzer 胸甲（“龙虾甲”）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Sappenpanzer_model_1917-Morges_Inv_1010791-P5120277-gradient.jpg)。Rama 摄于莫尔日军事博物馆（Musée militaire vaudois），馆藏号 Inv. 1010791；按 [CC BY-SA 3.0 France](https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en) 授权。
+58. **一战期间法军使用的“蚱蜢”（Sauterelle）战壕弹射弩**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A_Sauterelle_LCCN2014699838.jpg)。Bain News Service 收藏，现藏美国国会图书馆 Prints and Photographs Division；Commons 标记为公有领域。
 
-59. **一战早期英国坦克乘员佩戴的防碎屑钢丝链甲面罩**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Splatter_Mask_%28WWI%29.jpg)。实物展示照片；Commons 页面标记为公有领域。
+59. **1916 年索姆河战役期间的英军 2 英寸“糖苹果”迫击炮弹**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:ToffeeAppleBombs1916.jpg)。Ernest Brooks 摄于 1916 年；英国政府作品，Commons 标记为公有领域。
 
-60. **1915 年试验中的 “小威利” 坦克原型**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Little_Willie1915.jpg)。Imperial War Museums 馆藏，编号 Q 70931；摄影者不详，英国政府作品，Commons 标记为公有领域。
+60. **1916 年德军 Double Kleif M.1915 火焰喷射器小组**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A_squad_with_Double_Kleif_M.1915_Flammenwerfer.jpg)。Flickr 用户 Ww1 German Militaria Images 提供图像并以公有领域方式发布；Commons 页面标记为 Public Domain Mark。
 
-61. **1916 年英国马克 I 型坦克与乘员**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mark_I_series_tank.jpg)。图像来自美国国会图书馆 Prints and Photographs Division，Bain News Service 收藏；页面标记为无已知版权限制 / 公有领域。
+61. **美国档案中的德国火焰喷射器实物照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:111-SC-2076_-_Chemical_Warfare_Service_-_German_flamethrower_or_flame_projector_-_NARA_-_55165505.jpg)。美国国家档案馆（NARA）馆藏；Commons 页面标记为美国政府作品 / 公有领域。
 
-62. **1916 年 9 月 15 日弗莱尔—库尔斯莱特战斗前的马克 I 型“Clan Leslie”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Tank_preparing_to_advance_at_Flers-Courcelette_15-09-1916_IWM_Q_5574.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 5574；英国政府作品，Commons 标记为公有领域。
+62. **伦敦帝国战争博物馆展示的法军一战“法国钉”式战壕匕首**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:French_WWI_trench_knife_IWM.jpg)。Avron 摄于伦敦帝国战争博物馆（Imperial War Museum London）；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-63. **1917 年康布雷战役中陷入德军战壕的英国马克 IV 型“Hyacinth”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A_Mark_IV_%28Male%29_tank_of_%27H%27_Battalion%2C_%27Hyacinth%27%2C_ditched_in_a_German_trench_while_supporting_1st_Battalion%2C_Leicestershire_Regiment_near_Ribecourt_during_the_Battle_of_Cambrai%2C_20_November_1917._Q6432.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 6432；英国政府作品，Commons 标记为公有领域。
+63. **伦敦帝国战争博物馆展示的德军一战战壕匕首与刀鞘**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:German_WWI_trench_knife_IWM.jpg)。Avron 摄于伦敦帝国战争博物馆（Imperial War Museum London）；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-64. **博文顿坦克博物馆保存的马克 IV 型“Excellent”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mark_IV_%28Excellent%29_front-left_2017_Bovington.jpg)。Morio 摄于 The Tank Museum, Bovington；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+64. **英国约克城堡博物馆收藏的一战缠丝带钉木制战壕棍**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Crudely_shaped_trench_club_from_World_War_One_-_YORCM1960_145_8.JPG)。York Museums Trust / 约克城堡博物馆（York Castle Museum）馆藏，编号 YORCM:1960.145.8；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-65. **一战时期英国马克 V 型“雄性”重型坦克官方照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British_Mark_V_%28male%29_tank.jpg)。Imperial War Museums 馆藏，编号 Q 14486；Department of Tank Design and Experiment Collection；英国政府作品，Commons 标记为公有领域。
+65. **美国 Fort Lewis 军事博物馆收藏的 M1917 堑壕刀**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:U.S._M1917_trench_knife.jpg)。Thornfield Hall 摄于 Fort Lewis Military Museum；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-66. **博文顿坦克博物馆保存的英国马克 V 型坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mark_V_tank_Bovington_Flickr_4773871655.jpg)。davehighbury 摄；按 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 授权。
+66. **史密森尼学会藏品档案中的美军 M1918 Mark I 黄铜指虎堑壕刀**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:M1918_Trench_Knife.jpg)。Carl Malamud 提供图像，原档案藏于史密森尼学会（Smithsonian Institution），编号 SI Neg. 2004-40526；按 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) 授权。
 
-67. **索米尔装甲博物馆保存的施耐德 CA1**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Schneider_CA1._Mus%C3%A9e_des_Blind%C3%A9s%2C_Saumur%2C_France._11-7-2022_%2853274810286%29.jpg)。Alan Wilson 摄于 Musée des Blindés；按 Commons 文件页所列 Creative Commons 许可使用。
+67. **1918 年梅特伦前线佩戴呼吸器的皇家苏格兰团士兵**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:12th_Royal_Scots_in_gas_masks_25-06-1918.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 6775；英国政府作品，Commons 标记为公有领域。
 
-68. **一战时期法国圣沙蒙坦克，可清楚看到远远伸出履带前方的车鼻**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Char_St_Chamond_tank.jpg)。Imperial War Museums 馆藏编号 Q 14646，Department of Tank Design and Experiment Collection；英国政府作品，Commons 标记为公有领域。
+68. **一战期间英军士兵为一组利文斯投射器装填毒气弹**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Livens_gas_projector_loading.jpg)。Imperial War Museums 馆藏编号 Q 14945；一战英国官方摄影作品，Commons 标记为公有领域。
 
-69. **1918 年 8 月法国 Grevillers 附近跨越战壕的 A型中型“惠比特”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Whippet%2C_Aug_1918.jpg)。Henry Armytage Sanders 摄；新西兰国家图书馆馆藏，Commons 标记为新西兰公有领域作品。
+69. **1917 年加拿大部队使用的利文斯投射器阵地**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:CWM_-_Livens_Projector.jpg)。Canadian War Museum George Metcalf Archival Collection，编号 19930013-348；历史照片，Commons 页面标记为公有领域。
 
-70. **布鲁塞尔皇家军事博物馆收藏的 A型中型“惠比特”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Whippet.jpg)。Paul Hermans 摄于 2005 年；按 Commons 文件页所列许可使用。
+70. **瑞士埃斯塔瓦耶历史博物馆收藏的一战法军 M1915 亚德里安钢盔**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Adrian_helmet_IMG_5121.jpg)。Rama 摄于瑞士埃斯塔瓦耶历史博物馆（Estavayer History Museum）；按 [CC BY-SA 2.0 France](https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en) 授权。
 
-71. **1918 年 9 月 26 日，阿贡森林前线与美军共同前进的两辆法国雷诺 FT**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:American_troops_going_forward_to_the_battle_line_in_the_Forest_of_Argonne._France,_September_26,_1918._-_NARA_-_530748.jpg)。美国陆军通信兵系统档案，现藏美国国家档案馆（NARA），NAID 530748；Commons 标记为美国政府作品 / 公有领域。
+71. **一战英军 Mk I 布罗迪钢盔博物馆实物档案**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:World_War_I_British_Mark_1_Brodie_Combat_Helmet.jpg)。Missouri Historical Society 提供图像；Commons 页面标记为自由署名许可（Attribution，须署名 Missouri Historical Society）。
 
-72. **保存于博物馆中的 雷诺 FT轻型坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Renault_FT_%E2%80%98753%E2%80%99_%2837632013970%29.jpg)。Alan Wilson 摄，拍摄于库宾卡坦克博物馆 / Patriot Park 馆藏展区；按 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 授权。
+72. **维也纳军事史博物馆展出的一战德军 M1918 钢盔**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Stahlhelm_M18_Wien.jpg)。M11rtinb 摄于维也纳军事史博物馆（Heeresgeschichtliches Museum）；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-73. **1918 年德国 A7V“Wotan”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A7V_Wotan.jpg)。Hermann Rex 绘 / 图版来源于 1926 年出版物；Commons 页面标记为公有领域。
+73. **瑞士莫尔日军事博物馆收藏的德国 M1917 型 Sappenpanzer 胸甲（“龙虾甲”）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Sappenpanzer_model_1917-Morges_Inv_1010791-P5120277-gradient.jpg)。Rama 摄于莫尔日军事博物馆（Musée militaire vaudois），馆藏号 Inv. 1010791；按 [CC BY-SA 3.0 France](https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en) 授权。
 
-74. **1918 年新西兰士兵检查被俘获的德国 A7V“Schnuck”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A7V_tank,_Sept_1918.jpg)。Henry Armytage Sanders 摄于 1918 年 9 月 8 日；新西兰国家图书馆馆藏；Commons 页面标记为新西兰公有领域作品。
+74. **一战早期英国坦克乘员佩戴的防碎屑钢丝链甲面罩**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Splatter_Mask_%28WWI%29.jpg)。实物展示照片；Commons 页面标记为公有领域。
 
-75. **德国科布伦茨国防技术研究收藏馆展示的德军集束木柄手榴弹（Geballte Ladung）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:NNNN-Geballte_Ladung.jpg)。德国科布伦茨国防技术研究收藏馆之友协会（Verein der Freunde und Förderer der Wehrtechnischen Studiensammlung Koblenz e. V.）摄制；按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
+75. **1915 年试验中的“小威利”坦克原型**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Little_Willie1915.jpg)。Imperial War Museums 馆藏，编号 Q 70931；摄影者不详，英国政府作品，Commons 标记为公有领域。
 
-76. **1918 年英军军官在德军战壕中查看缴获的 M1918 反坦克步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Two_of_our_officers_with_a_German_anti-tank_gun_%284687973105%29.jpg)。英国西线官方摄影资料，由 National Library of Scotland 提供；原始说明为英军推进至 Bapaume 期间在德军战壕中查看缴获的德国反坦克枪；页面标记为一战英国官方照片 / 公有领域。
+76. **1916 年英国马克 I 型坦克与乘员**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mark_I_series_tank.jpg)。图像来自美国国会图书馆 Prints and Photographs Division，Bain News Service 收藏；页面标记为无已知版权限制 / 公有领域。
 
-77. **法国陆军博物馆收藏的 毛瑟 M1918 反坦克步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mauser_Tank-Gewehr_M1918.jpg)。Rama 摄，拍摄对象藏于法国陆军博物馆；按 [CC BY-SA 2.0 France](https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en) 授权。
+77. **1916 年 9 月 15 日弗莱尔—库尔瑟莱特战斗前的马克 I 型“Clan Leslie”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Tank_preparing_to_advance_at_Flers-Courcelette_15-09-1916_IWM_Q_5574.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 5574；英国政府作品，Commons 标记为公有领域。
 
-78. **德国科布伦茨国防技术研究收藏馆保存的 3.7 厘米 TaK 1918 专用反坦克炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Tankabwehrkanone-in-Wehrtechnische-Studiensammlung_%28colfix%29.png)。科布伦茨国防技术研究收藏馆之友协会摄制；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+78. **1917 年康布雷战役中陷入德军战壕的英国马克 IV 型“Hyacinth”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A_Mark_IV_%28Male%29_tank_of_%27H%27_Battalion%2C_%27Hyacinth%27%2C_ditched_in_a_German_trench_while_supporting_1st_Battalion%2C_Leicestershire_Regiment_near_Ribecourt_during_the_Battle_of_Cambrai%2C_20_November_1917._Q6432.jpg)。John Warwick Brooke 摄；Imperial War Museums 馆藏，编号 Q 6432；英国政府作品，Commons 标记为公有领域。
 
-79. **英国维克斯-克雷福德 1.59 英寸速射炮（俗称“火箭炮”）历史照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_photograph.jpg)。英国陆军部（War Office）官方照片；英国政府作品，Commons 标记为公有领域。
+79. **博文顿坦克博物馆保存的马克 IV 型“Excellent”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mark_IV_%28Excellent%29_front-left_2017_Bovington.jpg)。Morio 摄于 The Tank Museum, Bovington；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-80. **1917 年英国维克斯-克雷福德 1.59 英寸炮弹药结构图（燃烧弹与穿甲弹）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_ammunition_diagrams_1917.jpg)。1917 年英国陆军部（War Office）官方弹药图解；英国政府作品，Commons 标记为公有领域。
+80. **一战时期英国马克 V 型“雄性”重型坦克官方照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:British_Mark_V_%28male%29_tank.jpg)。Imperial War Museums 馆藏，编号 Q 14486；Department of Tank Design and Experiment Collection；英国政府作品，Commons 标记为公有领域。
 
-81. **瑞典陆军博物馆收藏的 1915 年刘将军步枪试验枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:General_Liu_rifle_-_1915.jpg)。Armémuseum（瑞典陆军博物馆）馆藏与图像；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
+81. **博文顿坦克博物馆保存的英国马克 V 型坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mark_V_tank_Bovington_Flickr_4773871655.jpg)。davehighbury 摄；按 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 授权。
 
-82. **Major Robert Blair 与 霍特自动步枪试验枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Major_Robert_Blair_with_Huot.jpg)。霍特自动步枪 历史试验照片；Commons 页面列入 霍特自动步枪 馆藏类别。
+82. **索米尔装甲博物馆保存的施耐德 CA1**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Schneider_CA1._Mus%C3%A9e_des_Blind%C3%A9s%2C_Saumur%2C_France._11-7-2022_%2853274810286%29.jpg)。Alan Wilson 摄于 Musée des Blindés；按 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 授权。
 
-83. **霍特自动步枪与刘易斯轻机枪的比较照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Huot_and_Lewis_-_1.jpg)。一战时期 Huot 与刘易斯对照资料图；Commons 页面列入 霍特自动步枪 馆藏类别。
+83. **一战时期法国圣沙蒙坦克，可清楚看到远远伸出履带前方的车鼻**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Char_St_Chamond_tank.jpg)。Imperial War Museums 馆藏编号 Q 14646，Department of Tank Design and Experiment Collection；英国政府作品，Commons 标记为公有领域。
 
-84. **Springfield Armory Museum 保存的 佩德森装置**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:U.S._AUTOMATIC_PISTOL%2C_CAL..30%2C_MODEL_OF_1918_%28PEDERSEN_DEVICE%29.jpg)。Springfield Armory Museum 馆藏照片；美国政府作品，Commons 标记为公有领域。
+84. **1918 年 8 月法国 Grevillers 附近跨越战壕的 A 型中型“惠比特”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Whippet%2C_Aug_1918.jpg)。Henry Armytage Sanders 摄；新西兰国家图书馆馆藏，Commons 标记为新西兰公有领域作品。
 
-85. **安装 佩德森装置 的 M1903 Mk I 与相关套件**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Kit_for_Pedersen_Device.jpg)。Springfield Armory Museum / 美国政府相关馆藏资料；Commons 页面标记为公有领域。
+85. **布鲁塞尔皇家军事博物馆收藏的 A 型中型“惠比特”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Whippet.jpg)。Paul Hermans 摄于 2005 年；按 GFDL 与 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
-86. **1915 年的 John T. Thompson，后来 Auto-Ordnance 与汤普森冲锋枪项目的核心推动者**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:John_Taliaferro_Thompson%2C_U.S._Army_officer%2C_founder_of_the_Auto-Ordnance_Corporation%2C_and_inventor_of_the_Thompson_submachine_gun_LCCN2014647521_%28cropped%29.jpg)。Phillips Studio 摄于 1915 年；美国国会图书馆 Prints and Photographs Division 馆藏；Commons 页面标记为公有领域、无已知出版限制。
+86. **1918 年 9 月 26 日，阿贡森林前线与美军共同前进的两辆法国雷诺 FT**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:American_troops_going_forward_to_the_battle_line_in_the_Forest_of_Argonne._France,_September_26,_1918._-_NARA_-_530748.jpg)。美国陆军通信兵系统档案，现藏美国国家档案馆（NARA），NAID 530748；Commons 标记为美国政府作品 / 公有领域。
 
-87. **战后由 Annihilator 系列继续演化而来的 Thompson Model 1921 冲锋枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Thompson_1921_submachine_gun.jpg)。Hmaag 摄；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。正文明确将其作为战后演化型号展示，而非 Annihilator I 原型照片。
+87. **保存于博物馆中的雷诺 FT 轻型坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Renault_FT_%E2%80%98753%E2%80%99_%2837632013970%29.jpg)。Alan Wilson 摄，拍摄于库宾卡坦克博物馆 / Patriot Park 馆藏展区；按 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 授权。
 
-88. **Ribeyrolles 1918 自动卡宾枪的现代展示图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Ribeyrolle1918.jpg)。Commons 文件页标记为 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权；由于一战原始照片资料有限，正文将其作为结构展示图而非历史实拍图使用。
+88. **1918 年德国 A7V“Wotan”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A7V_Wotan.jpg)。Hermann Rex 绘 / 图版来源于 1926 年出版物；Commons 页面标记为公有领域。
 
-89. **1915 年奥匈军 Hellriegel 实验自动武器测试照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Brzostrelka_Hellriegel_-_1.jpg)。Austrian National Library / Europeana 1914–1918 收藏，摄于 1915 年 10 月；Commons 标记为公有领域。
+89. **1918 年新西兰士兵检查被俘获的德国 A7V“Schnuck”坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A7V_tank,_Sept_1918.jpg)。Henry Armytage Sanders 摄于 1918 年 9 月 8 日；新西兰国家图书馆馆藏；Commons 页面标记为新西兰公有领域作品。
 
-90. **Hellriegel 实验武器及其供弹装置的另一张测试照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Brzostrelka_Hellriegel_-_3.jpg)。Austrian National Library / Europeana 1914–1918 收藏，摄于 1915 年 10 月；Commons 标记为公有领域。
+90. **德国科布伦茨国防技术研究收藏馆展示的德军集束木柄手榴弹（Geballte Ladung）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:NNNN-Geballte_Ladung.jpg)。德国科布伦茨国防技术研究收藏馆之友协会（Verein der Freunde und Förderer der Wehrtechnischen Studiensammlung Koblenz e. V.）摄制；按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
 
-91. **今天保存的神秘 9 mm 施瓦茨洛泽实验冲锋枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Schwarzlose_SMG.png)。图像源自俄罗斯图拉保存实物的研究照片，结合 1921 年第 332625 号德国专利可确认设计者为安德烈亚斯·威廉·施瓦茨洛泽（Andreas Wilhelm Schwarzlose），Commons 标记为公有领域。
+91. **1918 年英军军官在德军战壕中查看缴获的 M1918 反坦克步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Two_of_our_officers_with_a_German_anti-tank_gun_%284687973105%29.jpg)。英国西线官方摄影资料，由 National Library of Scotland 提供；原始说明为英军推进至 Bapaume 期间在德军战壕中查看缴获的德国反坦克枪；页面标记为一战英国官方照片 / 公有领域。
 
-92. **1928 年演习中的法国 FCM 2C“Berry”**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Berry_in_1928_%28moar_contrast_%2B_cropped%29.jpg)。Agence Rol 1928 年历史照片的整理版本；Commons 页面提供 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+92. **法国陆军博物馆收藏的毛瑟 M1918 反坦克步枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Mauser_Tank-Gewehr_M1918.jpg)。Rama 摄，拍摄对象藏于法国陆军博物馆；按 [CC BY-SA 2.0 France](https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en) 授权。
 
-93. **1918 年德国 K-Wagen 超重型坦克原型照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:German_K_Panzerkampfwagen_1918.jpg)。来源为英国 Royal Armoured Corps Centre / Tank Museum 旧资料扫描，图像标注为 1918 年德国 K Panzerkampfwagen；Commons 标记为英国政府公有领域作品。
+93. **德国科布伦茨国防技术研究收藏馆保存的 3.7 厘米 TaK 1918 专用反坦克炮**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Tankabwehrkanone-in-Wehrtechnische-Studiensammlung_%28colfix%29.png)。科布伦茨国防技术研究收藏馆之友协会摄制；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
 
-94. **1918 年 A7V-U 原型车**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A7V-U.jpg)。原始资料来自 Daimler-Benz 档案系统的历史照片复制；Commons 文件说明标注为 1918 年 A7V-U 原型。
+94. **英国维克斯-克雷福德 1.59 英寸速射炮（俗称“火箭炮”）历史照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_photograph.jpg)。英国陆军部（War Office）官方照片；英国政府作品，Commons 标记为公有领域。
 
-95. **德国坦克博物馆展示的 LK II / Strv m/21 系车辆**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Leichter_Kampfwagen_II_%28Version_MG%29_%2839076260322%29.jpg)。Triple-green 摄于 Deutsches Panzermuseum Munster；按 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 授权。
+95. **1917 年英国维克斯-克雷福德 1.59 英寸炮弹药结构图（燃烧弹与穿甲弹）**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:1.59-inch_Crayford_gun_ammunition_diagrams_1917.jpg)。1917 年英国陆军部（War Office）官方弹药图解；英国政府作品，Commons 标记为公有领域。
 
-96. **LK II 的装甲与车体结构展示**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Leichter_Kampfwagen_II_Vernietete_Panzerung.jpg)。Suit 摄于 Deutsches Panzermuseum Munster；按 Commons 文件页所列 Creative Commons 许可使用。
+96. **瑞典陆军博物馆收藏的 1915 年刘将军步枪试验枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:General_Liu_rifle_-_1915.jpg)。Armémuseum（瑞典陆军博物馆）馆藏与图像；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。
 
-97. **试验中的俄国沙皇坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Tsar_tank.jpg)。20 世纪 10 年代末至 20 年代初流传的沙皇坦克历史照片；Commons 页面标记为公有领域。
+97. **Major Robert Blair 与霍特自动步枪试验枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Major_Robert_Blair_with_Huot.jpg)。一战历史试验照片；版权期限届满，Commons 标记为公有领域。
 
-98. **法国第一型 Boirault Machine 原型**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Appareil_Boirault_1914.jpg)。一战时期法国 Boirault 实验车辆历史资料图；Commons 页面收录于 Boirault machine / Experimental tanks of France 类别。
+98. **霍特自动步枪与刘易斯轻机枪的比较照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Huot_and_Lewis_-_1.jpg)。一战时期 Huot 与刘易斯对照资料图；版权期限届满，Commons 标记为公有领域。
 
-99. **试验中行进的 Boirault Machine**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Boirault_machine_underway.jpg)。一战时期实验照片；Commons 页面收录于 Boirault machine 类别。
+99. **Springfield Armory Museum 保存的佩德森装置**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:U.S._AUTOMATIC_PISTOL%2C_CAL..30%2C_MODEL_OF_1918_%28PEDERSEN_DEVICE%29.jpg)。Springfield Armory Museum 馆藏照片；美国政府作品，Commons 标记为公有领域。
 
-100. **1918 年美国 骨架坦克 原型**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:AD1116719-014_Skeleton_Tank.jpg)。美国陆军《Development of Armored Vehicles》资料图；美国政府作品，Commons 标记为公有领域。
+100. **安装佩德森装置的 M1903 Mk I 与相关套件**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Kit_for_Pedersen_Device.jpg)。Springfield Armory Museum / 美国政府相关馆藏资料；Commons 页面标记为公有领域。
 
-101. **1918 年美国 霍尔特油电坦克 原型**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Holt_prototype_gas_electric_tank.jpg)。1918 年历史照片；Commons 标记为美国公有领域作品。
+101. **1915 年的 John T. Thompson，后来 Auto-Ordnance 与汤普森冲锋枪项目的核心推动者**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:John_Taliaferro_Thompson%2C_U.S._Army_officer%2C_founder_of_the_Auto-Ordnance_Corporation%2C_and_inventor_of_the_Thompson_submachine_gun_LCCN2014647521_%28cropped%29.jpg)。Phillips Studio 摄于 1915 年；美国国会图书馆 Prints and Photographs Division 馆藏；Commons 页面标记为公有领域、无已知出版限制。
 
-102. **1918 年 Aberdeen Proving Ground 的 福特3吨M1918坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Ford_Three-ton.jpg)。美国陆军试验照片，拍摄于 Aberdeen Proving Ground；Commons 标记为美国政府作品 / 公有领域。
+102. **战后由 Annihilator 系列继续演化而来的 Thompson Model 1921 冲锋枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Thompson_1921_submachine_gun.jpg)。Hmaag 摄；按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权。正文明确将其作为战后演化型号展示，而非 Annihilator I 原型照片。
+
+103. **Ribeyrolles 1918 自动卡宾枪的现代展示图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Ribeyrolle1918.jpg)。Commons 文件页标记为 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权；由于一战原始照片资料有限，正文将其作为结构展示图而非历史实拍图使用。
+
+104. **1915 年奥匈军 Hellriegel 实验自动武器测试照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Brzostrelka_Hellriegel_-_1.jpg)。Austrian National Library / Europeana 1914–1918 收藏，摄于 1915 年 10 月；Commons 标记为公有领域。
+
+105. **Hellriegel 实验武器及其供弹装置的另一张测试照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Brzostrelka_Hellriegel_-_3.jpg)。Austrian National Library / Europeana 1914–1918 收藏，摄于 1915 年 10 月；Commons 标记为公有领域。
+
+106. **今天保存的神秘 9 mm 施瓦茨洛泽实验冲锋枪**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Schwarzlose_SMG.png)。图像源自俄罗斯图拉保存实物的研究照片，结合 1921 年第 332625 号德国专利可确认设计者为安德烈亚斯·威廉·施瓦茨洛泽（Andreas Wilhelm Schwarzlose），Commons 标记为公有领域。
+
+107. **1928 年演习中的法国 FCM 2C“Berry”**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Berry_in_1928_%28moar_contrast_%2B_cropped%29.jpg)。Agence Rol 1928 年历史照片的整理版本；Commons 页面提供 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+
+108. **1918 年德国 K-Wagen 超重型坦克原型照片**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:German_K_Panzerkampfwagen_1918.jpg)。来源为英国 Royal Armoured Corps Centre / Tank Museum 旧资料扫描，图像标注为 1918 年德国 K Panzerkampfwagen；Commons 标记为英国政府公有领域作品。
+
+109. **1918 年 A7V-U 原型车**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:A7V-U.jpg)。原始资料来自 Daimler-Benz 档案系统的历史照片复制，标注为 1918 年 A7V-U 原型；版权期限届满，Commons 标记为公有领域。
+
+110. **德国坦克博物馆展示的 LK II / Strv m/21 系车辆**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Leichter_Kampfwagen_II_%28Version_MG%29_%2839076260322%29.jpg)。Triple-green 摄于 Deutsches Panzermuseum Munster；按 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 授权。
+
+111. **LK II 的装甲与车体结构展示**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Leichter_Kampfwagen_II_Vernietete_Panzerung.jpg)。Suit 摄于 Deutsches Panzermuseum Munster；按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。
+
+112. **试验中的俄国沙皇坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Tsar_tank.jpg)。20 世纪 10 年代末至 20 年代初流传的沙皇坦克历史照片；Commons 页面标记为公有领域。
+
+113. **法国第一型 Boirault Machine 原型**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Appareil_Boirault_1914.jpg)。一战时期法国 Boirault 实验车辆历史资料图；版权期限届满，Commons 标记为公有领域。
+
+114. **试验中行进的 Boirault Machine**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Boirault_machine_underway.jpg)。一战时期实验照片；版权期限届满，Commons 标记为公有领域。
+
+115. **1918 年美国骨架坦克原型**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:AD1116719-014_Skeleton_Tank.jpg)。美国陆军《Development of Armored Vehicles》资料图；美国政府作品，Commons 标记为公有领域。
+
+116. **1918 年美国霍尔特油电坦克原型**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Holt_prototype_gas_electric_tank.jpg)。1918 年历史照片；Commons 标记为美国公有领域作品。
+
+117. **1918 年 Aberdeen Proving Ground 的福特 3 吨 M1918 坦克**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Ford_Three-ton.jpg)。美国陆军试验照片，拍摄于 Aberdeen Proving Ground；Commons 标记为美国政府作品 / 公有领域。

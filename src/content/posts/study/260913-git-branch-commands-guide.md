@@ -113,7 +113,7 @@ A --- B --- C          <-- master
 git reflog
 ```
 
-记录本地 `HEAD` 与分支指针的近期移动轨迹（默认保留 30–90 天）。执行 `reset --hard`、失败的 `rebase` 或误删分支后，第一时间靠它找回事故前的 Commit ID：
+记录本地 `HEAD` 与分支指针的近期移动轨迹（可达提交默认保留 90 天，脱离分支的不可达提交默认保留 30 天）。执行 `reset --hard`、失败的 `rebase` 或误删分支后，第一时间靠它找回事故前的 Commit ID：
 
 ```text frame="none"
 a1b2c3d HEAD@{0}: merge feature
