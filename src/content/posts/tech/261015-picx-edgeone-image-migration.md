@@ -282,34 +282,26 @@ flowchart LR
 
 # 参考资料
 
-1. **Astro Documentation — Images**  
-   介绍 Astro 中 `public/` 静态直出与 `src/` 优化缓存两套图片处理路径的区别。  
-   [Astro Docs：Images](https://docs.astro.build/en/guides/images/)
+1. **Astro Documentation** — [Images](https://docs.astro.build/en/guides/images/)  
+   介绍 Astro 中 `public/` 静态直出与 `src/` 优化缓存两套图片处理路径的区别。
 
-2. **GitHub Docs — About custom domains and GitHub Pages**  
-   说明 GitHub Pages 托管静态资源及绑定自定义域名的基本机制，用于前期方案对比。  
-   [GitHub Docs：Custom domains for GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages)
+2. **GitHub Docs** — [About custom domains and GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages)  
+   说明 GitHub Pages 托管静态资源及绑定自定义域名的基本机制，用于前期方案对比。
 
-3. **PicX 官方文档 — 快速开始、图床配置与自定义链接规则**  
-   涵盖 PicX v3 的 GitHub OAuth 授权、目录配置、压缩/哈希化选项以及 `{{path}}` 自定义域名规则写法。  
-   [PicX 文档：自定义图片链接规则](https://picx-docs.xpoet.cn/usage-guide/settings.html#配置自定义图片链接规则)
+3. **PicX 官方文档** — [快速开始、图床配置与自定义链接规则](https://picx-docs.xpoet.cn/usage-guide/settings.html#配置自定义图片链接规则)  
+   涵盖 PicX v3 的 GitHub OAuth 授权、目录配置、压缩/哈希化选项以及 `{{path}}` 自定义域名规则写法。
 
-4. **Tencent Cloud EdgeOne Pages — Git 仓库导入与构建指南**  
-   记录授权导入 GitHub 仓库、自动触发部署以及纯静态仓库中根目录与输出目录（`./`）的含义。  
-   [EdgeOne Pages：构建指南](https://pages.edgeone.ai/document/build-guide)
+4. **Tencent Cloud EdgeOne Pages** — [Git 仓库导入与构建指南](https://pages.edgeone.ai/document/build-guide)  
+   记录授权导入 GitHub 仓库、自动触发部署以及纯静态仓库中根目录与输出目录（`./`）的含义。
 
-5. **Tencent Cloud EdgeOne Pages — 域名、加速区域与 HTTPS 配置**  
-   详述中国大陆加速区域的 ICP 备案要求、CNAME 绑定归属验证及免费 HTTPS 证书部署流程。  
-   [EdgeOne Pages：域名与加速区域说明](https://pages.edgeone.ai/document/domain-overview)
+5. **Tencent Cloud EdgeOne Pages** — [域名、加速区域与 HTTPS 配置](https://pages.edgeone.ai/document/domain-overview)  
+   详述中国大陆加速区域的 ICP 备案要求、CNAME 绑定归属验证及免费 HTTPS 证书部署流程。
 
-6. **Wikimedia Foundation — User-Agent Policy**  
-   明确要求自动化客户端声明程序名、版本与有效联系渠道，未按规范标识的请求随时可能被拦截。  
-   [Wikimedia Foundation：User-Agent Policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy/zh)
+6. **Wikimedia Foundation** — [User-Agent Policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy/zh)  
+   明确要求自动化客户端声明程序名、版本与有效联系渠道，未按规范标识的请求随时可能被拦截。
 
-7. **Wikimedia Tech — Robot Policy**  
-   说明针对维基媒体站点的批量抓取限速礼仪，以及遭遇 HTTP 429 时必须遵守的 `Retry-After` 退避规则。  
-   [Wikimedia Tech：Robot Policy](https://wikitech.wikimedia.org/wiki/Robot_policy)
+7. **Wikimedia Tech** — [Robot Policy](https://wikitech.wikimedia.org/wiki/Robot_policy)  
+   说明针对维基媒体站点的批量抓取限速礼仪，以及遭遇 HTTP 429 时必须遵守的 `Retry-After` 退避规则。
 
-8. **IETF RFC 3986 — Uniform Resource Identifier (URI): Generic Syntax（Section 3.3）**  
-   定义 URI 路径字符集（`pchar` / `sub-delims`），确认英文单引号 `'` 属于语法合法的路径字符。  
-   [IETF：RFC 3986 Section 3.3](https://datatracker.ietf.org/doc/html/rfc3986#section-3.3)
+8. **IETF RFC 3986** — [Uniform Resource Identifier (URI): Generic Syntax](https://datatracker.ietf.org/doc/html/rfc3986#section-3.3)（Section 3.3）  
+   定义 URI 路径字符集（`pchar` / `sub-delims`），确认英文单引号 `'` 属于语法合法的路径字符。

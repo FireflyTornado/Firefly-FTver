@@ -321,22 +321,17 @@ git worktree remove ../Firefly-upstream
 
 # 参考资料
 
-1. **Scott Chacon & Ben Straub — *Pro Git*（第 2 版），第 3 章《Git 分支》**  
-   系统讲解了分支指针本质、三方合并（Three-way Merge）、Fast-forward 与 Rebase 对提交图结构的影响。  
-   [Pro Git：Git Branching](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging)
+1. **Scott Chacon & Ben Straub** — [*Pro Git*（第 2 版），第 3 章《Git 分支》](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging)  
+   系统讲解了分支指针本质、三方合并（Three-way Merge）、Fast-forward 与 Rebase 对提交图结构的影响。
 
-2. **Git 官方手册 — `git-merge`**  
-   详述 `--no-ff`、`--abort`、冲突标记以及合并提交双父节点行为的权威命令参考。  
-   [Git Documentation：git-merge](https://git-scm.com/docs/git-merge)
+2. **Git 官方手册** — [`git-merge`](https://git-scm.com/docs/git-merge)  
+   详述 `--no-ff`、`--abort`、冲突标记以及合并提交双父节点行为的权威命令参考。
 
-3. **Git 官方手册 — `git-worktree`**  
-   涵盖多工作目录并行检出、detached HEAD 使用方式，以及 `list`、`remove`、`prune` 等清理子命令规范。  
-   [Git Documentation：git-worktree](https://git-scm.com/docs/git-worktree)
+3. **Git 官方手册** — [`git-worktree`](https://git-scm.com/docs/git-worktree)  
+   涵盖多工作目录并行检出、detached HEAD 使用方式，以及 `list`、`remove`、`prune` 等清理子命令规范。
 
-4. **Git 官方手册 — `gitrevisions`**  
-   定义 `^1`、`^2` 等祖先引用语法，以及 `git show <commit>:<path>` 读取历史树对象的精确规则。  
-   [Git Documentation：gitrevisions](https://git-scm.com/docs/gitrevisions)
+4. **Git 官方手册** — [`gitrevisions`](https://git-scm.com/docs/gitrevisions)  
+   定义 `^1`、`^2` 等祖先引用语法，以及 `git show <commit>:<path>` 读取历史树对象的精确规则。
 
-5. **Git 官方手册 — `git-push`**  
-   说明远程推送机制以及 `--force-with-lease` 相比裸 `--force` 在防覆盖保护上的差异。  
-   [Git Documentation：git-push](https://git-scm.com/docs/git-push)
+5. **Git 官方手册** — [`git-push`](https://git-scm.com/docs/git-push)  
+   说明远程推送机制以及 `--force-with-lease` 相比裸 `--force` 在防覆盖保护上的差异。

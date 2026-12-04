@@ -1,5 +1,5 @@
 ---
-title: WWI-5 美国入局，沙俄退场
+title: WWI-5 悄然倾斜的天平
 description: 1917 年，西线的泥海仍未分出胜负，决定战局的重锤却先从大西洋和彼得格勒落下。潜艇战引来美国跨洋入局，面包动乱掀翻三百年沙俄王朝——一进一出之间，战争被推入再无退路的决战倒计时。
 published: 2026-10-16
 tags: [欧洲史, 一战]
@@ -56,33 +56,29 @@ seriesOrder: 7
  * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
  * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
  */
-.custom-md center:has(> figure > img[src*="USMA_-_Third_Battle_of_Ypres."]),
-.custom-md center:has(> figure > img[src*="Map_Treaty_of_Brest-Litovsk-en."]),
-.custom-md center:has(> figure > img[src*="EasternFront1917."]) {
+.custom-md center:has(
+  > figure > img:is(
+    [src*="USMA_-_Third_Battle_of_Ypres."],
+    [src*="Map_Treaty_of_Brest-Litovsk-en."],
+    [src*="EasternFront1917."]
+  )
+) {
   --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
-}
 
-.custom-md center:has(> figure > img[src*="USMA_-_Third_Battle_of_Ypres."]) > figure,
-.custom-md center:has(> figure > img[src*="Map_Treaty_of_Brest-Litovsk-en."]) > figure,
-.custom-md center:has(> figure > img[src*="EasternFront1917."]) > figure {
-  max-width: none;
-}
+  & > figure {
+    max-width: none;
+  }
 
-.custom-md center:has(> figure > img[src*="USMA_-_Third_Battle_of_Ypres."]) img,
-.custom-md center:has(> figure > img[src*="Map_Treaty_of_Brest-Litovsk-en."]) img,
-.custom-md center:has(> figure > img[src*="EasternFront1917."]) img {
-  width: 100%;
-  max-height: var(--post-wide-max-height);
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: var(--post-wide-max-height);
+    object-fit: contain;
 
-@media (max-width: 640px) {
-  .custom-md center:has(> figure > img[src*="USMA_-_Third_Battle_of_Ypres."]) img,
-  .custom-md center:has(> figure > img[src*="Map_Treaty_of_Brest-Litovsk-en."]) img,
-  .custom-md center:has(> figure > img[src*="EasternFront1917."]) img {
-    max-height: none;
+    @media (max-width: 640px) {
+      max-height: none;
+    }
   }
 }
 
@@ -90,32 +86,39 @@ seriesOrder: 7
  * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
  * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
  */
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) {
+.custom-md center:not(:where(.image-grid *)):has(
+  > figure > img:is(
+    [src*="Woodrow_Wilson-H&E."],
+    [src*="Lenin,_1916_%28Photo_of_V.Plier%29."]
+  )
+) {
   --post-portrait-width: 14rem;
   --post-portrait-mobile-width: 18rem;
   float: right;
   width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
-}
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) > figure {
-  max-width: none;
-  margin: 0;
-}
+  & > figure {
+    max-width: none;
+    margin: 0;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) img {
-  width: 100%;
-  max-height: 20rem;
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: 20rem;
+    object-fit: contain;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) figcaption {
-  font-size: 0.82rem;
-  line-height: 1.45;
+  & figcaption {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 640px) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
 }
 
 /* 清除浮动（随右浮模块保留，确保后续独立图片/图表/表格/代码块/标题/引用/分隔线与 [grid] 避开前方右浮图） */
@@ -132,15 +135,6 @@ seriesOrder: 7
 .custom-md .expressive-code,
 .custom-md .image-grid {
   clear: both;
-}
-
-@media (max-width: 640px) {
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Woodrow_Wilson-H&E."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Lenin,_1916_%28Photo_of_V.Plier%29."]) {
-    float: none;
-    width: min(100%, var(--post-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
 }
 
 /* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
@@ -192,15 +186,15 @@ seriesOrder: 7
 }
 </style>
 
-1917 年初的欧洲，看不到一丝战争即将结束的迹象。凡尔登的炮声刚刚停歇，索姆河的泥泞冻成了硬土，英国的海上封锁仍死死勒在北海，东线的俄军虽然在 1916 年打出了勃鲁西洛夫攻势，却也耗干了最后的元气。各国政府还在征兵、发债、修工事，准备迎接又一个流血的春天。
+1917 年初的西线，凡尔登的炮声刚歇，索姆河的泥泞冻成了硬土，绵延七百公里的战壕里一切照旧。
 
-可真正改写整场战争走向的变故，这一年最先出现在战壕之外。柏林的将军与海军上将坐在地图前，决定把潜艇重新放进大西洋，赶在美国来得及干预之前掐断英国的补给线；与此同时，彼得格勒寒风刺骨的面包铺外，排起长队的女工已经快要失去耐心——政府仍能把几百万男人留在前线，却越来越难让后方的家庭相信，这场仗还有继续熬下去的理由。
+可真正松动整场战争地基的裂响，这一年最先传自战壕之外。在柏林灯火通明的地图室里，德国海军将领正盯着一份按月估算商船沉没吨位的备忘录，盘算着赶在大洋彼岸动身前把英国饿死在岛上；而在一千多公里外零下二十多度的彼得格勒街头，天还没亮，裹着头巾的女工已经排在面包铺门前跺脚哈气。
 
-短短几个月里，统治俄国三百余年的罗曼诺夫王朝轰然倒塌，隔着大西洋观望了两年多的美国则正式向德国宣战。到了年底，英军还在佛兰德斯的泥浆里一寸寸啃着高地，俄国的新政权已经坐到谈判桌前准备停战。**西线战壕依然纹丝未动，支撑这场战争的财力、兵源与政治秩序，却在 1917 年换了一副模样。**
+各国政府依然能把几百万男人留在泥壕里，却越来越难让大洋与后方按自己的剧本运转。
 
 ---
 
-# 大西洋上的算盘
+# 大西洋上的赌注
 
 1916 年夏天的日德兰海战没有帮德国打开出海口。公海舰队虽然保住了主力，英国的远距离封锁却纹丝未动：伦敦依旧可以从大西洋彼岸源源不断运来小麦、钢材与炮弹，德国后方却正撞上整场战争中最难熬的一个冬天。
 
@@ -240,7 +234,7 @@ seriesOrder: 7
 
 [grid] ![1917 年齐默尔曼电报的密码文本，美国国家档案馆藏](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Zimmermann_Telegram.webp) ![1917 年齐默尔曼电报破译后的英文译文，美国国家档案馆藏](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Zimmermann-telegramm-offen.webp) [/grid]
 
-## 宣战之后，大军还在路上
+## 宣战不等于兵临城下
 
 3 月中旬，又有几艘美国商船接连遭德国潜艇击沉，武装中立已成空谈。4 月 2 日晚，威尔逊走进灯火通明的国会大厅，发表了著名的宣战演说。他把参战描绘成捍卫海上自由与国际秩序的道义之举，喊出了那句传遍世界的口号—— **“必须让世界对民主安全”（The world must be made safe for democracy）**。凑巧的是，就在半个月前，俄国沙皇刚刚退位，协约国阵营里最让美国人别扭的那张专制面孔消失了，威尔逊得以顺理成章地把这场战争说成自由国家对抗专制强权的较量——尽管英法背后仍拖着庞大的殖民帝国，美国本土的种族隔离也远未终结。四天后，4 月 6 日，美国国会正式对德宣战。
 
@@ -269,9 +263,7 @@ seriesOrder: 7
 冬宫与政府在政治上也早已成了孤家寡人。1905 年革命之后，俄国虽然有了国家杜马，大臣任免却仍全凭沙皇一人心意；连杜马里的温和自由派和保守贵族都恳求尼古拉二世组建一个能赢得社会信任的政府，沙皇仍死守专制权柄寸步不让。自 1915 年秋亲自接掌最高统帅权起，前线每一次败仗的账都直接算到了皇室头上；后方大臣走马灯似的换了一茬又一茬，坊间关于皇后亚历山德拉与拉斯普京干政的流言更是满天飞。1916 年底，几名皇室贵族亲手刺杀了拉斯普京，却发现除掉一个宠臣根本救不了整个体制——街头百姓、杜马议员和前线将领，几乎没人再相信沙皇能把国家带出泥潭。
 
 > [!TIP]
-> **俄历与公历中的革命日期**
->
-> 本文日期统一采用公历，事件名称沿用俄历惯称：“二月革命”始于俄历 2 月 23 日（公历 3 月 8 日），“十月革命”主要夺权行动发生在俄历 10 月 25 日前后（公历 11 月 7 日前后）。
+> **俄历与公历中的革命日期**：本文日期统一采用公历，事件名称沿用俄历惯称：“二月革命”始于俄历 2 月 23 日（公历 3 月 8 日），“十月革命”主要夺权行动发生在俄历 10 月 25 日前后（公历 11 月 7 日前后）。
 
 ## 由面包引发的兵变
 
@@ -305,7 +297,7 @@ seriesOrder: 7
 
 但现实容不得英法坐等。美国大军远在天边，法国北部的工业区还在德军铁蹄下，西线必须继续向德国施压。而此时的德军统帅部早已抢先落子：1917 年春，兴登堡与鲁登道夫执行了冷酷的战略收缩，主动放弃索姆河一带凹凸不平的突出部，退守后方早早修筑好的 **兴登堡防线（Hindenburg Line）**。这一退不仅帮德军省出了十几个宝贵的机动师，德军在撤退途中还系统炸毁道路、铁路、桥梁、水井与村镇，砍倒成片果树，留给协约国一片寸草不生的焦土，并在焦土背后架起了纵深更严密的新防线。
 
-## 贵妇小径受挫，法军拒绝再冲锋
+## 向送命的命令说“不”
 
 可法国新任总司令 **罗贝尔·尼韦尔（Robert Nivelle）** 对这套变化似乎满不在乎。凭借 1916 年秋在凡尔登用徐进弹幕夺回杜奥蒙要塞的赫赫战功，这位口才出众的炮兵将领成了巴黎政客眼中的救星。他拍着胸脯向英法高层保证，只要把凡尔登那套打法放大到整条埃纳河战线，集中压倒性火炮猛轰，法军就能在 **四十八小时内** 撕开德军防线，一举结束战争；如果四十八小时没打穿，他就立刻收手。
 
@@ -330,9 +322,7 @@ seriesOrder: 7
 ![1917 年 10 月 29 日，澳大利亚炮兵穿过伊普尔附近城堡林的木板路](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/Chateau_Wood_Ypres_1917.webp)
 
 > [!NOTE]
-> **木板路与“鸭板”**
->
-> 英语史料中的 duckboards，指铺在泥地、积水地面或战壕中的木质踏板。它们可以让人不必直接踩进泥浆，却无法像普通道路那样承载车辆与重炮；而且所有步兵、骡马和弹药队都挤在这几条窄窄的木板路上，正好成了德军炮兵提前标定好的活靶子。
+> **木板路与“鸭板”**：英语史料中的 duckboards，指铺在泥地、积水地面或战壕中的木质踏板。它们可以让人不必直接踩进泥浆，却无法像普通道路那样承载车辆与重炮；而且所有步兵、骡马和弹药队都挤在这几条窄窄的木板路上，正好成了德军炮兵提前标定好的活靶子。
 
 9 月天公短暂放晴，指挥风格稳健的普卢默接手主攻，改打目标有限、火力密不透风的“稳扎稳打”（Bite and Hold）战法，连续啃下了几道山脊。可局部的顺手，反而让司令部误判德军已经摇摇欲坠，决定趁势猛攻帕斯尚尔高地。结果 10 月雨季卷土重来，炮兵根本来不及拖进烂泥里重新展开，步兵就被推上了阵地。
 
@@ -342,7 +332,7 @@ seriesOrder: 7
 
 ![1917 年第三次伊普尔战役的主要推进方向与战线变化，西点军校战后绘图](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/USMA_-_Third_Battle_of_Ypres.webp)
 
-## 卡波雷托的渗透，康布雷的坦克
+## 渗透战与坦克战
 
 帕斯尚尔刚一落幕，1917 年深秋的欧洲战场上，却先后冒出了两场截然不同、预示着未来战争模样的战役。
 
@@ -355,9 +345,7 @@ seriesOrder: 7
 为了帮坦克跨过德军特意挖宽的反坦克壕，英军工程兵在每辆坦克车顶绑上了一捆重达一吨半的巨型树枝柴束。开到宽壕边缘时，车组拉动释放索把柴捆滚进壕沟，坦克随即碾过柴捆继续向前，后面跟进的步兵顺着坦克撕开的铁丝网缺口涌入敌阵。
 
 > [!NOTE]
-> **填壕柴捆与坦克越壕**
->
-> 这种装置称为 fascine，是由枝条捆扎成的大型柴束，沿用了工程兵填壕、铺路的传统办法。康布雷使用的柴捆不是增加装甲，也不是车辆自救用的“脱困木”；它主要用于填入壕沟，帮助坦克越过原本无法直接跨越的宽壕。
+> **填壕柴捆与坦克越壕**：这种装置称为 fascine，是由枝条捆扎成的大型柴束，沿用了工程兵填壕、铺路的传统办法。康布雷使用的柴捆不是增加装甲，也不是车辆自救用的“脱困木”；它主要用于填入壕沟，帮助坦克越过原本无法直接跨越的宽壕。
 
 那一天，沉寂三年的西线出现了奇迹。短短几个小时里，英军就在近十公里宽的正面上撕开了兴登堡防线，最深处向前推进了六七公里，俘获数千名措手不及的德军。捷报传回伦敦，欣喜若狂的英国人在正午敲响了圣保罗大教堂和全城教堂的钟声——这是 1914 年开战以来，英国教堂第一次为胜利鸣钟。
 
@@ -382,9 +370,7 @@ seriesOrder: 7
 真正攥着首都工厂、铁路和驻军的，是另一头的 **彼得格勒工兵代表苏维埃**。历史书把这称作 **“双重政权”**：临时政府有合法政府的招牌，却没有实权；苏维埃手里握着枪和工人，早期掌权的孟什维克与社会革命党领导人却又遵循教条，认为俄国得先经过资产阶级民主阶段，不肯自己出面组阁，只愿从旁“有条件支持”临时政府。
 
 > [!TIP]
-> **“苏维埃”当时并不等于“布尔什维克”**
->
-> Soviet 是俄语中“委员会”或“代表会议”的音译，1905 年革命时已经出现这类组织。1917 年春，彼得格勒苏维埃主要由孟什维克和社会革命党等力量领导，布尔什维克尚未取得优势。苏联这个国家则到 1922 年才成立。
+> **“苏维埃”当时并不等于“布尔什维克”**：Soviet 是俄语中“委员会”或“代表会议”的音译，1905 年革命时已经出现这类组织。1917 年春，彼得格勒苏维埃主要由孟什维克和社会革命党等力量领导，布尔什维克尚未取得优势。苏联这个国家则到 1922 年才成立。
 
 早在沙皇退位前一天，3 月 14 日（俄历 3 月 1 日），彼得格勒苏维埃在起义士兵的压力下发布了震动全军的 **《第一号命令》**：要求各连团选举自己的士兵委员会，所有武器交由士兵委员会掌管、绝不交还军官，服勤之外取消对军官的立正敬礼；最致命的一条写得明明白白——部队只在杜马军事委员会的命令“不与苏维埃决议冲突”时才予服从。一纸命令落地，延续数百年的俄军军官权威被拦腰截断。后来，这份本针对首都驻军的命令像野火一样烧遍了前线，每下达一次作战命令，军官都得先跟士兵委员会辩论一番。
 
@@ -394,7 +380,7 @@ seriesOrder: 7
 
 然而，温和社会主义者一进内阁，就和临时政府绑在了同一条漏水的船上：战争还在打，物价还在涨，土地改革照旧推给遥遥无期的制宪会议。拖得越久，人们对这届政府就越寒心。
 
-## 密封列车进城，夏季攻势垮台
+## 一列“密封列车”
 
 就在各派政治力量忙着在彼得格勒讨价还价时，一列特殊的火车正从瑞士穿过德国境内，一路向北驶往瑞典，再转道芬兰开进彼得格勒。车厢里坐着流亡多年的布尔什维克领袖 **弗拉基米尔·列宁（Vladimir Lenin）** 和三十余名革命者。柏林最高统帅部同意给这批人放行，意图很直白：只要把俄国最坚决的反战派送回首都，东线的内乱就会越演越烈。多年之后，温斯顿·丘吉尔在回忆录里留下了那句著名的比喻——德国人把列宁装进一节“密封列车”送进俄国， **“就像运送一支鼠疫杆菌”**。
 
@@ -410,7 +396,7 @@ seriesOrder: 7
 
 ![1917 年七月危机期间，彼得格勒涅瓦大街与花园街交口遭到射击后的人群](https://img.nightbugclub.cn/posts/history/WWI/261016-WWI-5-1917-america-russian-revolution/-Government_Troops_Firing_on_Demonstrators,_Corner_of_Nevsky_Prospect_and_Sadovaya_Street,_St._Petersburg,.webp)
 
-## 科尔尼洛夫闹剧后，冬宫易主
+## 一声炮响，冬宫易主
 
 七月风波过后，布尔什维克一度元气大伤，克伦斯基顺势坐上总理宝座，看似稳住了阵脚。可仅仅一个多月后，他自己亲手点燃了另一场葬送临时政府的政治灾难。
 
@@ -467,189 +453,140 @@ seriesOrder: 7
 
 一份和约暂时保住了苏维埃政权的命，却没给这片土地带来安宁。退出了世界大战的俄国，立刻一头扎进了更加惨烈的国内战争、饥荒与民族分裂之中。
 
-> [!NOTE]
-> **布列斯特和约并没有长期维持**
->
-> 1918 年 11 月德国战败、帝国政权崩溃以后，苏俄宣布废除和约。但这没有让 1914 年的俄国疆界自动恢复。芬兰、波兰及波罗的海等地区此后的国家建立与边界争夺，还受到民族运动、内战和其他战争的影响。
+东线的枪声停下来了。虽然为了维持乌克兰与波罗的海的占领、看守漫长铁路仍须留下一百万左右的驻军，但从 1917 年冬到 1918 年早春，一列列满载老兵和重炮的德国军列已经沿着东西干线昼夜驶向法国——自 1914 年秋天以来，柏林第一次有机会在西线重新攒出兵力优势。
 
----
-
-# 德国最后的窗口
-
-1917 年的最后一天，欧洲战场的新格局已经定型：两个重量级玩家一进一出，把整场战争推到了最紧绷的临界点。
-
-对柏林来说，东线的枪声停了，这是梦寐以求的天赐良机——哪怕为了维持乌克兰和波罗的海的占领、保卫漫长的补给铁路仍须留下一百万左右的驻军，鲁登道夫依然可以沿着东西干线，把几十个久经沙场的精锐步兵师源源不断地调往法国。自 1914 年秋天以来，德军第一次有望在西线攒出兵力优势，而且他们手里还握着卡波雷托和康布雷刚刚验证过的突击队渗透战法。
-
-可大西洋上的钟声正在替对手倒计时。英国的护航船队顶住了潜艇的绞杀，美国的贷款填平了协约国的国库，而且跨大西洋运兵船已经开始一船接一船地往法国码头卸人。再过半年、一年，当百万美军源源不断填进西线，疲惫不堪、饥肠辘辘的德意志帝国将再无半点胜算。
-
-于是，整个 1918 年春天的剧本在 1917 年底就已写定：鲁登道夫必须赶在美军真正形成战力之前，压上德国最后的家底，在西线打出决定生死的一击；而刚刚挨过抗命潮与帕斯尚尔泥海的英法联军，只要能咬牙扛住这轮风暴，等待大西洋彼岸的新生力量陆续到位，胜利的天平就会无可逆转地倒向协约国。**1917 年没有终结这场世界大战，却把双方逼进了再无退路的决战倒计时。**
+同一时刻，大西洋上也挤满了向东航行的船影。英国的护航船队顶住了 U 艇的绞杀，涂着迷彩的美国运兵船正一船接一船靠向法国港口，把吃着白面包、二十岁出头的生力军卸上码头。两股截然不同的钢铁洪流正沿着铁轨与海路相向奔赴同一个春天，而留给鲁登道夫的沙漏，已经快漏到底了。
 
 ---
 
 # 参考资料
 
-## 一、写作参考资料
+## 写作参考资料
 
-1. **美国海军历史与遗产司 — 霍尔岑多夫致兴登堡的备忘录（1916 年 12 月 22 日）**  
-   一手战略备忘录英译本，详载德国海军对月均击沉六十万吨商船、中立国航运退缩及五个月逼降英国的战前推演。  
-   [备忘录英译及编者说明](https://www.history.navy.mil/research/publications/documentary-histories/wwi/1916/chief-of-the-admiral.html)
+1. **美国海军历史与遗产司** — [霍尔岑多夫致兴登堡的备忘录](https://www.history.navy.mil/research/publications/documentary-histories/wwi/1916/chief-of-the-admiral.html)（1916 年 12 月 22 日）  
+   一手战略备忘录英译本，详载德国海军对月均击沉六十万吨商船、中立国航运退缩及五个月逼降英国的战前推演。
 
-2. **美国国务院历史办公室 — U.S. Entry into World War I, 1917**  
-   从“苏塞克斯承诺”破裂、重启无限制潜艇战到美德断交、武装商船与正式宣战的外交演进。  
-   [美国参战背景](https://history.state.gov/milestones/1914-1920/wwi)
+2. **美国国务院历史办公室** — [U.S. Entry into World War I, 1917](https://history.state.gov/milestones/1914-1920/wwi)  
+   从“苏塞克斯承诺”破裂、重启无限制潜艇战到美德断交、武装商船与正式宣战的外交演进。
 
-3. **美国国家档案馆 — Zimmermann Telegram（Record Group 59，档案编号 302025）**  
-   齐默尔曼加密电报原件影像与官方英文译文，完整呈现德国条件性拉拢墨西哥收复三州及联络日本的条款。  
-   [电报与文字转录](https://www.archives.gov/milestone-documents/zimmermann-telegram)
+3. **美国国家档案馆** — [Zimmermann Telegram](https://www.archives.gov/milestone-documents/zimmermann-telegram)（Record Group 59，档案编号 302025）  
+   齐默尔曼加密电报原件影像与官方英文译文，完整呈现德国条件性拉拢墨西哥收复三州及联络日本的条款。
 
-4. **Mary Alexander & Marilyn Childress / 美国国家档案馆《Prologue》 — The Zimmermann Telegram**  
-   英国海军部“40 号房间”破译密码、墨西哥城洗白情报来源，以及 3 月 1 日公开后美国舆论剧震的档案研究。  
-   [档案研究文章](https://www.archives.gov/publications/prologue/2016/winter/zimmermann-telegram)
+4. **Mary Alexander & Marilyn Childress / 美国国家档案馆《Prologue》** — [The Zimmermann Telegram](https://www.archives.gov/publications/prologue/2016/winter/zimmermann-telegram)  
+   英国海军部“40 号房间”破译密码、墨西哥城洗白情报来源，以及 3 月 1 日公开后美国舆论剧震的档案研究。
 
-5. **美国国家档案馆 — Joint Address to Congress Leading to a Declaration of War Against Germany (1917)**  
-   美国中立期与协约国的军火贸易、金融信贷绑定，以及 1917 年春最终走向宣战的政治背景。  
-   [宣战演说及历史说明](https://www.archives.gov/milestone-documents/address-to-congress-declaration-of-war-against-germany)
+5. **美国国家档案馆** — [Joint Address to Congress Leading to a Declaration of War Against Germany (1917)](https://www.archives.gov/milestone-documents/address-to-congress-declaration-of-war-against-germany)  
+   美国中立期与协约国的军火贸易、金融信贷绑定，以及 1917 年春最终走向宣战的政治背景。
 
-6. **伍德罗·威尔逊 / 加州大学圣巴巴拉分校 American Presidency Project — 1917 年 4 月 2 日国会演说**  
-   威尔逊请求对德宣战的演说全文，含“必须让世界对民主安全”原话、海上权利诉求与对俄国二月革命的评价。  
-   [演说全文](https://www.presidency.ucsb.edu/documents/address-joint-session-congress-requesting-declaration-war-against-germany)
+6. **伍德罗·威尔逊 / 加州大学圣巴巴拉分校 American Presidency Project** — [1917 年 4 月 2 日国会演说](https://www.presidency.ucsb.edu/documents/address-joint-session-congress-requesting-declaration-war-against-germany)  
+   威尔逊请求对德宣战的演说全文，含“必须让世界对民主安全”原话、海上权利诉求与对俄国二月革命的评价。
 
-7. **美国海军历史与遗产司 — The First U.S. Overseas Troop Convoy**  
-   1917 年 6 月首批美国远征军跨大西洋船队的组织护航、启航时间与抵法实况。  
-   [首批运兵船队](https://www.history.navy.mil/content/history/nhhc/browse-by-topic/wars-conflicts-and-operations/world-war-i/history/first-troop-convoy.html)
+7. **美国海军历史与遗产司** — [The First U.S. Overseas Troop Convoy](https://www.history.navy.mil/content/history/nhhc/browse-by-topic/wars-conflicts-and-operations/world-war-i/history/first-troop-convoy.html)  
+   1917 年 6 月首批美国远征军跨大西洋船队的组织护航、启航时间与抵法实况。
 
-8. **美国陆军军事史中心 — _United States Army in the World War, 1917–1919_，第 12 卷**  
-   美国远征军统帅部及各部门官方报告，记录 1917 年底在法美军约十七万余人的兵员结构与后勤/作战比例。  
-   [官方文件集 PDF](https://history.army.mil/Portals/143/Images/Publications/catalog/23-18.pdf)
+8. **美国陆军军事史中心** — [_United States Army in the World War, 1917–1919_，第 12 卷](https://history.army.mil/Portals/143/Images/Publications/catalog/23-18.pdf)（PDF）  
+   美国远征军统帅部及各部门官方报告，记录 1917 年底在法美军约十七万余人的兵员结构与后勤/作战比例。
 
-9. **美国国务院 — 1917 年战时财政往来文件**  
-   一手外交往来，记录美国参战后以政府间信贷接手协约国融资窟窿、取代此前华尔街商业贷款的转折。  
-   [1917 年 5 月贷款往来](https://history.state.gov/historicaldocuments/frus1917Supp02v01/d451)
+9. **美国国务院** — [1917 年战时财政往来文件](https://history.state.gov/historicaldocuments/frus1917Supp02v01/d451)  
+   一手外交往来，记录美国参战后以政府间信贷接手协约国融资窟窿、取代此前华尔街商业贷款的转折。
 
-10. **帝国战争博物馆 — First World War Galleries: Large Print Guide**  
-    海战展陈导读，涵盖 1917 年大西洋商船吨位危机、护航船队制度成效与商船水手伤亡。  
-    [展陈说明 PDF](https://www.iwm.org.uk/sites/default/files/files/2023-10/first_world_war_large_print_guide.pdf)
+10. **帝国战争博物馆** — [First World War Galleries: Large Print Guide](https://www.iwm.org.uk/sites/default/files/files/2023-10/first_world_war_large_print_guide.pdf)（PDF）  
+    海战展陈导读，涵盖 1917 年大西洋商船吨位危机、护航船队制度成效与商船水手伤亡。
 
-11. **Belinda J. Davis — _Home Fires Burning: Food, Politics, and Everyday Life in World War I Berlin_（University of North Carolina Press，2000）**  
+11. **Belinda J. Davis** — _Home Fires Burning: Food, Politics, and Everyday Life in World War I Berlin_（University of North Carolina Press，2000）  
     1916—1917 年德国“芜菁之冬”的城市配给跌底、芜菁代食品普及与柏林后方社会压力研究。
 
-12. **Joshua A. Sanborn / 1914-1918 Online — Russian Empire**  
-    沙俄总体战动员极限、后方社会失衡，以及二月革命中城市女工与驻军倒戈的互动。  
-    [专业百科 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-russian_empire-2014-11-30.pdf)
+12. **Joshua A. Sanborn / 1914-1918 Online** — [Russian Empire](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-russian_empire-2014-11-30.pdf)（PDF）  
+    沙俄总体战动员极限、后方社会失衡，以及二月革命中城市女工与驻军倒戈的互动。
 
-13. **Iaroslav Golubinov / 1914-1918 Online — Food and Nutrition (Russian Empire)**  
-    俄国粮食尚有库存却因运力、通胀与工农业交换断裂引发城市饥荒的供需症结。  
-    [粮食与营养专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-food_and_nutrition_russian_empire-2018-08-13.pdf)
+13. **Iaroslav Golubinov / 1914-1918 Online** — [Food and Nutrition (Russian Empire)](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-food_and_nutrition_russian_empire-2018-08-13.pdf)（PDF）  
+    俄国粮食尚有库存却因运力、通胀与工农业交换断裂引发城市饥荒的供需症结。
 
-14. **Christopher Read / 1914-1918 Online — Revolutions (Russian Empire)**  
-    从帝制垮台、普斯科夫车厢退位、《第一号命令》到临时政府、双重政权与十月夺权的整体框架。  
-    [俄国革命专题](https://encyclopedia.1914-1918-online.net/article/revolutions-russian-empire/)
+14. **Christopher Read / 1914-1918 Online** — [Revolutions (Russian Empire)](https://encyclopedia.1914-1918-online.net/article/revolutions-russian-empire/)  
+    从帝制垮台、普斯科夫车厢退位、《第一号命令》到临时政府、双重政权与十月夺权的整体框架。
 
-15. **英国议会 Hansard — Revolution in Russia（1917 年 3 月 19 日）**  
-    下议院一手辩论记录，呈现伦敦政坛最初对“自由俄国更有劲头打赢德国”的乐观期待。  
-    [议会记录](https://hansard.parliament.uk/Commons/1917-03-19/debates/1784e23d-a19e-4b5d-80ea-d49ea9db9710/RevolutionInRussia)
+15. **英国议会 Hansard** — [Revolution in Russia](https://hansard.parliament.uk/Commons/1917-03-19/debates/1784e23d-a19e-4b5d-80ea-d49ea9db9710/RevolutionInRussia)（1917 年 3 月 19 日）  
+    下议院一手辩论记录，呈现伦敦政坛最初对“自由俄国更有劲头打赢德国”的乐观期待。
 
-16. **弗拉基米尔·列宁 — _The Tasks of the Proletariat in the Present Revolution_（《四月提纲》）**  
-    列宁 1917 年 4 月返抵彼得格勒后抛出的纲领全文，明确拒绝对临时政府提供支持并呼吁“全部政权归苏维埃”。  
-    [英文译本](https://www.marxists.org/archive/lenin/works/1917/apr/07.htm)
+16. **弗拉基米尔·列宁** — [_The Tasks of the Proletariat in the Present Revolution_](https://www.marxists.org/archive/lenin/works/1917/apr/07.htm)（《四月提纲》）  
+    列宁 1917 年 4 月返抵彼得格勒后抛出的纲领全文，明确拒绝对临时政府提供支持并呼吁“全部政权归苏维埃”。
 
-17. **温斯顿·丘吉尔 — _The World Crisis: The Aftermath_（1929）**  
+17. **温斯顿·丘吉尔** — _The World Crisis: The Aftermath_（1929）  
     丘吉尔战后回忆录，留下德国借“密封列车”送列宁回俄国“就像运送一支鼠疫杆菌”的著名比喻。
 
-18. **Siobhan Peeling / 1914-1918 Online — July Crisis 1917 (Russian Empire)**  
-    1917 年 7 月彼得格勒驻军与工人武装示威、涅瓦大街镇压及布尔什维克转入地下的全过程。  
-    [七月危机专题](https://encyclopedia.1914-1918-online.net/article/july-crisis-1917-russian-empire/)
+18. **Siobhan Peeling / 1914-1918 Online** — [July Crisis 1917 (Russian Empire)](https://encyclopedia.1914-1918-online.net/article/july-crisis-1917-russian-empire/)  
+    1917 年 7 月彼得格勒驻军与工人武装示威、涅瓦大街镇压及布尔什维克转入地下的全过程。
 
-19. **Siobhan Peeling / 1914-1918 Online — Kornilov, Lavr Georgievich**  
-    科尔尼洛夫出任最高总司令、与克伦斯基的政治决裂，以及事件各方立场的史学剖析。  
-    [科尔尼洛夫专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-kornilov_lavr_georgievich-2014-10-08.pdf)
+19. **Siobhan Peeling / 1914-1918 Online** — [Kornilov, Lavr Georgievich](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-kornilov_lavr_georgievich-2014-10-08.pdf)（PDF）  
+    科尔尼洛夫出任最高总司令、与克伦斯基的政治决裂，以及事件各方立场的史学剖析。
 
-20. **美国驻俄使馆 / 美国国务院 — 1917 年科尔尼洛夫事件报告**  
-    同期外交观察档案，记录中间人传话走样、进军瓦解与临时政府威信尽失的现场态势。  
-    [外交报告](https://history.state.gov/historicaldocuments/frus1918Russiav01/d157)
+20. **美国驻俄使馆 / 美国国务院** — [1917 年科尔尼洛夫事件报告](https://history.state.gov/historicaldocuments/frus1918Russiav01/d157)  
+    同期外交观察档案，记录中间人传话走样、进军瓦解与临时政府威信尽失的现场态势。
 
-21. **1914-1918 Online — Western Front**  
-    1917 年春兴登堡防线焦土收缩、尼韦尔“贵妇小径”攻势惨败及法军抗命潮的战役脉络。  
-    [西线专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-western_front-2015-11-11.pdf)
+21. **1914-1918 Online** — [Western Front](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-western_front-2015-11-11.pdf)（PDF）  
+    1917 年春兴登堡防线焦土收缩、尼韦尔“贵妇小径”攻势惨败及法军抗命潮的战役脉络。
 
-22. **1914-1918 Online — Between Acceptance and Refusal — Soldiers’ Attitudes Towards War**  
-    1917 年法军抗命士兵的真实诉求（拒绝送死冲锋而非叛逃）、车厢学羊叫抗议与贝当刚柔并济的整顿举措。  
-    [士兵战争态度专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-between_acceptance_and_refusal_-_soldiers_attitudes_towards_war-2014-10-08.pdf)
+22. **1914-1918 Online** — [Between Acceptance and Refusal — Soldiers’ Attitudes Towards War](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-between_acceptance_and_refusal_-_soldiers_attitudes_towards_war-2014-10-08.pdf)（PDF）  
+    1917 年法军抗命士兵的真实诉求（拒绝送死冲锋而非叛逃）、车厢学羊叫抗议与贝当刚柔并济的整顿举措。
 
-23. **英国国家陆军博物馆 — 1917: Year of stalemate**  
-    兴登堡防线撤退、阿拉斯与维米岭、梅西讷岭巨型坑道爆破及康布雷战局的年度综述。  
-    [1917 年战局](https://www.nam.ac.uk/explore/1917-year-stalemate)
+23. **英国国家陆军博物馆** — [1917: Year of stalemate](https://www.nam.ac.uk/explore/1917-year-stalemate)  
+    兴登堡防线撤退、阿拉斯与维米岭、梅西讷岭巨型坑道爆破及康布雷战局的年度综述。
 
-24. **英国国家陆军博物馆 — Battle of Passchendaele**  
-    佛兰德斯排水网被毁、八月暴雨成泽、鸭板木路瓶颈与重炮陷泥对进攻的拖累。  
-    [帕斯尚尔战役](https://www.nam.ac.uk/explore/battle-passchendaele)
+24. **英国国家陆军博物馆** — [Battle of Passchendaele](https://www.nam.ac.uk/explore/battle-passchendaele)  
+    佛兰德斯排水网被毁、八月暴雨成泽、鸭板木路瓶颈与重炮陷泥对进攻的拖累。
 
-25. **新西兰文化与遗产部 / NZ History — New Zealand’s ‘blackest day’ at Passchendaele**  
-    1917 年 10 月 12 日新西兰师在缺乏炮火准备下强攻贝勒维高地遭受惨重伤亡的经过。  
-    [10 月 12 日战斗](https://nzhistory.govt.nz/new-zealands-blackest-day-at-passchendaele)
+25. **新西兰文化与遗产部 / NZ History** — [New Zealand’s ‘blackest day’ at Passchendaele](https://nzhistory.govt.nz/new-zealands-blackest-day-at-passchendaele)  
+    1917 年 10 月 12 日新西兰师在缺乏炮火准备下强攻贝勒维高地遭受惨重伤亡的经过。
 
-26. **新西兰文化与遗产部 / NZ History — Battles of Broodseinde and Passchendaele map**  
-    9 月晴天“稳扎稳打”顺手引发高层误判、进而仓促续攻帕斯尚尔高地的阶段演变与战线图解。  
-    [战役阶段与地图说明](https://nzhistory.govt.nz/media/photo/battles-broodseinde-and-passchendaele-map)
+26. **新西兰文化与遗产部 / NZ History** — [Battles of Broodseinde and Passchendaele map](https://nzhistory.govt.nz/media/photo/battles-broodseinde-and-passchendaele-map)  
+    9 月晴天“稳扎稳打”顺手引发高层误判、进而仓促续攻帕斯尚尔高地的阶段演变与战线图解。
 
-27. **加拿大退伍军人事务部 — Battle of Passchendaele**  
-    加拿大军团接替澳新部队、先修路拖炮再步步清剿的作战部署。  
-    [战役专题](https://www.veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-passchendaele)
+27. **加拿大退伍军人事务部** — [Battle of Passchendaele](https://www.veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-passchendaele)  
+    加拿大军团接替澳新部队、先修路拖炮再步步清剿的作战部署。
 
-28. **加拿大退伍军人事务部 — Passchendaele Canadian Memorial**  
-    11 月 6 日夺占帕斯尚尔村废墟与 11 月 10 日整场战役正式收尾的时间节点说明。  
-    [纪念资料](https://veterans.gc.ca/en/remembrance/memorials/overseas/passchendaele-canadian-memorial)
+28. **加拿大退伍军人事务部** — [Passchendaele Canadian Memorial](https://veterans.gc.ca/en/remembrance/memorials/overseas/passchendaele-canadian-memorial)  
+    11 月 6 日夺占帕斯尚尔村废墟与 11 月 10 日整场战役正式收尾的时间节点说明。
 
-29. **英国坦克博物馆 — The Battle of Cambrai: The Fascine**  
-    康布雷战役中 Mark IV 坦克车顶捆载一吨半填壕柴捆（fascine）跨越德军宽反坦克壕的工程细节。  
-    [柴捆专题](https://tankmuseum.org/article/cambrai-fascine/)
+29. **英国坦克博物馆** — [The Battle of Cambrai: The Fascine](https://tankmuseum.org/article/cambrai-fascine/)  
+    康布雷战役中 Mark IV 坦克车顶捆载一吨半填壕柴捆（fascine）跨越德军宽反坦克壕的工程细节。
 
-30. **康布雷地方历史解释中心 — La bataille de Cambrai**  
-    无试射预测炮击、三百七十余辆坦克诸兵种协同、伦敦圣保罗大教堂鸣钟及十天后德军反击夺回失地的全貌。  
-    [康布雷战役专题](https://www.agglo-cambrai.fr/nos-structures/centre-dinterpretation-cambrai-tank-1917/la-bataille-de-cambrai-20-novembre-7-decembre-1917)
+30. **康布雷地方历史解释中心** — [La bataille de Cambrai](https://www.agglo-cambrai.fr/nos-structures/centre-dinterpretation-cambrai-tank-1917/la-bataille-de-cambrai-20-novembre-7-decembre-1917)  
+    无试射预测炮击、三百七十余辆坦克诸兵种协同、伦敦圣保罗大教堂鸣钟及十天后德军反击夺回失地的全貌。
 
-31. **John Gooch — _The Italian Army and the First World War_（Cambridge University Press，2014）**  
+31. **John Gooch** — _The Italian Army and the First World War_（Cambridge University Press，2014）  
     1917 年 10 月卡波雷托战役中奥德联军浓雾短促炮击与突击小队渗透战术、意军溃退百余公里及逾二十六万俘虏规模。
 
-32. **Siobhan Peeling / 1914-1918 Online — Decree on Peace**  
-    1917 年 11 月 8 日《和平法令》呼吁“不割地、不赔款”普遍和平的文本内容与革命外交动因。  
-    [和平法令专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-decree_on_peace-2014-12-19.pdf)
+32. **Siobhan Peeling / 1914-1918 Online** — [Decree on Peace](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-decree_on_peace-2014-12-19.pdf)（PDF）  
+    1917 年 11 月 8 日《和平法令》呼吁“不割地、不赔款”普遍和平的文本内容与革命外交动因。
 
-33. **Susanne Schattenberg / 1914-1918 Online — Brest-Litovsk, Treaty of**  
-    1917 年 12 月东线停战、布列斯特和谈僵局、托洛茨基“不战不和”、2 月德军重开攻势与最终签约割地。  
-    [布列斯特和约专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-brest-litovsk_treaty_of-2014-11-30.pdf)
+33. **Susanne Schattenberg / 1914-1918 Online** — [Brest-Litovsk, Treaty of](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-brest-litovsk_treaty_of-2014-11-30.pdf)（PDF）  
+    1917 年 12 月东线停战、布列斯特和谈僵局、托洛茨基“不战不和”、2 月德军重开攻势与最终签约割地。
 
-34. **耶鲁大学 Avalon Project / 美国国务院外交文件 — 1917 年 12 月布列斯特谈判原则报告**  
-    一手外交档案，记录苏俄代表在和会初期提出的六项停战谈判原则及各方反应。  
-    [1917 年 12 月谈判原则报告](https://avalon.law.yale.edu/20th_century/bl01.asp)
+34. **耶鲁大学 Avalon Project / 美国国务院外交文件** — [1917 年 12 月布列斯特谈判原则报告](https://avalon.law.yale.edu/20th_century/bl01.asp)  
+    一手外交档案，记录苏俄代表在和会初期提出的六项停战谈判原则及各方反应。
 
-35. **耶鲁大学 Avalon Project / 美国国务院外交文件 — 苏俄对协约国的谈判呼吁**  
-    同期外交电文，呈现彼得格勒向英法等原协约国发出的休战和谈通告。  
-    [对协约国的谈判呼吁](https://avalon.law.yale.edu/20th_century/bl03.asp)
+35. **耶鲁大学 Avalon Project / 美国国务院外交文件** — [苏俄对协约国的谈判呼吁](https://avalon.law.yale.edu/20th_century/bl03.asp)  
+    同期外交电文，呈现彼得格勒向英法等原协约国发出的休战和谈通告。
 
-36. **诺思·温希普 / 美国国务院外交文件 — The Consul at Petrograd to the Secretary of State（1917 年 3 月 20 日）**  
-    美国驻彼得格勒领事一手报告，实录 3 月 9 日喀山大教堂前妇女讨面包及次日街头口号剧变为“打倒专制”的 48 小时转折。  
-    [报告原文](https://history.state.gov/historicaldocuments/frus1918Russiav01/d10)
+36. **诺思·温希普 / 美国国务院外交文件** — [The Consul at Petrograd to the Secretary of State](https://history.state.gov/historicaldocuments/frus1918Russiav01/d10)（1917 年 3 月 20 日）  
+    美国驻彼得格勒领事一手报告，实录 3 月 9 日喀山大教堂前妇女讨面包及次日街头口号剧变为“打倒专制”的 48 小时转折。
 
-37. **伦纳德·哈特 / Alexander Turnbull Library — 1917 年 10 月 19 日家信（馆藏 MS-Papers-2157）**  
-    奥塔哥团士兵写给父母的一手家信全文，详记 10 月 12 日冲锋面对完好铁丝网、混凝土碉堡与交叉火力的绝境。  
-    [书信全文 PDF](https://nzhistory.govt.nz/sites/default/files/documents/passchendaele-letter-len-hart.pdf)
+37. **伦纳德·哈特 / Alexander Turnbull Library** — [1917 年 10 月 19 日家信](https://nzhistory.govt.nz/sites/default/files/documents/passchendaele-letter-len-hart.pdf)（馆藏 MS-Papers-2157，PDF）  
+    奥塔哥团士兵写给父母的一手家信全文，详记 10 月 12 日冲锋面对完好铁丝网、混凝土碉堡与交叉火力的绝境。
 
-38. **新西兰文化与遗产部 / NZ History — Leonard Hart: Great War Story**  
-    围绕伦纳德·哈特家信整理的士兵生平、参战经历与帕斯尚尔战役档案背景。  
-    [档案背景](https://nzhistory.govt.nz/media/video/leonard-hart-great-war-story)
+38. **新西兰文化与遗产部 / NZ History** — [Leonard Hart: Great War Story](https://nzhistory.govt.nz/media/video/leonard-hart-great-war-story)  
+    围绕伦纳德·哈特家信整理的士兵生平、参战经历与帕斯尚尔战役档案背景。
 
-39. **Aleksandr Borisovich Astashov / 1914-1918 Online — Between Acceptance and Refusal — Soldiers’ Attitudes Towards War (Russian Empire)（2021 年修订版）**  
-    俄国士兵与乡村土地、家庭生计的深层羁绊，剖析 1917 年克伦斯基攻势崩盘与大批士兵扛枪返乡分地的社会根源。  
-    [俄国士兵专题 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-between_acceptance_and_refusal_-_soldiers_attitudes_towards_war_russian_empire-2021-04-22-V1.1.pdf)
+39. **Aleksandr Borisovich Astashov / 1914-1918 Online** — [Between Acceptance and Refusal — Soldiers’ Attitudes Towards War (Russian Empire)](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-between_acceptance_and_refusal_-_soldiers_attitudes_towards_war_russian_empire-2021-04-22-V1.1.pdf)（2021 年修订版，PDF）  
+    俄国士兵与乡村土地、家庭生计的深层羁绊，剖析 1917 年克伦斯基攻势崩盘与大批士兵扛枪返乡分地的社会根源。
 
-40. **John W. Wheeler-Bennett — _Brest-Litovsk: The Forgotten Peace, March 1918_（Macmillan，1938）**  
+40. **John W. Wheeler-Bennett** — _Brest-Litovsk: The Forgotten Peace, March 1918_（Macmillan，1938）  
     布列斯特和会经典专著，记录巴伐利亚亲王利奥波德设宴款待俄国革命者与工农代表的会场细节，以及 2 月 10 日托洛茨基宣布“不战不和”后霍夫曼惊呼“闻所未闻”（*Unerhört!*）的现场场景。
 
-41. **Barbara W. Tuchman — _The Zimmermann Telegram_（Viking Press，1958）**  
+41. **Barbara W. Tuchman** — _The Zimmermann Telegram_（Viking Press，1958）  
     齐默尔曼电报经典史学专著，详述 1917 年 3 月 3 日美国赫斯特报系记者威廉·贝亚德·黑尔在柏林采访齐默尔曼、以及后者当众承认电报属实（*“I cannot deny it. It is true.”*）的前后经过。
 
-## 二、文中配图来源
+## 文中配图来源
 
 1. **1917 年 4 月 7 日，遭德国 U-35 潜艇攻击的英国货船“梅普尔伍德”号**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_102-00159%2C_U-Bootkrieg%2C_britisches_Schiff_%22Maplewood%22.jpg)。摄影者不详；德国联邦档案馆，Bild 102-00159，原影像与战时影片《Der magische Gürtel》有关。文件页注明原图注曾将沉船方式误写为舰炮，后更正为鱼雷；本文未作裁剪或改色。[CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) 授权。
 

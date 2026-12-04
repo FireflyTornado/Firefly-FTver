@@ -1,5 +1,5 @@
 ---
-title: WWI-4 1916，把国家一起填进绞肉机
+title: WWI-4 断送一代国运的熔炉
 description: 1916 年，交战国放弃了绕路奇袭，转而比拼谁能把对手先耗干。凡尔登的焦土、索姆河的清晨、日德兰的炮火与东线最后的反扑，没能把战线推开几公里，却把整个欧洲的社会根基榨到了极限。
 published: 2026-10-01
 tags: [欧洲史, 一战]
@@ -56,41 +56,31 @@ seriesOrder: 4
  * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
  * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
  */
-.custom-md center:has(> figure > img[src*="Verdun-and-Vincinity---Map."]),
-.custom-md center:has(> figure > img[src*="Map-of-the-Battle-of-Jutland%2C-1916."]),
-.custom-md center:has(> figure > img[src*="EasternFront1916b."]),
-.custom-md center:has(> figure > img[src*="Battle-of-the-Somme-1916-map."]),
-.custom-md center:has(> figure > img[src*="West-bank-of-the-Meuse%2C-Verdun%2C-1916."]) {
+.custom-md center:has(
+  > figure > img:is(
+    [src*="Verdun-and-Vincinity---Map."],
+    [src*="Map-of-the-Battle-of-Jutland%2C-1916."],
+    [src*="EasternFront1916b."],
+    [src*="Battle-of-the-Somme-1916-map."],
+    [src*="West-bank-of-the-Meuse%2C-Verdun%2C-1916."]
+  )
+) {
   --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
-}
 
-.custom-md center:has(> figure > img[src*="Verdun-and-Vincinity---Map."]) > figure,
-.custom-md center:has(> figure > img[src*="Map-of-the-Battle-of-Jutland%2C-1916."]) > figure,
-.custom-md center:has(> figure > img[src*="EasternFront1916b."]) > figure,
-.custom-md center:has(> figure > img[src*="Battle-of-the-Somme-1916-map."]) > figure,
-.custom-md center:has(> figure > img[src*="West-bank-of-the-Meuse%2C-Verdun%2C-1916."]) > figure {
-  max-width: none;
-}
+  & > figure {
+    max-width: none;
+  }
 
-.custom-md center:has(> figure > img[src*="Verdun-and-Vincinity---Map."]) img,
-.custom-md center:has(> figure > img[src*="Map-of-the-Battle-of-Jutland%2C-1916."]) img,
-.custom-md center:has(> figure > img[src*="EasternFront1916b."]) img,
-.custom-md center:has(> figure > img[src*="Battle-of-the-Somme-1916-map."]) img,
-.custom-md center:has(> figure > img[src*="West-bank-of-the-Meuse%2C-Verdun%2C-1916."]) img {
-  width: 100%;
-  max-height: var(--post-wide-max-height);
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: var(--post-wide-max-height);
+    object-fit: contain;
 
-@media (max-width: 640px) {
-  .custom-md center:has(> figure > img[src*="Verdun-and-Vincinity---Map."]) img,
-  .custom-md center:has(> figure > img[src*="Map-of-the-Battle-of-Jutland%2C-1916."]) img,
-  .custom-md center:has(> figure > img[src*="EasternFront1916b."]) img,
-  .custom-md center:has(> figure > img[src*="Battle-of-the-Somme-1916-map."]) img,
-  .custom-md center:has(> figure > img[src*="West-bank-of-the-Meuse%2C-Verdun%2C-1916."]) img {
-    max-height: none;
+    @media (max-width: 640px) {
+      max-height: none;
+    }
   }
 }
 
@@ -98,40 +88,41 @@ seriesOrder: 4
  * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
  * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
  */
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) {
+.custom-md center:not(:where(.image-grid *)):has(
+  > figure > img:is(
+    [src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."],
+    [src*="Photo-of-Philippe-P%C3%A9tain."],
+    [src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."],
+    [src*="Douglas-Haig."]
+  )
+) {
   --post-portrait-width: 14rem;
   --post-portrait-mobile-width: 18rem;
   float: right;
   width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
-}
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) > figure {
-  max-width: none;
-  margin: 0;
-}
+  & > figure {
+    max-width: none;
+    margin: 0;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) img {
-  width: 100%;
-  max-height: 20rem;
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: 20rem;
+    object-fit: contain;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) figcaption {
-  font-size: 0.82rem;
-  line-height: 1.45;
+  & figcaption {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 640px) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
 }
 
 /* 清除浮动（随右浮模块保留，确保后续独立图片/图表/表格/代码块/标题/引用/分隔线与 [grid] 避开前方右浮图） */
@@ -148,17 +139,6 @@ seriesOrder: 4
 .custom-md .expressive-code,
 .custom-md .image-grid {
   clear: both;
-}
-
-@media (max-width: 640px) {
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Erich-von-Falkenhayn%2C-1861-1922-LCCN2002714158."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Photo-of-Philippe-P%C3%A9tain."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB-%D0%90.%D0%90.-%D0%91%D1%80%D1%83%D1%81%D0%B8%D0%BB%D0%BE%D0%B2%2C-1916."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Douglas-Haig."]) {
-    float: none;
-    width: min(100%, var(--post-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
 }
 
 /* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
@@ -212,17 +192,15 @@ seriesOrder: 4
 
 1916 年 2 月初，法国东北部的凡尔登还是一座安静的古老要塞城。默兹河静静穿过河谷，周边低矮的丘陵、橡树林与农庄散落在一片朝德军方向伸出的突出部里。几个月前，法国最高统帅部甚至觉得这里风平浪静，把要塞里不少重炮和守备部队拆去支援了别处。
 
-谁也没料到，接下来的十个月里，这里会变成人类历史上最惨烈的一座熔炉。德国和法国会把超过两百万名士兵、成千上万门重炮和数千万发炮弹倾倒进这片方圆不过几十平方公里的山地。树林被炮火剃成焦黑的碎木茬，一座座农庄从地图上直接消失，连抢下一道光秃秃的山脊都要用数以万计的生命去垫。
+谁也没料到，接下来的十个月里，这里会变成人类历史上最惨烈的一座熔炉。德国和法国会把超过两百万名士兵、成千上万门重炮和数千万发炮弹倾倒进这片方圆不过几十平方公里的山地。树林被炮火剃成焦黑的碎木茬，一座座农庄从地图上被抹去。双方花费数以万计的生命，只为了抢下一道光秃秃的山脊。
 
 ![1916 年凡尔登 304 高地战壕中的法国第 87 步兵团士兵](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/French-soldiers-of-the-87th-Regiment-shelter-in-their-trenches-at-Hill-304-at-Verdun.webp)
 
-1915 年，毒气、潜艇、加里波利远征与东线突破全都没能带任何人回家。到了 1916 年，列强手里的战略思路变得赤裸而冷酷：**既然谁也撕不开对方的防线，那就把战场变成一台工业磨盘——看谁先流干兵员、耗尽炮弹、熬垮民心。**
-
-这一年，凡尔登、日德兰、勃鲁西洛夫攻势与索姆河接连爆发。东西两线和大海上的炮声第一次严密咬合在一起，将整场第一次世界大战推向最血腥的高潮。
+上一年的毒气、潜艇与侧翼远征全都没能带任何人回家。走进 1916 年的冬天，各国总参谋部里剩下的只是一笔更冷酷的算法：**既然谁也撕不开对方的防线，那就把战场变成一台工业磨盘——看谁先流干兵员、耗尽炮弹、熬垮民心。**
 
 ---
 
-# “放干法国的血”
+# “让法国流尽鲜血”
 
 在后来的索姆河战场上，一枚 15 英寸重型榴弹炮的炮弹足有半吨多重，需要几名士兵铺好轻便铁轨，像运矿石一样推到炮位。把炮弹塞进炮膛，不过是一条漫长链条的最后一秒；在它身后，连着炼钢炉、化工厂、弹药装填车间、货运铁路、煤炭、财政和数以百万计的工人。
 
@@ -230,12 +208,7 @@ seriesOrder: 4
 
 这就是 1916 年“消耗战”（attrition）的真实面貌。它比的绝不只是谁阵亡的数字更小，而是**谁的失血速度先超过自己的造血速度**。同样折损十万人，一方兵源充沛、军工全开，几个月就能拉出新部队；另一方虽然还能从乡下抓来新兵，可经验丰富的连排军官和老士官一旦打光，整支军队的脊梁就会悄悄折断。更致命的盲区在于：双方都能摸清自己还剩多少家底，却谁也猜不准对面还能硬撑几天——“敌人快撑不住了”究竟是冷静判断，还是自我安慰，只能拿下一轮进攻去赌。
 
-> [!TIP]
-> **怎样读懂这一年的伤亡数字**
->
-> 1916 年各战役的“损失”或“伤亡”（casualties）包括阵亡、负伤、失踪与被俘，并不等于阵亡人数。各国统计口径与起止日期各有出入，凡尔登、索姆河与东线的总损失数字只能呈现大致量级。
-
-## 法尔肯海因选定了默兹河
+## 法尔肯海因的设想
 
 1915 年底，坐在德国总参谋长位子上的 **埃里希·冯·法尔肯海因（Erich von Falkenhayn）** 看着地图，心里比谁都发凉。东线虽然横扫波兰，俄国却没垮；西线英国新军越扩越大，法国炮弹越造越多；北海上的英国封锁线勒得德国越来越紧。拖下去，时间肯定站在协约国那边。
 
@@ -250,9 +223,7 @@ seriesOrder: 4
 ![1916 年凡尔登、默兹河两岸与周边要塞战区示意图](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Verdun-and-Vincinity---Map.webp)
 
 > [!NOTE]
-> **“圣诞备忘录”与放血论的争论**
->
-> 法尔肯海因战后在回忆录中公布了一份据称写于 1915 年圣诞节的备忘录，声称自己从一开始就不图攻城略地，只求诱使法国不断填兵、用重炮“让法国流尽鲜血”（bleed France white）。由于原件至今从未找到，这份备忘录更像战后替失败找补的自辩——1916 年初德军真正想做的，很可能是夺取要塞、造成政治震撼与大量杀伤法军三管齐下。
+> **“圣诞备忘录”与放血论的争论**：法尔肯海因战后在回忆录中公布了一份据称写于 1915 年圣诞节的备忘录，声称自己从一开始就不图攻城略地，只求诱使法国不断填兵、用重炮“让法国流尽鲜血”（bleed France white）。由于原件至今从未找到，这份备忘录更像战后替失败找补的自辩——1916 年初德军真正想做的，很可能是夺取要塞、造成政治震撼与大量杀伤法军三管齐下。
 
 无论柏林的最初意图偏重哪一头，德军都必须先撕开默兹河右岸的防线，把大炮架上高地。一场史无前例的重炮轰击，就在 1916 年 2 月的严寒里拉开了序幕。
 
@@ -289,9 +260,7 @@ seriesOrder: 4
 德军很快发现自己掉进了自己挖的陷阱。只打默兹河右岸，推进的步兵频频挨对岸左岸法军炮兵的侧面冷炮；3 月初，德军不得不把战火扩大到默兹河左岸，围绕 **“死人山”（Mort-Homme）** 与 **304 高地** 展开惨烈的拉锯。
 
 > [!TIP]
-> **“304 高地”的数字从哪来？**
->
-> “304”直接取自军用地形图上以米为单位标注的海拔标高。一战战史里无数以数字命名的“某某高地”，原本只是地图上毫不起眼的等高线坐标，却因为炮火而永远留在了史册里。
+> **“304 高地”的命名由来**：“304”直接取自军用地形图上以米为单位标注的海拔标高。一战战史里无数以数字命名的“某某高地”，原本只是地图上毫不起眼的等高线坐标，却因为炮火而永远留在了史册里。
 
 ![1916 年凡尔登默兹河左岸战区示意图，1921 年刊于《泰晤士报战争史》](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/West-bank-of-the-Meuse%2C-Verdun%2C-1916.webp)
 
@@ -315,7 +284,7 @@ seriesOrder: 4
 
 “勇敢”号送出了求救，却带不回援军和清水。外围法军几次拼死反击都被德军火力打了回去。又硬扛了三天，到了 **6 月 7 日清晨**，一滴水都不剩的雷纳尔才被迫交出要塞。当满身黑灰、摇摇晃晃的法国守军走出地下通道时，德军士兵肃然列队，德国皇储威廉甚至在会见雷纳尔时向他致敬，并特意准许这位对手保留佩剑。
 
-## 一座易手十六次的小村庄
+## 易手十六次的小村庄
 
 沃要塞陷落后，凡尔登城门近在咫尺。6 月 23 日，德军发动新一轮猛攻，动用新式剧毒双光气炮弹压制法军炮位，冲进了距离凡尔登城防核心仅几公里的 **弗勒里村（Fleury-devant-Douaumont）**。那是整场战役法国最接近崩溃的一天。
 
@@ -378,9 +347,7 @@ seriesOrder: 4
 ![1916 年勃鲁西洛夫攻势与东线南部战区示意图](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/EasternFront1916b.webp)
 
 > [!TIP]
-> **俄历与公历日期**
->
-> 沙俄当时沿用儒略历，比西欧公历晚 13 天。本文统一采用公历，因此勃鲁西洛夫攻势开始的 6 月 4 日，在俄文史料中常写作 5 月 22 日。
+> **俄历与公历日期**：沙俄当时沿用儒略历，比西欧公历晚 13 天。本文统一采用公历，因此勃鲁西洛夫攻势开始的 6 月 4 日，在俄文史料中常写作 5 月 22 日。
 
 ## 捷报之后的油尽灯枯
 
@@ -392,7 +359,7 @@ seriesOrder: 4
 
 8 月底，眼看同盟国东线摇摇欲坠，一直观望的罗马尼亚按捺不住参战分一杯羹，结果很快遭到德奥保联军南北夹击，年底首都布加勒斯特陷落，反倒成了俄国不得不分兵收拾的新烂摊子。
 
-勃鲁西洛夫攻势打出了沙俄军队在一战中最后、也最耀眼的一战——奥匈帝国的脊梁就此被打断，往后几乎丧失了独立作战的能力，只能紧紧依附德国；可俄国自己也付出了超过百万人的惨重伤亡，把 1915 年大撤退后好不容易攒起的一点进攻元气与士兵耐心，全部耗干在了加利西亚的原野上。
+勃鲁西洛夫攻势打出了沙俄军队在一战中最后、也最耀眼的一战——奥匈与德军合计损兵逾百万，奥匈帝国的脊梁就此被打断，往后几乎丧失了独立作战的能力，只能紧紧依附德国；可俄国自己也付出了超过百万人的惨重伤亡，把 1915 年大撤退后好不容易攒起的一点进攻元气与士兵耐心，全部耗干在了加利西亚的原野上。
 
 ---
 
@@ -408,7 +375,7 @@ seriesOrder: 4
 
 黑格心里清楚新军还没练熟，可凡尔登的霞飞几乎天天催命。英法最终敲定：**1916 年 7 月 1 日**，沿索姆河两岸全面出击。
 
-## 7 月 1 日，英军最惨痛的清晨
+## 一个惨痛的清晨
 
 从 6 月 24 日开始，英军炮兵连续七昼夜朝德军阵地倾泻了约 **150 万发炮弹**，连英吉利海峡对岸的英格兰南部山丘都能听见低沉的隆隆声。后方指挥官满怀自信地告诉跃跃欲试的新兵们：七天炸下来，对面战壕里连一只老鼠都活不了，你们只需背上装备、排好队形走过无人区去接收阵地就行。
 
@@ -435,13 +402,11 @@ seriesOrder: 4
 几天后，一封封陆军部发出的阵亡电报涌进纽芬兰的渔村，也涌进英格兰北部阿克灵顿、利兹、纽卡斯尔等一座座工业小镇。因为“伙伴营”把同街同厂的发小编在了一起，许多街道的家庭在一夜之间变得支离破碎，整整一代青年在同一个夏日清晨消失无踪。英国军方被这场人间惨剧震醒，往后再也不敢把同乡人集中编进同一个营。
 
 > [!NOTE]
-> **纽芬兰当时的身份**
->
-> 1916 年的纽芬兰是独立的英国自治领，直到 1949 年才并入加拿大。该团在博蒙阿梅尔编入英军第 29 师，几乎集中了这个海岛地区最精锐的一代青年。
+> **纽芬兰当时的身份**：1916 年的纽芬兰是独立的英国自治领，直到 1949 年才并入加拿大。该团在博蒙阿梅尔编入英军第 29 师，几乎集中了这个海岛地区最精锐的一代青年。
 
 不过，7 月 1 日并非全线惨败。就在英军北翼血流成河的同一天，英军最南翼以及索姆河以南的 **法军第六集团军** 却打出了完全不同的战果。历经 1915 年血训的法军配足了重型榴弹炮，炮兵先老老实实砸烂德军据点、步兵再分组跟进，当天几乎拿下了全部预定目标。只是南翼的突破没法独自挽救全局——北翼受阻、河流阻隔加上英法指挥分界，让这场胜利没能扩大成全线雪崩。
 
-## 进化的战法，迈不过的通信盲区
+## 进化的战法与迈不过的盲区
 
 第一天就折损近六万人，黑格为什么不立刻鸣金收兵？站在 1916 年 7 月的指挥部里，这个决定远没有事后看起来那么简单。凡尔登的法军还在生死线上苦熬，协约国一旦打了一天就停手，德国立刻可以把预备队抽回凡尔登把法国压垮，英法同盟也会随之出现裂痕；何况南翼已经打开缺口，谁也没料到这场战役会一直拖到深秋。于是，索姆河从一场企图迅速突破的宏大攻势，滑向对一座座村庄、高地和树林的惨烈拉锯。
 
@@ -460,15 +425,15 @@ seriesOrder: 4
 7 月 1 日的惨剧逼着英军飞速进化。7 月 14 日的黎明突袭，英军改在夜色掩护下悄悄抵近、改打短促猛烈的炮火准备，攻破德军第二道阵地；到夏末秋初，**徐进弹幕（creeping barrage）** 已成标配——炮火像一道移动的火墙按分钟向前滚进，步兵死死贴着自家弹幕边缘往前冲，在德军还没来得及从防炮洞钻出架枪前就跳进对方战壕。同时，炮兵依靠闪光观测与新改进的声测定位，越来越精准地猎杀藏在反斜面的德军隐蔽炮位。
 
 > [!NOTE]
-> **听声辨位：反炮兵技术的飞跃**
->
-> 闪光观测由多个观察哨同时测定敌炮口火光方位交会定位；声测则沿战线布设传声器捕捉炮声时间差。1916 年英军大幅改进声测装置、滤除杂音干扰后，德军隐藏炮兵的生存环境急剧恶化。
+> **反炮兵技术的飞跃**：闪光观测由多个观察哨同时测定敌炮口火光方位交会定位；声测则沿战线布设传声器捕捉炮声时间差。1916 年英军大幅改进声测装置、滤除杂音干扰后，德军隐藏炮兵的生存环境急剧恶化。
 
 ![1916 年 7 月，索姆河奥维莱尔附近佩戴防毒面具的英军维克斯机枪组](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Vickers-machine-gun-crew-with-gas-masks.webp)
 
 即便战术步步精进，1916 年依然卡着一道谁也迈不过去的死结：**通信盲区**。9 月下旬，维多利亚十字勋章得主 **弗朗西斯·麦克斯韦（Francis Maxwell）** 中校率部经过精妙的步炮协同，终于拿下了久攻不克的坚固堡垒蒂耶普瓦尔。可他在 9 月 28 日的信里依然充满无奈：炮火一起，电话线转眼就断成几截；灯光信号传得极慢，一亮灯还容易招来冷炮；联络兵白天跑出去是活靶子，夜里一脚踩进满地弹坑就迷了路。后方司令部看不到前方，前锋部队等不到命令，哪怕撕开缺口也根本来不及投入预备队扩大战果。
 
 而战壕对面的德军，同样正在经历一场无声的崩溃。索姆河绝不是德军躲在防炮洞里轻松射杀英军的靶场——按照法尔肯海因早期“寸土必争、丢失即反攻”的死命令，德军步兵一次次被迫冲进英法已经测好坐标的密集炮火里夺回残垣断壁，经验丰富的战前老兵和基层军官成批死在索姆河的弹坑中。难怪德国军官战后痛心地把索姆河称为 **“旧德意志野战陆军的坟墓”**。
+
+这场空前的失血率先掀翻了柏林的最高指挥层。**1916 年 8 月底**，在凡尔登僵持、索姆河重压、东线告急和罗马尼亚参战的连环冲击下，法尔肯海因黯然去职；东线名将 **兴登堡与鲁登道夫** 正式接掌德国最高军事统帅权，一边推动近乎全面军事管制的“兴登堡计划”榨干国内人力与工业，一边痛定思痛，在西线后方悄悄动工修筑一道更省兵力、纵深更严密的钢铁壁垒——来年春天德军将主动退守的 **“兴登堡防线”**。
 
 ## 履带压过铁丝网
 
@@ -494,166 +459,122 @@ seriesOrder: 4
 
 ![1916 年索姆河战役主要攻击阶段与战线变化示意图](https://img.nightbugclub.cn/posts/history/WWI/261001-WWI-4-verdun-somme-attrition/Battle-of-the-Somme-1916-map.webp)
 
----
+1916 年除夕夜的钟声敲响时，摊开欧洲战局图，凡尔登的焦土几乎退回年初的原地，索姆河往前挪了不到十公里，北海上空仍是阴沉沉的封锁线，没有一个大国签字投降。
 
-# 1916 年底，战线没动，国家已经变了样
-
-1916 年除夕夜的钟声敲响时，摊开欧洲战局图，你会生出一种荒诞的错觉——折腾了一整年，凡尔登战线退回原地，索姆河前进了十公里，北海封锁纹丝不动，没有一个大国签字投降。
-
-可真正被这一年炮火淘空的，从来不是地图上的红蓝铅笔线，而是**战线背后的军队脊梁与国家根基**。
-
-凡尔登约七十万、索姆河超百万、勃鲁西洛夫攻势双方两百余万——空前的血账率先掀翻了柏林的指挥层。**1916 年 8 月底**，在凡尔登僵持、索姆河失血、东线告急和罗马尼亚参战的连环冲击下，法尔肯海因黯然去职；东线名将 **兴登堡与鲁登道夫** 正式接掌德国最高军事统帅权，不仅推动近乎全面军事管制的“兴登堡计划”榨干国内每一寸人力与工业，还痛定思痛决定在西线修筑一道更省兵力、更深固的防御体系——来年春天，德军将主动放弃大片突出部，退守这道被称为 **“兴登堡防线”** 的钢铁壁垒。
-
-其他大国的地板同样在咯吱作响。奥匈帝国失去了独当一面的力气；俄国在拼干最后一口进攻元气后，后方城市的面包队伍越排越长、反战怒火一触即发；法国虽然守住了凡尔登的尊严，兵员库却已逼近枯竭，士兵的忍耐力正在滑向临界点；英国虽在索姆河的血泊里把新军练成了真正懂现代联合作战的劲旅，却也付出了整整一代青年的代价。
-
-没有任何一方在 1916 年停手。前线打得越久，国内的忍耐力就绷得越紧——支撑这场旧世界大战的最后一点秩序与耐心，已经在 1916 年的炮火里抽空了。几个星期后，真正改写战争结局的风暴，将不再从战壕里吹起，而是从大西洋的海面与彼得格勒冰冷的街头同时刮来。
+只是战线背后的一切早已悄悄换了模样。法国的兵员库逼近枯竭，奥匈帝国再也拿不出独当一面的力气；柏林街头，原本喂牲口的芜菁被端上了市民餐桌，潜艇基地的船坞重新亮起灯火；而远在彼得格勒刺骨的寒风里，天还没亮，面包铺门前的长队已经排过了街角。
 
 ---
 
 # 参考资料
 
-## 一、写作参考资料
+## 写作参考资料
 
-1. **William Philpott / 1914-1918 Online — Warfare 1914–1918**  
-   工业化消耗战逻辑、步炮协同演进、战术学习曲线与后勤瓶颈的综合论述。  
-   [专业百科原文](https://encyclopedia.1914-1918-online.net/article/warfare_1914-1918)
+1. **William Philpott / 1914-1918 Online** — [Warfare 1914–1918](https://encyclopedia.1914-1918-online.net/article/warfare_1914-1918)  
+   工业化消耗战逻辑、步炮协同演进、战术学习曲线与后勤瓶颈的综合论述。
 
-2. **1914-1918 Online — Western Front**  
-   1916 年索姆河原定联合作战计划、凡尔登引发的兵力重配，以及黑格与罗林森的战术目标分歧。  
-   [专业百科 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-western_front-2015-11-11.pdf)
+2. **1914-1918 Online** — [Western Front](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-western_front-2015-11-11.pdf)（PDF）  
+   1916 年索姆河原定联合作战计划、凡尔登引发的兵力重配，以及黑格与罗林森的战术目标分歧。
 
-3. **German Historical Institute / German History in Documents and Images — Erich von Falkenhayn’s “Christmas Memorandum”**  
-   法尔肯海因战后回忆录所载“圣诞备忘录”英译文本及其原件存疑的出版背景。  
-   [文本与出版出处](https://germanhistorydocs.org/en/wilhelmine-germany-and-the-first-world-war-1890-1918/erich-von-falkenhayns-christmas-memorandum-december-1915)
+3. **German Historical Institute / German History in Documents and Images** — [Erich von Falkenhayn’s “Christmas Memorandum”](https://germanhistorydocs.org/en/wilhelmine-germany-and-the-first-world-war-1890-1918/erich-von-falkenhayns-christmas-memorandum-december-1915)  
+   法尔肯海因战后回忆录所载“圣诞备忘录”英译文本及其原件存疑的出版背景。
 
-4. **法国国防部门 — Verdun, symbole d’une guerre d’usure**  
-   凡尔登消耗战性质分析，并指出“圣诞备忘录”战时原件从未出土的档案现状。  
-   [法国国防部门历史页面](https://archives.defense.gouv.fr/actualites/articles/verdun-2016-verdun-symbole-d-une-guerre-d-usure.html)
+4. **法国国防部门** — [Verdun, symbole d’une guerre d’usure](https://archives.defense.gouv.fr/actualites/articles/verdun-2016-verdun-symbole-d-une-guerre-d-usure.html)  
+   凡尔登消耗战性质分析，并指出“圣诞备忘录”战时原件从未出土的档案现状。
 
-5. **Mémorial de Verdun — La bataille de Verdun**  
-   凡尔登十个月战役分期、科尔树林德里昂抵抗、杜奥蒙失守、法军“水车”轮换、弗勒里村 16 次易手与秋季反攻概况。  
-   [凡尔登纪念馆战役专题](https://memorial-verdun.fr/fr/ressources/la-bataille-de-verdun)
+5. **Mémorial de Verdun** — [La bataille de Verdun](https://memorial-verdun.fr/fr/ressources/la-bataille-de-verdun)  
+   凡尔登十个月战役分期、科尔树林德里昂抵抗、杜奥蒙失守、法军“水车”轮换、弗勒里村 16 次易手与秋季反攻概况。
 
-6. **法国国防部门 / Chemins de mémoire — Béveaux National Cemetery**  
-   战火向默兹河左岸扩展的过程，以及“神圣之路”对凡尔登防线的战略补给作用。  
-   [战场背景与纪念资料](https://www.cheminsdememoire.gouv.fr/en/beveaux-national-cemetery)
+6. **法国国防部门 / Chemins de mémoire** — [Béveaux National Cemetery](https://www.cheminsdememoire.gouv.fr/en/beveaux-national-cemetery)  
+   战火向默兹河左岸扩展的过程，以及“神圣之路”对凡尔登防线的战略补给作用。
 
-7. **法国国防部门 / Chemins de mémoire — Les chemins de la mémoire，第 14 号专题资料**  
-   神圣之路高峰期平均每 14 秒一辆卡车的调度机制、道路碎石抢修、窄轨小铁路与干线铁路的运力分工。  
-   [神圣之路专题 PDF](https://www.cheminsdememoire.gouv.fr/sites/default/files/editeur/MC14.pdf)
+7. **法国国防部门 / Chemins de mémoire** — [Les chemins de la mémoire，第 14 号专题资料](https://www.cheminsdememoire.gouv.fr/sites/default/files/editeur/MC14.pdf)（PDF）  
+   神圣之路高峰期平均每 14 秒一辆卡车的调度机制、道路碎石抢修、窄轨小铁路与干线铁路的运力分工。
 
-8. **National Army Museum — 1916: Year of attrition**  
-   凡尔登与索姆河的战略咬合、德军旧陆军老兵骨干损耗及兴登堡防线的筹建背景。  
-   [英国国家陆军博物馆原文](https://www.nam.ac.uk/explore/1916-year-attrition)
+8. **National Army Museum** — [1916: Year of attrition](https://www.nam.ac.uk/explore/1916-year-attrition)  
+   凡尔登与索姆河的战略咬合、德军旧陆军老兵骨干损耗及兴登堡防线的筹建背景。
 
-9. **National Army Museum — Battle of the Somme**  
-   索姆河战役英法兵力分工、七昼夜约 150 万发战前炮击、7 月 1 日南北翼战果差异与战役全貌。  
-   [索姆河战役专题](https://www.nam.ac.uk/explore/battle-somme)
+9. **National Army Museum** — [Battle of the Somme](https://www.nam.ac.uk/explore/battle-somme)  
+   索姆河战役英法兵力分工、七昼夜约 150 万发战前炮击、7 月 1 日南北翼战果差异与战役全貌。
 
-10. **William Philpott / 1914-1918 Online — Somme, Battles of**  
-    索姆河从首日突破构想转入长期拉锯与战术学习的演变过程，以及夏秋各阶段战局。  
-    [专业百科 PDF](https://encyclopedia.1914-1918-online.net/wp-content/uploads/2023/01/ams/958994/pdf/1914-1918-Online-somme_battles_of-2014-11-01.pdf)
+10. **William Philpott / 1914-1918 Online** — [Somme, Battles of](https://encyclopedia.1914-1918-online.net/wp-content/uploads/2023/01/ams/958994/pdf/1914-1918-Online-somme_battles_of-2014-11-01.pdf)（PDF）  
+    索姆河从首日突破构想转入长期拉锯与战术学习的演变过程，以及夏秋各阶段战局。
 
-11. **National Army Museum — 1914: To arms**  
-    基钦纳新军扩编、“伙伴营”同乡招募基础，以及集中伤亡对英国工业城镇社区的震荡。  
-    [新军与招募背景](https://www.nam.ac.uk/explore/to-arms-1914)
+11. **National Army Museum** — [1914: To arms](https://www.nam.ac.uk/explore/to-arms-1914)  
+    基钦纳新军扩编、“伙伴营”同乡招募基础，以及集中伤亡对英国工业城镇社区的震荡。
 
-12. **Government of Jersey — Commemoration of the Battle of the Somme, 1 July 2016**  
-    索姆河 7 月 1 日单日 57,470 人总损失与 19,240 人阵亡的统计口径辨析。  
-    [纪念讲话原文 PDF](https://www.gov.je/SiteCollectionDocuments/Government%20and%20administration/S%20Bailiffs%20Somme%20Commemoration%201%20July%202016%2020160713%20DS.pdf)
+12. **Government of Jersey** — [Commemoration of the Battle of the Somme, 1 July 2016](https://www.gov.je/SiteCollectionDocuments/Government%20and%20administration/S%20Bailiffs%20Somme%20Commemoration%201%20July%202016%2020160713%20DS.pdf)（PDF）  
+    索姆河 7 月 1 日单日 57,470 人总损失与 19,240 人阵亡的统计口径辨析。
 
-13. **National Army Museum — Attack of the tanks**  
-    1916 年 9 月 15 日弗莱尔—库尔瑟莱特坦克首秀、49 辆计划投入与实际参战效能的落差及弗莱尔主街侦察电报。  
-    [坦克首次作战专题](https://www.nam.ac.uk/explore/attack-tanks)
+13. **National Army Museum** — [Attack of the tanks](https://www.nam.ac.uk/explore/attack-tanks)  
+    1916 年 9 月 15 日弗莱尔—库尔瑟莱特坦克首秀、49 辆计划投入与实际参战效能的落差及弗莱尔主街侦察电报。
 
-14. **Andrew Choong Han Lin / Royal Museums Greenwich — Who won the Battle of Jutland?**  
-    日德兰海战进程、贝蒂名言、英德舰艇人员损失对比，以及战术战果与北海战略控制权之别。  
-    [格林尼治皇家博物馆原文](https://www.rmg.co.uk/stories/maritime-history/curatorial/who-won-battle-jutland)
+14. **Andrew Choong Han Lin / Royal Museums Greenwich** — [Who won the Battle of Jutland?](https://www.rmg.co.uk/stories/maritime-history/curatorial/who-won-battle-jutland)  
+    日德兰海战进程、贝蒂名言、英德舰艇人员损失对比，以及战术战果与北海战略控制权之别。
 
-15. **National Museum of the Royal New Zealand Navy — Battle of Jutland**  
-    英德主力舰队接触、杰利科两次抢占“T 字横头”与夜间驱逐舰混战的航迹脉络。  
-    [新西兰皇家海军国家博物馆原文](https://navymuseum.co.nz/explore/by-themes/world-war-one/battle-of-jutland/)
+15. **National Museum of the Royal New Zealand Navy** — [Battle of Jutland](https://navymuseum.co.nz/explore/by-themes/world-war-one/battle-of-jutland/)  
+    英德主力舰队接触、杰利科两次抢占“T 字横头”与夜间驱逐舰混战的航迹脉络。
 
-16. **Orkney Museums — World War I: Battle of Jutland**  
-    英国战列巡洋舰接连殉爆背后的发射药存放、防火门敞开与弹药操作安全漏洞。  
-    [奥克尼博物馆战役资料](https://www.orkneymuseums.co.uk/world-war-i-battle-of-jutland/)
+16. **Orkney Museums** — [World War I: Battle of Jutland](https://www.orkneymuseums.co.uk/world-war-i-battle-of-jutland/)  
+    英国战列巡洋舰接连殉爆背后的发射药存放、防火门敞开与弹药操作安全漏洞。
 
-17. **Timothy C. Dowling / 1914-1918 Online — Eastern Front**  
-    1916 年东线俄军攻势准备、奥匈防线崩溃、德军紧急南调堵漏及追击受阻过程。  
-    [专业百科 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-eastern_front-2014-10-08.pdf)
+17. **Timothy C. Dowling / 1914-1918 Online** — [Eastern Front](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-eastern_front-2014-10-08.pdf)（PDF）  
+    1916 年东线俄军攻势准备、奥匈防线崩溃、德军紧急南调堵漏及追击受阻过程。
 
-18. **John W. Steinberg / 1914-1918 Online — Warfare 1914–1918 (Russian Empire)**  
-    沙俄经历 1915 年大撤退后的军工恢复，以及勃鲁西洛夫攻势对协约国全局与俄军自身元气的影响。  
-    [专业百科 PDF](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-warfare_1914-1918_russian_empire-2015-10-27.pdf)
+18. **John W. Steinberg / 1914-1918 Online** — [Warfare 1914–1918 (Russian Empire)](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-warfare_1914-1918_russian_empire-2015-10-27.pdf)（PDF）  
+    沙俄经历 1915 年大撤退后的军工恢复，以及勃鲁西洛夫攻势对协约国全局与俄军自身元气的影响。
 
-19. **Bruce W. Menning — Brusilov Offensive**  
-    俄军多点齐发战术、各集团军协同失灵、科韦利沼泽硬碰硬与百万级伤亡代价。  
-    [《现代欧洲百科》条目](https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/brusilov-offensive)
+19. **Bruce W. Menning** — [Brusilov Offensive](https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/brusilov-offensive)  
+    俄军多点齐发战术、各集团军协同失灵、科韦利沼泽硬碰硬与百万级伤亡代价。
 
-20. **1914-1918 Online — Italian Front**  
-    1916 年 5 月奥匈特伦蒂诺攻势对罗马的压力，以及东线勃鲁西洛夫攻势引发的奥军回撤。  
-    [专业百科 PDF：意大利战线](https://encyclopedia.1914-1918-online.net/wp-content/uploads/2023/01/ams/959256/pdf/1914-1918-Online-italian_front-2014-10-08.pdf)
+20. **1914-1918 Online** — [Italian Front](https://encyclopedia.1914-1918-online.net/wp-content/uploads/2023/01/ams/959256/pdf/1914-1918-Online-italian_front-2014-10-08.pdf)（PDF）  
+    1916 年 5 月奥匈特伦蒂诺攻势对罗马的压力，以及东线勃鲁西洛夫攻势引发的奥军回撤。
 
-21. **1914-1918 Online — Civilian and Military Power (Germany)**  
-    1916 年 8 月罗马尼亚参战后法尔肯海因去职，兴登堡与鲁登道夫接掌德国最高统帅权并推行“兴登堡计划”的军政转折。  
-    [专业百科 PDF：德国军政关系](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-civilian_and_military_power_germany-2020-03-10.pdf)
+21. **1914-1918 Online** — [Civilian and Military Power (Germany)](https://encyclopedia.1914-1918-online.net/pdf/1914-1918-Online-civilian_and_military_power_germany-2020-03-10.pdf)（PDF）  
+    1916 年 8 月罗马尼亚参战后法尔肯海因去职，兴登堡与鲁登道夫接掌德国最高统帅权并推行“兴登堡计划”的军政转折。
 
-22. **Henry Bordeaux — _The Last Days of Fort Vaux, March 9–June 7, 1916_**  
-    战时实录英译本，载有夏尔·德尔韦日记、沃要塞断水死守、信鸽“勇敢号”求援电文及雷纳尔投降获准佩剑的经过。  
-    [公有领域英译本全文](https://www.gutenberg.org/cache/epub/48532/pg48532-images.html)
+22. **Henry Bordeaux** — [_The Last Days of Fort Vaux, March 9–June 7, 1916_](https://www.gutenberg.org/cache/epub/48532/pg48532-images.html)  
+    战时实录英译本，载有夏尔·德尔韦日记、沃要塞断水死守、信鸽“勇敢号”求援电文及雷纳尔投降获准佩剑的经过。
 
-23. **Mémorial de Verdun — Sur les pas des combattants de Verdun**  
-    凡尔登纪念馆教学记录，详述重炮轰击下的阵地日常、夜间送水伤亡、口渴失眠与轮换体验。  
-    [纪念馆课程文字记录 PDF](https://memorial-verdun.fr/files/0a54ccad/transcriptions_mooc1bdef.pdf)
+23. **Mémorial de Verdun** — [Sur les pas des combattants de Verdun](https://memorial-verdun.fr/files/0a54ccad/transcriptions_mooc1bdef.pdf)（PDF）  
+    凡尔登纪念馆教学记录，详述重炮轰击下的阵地日常、夜间送水伤亡、口渴失眠与轮换体验。
 
-24. **Mémorial de Verdun — Visiter le Fort de Vaux**  
-    沃要塞建筑结构、地下通道白刃攻防、通信中断与外部解围攻势的官方历史说明。  
-    [沃要塞历史专题](https://memorial-verdun.fr/en/memorial-et-forts/visiter-le-fort-de-vaux)
+24. **Mémorial de Verdun** — [Visiter le Fort de Vaux](https://memorial-verdun.fr/en/memorial-et-forts/visiter-le-fort-de-vaux)  
+    沃要塞建筑结构、地下通道白刃攻防、通信中断与外部解围攻势的官方历史说明。
 
-25. **John Masefield — _The Old Front Line_（1917）**  
-    索姆河白垩岩地形、德军十米深防炮洞、霍桑岭地下爆破与博蒙阿梅尔前线实景观察。  
-    [公有领域全文](https://www.gutenberg.org/cache/epub/20616/pg20616-images.html)
+25. **John Masefield** — [_The Old Front Line_](https://www.gutenberg.org/cache/epub/20616/pg20616-images.html)（1917）  
+    索姆河白垩岩地形、德军十米深防炮洞、霍桑岭地下爆破与博蒙阿梅尔前线实景观察。
 
-26. **Edward G. D. Liveing — _Attack: An Infantry Subaltern’s Impression of July 1st, 1916_（1918）**  
-    贡梅库尔方向英国少尉亲历记述，还原进攻前夜坐在汽油罐上待命、首日冲锋及负伤后撤的心理冲击。  
-    [公有领域全文](https://www.gutenberg.org/cache/epub/28145/pg28145-images.html)
+26. **Edward G. D. Liveing** — [_Attack: An Infantry Subaltern’s Impression of July 1st, 1916_](https://www.gutenberg.org/cache/epub/28145/pg28145-images.html)（1918）  
+    贡梅库尔方向英国少尉亲历记述，还原进攻前夜坐在汽油罐上待命、首日冲锋及负伤后撤的心理冲击。
 
-27. **Veterans Affairs Canada — Battle of Beaumont-Hamel**  
-    纽芬兰团 7 月 1 日 9 时 15 分从圣约翰支援壕出发、半小时内近乎覆没及次日仅 68 人应点的历史记录。  
-    [加拿大退伍军人事务部历史专题](https://veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-beaumont-hamel)
+27. **Veterans Affairs Canada** — [Battle of Beaumont-Hamel](https://veterans.gc.ca/en/remembrance/military-history/first-world-war/battle-beaumont-hamel)  
+    纽芬兰团 7 月 1 日 9 时 15 分从圣约翰支援壕出发、半小时内近乎覆没及次日仅 68 人应点的历史记录。
 
-28. **Australian War Memorial — Pozières**  
-    澳大利亚第 1、2、4 师轮番争夺波齐耶尔高地、承受德军炮火倾泻及六周损失约 23,000 人的统计明细。  
-    [澳大利亚战争纪念馆战役资料](https://www.awm.gov.au/learn/schools/resources/1916/pozieres)
+28. **Australian War Memorial** — [Pozières](https://www.awm.gov.au/learn/schools/resources/1916/pozieres)  
+    澳大利亚第 1、2、4 师轮番争夺波齐耶尔高地、承受德军炮火倾泻及六周损失约 23,000 人的统计明细。
 
-29. **Elizabeth Greenhalgh / Australian War Memorial — The French at the Somme, 1916**  
-    索姆河南翼法军第六集团军的炮兵配属、首日推进战果，以及英法联合指挥的协同限制。  
-    [法军在索姆河的作战研究](https://wm.awm.gov.au/read/somme)
+29. **Elizabeth Greenhalgh / Australian War Memorial** — [The French at the Somme, 1916](https://wm.awm.gov.au/read/somme)  
+    索姆河南翼法军第六集团军的炮兵配属、首日推进战果，以及英法联合指挥的协同限制。
 
-30. **National Army Museum — Lieutenant-Colonel Francis Maxwell**  
-    麦克斯韦中校 1916 年 9 月书信档案，呈现蒂耶普瓦尔步炮协同进步与电话线、灯光信号、联络兵的通信绝境。  
-    [英国国家陆军博物馆士兵经历资料](https://ww1.nam.ac.uk/stories/lieutenant-colonel-francis-maxwell/)
+30. **National Army Museum** — [Lieutenant-Colonel Francis Maxwell](https://ww1.nam.ac.uk/stories/lieutenant-colonel-francis-maxwell/)  
+    麦克斯韦中校 1916 年 9 月书信档案，呈现蒂耶普瓦尔步炮协同进步与电话线、灯光信号、联络兵的通信绝境。
 
-31. **Chris Baker / The Long, Long Trail — Evacuation of casualties from the Somme 1916**  
-    据英国国家档案馆医疗列车战时日记整理，还原前沿包扎所、伤员集中站与医疗列车的后送链条。  
-    [医疗撤离与档案出处](https://www.longlongtrail.co.uk/evacuation-of-casualties-from-the-somme-1916/)
+31. **Chris Baker / The Long, Long Trail** — [Evacuation of casualties from the Somme 1916](https://www.longlongtrail.co.uk/evacuation-of-casualties-from-the-somme-1916/)  
+    据英国国家档案馆医疗列车战时日记整理，还原前沿包扎所、伤员集中站与医疗列车的后送链条。
 
-32. **Académie française — cote**  
-    法兰西学院词典地形学释义，并以“cote 304”为例解释海拔标高命名的军用地图惯例。  
-    [法兰西学院词典：cote](https://www.dictionnaire-academie.fr/article/A9C4444)
+32. **Académie française** — [cote](https://www.dictionnaire-academie.fr/article/A9C4444)  
+    法兰西学院词典地形学释义，并以“cote 304”为例解释海拔标高命名的军用地图惯例。
 
-33. **Canadian Heritage — Newfoundland and Labrador’s provincial symbols**  
-    纽芬兰 1916 年的独立自治领身份及其 1949 年并入加拿大联邦的历史沿革。  
-    [加拿大文化遗产部历史资料](https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/newfoundland-and-labrador.html)
+33. **Canadian Heritage** — [Newfoundland and Labrador’s provincial symbols](https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/newfoundland-and-labrador.html)  
+    纽芬兰 1916 年的独立自治领身份及其 1949 年并入加拿大联邦的历史沿革。
 
-34. **Australian War Memorial — Intelligence on the Somme**  
-    索姆河期间闪光观测与声测反炮兵定位技术，以及 1916 年传声器改良过滤背景杂音的实战效果。  
-    [澳大利亚战争纪念馆：索姆河战场情报](https://wm.awm.gov.au/read/intelligence-somme)
+34. **Australian War Memorial** — [Intelligence on the Somme](https://wm.awm.gov.au/read/intelligence-somme)  
+    索姆河期间闪光观测与声测反炮兵定位技术，以及 1916 年传声器改良过滤背景杂音的实战效果。
 
-35. **Alistair Horne — _The Price of Glory: Verdun 1916_（Macmillan，1962）**  
+35. **Alistair Horne** — _The Price of Glory: Verdun 1916_（Macmillan，1962）  
     经典凡尔登战役专著，详述 1916 年 2 月 25 日德军第 24 勃兰登堡团中士费利克斯·昆采带队搭人梯潜入杜奥蒙要塞并几乎不战而克的过程。
 
-## 二、文中配图来源
+## 文中配图来源
 
 1. **1916 年凡尔登 304 高地战壕中的法国第 87 步兵团士兵**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:French%20soldiers%20of%20the%2087th%20Regiment%20shelter%20in%20their%20trenches%20at%20Hill%20304%20at%20Verdun.jpg)。摄影者姓名不详；英国国家陆军博物馆（National Army Museum），NAM. 2007-03-7-3。Commons 文件页标注为公有领域。
 

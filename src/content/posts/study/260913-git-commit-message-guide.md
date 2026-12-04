@@ -161,18 +161,14 @@ Refs: a1b2c3d
 
 # 参考资料
 
-1. **Conventional Commits 1.0.0 Specification**  
-   约定式提交的正式标准文档，定义了 Header / Body / Footer 语法、Breaking Change 标记以及与 SemVer 版本号的对应关系。  
-   [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
+1. **[Conventional Commits 1.0.0 Specification](https://www.conventionalcommits.org/en/v1.0.0/)**  
+   约定式提交的正式标准文档，定义了 Header / Body / Footer 语法、Breaking Change 标记以及与 SemVer 版本号的对应关系。
 
-2. **Semantic Versioning 2.0.0**  
-   语义化版本规范，界定了 `MAJOR.MINOR.PATCH` 三段版本号在破坏性变更、向下兼容新功能与缺陷修复下的递增规则。  
-   [SemVer 2.0.0](https://semver.org/)
+2. **[Semantic Versioning 2.0.0](https://semver.org/)**  
+   语义化版本规范，界定了 `MAJOR.MINOR.PATCH` 三段版本号在破坏性变更、向下兼容新功能与缺陷修复下的递增规则。
 
-3. **Angular — Commit Message Guidelines**  
-   Conventional Commits 的重要源头之一，提供了 `feat`、`fix`、`docs`、`refactor`、`perf`、`build`、`ci` 等经典类型分类。  
-   [Angular Commit Message Guidelines](https://github.com/angular/angular/blob/main/contributing-docs/commit-message-guidelines.md)
+3. **Angular** — [Commit Message Guidelines](https://github.com/angular/angular/blob/main/contributing-docs/commit-message-guidelines.md)  
+   Conventional Commits 的重要源头之一，提供了 `feat`、`fix`、`docs`、`refactor`、`perf`、`build`、`ci` 等经典类型分类。
 
-4. **Chris Beams — *How to Write a Git Commit Message*（2014）**  
-   广为流传的 Git 提交写作经典指南，系统阐释了 50/72 字符惯例、祈使句标题以及“用正文解释 Why 而非 What”的七条原则。  
-   [Chris Beams：How to Write a Git Commit Message](https://cbea.ms/git-commit/)
+4. **Chris Beams** — [*How to Write a Git Commit Message*](https://cbea.ms/git-commit/)（2014）  
+   广为流传的 Git 提交写作经典指南，系统阐释了 50/72 字符惯例、祈使句标题以及“用正文解释 Why 而非 What”的七条原则。

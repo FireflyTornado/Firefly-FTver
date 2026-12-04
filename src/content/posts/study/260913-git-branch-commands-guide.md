@@ -572,30 +572,23 @@ git worktree remove ../repo-hotfix         # 用完后移除工作目录（不�
 
 # 参考资料
 
-1. **Git 官方手册 — `git-branch`**  
-   本地与远程跟踪分支的列出、创建、重命名、上游绑定及 `-d` / `-D` 删除规则完整规范。  
-   [Git Documentation：git-branch](https://git-scm.com/docs/git-branch)
+1. **Git 官方手册** — [`git-branch`](https://git-scm.com/docs/git-branch)  
+   本地与远程跟踪分支的列出、创建、重命名、上游绑定及 `-d` / `-D` 删除规则完整规范。
 
-2. **Git 官方手册 — `git-switch`**  
-   Git 2.23 引入的专职分支切换命令，涵盖 `-c` 创建切换、`-` 切回上一分支及起点指定。  
-   [Git Documentation：git-switch](https://git-scm.com/docs/git-switch)
+2. **Git 官方手册** — [`git-switch`](https://git-scm.com/docs/git-switch)  
+   Git 2.23 引入的专职分支切换命令，涵盖 `-c` 创建切换、`-` 切回上一分支及起点指定。
 
-3. **Git 官方手册 — `git-diff`**  
-   明确 `git diff A..B`（两分支最新快照对比）与 `git diff A...B`（共同祖先到目标分支对比）的差异。  
-   [Git Documentation：git-diff](https://git-scm.com/docs/git-diff)
+3. **Git 官方手册** — [`git-diff`](https://git-scm.com/docs/git-diff)  
+   明确 `git diff A..B`（两分支最新快照对比）与 `git diff A...B`（共同祖先到目标分支对比）的差异。
 
-4. **Git 官方手册 — `git-merge`**  
-   涵盖 Fast-forward、`--no-ff`、`--continue` 与 `--abort` 等合并行为及冲突处理机制。  
-   [Git Documentation：git-merge](https://git-scm.com/docs/git-merge)
+4. **Git 官方手册** — [`git-merge`](https://git-scm.com/docs/git-merge)  
+   涵盖 Fast-forward、`--no-ff`、`--continue` 与 `--abort` 等合并行为及冲突处理机制。
 
-5. **Git 官方手册 — `git-rebase`**  
-   说明提交重放、Commit ID 变更以及冲突中断时的 `--continue` / `--skip` / `--abort` 控制流。  
-   [Git Documentation：git-rebase](https://git-scm.com/docs/git-rebase)
+5. **Git 官方手册** — [`git-rebase`](https://git-scm.com/docs/git-rebase)  
+   说明提交重放、Commit ID 变更以及冲突中断时的 `--continue` / `--skip` / `--abort` 控制流。
 
-6. **Git 官方手册 — `git-reset`**  
-   界定 `--soft`、`--mixed`、`--hard` 三种模式对 HEAD、暂存区与工作区的不同影响。  
-   [Git Documentation：git-reset](https://git-scm.com/docs/git-reset)
+6. **Git 官方手册** — [`git-reset`](https://git-scm.com/docs/git-reset)  
+   界定 `--soft`、`--mixed`、`--hard` 三种模式对 HEAD、暂存区与工作区的不同影响。
 
-7. **Git 官方手册 — `git-stash`**  
-   记录工作区暂存栈用法，包括 `-u` 纳入未跟踪文件以及 `apply` 与 `pop` 的区别。  
-   [Git Documentation：git-stash](https://git-scm.com/docs/git-stash)
+7. **Git 官方手册** — [`git-stash`](https://git-scm.com/docs/git-stash)  
+   记录工作区暂存栈用法，包括 `-u` 纳入未跟踪文件以及 `apply` 与 `pop` 的区别。

@@ -197,14 +197,11 @@ localStorage.setItem("fullscreenLayout", "classic");
 
 # 参考资料
 
-1. **CuteLeaf/Firefly — Pull Request #632**  
-   本文记录的完整修复提交与代码审查记录，现已合入 Firefly 主仓库。  
-   [GitHub：CuteLeaf/Firefly#632](https://github.com/CuteLeaf/Firefly/pull/632)
+1. **CuteLeaf/Firefly** — [Pull Request #632](https://github.com/CuteLeaf/Firefly/pull/632)  
+   本文记录的完整修复提交与代码审查记录，现已合入 Firefly 主仓库。
 
-2. **Astro Documentation — Scripts and Event Handling（`is:inline` 与 `define:vars`）**  
-   说明 Astro 如何在 `<head>` 中通过同步内联脚本注入构建期配置变量，以在首帧渲染前完成主题与布局属性初始化。  
-   [Astro Docs：Scripts and Event Handling](https://docs.astro.build/en/guides/client-side-scripts/)
+2. **Astro Documentation** — [Scripts and Event Handling](https://docs.astro.build/en/guides/client-side-scripts/)（`is:inline` 与 `define:vars`）  
+   说明 Astro 如何在 `<head>` 中通过同步内联脚本注入构建期配置变量，以在首帧渲染前完成主题与布局属性初始化。
 
-3. **MDN Web Docs — `Window.localStorage`**  
-   Web Storage API 参考文档，涵盖同源持久化存储的读写与 `removeItem()` 清理行为。  
-   [MDN：Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+3. **MDN Web Docs** — [`Window.localStorage`](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)  
+   Web Storage API 参考文档，涵盖同源持久化存储的读写与 `removeItem()` 清理行为。

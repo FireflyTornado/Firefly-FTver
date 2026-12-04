@@ -54,33 +54,29 @@ category: 学习
  * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
  * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
  */
-.custom-md center:has(> figure > img[src*="Bletchley-Park-Bombe."]),
-.custom-md center:has(> figure > img[src*="Elliptic-curve-lines."]),
-.custom-md center:has(> figure > img[src*="Digital-Signature-diagram."]) {
+.custom-md center:has(
+  > figure > img:is(
+    [src*="Bletchley-Park-Bombe."],
+    [src*="Elliptic-curve-lines."],
+    [src*="Digital-Signature-diagram."]
+  )
+) {
   --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
-}
 
-.custom-md center:has(> figure > img[src*="Bletchley-Park-Bombe."]) > figure,
-.custom-md center:has(> figure > img[src*="Elliptic-curve-lines."]) > figure,
-.custom-md center:has(> figure > img[src*="Digital-Signature-diagram."]) > figure {
-  max-width: none;
-}
+  & > figure {
+    max-width: none;
+  }
 
-.custom-md center:has(> figure > img[src*="Bletchley-Park-Bombe."]) img,
-.custom-md center:has(> figure > img[src*="Elliptic-curve-lines."]) img,
-.custom-md center:has(> figure > img[src*="Digital-Signature-diagram."]) img {
-  width: 100%;
-  max-height: var(--post-wide-max-height);
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: var(--post-wide-max-height);
+    object-fit: contain;
 
-@media (max-width: 640px) {
-  .custom-md center:has(> figure > img[src*="Bletchley-Park-Bombe."]) img,
-  .custom-md center:has(> figure > img[src*="Elliptic-curve-lines."]) img,
-  .custom-md center:has(> figure > img[src*="Digital-Signature-diagram."]) img {
-    max-height: none;
+    @media (max-width: 640px) {
+      max-height: none;
+    }
   }
 }
 
@@ -88,36 +84,40 @@ category: 学习
  * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
  * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
  */
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) {
+.custom-md center:not(:where(.image-grid *)):has(
+  > figure > img:is(
+    [src*="Enigma-Machine."],
+    [src*="Auguste-Kerckhoffs."],
+    [src*="IBM-Quantum-System-One."]
+  )
+) {
   --post-portrait-width: 14rem;
   --post-portrait-mobile-width: 18rem;
   float: right;
   width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
-}
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) > figure {
-  max-width: none;
-  margin: 0;
-}
+  & > figure {
+    max-width: none;
+    margin: 0;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) img {
-  width: 100%;
-  max-height: 20rem;
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: 20rem;
+    object-fit: contain;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) figcaption {
-  font-size: 0.82rem;
-  line-height: 1.45;
+  & figcaption {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 640px) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
 }
 
 /* 清除浮动（随右浮模块保留，确保标题/引用/分隔线与 [grid] 避开前方右浮图） */
@@ -128,16 +128,6 @@ category: 学习
 .custom-md hr,
 .custom-md .image-grid {
   clear: both;
-}
-
-@media (max-width: 640px) {
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Enigma-Machine."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Auguste-Kerckhoffs."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="IBM-Quantum-System-One."]) {
-    float: none;
-    width: min(100%, var(--post-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
 }
 
 /* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
@@ -276,7 +266,7 @@ flowchart LR
 
 ---
 
-# 看不懂还不够：防篡改、验身份与“不存密码”的密码库
+# 看不懂，还不够
 
 就算旁人看不懂密文，攻击者依然可能半路偷偷改掉几个字节，或者干脆冒充服务器来钓鱼。要补齐**完整性（Integrity）**、**身份认证（Authentication）** 与 **不可否认性（Non-repudiation）**，就需要请出哈希、MAC 和数字签名。
 
@@ -315,7 +305,7 @@ flowchart LR
 
 ---
 
-# 别被外观骗了：Base64 只是编码，不是加密
+# Base64：仅仅是长得像“加密”
 
 还有个高频错觉：看见一串人眼读不懂的字符，就以为它被加密了。最常背这口锅的就是 **Base64**。
 
@@ -353,7 +343,7 @@ flowchart LR
 
 按照 ECDSA 的签名方程，只要拿同一把私钥对两份不同消息签了名、却复用了同一个 $k$，两个方程一联立，用中学水平的代数消元就能直接把私钥算个底朝天。几天后，独立黑客 George Hotz（Geohot）顺着这套原理直接提取并公开了 PS3 的根私钥，任何人都能随手给自制程序签上“索尼官方认证”。数学界千锤百炼的椭圆曲线算法一毫未损，整台游戏机的安全城墙却因为一个写死的随机数瞬间塌成了平地。
 
-## 绝不能用第二次的数字：Nonce 与 AEAD
+## Nonce 与 AEAD：绝不能用第二次的数字
 
 同理，在对称加密里，早期模式有时只管隐藏内容、不管密文半路有没有被篡改。现代协议已经全面转向 **AEAD（Authenticated Encryption with Associated Data，带关联数据的认证加密）**，两大主力是 **AES-GCM** 与 **ChaCha20-Poly1305**。
 
@@ -398,7 +388,7 @@ sequenceDiagram
 | 一步到位同时保密与防篡改 | AEAD 认证加密 | AES-GCM、ChaCha20-Poly1305 |
 | 安全存储用户登录密码 | 加盐慢哈希 / KDF | Argon2id、scrypt、bcrypt、PBKDF2 |
 
-## 写在前面十年的伏笔：后量子密码（PQC）
+## 后量子密码（PQC）：提前十年埋下的伏笔
 
 故事到这里还没画上句号。我们今天最依赖的 RSA 和 ECC，数学根基分别是大整数分解和离散对数难题——对经典计算机它们坚不可摧，可理论上，一旦未来造出足够大规模、低误码率的通用量子计算机，利用 **Shor 算法** 就能在多项式时间内攻破这两道城墙。
 
@@ -417,81 +407,63 @@ sequenceDiagram
 
 # 参考资料
 
-## 一、写作参考资料
+## 写作参考资料
 
-1. **NIST — FIPS 197: Advanced Encryption Standard (AES)**  
-   AES 官方标准文档，规定了 AES-128 / 192 / 256 的 128 bit 分组结构，以及字节替换、行移位、列混合与轮密钥加等核心变换。  
-   [NIST：FIPS 197](https://csrc.nist.gov/pubs/fips/197/final)
+1. **NIST** — [FIPS 197: Advanced Encryption Standard (AES)](https://csrc.nist.gov/pubs/fips/197/final)  
+   AES 官方标准文档，规定了 AES-128 / 192 / 256 的 128 bit 分组结构，以及字节替换、行移位、列混合与轮密钥加等核心变换。
 
-2. **NIST — FIPS 180-4: Secure Hash Standard (SHS)**  
-   美国联邦安全哈希标准，定义了 SHA-256 等单向摘要算法的数学结构与完整性校验用途。  
-   [NIST：FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)
+2. **NIST** — [FIPS 180-4: Secure Hash Standard (SHS)](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)  
+   美国联邦安全哈希标准，定义了 SHA-256 等单向摘要算法的数学结构与完整性校验用途。
 
-3. **NIST — FIPS 186-5: Digital Signature Standard (DSS)**  
-   数字签名权威规范，涵盖 RSA、ECDSA 与 EdDSA 在签名生成与公钥验证中的标准流程。  
-   [NIST：FIPS 186-5](https://csrc.nist.gov/pubs/fips/186-5/final)
+3. **NIST** — [FIPS 186-5: Digital Signature Standard (DSS)](https://csrc.nist.gov/pubs/fips/186-5/final)  
+   数字签名权威规范，涵盖 RSA、ECDSA 与 EdDSA 在签名生成与公钥验证中的标准流程。
 
-4. **RFC 8017 — PKCS #1: RSA Cryptography Specifications Version 2.2**  
-   详述 RSA 公钥体系的工程实现细节，包括加密填充方案 RSA-OAEP 与签名方案 RSA-PSS。  
-   [RFC Editor：RFC 8017](https://www.rfc-editor.org/info/rfc8017/)
+4. **RFC 8017** — [PKCS #1: RSA Cryptography Specifications Version 2.2](https://www.rfc-editor.org/info/rfc8017/)  
+   详述 RSA 公钥体系的工程实现细节，包括加密填充方案 RSA-OAEP 与签名方案 RSA-PSS。
 
-5. **NIST SP 800-56A Rev. 3 — Recommendation for Pair-Wise Key-Establishment Schemes Using Discrete Logarithm Cryptography**  
-   基于离散对数的密钥协商指南，涵盖传统 Diffie-Hellman 与椭圆曲线 ECDH / ECDHE 机制。  
-   [NIST：SP 800-56A Rev. 3](https://csrc.nist.gov/pubs/sp/800/56/a/r3/final)
+5. **NIST SP 800-56A Rev. 3** — [Recommendation for Pair-Wise Key-Establishment Schemes Using Discrete Logarithm Cryptography](https://csrc.nist.gov/pubs/sp/800/56/a/r3/final)  
+   基于离散对数的密钥协商指南，涵盖传统 Diffie-Hellman 与椭圆曲线 ECDH / ECDHE 机制。
 
-6. **RFC 8032 — Edwards-Curve Digital Signature Algorithm (EdDSA)**  
-   IETF 发布的爱德华兹曲线签名规范，定义了 Ed25519 等现代椭圆曲线数字签名算法。  
-   [RFC Editor：RFC 8032](https://www.rfc-editor.org/info/rfc8032/)
+6. **RFC 8032** — [Edwards-Curve Digital Signature Algorithm (EdDSA)](https://www.rfc-editor.org/info/rfc8032/)  
+   IETF 发布的爱德华兹曲线签名规范，定义了 Ed25519 等现代椭圆曲线数字签名算法。
 
-7. **RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3**  
-   TLS 1.3 协议完整规范，记录了现代 HTTPS 握手认证、ECDHE 前向保密协商与 AEAD 记录层加密流程。  
-   [RFC Editor：RFC 8446](https://www.rfc-editor.org/info/rfc8446/)
+7. **RFC 8446** — [The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/info/rfc8446/)  
+   TLS 1.3 协议完整规范，记录了现代 HTTPS 握手认证、ECDHE 前向保密协商与 AEAD 记录层加密流程。
 
-8. **NIST SP 800-38D — Galois/Counter Mode (GCM) and GMAC**  
-   AES-GCM 认证加密标准，重点规定了 AAD、认证标签以及同密钥下严禁复用 Nonce 的安全约束。  
-   [NIST：SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final)
+8. **NIST SP 800-38D** — [Galois/Counter Mode (GCM) and GMAC](https://csrc.nist.gov/pubs/sp/800/38/d/final)  
+   AES-GCM 认证加密标准，重点规定了 AAD、认证标签以及同密钥下严禁复用 Nonce 的安全约束。
 
-9. **RFC 8439 — ChaCha20 and Poly1305 for IETF Protocols**  
-   介绍流密码 ChaCha20 与消息认证码 Poly1305 组合而成的 AEAD 认证加密方案。  
-   [RFC Editor：RFC 8439](https://www.rfc-editor.org/info/rfc8439/)
+9. **RFC 8439** — [ChaCha20 and Poly1305 for IETF Protocols](https://www.rfc-editor.org/info/rfc8439/)  
+   介绍流密码 ChaCha20 与消息认证码 Poly1305 组合而成的 AEAD 认证加密方案。
 
-10. **OWASP Cheat Sheet Series — Password Storage Cheat Sheet**  
-    网站口令存储最佳实践指南，解释了为何不应以可逆加密保存密码，并给出加盐与慢哈希算法的选型建议。  
-    [OWASP：Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+10. **OWASP Cheat Sheet Series** — [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)  
+    网站口令存储最佳实践指南，解释了为何不应以可逆加密保存密码，并给出加盐与慢哈希算法的选型建议。
 
-11. **OWASP Cheat Sheet Series — Cryptographic Storage Cheat Sheet**  
-    聚焦密码系统的工程落地风险，梳理了密钥管理、权限隔离与常见误用陷阱。  
-    [OWASP：Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
+11. **OWASP Cheat Sheet Series** — [Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)  
+    聚焦密码系统的工程落地风险，梳理了密钥管理、权限隔离与常见误用陷阱。
 
-12. **RFC 9106 — Argon2 Memory-Hard Function for Password Hashing**  
-    Argon2 密码哈希标准文档，定义了 Argon2id 的内存硬化设计及时间、内存、并行度可调参数。  
-    [RFC Editor：RFC 9106](https://www.rfc-editor.org/info/rfc9106/)
+12. **RFC 9106** — [Argon2 Memory-Hard Function for Password Hashing](https://www.rfc-editor.org/info/rfc9106/)  
+    Argon2 密码哈希标准文档，定义了 Argon2id 的内存硬化设计及时间、内存、并行度可调参数。
 
-13. **RFC 4648 — The Base16, Base32, and Base64 Data Encodings**  
-    定义了 Base64 将 8 bit 字节重切为 6 bit 查表及 `=` 填充的公开编码规则，明确其数据表示定位。  
-    [RFC Editor：RFC 4648](https://www.rfc-editor.org/info/rfc4648/)
+13. **RFC 4648** — [The Base16, Base32, and Base64 Data Encodings](https://www.rfc-editor.org/info/rfc4648/)  
+    定义了 Base64 将 8 bit 字节重切为 6 bit 查表及 `=` 填充的公开编码规则，明确其数据表示定位。
 
-14. **NIST SP 800-57 Part 1 Rev. 5 — Recommendation for Key Management**  
-    密钥全生命周期管理指南，阐明了 Kerckhoffs 原则下密钥生成、存储与轮换的核心地位。  
-    [NIST：SP 800-57 Part 1 Rev. 5](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
+14. **NIST SP 800-57 Part 1 Rev. 5** — [Recommendation for Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)  
+    密钥全生命周期管理指南，阐明了 Kerckhoffs 原则下密钥生成、存储与轮换的核心地位。
 
-15. **NIST SP 800-90A Rev. 1 — Recommendation for Random Number Generation Using DRBG**  
-    密码学安全伪随机数生成器（CSPRNG）的官方技术标准与不可预测性要求。  
-    [NIST：SP 800-90A Rev. 1](https://csrc.nist.gov/pubs/sp/800/90/a/r1/final)
+15. **NIST SP 800-90A Rev. 1** — [Recommendation for Random Number Generation Using DRBG](https://csrc.nist.gov/pubs/sp/800/90/a/r1/final)  
+    密码学安全伪随机数生成器（CSPRNG）的官方技术标准与不可预测性要求。
 
-16. **fail0verflow — *Console Hacking 2010: PS3 Epic Fail*（27th Chaos Communication Congress, 2010）**  
-    第 27 届混沌通信大会演讲档案，现场披露了索尼 PS3 在 ECDSA 签名中硬编码常量 Nonce 导致主私钥失守的始末。  
-    [27C3 议程归档：Console Hacking 2010](https://events.ccc.de/congress/2010/Fahrplan/events/4087.en.html)
+16. **fail0verflow** — [*Console Hacking 2010: PS3 Epic Fail*](https://events.ccc.de/congress/2010/Fahrplan/events/4087.en.html)（27th Chaos Communication Congress, 2010）  
+    第 27 届混沌通信大会演讲档案，现场披露了索尼 PS3 在 ECDSA 签名中硬编码常量 Nonce 导致主私钥失守的始末。
 
-17. **NIST — Releases First 3 Finalized Post-Quantum Encryption Standards（2024-08-13）**  
-    2024 年 8 月 NIST 官方发布公告，宣布首批三项后量子密码标准 FIPS 203（ML-KEM）、FIPS 204（ML-DSA）与 FIPS 205（SLH-DSA）正式定稿。  
-    [NIST 官方发布公告](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards)
+17. **NIST** — [Releases First 3 Finalized Post-Quantum Encryption Standards](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards)（2024-08-13）  
+    2024 年 8 月 NIST 官方发布公告，宣布首批三项后量子密码标准 FIPS 203（ML-KEM）、FIPS 204（ML-DSA）与 FIPS 205（SLH-DSA）正式定稿。
 
-18. **NIST — FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard**  
-    基于模格问题的后量子密钥封装标准（ML-KEM）最终文本。  
-    [NIST：FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)
+18. **NIST** — [FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final)  
+    基于模格问题的后量子密钥封装标准（ML-KEM）最终文本。
 
-## 二、文中配图来源
+## 文中配图来源
 
 1. **凯撒密码左移 3 位字母映射示意图**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Caesar_cipher_left_shift_of_3.svg)。作者 Matt_Crypto；Commons 页面标记为公有领域作品。
 

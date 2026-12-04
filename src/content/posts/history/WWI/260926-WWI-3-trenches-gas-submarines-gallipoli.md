@@ -1,5 +1,5 @@
 ---
-title: WWI-3 当战争钻进战壕、毒雾与深海
+title: WWI-3 当战争钻进战壕与深海
 description: 西线陷入僵局后，1915 年的列强开始不择手段地寻找捷径：毒气随晚风飘过伊普尔，U 艇撕毁大西洋海战规则，远征军困死加里波利海滩，东线则在重炮下撕开大口子——却没有哪条路能通向速胜。
 published: 2026-09-26
 tags: [欧洲史, 一战]
@@ -56,41 +56,31 @@ seriesOrder: 3
  * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
  * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
  */
-.custom-md center:has(> figure > img[src*="Northern-part-of-Western-front-1915-16."]),
-.custom-md center:has(> figure > img[src*="NYTMap2ndBattleOfYpres1915."]),
-.custom-md center:has(> figure > img[src*="Movements-of-RMS-Lusitania-and-SM-U-20."]),
-.custom-md center:has(> figure > img[src*="Graphic-map-of-the-Dardanelles."]),
-.custom-md center:has(> figure > img[src*="Russian-retreat-1915-es."]) {
+.custom-md center:has(
+  > figure > img:is(
+    [src*="Northern-part-of-Western-front-1915-16."],
+    [src*="NYTMap2ndBattleOfYpres1915."],
+    [src*="Movements-of-RMS-Lusitania-and-SM-U-20."],
+    [src*="Graphic-map-of-the-Dardanelles."],
+    [src*="Russian-retreat-1915-es."]
+  )
+) {
   --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
-}
 
-.custom-md center:has(> figure > img[src*="Northern-part-of-Western-front-1915-16."]) > figure,
-.custom-md center:has(> figure > img[src*="NYTMap2ndBattleOfYpres1915."]) > figure,
-.custom-md center:has(> figure > img[src*="Movements-of-RMS-Lusitania-and-SM-U-20."]) > figure,
-.custom-md center:has(> figure > img[src*="Graphic-map-of-the-Dardanelles."]) > figure,
-.custom-md center:has(> figure > img[src*="Russian-retreat-1915-es."]) > figure {
-  max-width: none;
-}
+  & > figure {
+    max-width: none;
+  }
 
-.custom-md center:has(> figure > img[src*="Northern-part-of-Western-front-1915-16."]) img,
-.custom-md center:has(> figure > img[src*="NYTMap2ndBattleOfYpres1915."]) img,
-.custom-md center:has(> figure > img[src*="Movements-of-RMS-Lusitania-and-SM-U-20."]) img,
-.custom-md center:has(> figure > img[src*="Graphic-map-of-the-Dardanelles."]) img,
-.custom-md center:has(> figure > img[src*="Russian-retreat-1915-es."]) img {
-  width: 100%;
-  max-height: var(--post-wide-max-height);
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: var(--post-wide-max-height);
+    object-fit: contain;
 
-@media (max-width: 640px) {
-  .custom-md center:has(> figure > img[src*="Northern-part-of-Western-front-1915-16."]) img,
-  .custom-md center:has(> figure > img[src*="NYTMap2ndBattleOfYpres1915."]) img,
-  .custom-md center:has(> figure > img[src*="Movements-of-RMS-Lusitania-and-SM-U-20."]) img,
-  .custom-md center:has(> figure > img[src*="Graphic-map-of-the-Dardanelles."]) img,
-  .custom-md center:has(> figure > img[src*="Russian-retreat-1915-es."]) img {
-    max-height: none;
+    @media (max-width: 640px) {
+      max-height: none;
+    }
   }
 }
 
@@ -104,22 +94,28 @@ seriesOrder: 3
   float: right;
   width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
-}
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Churchill-Admiralty-Uniform-1914."]) > figure {
-  max-width: none;
-  margin: 0;
-}
+  & > figure {
+    max-width: none;
+    margin: 0;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Churchill-Admiralty-Uniform-1914."]) img {
-  width: 100%;
-  max-height: 20rem;
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: 20rem;
+    object-fit: contain;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Churchill-Admiralty-Uniform-1914."]) figcaption {
-  font-size: 0.82rem;
-  line-height: 1.45;
+  & figcaption {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 640px) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
 }
 
 /* 清除浮动（随右浮模块保留，确保后续独立图片/图表/表格/代码块/标题/引用/分隔线与 [grid] 避开前方右浮图） */
@@ -136,14 +132,6 @@ seriesOrder: 3
 .custom-md .expressive-code,
 .custom-md .image-grid {
   clear: both;
-}
-
-@media (max-width: 640px) {
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Churchill-Admiralty-Uniform-1914."]) {
-    float: none;
-    width: min(100%, var(--post-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
 }
 
 /* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
@@ -195,15 +183,13 @@ seriesOrder: 3
 }
 </style>
 
-1915 年春天，如果一名在去年秋天负伤的老兵重回西线，他大概率会怀疑自己走错了地方。
+1915 年春天，如果一名在去年秋天负伤的老兵重回西线，他大抵会怀疑自己走错了地方。
 
 几个月前，百万大军还在比利时和法北的公路上拉锯追逐，骑兵斥候在田野间穿行，总参谋部对着地图寻觅决战的侧翼。可一个冬天过去，整条西线像浇了混凝土般凝固了。从北海岸边到瑞士山脚，昔日步兵为了躲炮弹随手刨出来的浅土沟，已经长成一座绵延七百公里、由多层战壕、带刺铁丝网、地下掩体和交通壕交织而成的庞大迷宫。后世提起一战最先浮现的视觉记忆——泥浆、铁丝网、漫天重炮、机枪与防毒面具——几乎全是在这一年定型的。
 
 ![描绘 1915 年 5 月比利时普洛赫斯泰尔特森林附近前沿战壕的画作](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Front-Line-Trench%2C-Near-St.-Yves%2C-Ploegsteert-Wood%2C-May-1915-Art.IWMART4785.webp)
 
-但 1915 年绝不是静止的一年。恰恰相反，所有列强都不肯接受眼前这场无望的对峙，把这一年变成了一场规模空前的“破局实验”：在西线，靠更重的炮弹和撕破空气的氯气强攻；在海上，派潜艇钻进大西洋掐断商船命脉；在地中海与南欧，英法押宝达达尼尔海峡、意大利倒戈开辟高山新战线；在东线，德奥集中重炮甚至真的撕开防线、把沙俄大军赶出了波兰。
-
-更出人意料的是，这一年的战火第一次真正穿透了战壕与后方的隔墙——工厂车间、化学实验室、城市配给点与宫廷政治，统统被拽进了同一场较量。
+整整一个冬天，泥浆与铁丝网把西线浇成了一堵动弹不得的死墙。可没有哪个大国统帅肯在这道墙前认命——既然正面撞不开，1915 年的战火便开始往高空、深海、海峡彼岸与后方工厂四面渗流。
 
 ---
 
@@ -214,9 +200,7 @@ seriesOrder: 3
 ![1914 年英军野战筑垒手册中的战壕结构示意图](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Trench-construction-diagram-1914.svg)
 
 > [!NOTE]
-> **轮换运转的阵地**
->
-> 西线部队通常不会永远钉死在最前沿，而是在火线壕、支援阵地、预备阵地与后方宿营地之间轮换；只是撤到后排依然要扛木料、修工事和复训，谈不上真正喘息。
+> **轮换运转的阵地**：西线部队通常不会永远钉死在最前沿，而是在火线壕、支援阵地、预备阵地与后方宿营地之间轮换；只是撤到后排依然要扛木料、修工事和复训，谈不上真正喘息。
 
 战壕其实并非铜墙铁壁、攻不进去。只要集中足够多的火炮把胸墙掀翻、派大批步兵硬冲，夺下一段前沿战壕其实并不稀奇。1915 年真正把各国将军逼疯的，是一个此前军校课本从未教过的难题：**冲进第一道战壕之后，接下来怎么打？**
 
@@ -241,9 +225,7 @@ seriesOrder: 3
 5 月 14 日，《泰晤士报》头版炸出惊雷。雷平顿在报道里一针见血地写道：**“缺乏充足的高爆弹供应，是我们在前线惨败的致命障碍。”** 全英国舆论登时沸腾，原本稳固的阿斯奎斯自由党政府在炮弹危机与海军部内讧的双重冲击下轰然改组为战时联合内阁。一场战壕里的炮弹荒，直接重塑了英国的国家机器。
 
 > [!NOTE]
-> **1915 年的英国军需部**
->
-> 炮弹危机后，英国在 1915 年专门成立军需部，由精明强干的劳合·乔治（David Lloyd George）掌舵。随后颁布的《军需法》赋予政府强力接管和管控军工厂的权限，大批民用工厂转产炮弹、大批女性进入车间，同时严格限制受管制工厂的工人自由离职，并将劳资纠纷纳入强制仲裁——英国第一次真正意义上进入了全面工业战争。
+> **1915 年的英国军需部**：炮弹危机后，英国在 1915 年专门成立军需部，由精明强干的劳合·乔治（David Lloyd George）掌舵。随后颁布的《军需法》赋予政府强力接管和管控军工厂的权限，大批民用工厂转产炮弹、大批女性进入车间，同时严格限制受管制工厂的工人自由离职，并将劳资纠纷纳入强制仲裁——英国第一次真正意义上进入了全面工业战争。
 
 当英法还在为造不够重炮和高爆弹焦头烂额时，德国人已经抢先在比利时试出了另一种让守军根本无法待在战壕里的恐怖手段。
 
@@ -255,7 +237,7 @@ seriesOrder: 3
 
 几年前，正是这位未来的诺贝尔化学奖得主发明了工业合成氨技术，让遭到英国海上封锁、断了智利硝石供应的德国能从空气中造出化肥与炸药。如今，这位狂热的爱国学者站在德军最高统帅部面前，用一套冰冷的科学逻辑说服了犹豫的军官：只要某种新武器能让战争早一天结束、免去往后数年的无尽流血，那它本质上就是人道的。
 
-## 晚风里的黄绿色浓雾
+## 晚风里的“浓雾”
 
 1915 年 4 月 22 日下午五点，比利时伊普尔北郊微风吹向西南。哈伯亲自守在前沿阵地督战。随着一声令下，德军工兵同时拧开了沿四英里战线秘密埋设的近六千只钢瓶阀门——超过 **150 吨液态氯气** 嘶嘶喷涌而出，在暮色中翻滚成两道诡异的黄绿色浓雾，贴着地面无声无息地漫过了无人区。
 
@@ -275,25 +257,21 @@ seriesOrder: 3
 
 ![1915 年佩戴早期防毒面具的法国士兵](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/French-soldiers-wearing-gas-masks-1915.webp)
 
-为了绕开防毒面具和糟糕的风向，双方又竞相推出毒性更强、几乎无色无味的 **光气**，后来更发展出连皮肤都会溃烂起泡的 **芥子气**，改用炮弹直接打进敌阵。化学战给整整一代人刻下了终生肺病与绵延战后的恐惧，从此把毒云和防毒面具焊死在了西线的日常里。
+为了破解防毒面具和避免糟糕风向的影响，双方又竞相推出毒性更强、几乎无色无味的 **光气**，后来更发展出连皮肤都会溃烂起泡的 **芥子气**，改用炮弹直接打进敌阵。化学战给整整一代人刻下了终生肺病与绵延战后的恐惧，从此把毒云和防毒面具焊死在了西线的日常里。
 
 > [!NOTE]
-> **被踩碎的海牙红线**
->
-> 1899 年《海牙宣言》明文禁止使用专以散布窒息性或有害气体为目的的投射物，1907 年《海牙陆战法规》亦禁止使用毒物或有毒武器。德军在伊普尔以“从钢瓶放气不算投射物”为由强行辩解，协约国随后也迅速投入化学战，战前那套战争文明公约在 1915 年春天沦为废纸。
+> **被踩碎的海牙红线**：1899 年《海牙宣言》明文禁止使用专以散布窒息性或有害气体为目的的投射物，1907 年《海牙陆战法规》亦禁止使用毒物或有毒武器。德军在伊普尔以“从钢瓶放气不算投射物”为由强行辩解，协约国随后也迅速投入化学战，战前那套战争文明公约在 1915 年春天沦为废纸。
 
 ---
 
-# 把封锁线拉到水下
+# 水下的封锁线
 
 正当陆军在泥沟里互相放毒时，大西洋和北海上正展开另一场无声的绞杀。开战伊始，英国皇家海军就凭着压倒性的主力舰队封死了北海出入口。德国耗费巨资打造的公海舰队虽然威风凛凛，却不敢轻易出海与英国大舰队赌上全部身家。远距离海上封锁不像重炮那样震耳欲聋，威力却一点点渗进了每个德国家庭的厨房——到了 1915 年初，化肥、饲料和海外粮食进口几乎断绝，柏林开始推行面包配给制，市民餐桌上出现了掺杂大量马铃薯粉和麸皮的 **“K 面包”（K-Brot，意为战争面包或马铃薯面包）**。
 
 眼看肚子先要扛不住了，德国海军决定绕开海面上的英国铁甲巨舰，把希望沉向水下——派 **U 艇（潜艇）** 直接绞杀运往英国的商船队。
 
 > [!NOTE]
-> **U 艇的水面与水下动力**
->
-> 当时多数远洋 U 艇水面航行靠柴油机，潜入水下则切换蓄电池驱动电动机。由于柴油机离不开空气、蓄电池电量又有限，潜艇无法长久潜航，必须定时浮出水面换气充电。
+> **U 艇的水面与水下动力**：当时多数远洋 U 艇水面航行靠柴油机，潜入水下则切换蓄电池驱动电动机。由于柴油机离不开空气、蓄电池电量又有限，潜艇无法长久潜航，必须定时浮出水面换气充电。
 
 ## 撕毁海战规则的 U 艇
 
@@ -325,11 +303,6 @@ seriesOrder: 3
 
 大西洋彼岸一片哗然。尽管柏林强硬辩称货舱里确实装着四百多万发步枪弹药，但在愤怒的美国公众眼里，不经警告直接将上千名手无寸铁的平民送入海底，完全踩穿了文明底线。美国总统威尔逊一边压住国内高涨的主战声浪，冷静表示一个国家有时可以“骄傲到不屑于动武”，一边连续向柏林递交措辞严厉的外交照会。生怕此刻就把美国这个工业巨人逼进协约国阵营，德国只得暂时踩下刹车，收紧了对大型客轮和部分商船的攻击限制。潜艇战就此卡进两难：绑住手脚就掐不死英国的海运补给，放开手脚又随时可能引来大洋彼岸的强敌。
 
-> [!NOTE]
-> **没有立刻开战，却埋下了决裂的引信**
->
-> “卢西塔尼亚”号沉没并没有让美国在 1915 年立刻宣战，却深刻改写了美国公众对德国的观感。当德国在 1917 年决定重启无限制潜艇战时，这场 1915 年埋下的裂痕将直接把美国送上西线战场。
-
 ---
 
 # 寻找绕开西线的侧门
@@ -343,9 +316,7 @@ seriesOrder: 3
 替这场远征摇旗呐喊最起劲的，是年富力强、雄心勃勃的英国第一海军大臣 **温斯顿·丘吉尔（Winston Churchill）**。他盘算着动用一批即将退役的老式战列舰强打海峡，不用从西线抽调陆军就能赢下一场大捷。
 
 > [!TIP]
-> **第一海军大臣与第一海务大臣**
->
-> 第一海军大臣（First Lord of the Admiralty）是主管海军的文官内阁大臣，丘吉尔当时担任此职；海军最高专业将领则是第一海务大臣（First Sea Lord），行动初期由 74 岁的传奇老将约翰·费舍尔（John Fisher）出任。
+> **第一海军大臣与第一海务大臣**：第一海军大臣（First Lord of the Admiralty）是主管海军的文官内阁大臣，丘吉尔当时担任此职；海军最高专业将领则是第一海务大臣（First Sea Lord），行动初期由 74 岁的传奇老将约翰·费舍尔（John Fisher）出任。
 
 ![1914 年身穿海军部礼服的英国第一海军大臣温斯顿·丘吉尔](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Churchill-Admiralty-Uniform-1914.webp)
 
@@ -401,7 +372,7 @@ seriesOrder: 3
 
 [grid] ![1915 年俄军撤离华沙时的场景](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Ewakuacja-wojsk-rosyjskich-z-Warszawy-1915.webp) ![1915 年 8 月 5 日德军骑兵进入华沙](https://img.nightbugclub.cn/posts/history/WWI/260926-WWI-3-trenches-gas-submarines-gallipoli/Bundesarchiv-Bild-183-R42025%2C-Warschau%2C-Einmarsch-deutscher-Kavallerie.webp) [/grid]
 
-## 用空间换活命，却押上了皇冠
+## 用空间与皇冠换取活命
 
 摊开地图看，同盟国打出了一场耀眼的大胜，一口气把战线向东推了四百多公里。可柏林很快又撞上了那堵熟悉的高墙：俄国凭着辽阔得仿佛没有尽头的腹地，上演了与法国截然不同的生存术——**法国靠密集铁路与多层战壕吃下冲击，俄国则干脆舍弃大片国土，用空间换取主力不被合围消灭。** 等德奥军队拖着越拉越长的补给线追到俄国内地、遇上绵绵秋雨和更宽的俄式宽轨铁路时，攻势终于耗尽了最后一口气。俄国重伤吐血，却依然稳住了阵脚，没有退出战争。
 
@@ -409,100 +380,75 @@ seriesOrder: 3
 
 可笃信君权神授、又深受皇后亚历山德拉劝说的尼古拉二世根本听不进去。**1915 年 9 月 5 日**，他毅然接掌陆军最高统帅权，离开首都前往大本营，把摇摇欲坠的内政留给了风评极差的皇后与神秘僧人拉斯普京。俄军虽然躲过了 1915 年的灭顶之灾，沙皇帝国却在这一刻亲手拆掉了自己的安全阀。
 
----
-
-# 1915 年底，没有捷径可走
-
-1915 年落幕时，欧洲各大战场的硝烟暂歇，这一年埋葬了两个幻想：第一个幻想，是靠某件“神奇武器”或某步“侧翼奇兵”就能把战争变回 1914 年那种干净利落的速决战——重炮炸烂了自己的进攻路，毒气引来了面具和逆风，潜艇差点把美国拉进战局，加里波利和伊松佐河不过是在新地方重挖了战壕，就连东线横扫数百公里的大捷也没能逼垮俄国。第二个幻想，则是把战争锁在前线、不让它伤及后方根基——这一年里，战壕里的炮弹荒掀翻了英国自由党政府，实验室的毒气毁掉了科学家的家庭，海上封锁改写了德国家庭的餐桌，大撤退则把俄国皇权逼上了悬崖边。
-
-既然所有取巧的捷径全部走死，列强指挥官们对着 1916 年的日历，只剩下一个更加冰冷、更加血腥的念头：**如果再也敲不碎对方的防线，那就别再指望一战定乾坤——干脆把整场战争拉成一场漫长的消耗，把敌人的兵员、钢铁、粮食和意志一点点耗干。** 凡尔登与索姆河的炮火，已经在地平线那头隐隐作响。
+1915 年的冬天很快盖住了整片欧陆。佛兰德斯的泥壕里挂着防毒面具，伊松佐河的石灰岩壁积起大雪，加里波利海滩上只剩下几支还在滴水的空步枪，东线则冻在了离华沙几百公里外的沼泽与冻土之间。这一年试遍了所有取巧的捷径——重炮、氯气、潜艇、两栖远征与新战线——却没有哪一条路能带人回家。唯有战线背后灯火通明的兵工厂里，更大口径的火炮与成山的高爆弹正一箱箱装上军列，缓缓开向默兹河与索姆河的方向。
 
 ---
 
 # 参考资料
 
-## 一、写作参考资料
+## 写作参考资料
 
-1. **1914-1918 Online — Warfare 1914–1918**  
-   东西线作战形态的分化、西线阵地战固化及各国针对僵局的战术适应。  
-   [1914-1918 Online：Warfare 1914–1918](https://encyclopedia.1914-1918-online.net/article/warfare-1914-1918/)
+1. **1914-1918 Online** — [Warfare 1914–1918](https://encyclopedia.1914-1918-online.net/article/warfare-1914-1918/)  
+   东西线作战形态的分化、西线阵地战固化及各国针对僵局的战术适应。
 
-2. **1914-1918 Online — Western Front**  
-   1915 年西线新沙佩勒、奥贝尔岭、费斯蒂贝尔、洛斯等攻势经过及双方突破困境。  
-   [1914-1918 Online：Western Front](https://encyclopedia.1914-1918-online.net/article/western-front/)
+2. **1914-1918 Online** — [Western Front](https://encyclopedia.1914-1918-online.net/article/western-front/)  
+   1915 年西线新沙佩勒、奥贝尔岭、费斯蒂贝尔、洛斯等攻势经过及双方突破困境。
 
-3. **Imperial War Museums — 10 Photos of Life in the Trenches**  
-   西线战壕防御结构、轮换体系与前沿日常环境的视觉档案导读。  
-   [帝国战争博物馆：Trench Warfare](https://www.iwm.org.uk/history/10-photos-of-life-in-the-trenches)
+3. **Imperial War Museums** — [10 Photos of Life in the Trenches](https://www.iwm.org.uk/history/10-photos-of-life-in-the-trenches)  
+   西线战壕防御结构、轮换体系与前沿日常环境的视觉档案导读。
 
-4. **1914-1918 Online — Ypres, Battles of**  
-   1915 年第二次伊普尔战役战线演变、德军氯气突袭及加军堵口经过。  
-   [1914-1918 Online：Ypres, Battles of](https://encyclopedia.1914-1918-online.net/article/ypres-battles-of/)
+4. **1914-1918 Online** — [Ypres, Battles of](https://encyclopedia.1914-1918-online.net/article/ypres-battles-of/)  
+   1915 年第二次伊普尔战役战线演变、德军氯气突袭及加军堵口经过。
 
-5. **1914-1918 Online — Gas Warfare**  
-   一战化学战起源、弗里茨·哈伯主导氯气施放与克拉拉·伊默瓦尔悲剧、洛斯战役毒气倒灌及防毒装备演进。  
-   [1914-1918 Online：Gas Warfare](https://encyclopedia.1914-1918-online.net/article/gas-warfare/)
+5. **1914-1918 Online** — [Gas Warfare](https://encyclopedia.1914-1918-online.net/article/gas-warfare/)  
+   一战化学战起源、弗里茨·哈伯主导氯气施放与克拉拉·伊默瓦尔悲剧、洛斯战役毒气倒灌及防毒装备演进。
 
-6. **International Committee of the Red Cross — Hague Declaration concerning Asphyxiating Gases, 1899**  
-   1899 年海牙宣言原文，明文禁止以散布窒息性或有害气体为唯一目的的投射物。  
-   [红十字国际委员会：1899 年《海牙宣言》](https://ihl-databases.icrc.org/en/ihl-treaties/hague-decl-2-1899)
+6. **International Committee of the Red Cross** — [Hague Declaration concerning Asphyxiating Gases, 1899](https://ihl-databases.icrc.org/en/ihl-treaties/hague-decl-2-1899)  
+   1899 年海牙宣言原文，明文禁止以散布窒息性或有害气体为唯一目的的投射物。
 
-7. **International Committee of the Red Cross — Regulations concerning the Laws and Customs of War on Land, Article 23, 1907**  
-   1907 年《海牙陆战法规》第 23 条原文，明文禁止使用毒物或有毒武器。  
-   [红十字国际委员会：1907 年《海牙陆战法规》第 23 条](https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-iv-1907/regulations-art-23)
+7. **International Committee of the Red Cross** — [Regulations concerning the Laws and Customs of War on Land, Article 23, 1907](https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-iv-1907/regulations-art-23)  
+   1907 年《海牙陆战法规》第 23 条原文，明文禁止使用毒物或有毒武器。
 
-8. **1914-1918 Online — Atlantic U-boat Campaign**  
-   英国远距离海上封锁下的德国“K 面包”配给危机，以及 1915 年德国潜艇战在军事效率与外交反弹间的两难。  
-   [1914-1918 Online：Atlantic U-boat Campaign](https://encyclopedia.1914-1918-online.net/article/atlantic-u-boat-campaign/)
+8. **1914-1918 Online** — [Atlantic U-boat Campaign](https://encyclopedia.1914-1918-online.net/article/atlantic-u-boat-campaign/)  
+   英国远距离海上封锁下的德国“K 面包”配给危机，以及 1915 年德国潜艇战在军事效率与外交反弹间的两难。
 
-9. **1914-1918 Online — Lusitania, Sinking of**  
-   卢西塔尼亚号十八分钟沉没经过、U-20 艇长施维格航海日志、船舱军火争议及美德外交震荡。  
-   [1914-1918 Online：Lusitania, Sinking of](https://encyclopedia.1914-1918-online.net/article/lusitania-sinking-of/)
+9. **1914-1918 Online** — [Lusitania, Sinking of](https://encyclopedia.1914-1918-online.net/article/lusitania-sinking-of/)  
+   卢西塔尼亚号十八分钟沉没经过、U-20 艇长施维格航海日志、船舱军火争议及美德外交震荡。
 
-10. **1914-1918 Online — Gallipoli, Campaign and Battle of**  
-    达达尼尔海战失利、赫勒斯角“克莱德河号”抢滩、加里波利半岛八个月苦战撤离与澳新军团纪念传统。  
-    [1914-1918 Online：Gallipoli, Campaign and Battle of](https://encyclopedia.1914-1918-online.net/article/gallipoli-campaign-and-battle-of/)
+10. **1914-1918 Online** — [Gallipoli, Campaign and Battle of](https://encyclopedia.1914-1918-online.net/article/gallipoli-campaign-and-battle-of/)  
+    达达尼尔海战失利、赫勒斯角“克莱德河号”抢滩、加里波利半岛八个月苦战撤离与澳新军团纪念传统。
 
-11. **1914-1918 Online — Churchill, Winston Leonard Spencer**  
-    丘吉尔力推达达尼尔远征、与第一海务大臣费舍尔的决裂及 1915 年 5 月离任海军部的政治后果。  
-    [1914-1918 Online：Winston Churchill](https://encyclopedia.1914-1918-online.net/article/churchill-winston-leonard-spencer/)
+11. **1914-1918 Online** — [Churchill, Winston Leonard Spencer](https://encyclopedia.1914-1918-online.net/article/churchill-winston-leonard-spencer/)  
+    丘吉尔力推达达尼尔远征、与第一海务大臣费舍尔的决裂及 1915 年 5 月离任海军部的政治后果。
 
-12. **1914-1918 Online — Kemal, Mustafa (Atatürk)**  
-    穆斯塔法·凯末尔在加里波利临机率部截击、向第 57 团下达死战命令及其战后历史声望。  
-    [1914-1918 Online：Mustafa Kemal](https://encyclopedia.1914-1918-online.net/article/kemal-mustafa-ataturk/)
+12. **1914-1918 Online** — [Kemal, Mustafa (Atatürk)](https://encyclopedia.1914-1918-online.net/article/kemal-mustafa-ataturk/)  
+    穆斯塔法·凯末尔在加里波利临机率部截击、向第 57 团下达死战命令及其战后历史声望。
 
-13. **1914-1918 Online — Offensive, Gorlice-Tarnów**  
-    1915 年 5 月戈尔利采—塔尔努夫重炮突破、沙俄军队弹药步枪双缺及加利西亚防线崩溃。  
-    [1914-1918 Online：Gorlice-Tarnów Offensive](https://encyclopedia.1914-1918-online.net/article/offensive-gorlice-tarnow/)
+13. **1914-1918 Online** — [Offensive, Gorlice-Tarnów](https://encyclopedia.1914-1918-online.net/article/offensive-gorlice-tarnow/)  
+    1915 年 5 月戈尔利采—塔尔努夫重炮突破、沙俄军队弹药步枪双缺及加利西亚防线崩溃。
 
-14. **1914-1918 Online — Eastern Front**  
-    东线辽阔纵深、1915 年俄军大撤退与难民潮，以及大臣联名苦劝无果后沙皇尼古拉二世亲任最高统帅。  
-    [1914-1918 Online：Eastern Front](https://encyclopedia.1914-1918-online.net/article/eastern-front/)
+14. **1914-1918 Online** — [Eastern Front](https://encyclopedia.1914-1918-online.net/article/eastern-front/)  
+    东线辽阔纵深、1915 年俄军大撤退与难民潮，以及大臣联名苦劝无果后沙皇尼古拉二世亲任最高统帅。
 
-15. **U.S. Naval History and Heritage Command — Anatomy of a U-boat**  
-    一战远洋 U 艇水面柴油机与水下蓄电池动力切换、上浮充电限制的结构图解。  
-    [美国海军历史与遗产司：第一次世界大战展览资料](https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/world-war-i/panels_7-12.pdf)
+15. **U.S. Naval History and Heritage Command** — [Anatomy of a U-boat](https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/world-war-i/panels_7-12.pdf)（PDF）  
+    一战远洋 U 艇水面柴油机与水下蓄电池动力切换、上浮充电限制的结构图解。
 
-16. **Churchill Archive — Churchill’s First World War**  
-    丘吉尔担任第一海军大臣期间的决策档案，以及与费舍尔围绕达达尼尔行动爆发的辞职风波。  
-    [Churchill Archive：Churchill’s First World War](https://www.churchillarchive.com/churchill-first-world-war)
+16. **Churchill Archive** — [Churchill’s First World War](https://www.churchillarchive.com/churchill-first-world-war)  
+    丘吉尔担任第一海军大臣期间的决策档案，以及与费舍尔围绕达达尼尔行动爆发的辞职风波。
 
-17. **UK Parliament — Munitions of War Act 1915**  
-    1915 年雷平顿《泰晤士报》报道引爆的炮弹危机、联合内阁改组及军需部对军工生产与劳资关系的战时管制。  
-    [英国议会：1915 年《军需法》](https://www.parliament.uk/about/living-heritage/transformingsociety/parliament-and-the-first-world-war/legislation-and-acts-of-war/kdjgh/)
+17. **UK Parliament** — [Munitions of War Act 1915](https://www.parliament.uk/about/living-heritage/transformingsociety/parliament-and-the-first-world-war/legislation-and-acts-of-war/kdjgh/)  
+    1915 年雷平顿《泰晤士报》报道引爆的炮弹危机、联合内阁改组及军需部对军工生产与劳资关系的战时管制。
 
-18. **U.S. Department of State, Office of the Historian — 德国政府关于海上战区的说明备忘录（1915 年 2 月 4 日）**  
-    同期外交原文，记录德国划定英国周边战区的生效日期、无警告击沉声明及对中立船只的风险警示。  
-    [美国国务院历史档案：德国驻美使馆转交文本](https://history.state.gov/historicaldocuments/frus1915Supp/d130)
+18. **U.S. Department of State, Office of the Historian** — [德国政府关于海上战区的说明备忘录](https://history.state.gov/historicaldocuments/frus1915Supp/d130)（1915 年 2 月 4 日）  
+    同期外交原文，记录德国划定英国周边战区的生效日期、无警告击沉声明及对中立船只的风险警示。
 
-19. **1914-1918 Online — Italian Front**  
-    1915 年 4 月秘密《伦敦条约》、5 月意大利对奥匈宣战及卡多尔纳指挥下的伊松佐河四次山地血战。  
-    [1914-1918 Online：Italian Front](https://encyclopedia.1914-1918-online.net/article/italian-front/)
+19. **1914-1918 Online** — [Italian Front](https://encyclopedia.1914-1918-online.net/article/italian-front/)  
+    1915 年 4 月秘密《伦敦条约》、5 月意大利对奥匈宣战及卡多尔纳指挥下的伊松佐河四次山地血战。
 
-20. **Australian War Memorial — Lance Corporal William Charles Scurry & Drip Rifle（馆藏档案与照片 G01291）**  
+20. **Australian War Memorial** — Lance Corporal William Charles Scurry & Drip Rifle（馆藏档案与照片 G01291）  
     1915 年 12 月战地记者查尔斯·宾拍摄的滴水步枪照片，及澳军第 7 营斯库里下士研制该装置掩护 19—20 日夜撤离加里波利的原始记录。
 
-## 二、文中配图来源
+## 文中配图来源
 
 1. **描绘 1915 年 5 月比利时普洛赫斯泰尔特森林附近前沿战壕的画作**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Front_Line_Trench,_Near_St._Yves,_Ploegsteert_Wood,_May_1915_Art.IWMART4785.jpg)。作者：Geoffrey Rose；Imperial War Museums，ART 4785。作品创作于 1915 年，Wikimedia Commons 标注为公有领域。
 

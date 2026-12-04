@@ -639,22 +639,17 @@ sudo systemctl disable --now nightbug-presence   # 彻底停用服务端
 
 # 参考资料
 
-1. **MDN Web Docs — Using custom elements**  
-   介绍原生 Web Components 的注册方式与 `connectedCallback` / `disconnectedCallback` 生命周期，也是 `<presence-widget>` 零框架运行时设计的技术基础。  
-   [MDN：Using custom elements](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements)
+1. **MDN Web Docs** — [Using custom elements](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements)  
+   介绍原生 Web Components 的注册方式与 `connectedCallback` / `disconnectedCallback` 生命周期，也是 `<presence-widget>` 零框架运行时设计的技术基础。
 
-2. **Node.js Documentation — Single Executable Applications (SEA)**  
-   官方文档，详解如何配合 `postject` 将打包后的 CommonJS 脚本注入 Node.js 二进制，构建零环境依赖的 `NightbugPresence.exe`。  
-   [Node.js：Single Executable Applications](https://nodejs.org/api/single-executable-applications.html)
+2. **Node.js Documentation** — [Single Executable Applications (SEA)](https://nodejs.org/api/single-executable-applications.html)  
+   官方文档，详解如何配合 `postject` 将打包后的 CommonJS 脚本注入 Node.js 二进制，构建零环境依赖的 `NightbugPresence.exe`。
 
-3. **Fastify Documentation — Getting Started & Lifecycle**  
-   Presence 生产 API 选用的轻量级 Node.js HTTP 框架文档，涵盖路由注册、请求体体积限制（`bodyLimit`）与统一错误处理机制。  
-   [Fastify Official Docs](https://fastify.dev/docs/latest/)
+3. **Fastify Documentation** — [Getting Started & Lifecycle](https://fastify.dev/docs/latest/)  
+   Presence 生产 API 选用的轻量级 Node.js HTTP 框架文档，涵盖路由注册、请求体体积限制（`bodyLimit`）与统一错误处理机制。
 
-4. **systemd Documentation — `systemd.exec` Sandboxing**  
-   详解 `ProtectSystem=strict`、`ProtectHome=true`、`NoNewPrivileges=true` 与 `ReadWritePaths` 等服务沙箱隔离选项的安全边界。  
-   [freedesktop.org：systemd.exec](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html)
+4. **systemd Documentation** — [`systemd.exec` Sandboxing](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html)  
+   详解 `ProtectSystem=strict`、`ProtectHome=true`、`NoNewPrivileges=true` 与 `ReadWritePaths` 等服务沙箱隔离选项的安全边界。
 
-5. **Microsoft Learn — Windows Data Protection API (DPAPI)**  
-   说明 `CurrentUser` 作用域下系统级加密存储机制的原理与跨用户/跨机边界，也是客户端 `token.dat` 凭据保护的底层依据。  
-   [Microsoft Learn：DPAPI 概述](https://learn.microsoft.com/en-us/dotnet/standard/security/how-to-use-data-protection)
+5. **Microsoft Learn** — [Windows Data Protection API (DPAPI)](https://learn.microsoft.com/en-us/dotnet/standard/security/how-to-use-data-protection)  
+   说明 `CurrentUser` 作用域下系统级加密存储机制的原理与跨用户/跨机边界，也是客户端 `token.dat` 凭据保护的底层依据。

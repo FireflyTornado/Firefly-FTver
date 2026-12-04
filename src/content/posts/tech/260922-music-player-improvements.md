@@ -400,14 +400,11 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 
 # 参考资料
 
-1. **MDN Web Docs — `AbortController`**  
-   Web 标准中止信号接口文档，说明如何配合 `fetch()` 实现覆盖完整响应读取周期的超时取消，以及切歌时中止在途异步请求。  
-   [MDN：AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController)
+1. **MDN Web Docs** — [`AbortController`](https://developer.mozilla.org/en-US/docs/Web/API/AbortController)  
+   Web 标准中止信号接口文档，说明如何配合 `fetch()` 实现覆盖完整响应读取周期的超时取消，以及切歌时中止在途异步请求。
 
-2. **MDN Web Docs — `Promise.allSettled()`**  
-   介绍并发等待全部 Promise 落定而不因单个接口失败提前中断的机制，适用于 `apiSelectionMode: "largest"` 的多源歌单比对。  
-   [MDN：Promise.allSettled()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled)
+2. **MDN Web Docs** — [`Promise.allSettled()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled)  
+   介绍并发等待全部 Promise 落定而不因单个接口失败提前中断的机制，适用于 `apiSelectionMode: "largest"` 的多源歌单比对。
 
-3. **Donald E. Knuth — *The Art of Computer Programming*, Vol. 2（Fisher–Yates / Knuth Shuffle）**  
-   经典的线性时间无偏随机排列算法，保证播放队列在一轮内等概率打乱且零重复。  
-   [Wikipedia：Fisher–Yates shuffle](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle)
+3. **Donald E. Knuth** — *The Art of Computer Programming*, Vol. 2（[Wikipedia: Fisher–Yates shuffle](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle)）  
+   经典的线性时间无偏随机排列算法，保证播放队列在一轮内等概率打乱且零重复。

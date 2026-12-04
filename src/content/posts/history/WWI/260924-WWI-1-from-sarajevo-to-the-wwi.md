@@ -56,37 +56,30 @@ seriesOrder: 1
  * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
  * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
  */
-.custom-md center:has(> figure > img[src*="Map-Europe-alliances-1914-en."]),
-.custom-md center:has(> figure > img[src*="Map-of-the-Balkans-%281913%29---fr."]),
-.custom-md center:has(> figure > img[src*="Austria-Hungary-ethnic."]),
-.custom-md center:has(> figure > img[src*="The-Russo-British-Pact-in-1907."]) {
+.custom-md center:has(
+  > figure > img:is(
+    [src*="Map-Europe-alliances-1914-en."],
+    [src*="Map-of-the-Balkans-%281913%29---fr."],
+    [src*="Austria-Hungary-ethnic."],
+    [src*="The-Russo-British-Pact-in-1907."]
+  )
+) {
   --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
-}
 
-.custom-md center:has(> figure > img[src*="Map-Europe-alliances-1914-en."]) > figure,
-.custom-md center:has(> figure > img[src*="Map-of-the-Balkans-%281913%29---fr."]) > figure,
-.custom-md center:has(> figure > img[src*="Austria-Hungary-ethnic."]) > figure,
-.custom-md center:has(> figure > img[src*="The-Russo-British-Pact-in-1907."]) > figure {
-  max-width: none;
-}
+  & > figure {
+    max-width: none;
+  }
 
-.custom-md center:has(> figure > img[src*="Map-Europe-alliances-1914-en."]) img,
-.custom-md center:has(> figure > img[src*="Map-of-the-Balkans-%281913%29---fr."]) img,
-.custom-md center:has(> figure > img[src*="Austria-Hungary-ethnic."]) img,
-.custom-md center:has(> figure > img[src*="The-Russo-British-Pact-in-1907."]) img {
-  width: 100%;
-  max-height: var(--post-wide-max-height);
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: var(--post-wide-max-height);
+    object-fit: contain;
 
-@media (max-width: 640px) {
-  .custom-md center:has(> figure > img[src*="Map-Europe-alliances-1914-en."]) img,
-  .custom-md center:has(> figure > img[src*="Map-of-the-Balkans-%281913%29---fr."]) img,
-  .custom-md center:has(> figure > img[src*="Austria-Hungary-ethnic."]) img,
-  .custom-md center:has(> figure > img[src*="The-Russo-British-Pact-in-1907."]) img {
-    max-height: none;
+    @media (max-width: 640px) {
+      max-height: none;
+    }
   }
 }
 
@@ -94,44 +87,42 @@ seriesOrder: 1
  * 用途：桌面端右侧图文环绕，已内置排除 .image-grid、清除浮动与移动端单列回退。
  * 用法：仅按文章增删文件名匹配项（勿填已在 [grid] 中的图），清浮动与移动端规则须随块保留。
  */
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]),
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) {
+.custom-md center:not(:where(.image-grid *)):has(
+  > figure > img:is(
+    [src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."],
+    [src*="Gavrilo-princip."],
+    [src*="Kaiser-Guillermo-II-1914."],
+    [src*="Nicholas-II%2C-1914."],
+    [src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]
+  )
+) {
   --post-portrait-width: 14rem;
   --post-portrait-mobile-width: 18rem;
   float: right;
   width: min(34%, var(--post-portrait-width));
   margin: 0.35rem 0 1.15rem 1.5rem;
-}
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]) > figure,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) > figure {
-  max-width: none;
-  margin: 0;
-}
+  & > figure {
+    max-width: none;
+    margin: 0;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]) img,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) img {
-  width: 100%;
-  max-height: 20rem;
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: 20rem;
+    object-fit: contain;
+  }
 
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]) figcaption,
-.custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) figcaption {
-  font-size: 0.82rem;
-  line-height: 1.45;
+  & figcaption {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 640px) {
+    float: none;
+    width: min(100%, var(--post-portrait-mobile-width));
+    margin: 1.25rem auto;
+  }
 }
 
 /* 清除浮动（随右浮模块保留，确保后续独立图片/图表/表格/代码块/标题/引用/分隔线与 [grid] 避开前方右浮图） */
@@ -148,18 +139,6 @@ seriesOrder: 1
 .custom-md .expressive-code,
 .custom-md .image-grid {
   clear: both;
-}
-
-@media (max-width: 640px) {
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Portrait-of-Otto-von-Bismarck-%28by-Franz-Seraph-von-Lenbach%2C-1890%29."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Gavrilo-princip."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Kaiser-Guillermo-II-1914."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Nicholas-II%2C-1914."]),
-  .custom-md center:not(:where(.image-grid *)):has(> figure > img[src*="Edward-Grey%2C-1st-Viscount-Grey-of-Falloden."]) {
-    float: none;
-    width: min(100%, var(--post-portrait-mobile-width));
-    margin: 1.25rem auto;
-  }
 }
 
 /* ---------- [按需模块] [grid] 定制双图：等高双列对照 ----------
@@ -217,13 +196,13 @@ seriesOrder: 1
 
 37 天后，德国向俄国和法国宣战，德军踩过比利时边境，英国随即向德国宣战，数百万欧洲青年背起行囊涌向火车站。一场发生在帝国边陲的政治暗杀，竟然把整座欧洲大陆拖进了前所未有的全面战争。
 
-奇怪的是，20 世纪初的欧洲早就习惯了在悬崖边走钢丝。摩洛哥危机、波斯尼亚危机、两次巴尔干战争，哪一次都剑拔弩张、动辄亮出军事威慑，可列强最终都踩住了刹车。同盟条约也远不像人们常想的那样，像多米诺骨牌似的“一国开火、盟友自动上场”——三国同盟与三国协约性质迥异，英国甚至没有任何条约义务替法俄出兵。
+奇怪的是，20 世纪初的欧洲早就习惯了在悬崖上走钢丝。摩洛哥危机、波斯尼亚危机、两次巴尔干战争，哪一次都剑拔弩张、动辄亮出军事威慑，可列强最终都踩住了刹车。同盟条约也远不像人们常想的那样，像多米诺骨牌似的“一国开火、盟友自动上场”——三国同盟与三国协约性质迥异，英国甚至没有任何条约义务替法俄出兵。
 
-既然之前屡次都能压住火，为什么偏偏 1914 年夏天这颗火星，把整间屋子都点着了？答案藏在刺杀之前几十年里，那条一点点绷紧、最终失去弹性的欧洲锁链里。
+既然之前次次都能压住火，为什么偏偏 1914 年夏天这颗火星，把整间屋子都点着了？
 
 ---
 
-# 钢丝绳上的欧洲
+# 在钢丝绳上跳舞
 
 19 世纪末的欧洲表面上一派繁荣，工厂轰鸣、铁路成网、跨国贸易欣欣向荣，各国王室之间甚至沾亲带故。可在这层和平的釉面之下，旧有的均势正在被 **1871 年德意志帝国的建立** 悄然打破。
 
@@ -235,14 +214,12 @@ seriesOrder: 1
 
 ## 战车上的同盟
 
-俾斯麦最初想出的法子，是把德、奥、俄三个君主帝国绑进 1873 年的“三皇同盟”，靠保守皇室之间的默契维系大陆和平。可这套平衡很快被巴尔干打乱了。奥斯曼帝国日薄西山，俄国一心向东南欧扩张，奥匈则死守后院，生怕沙皇的势力顶到自家门口。1877—1878 年俄土战争后，俄国迫使奥斯曼签下《圣斯特凡诺条约》，扶植出一个疆域庞大的保加利亚，立刻吓坏了奥匈和英国。随后召开的柏林会议削掉了俄国大半战果。圣彼得堡满腹怨气，觉得柏林在关键时刻没有替老朋友说话，德俄裂痕越扯越大。
+俾斯麦最初想出的法子，是把德、奥、俄三个君主帝国绑进 1873 年的“三皇同盟”，靠保守皇室之间的默契维系大陆和平。可这套平衡很快被巴尔干局势打乱了。奥斯曼帝国日薄西山，俄国一心向东南欧扩张，奥匈则死守后院，生怕沙皇的势力顶到自家门口。1877—1878 年俄土战争后，俄国迫使奥斯曼签下《圣斯特凡诺条约》，扶植出一个疆域庞大的保加利亚，立刻吓坏了奥匈和英国。随后召开的柏林会议削掉了俄国大半战果。圣彼得堡满腹怨气，觉得柏林在关键时刻没有替老朋友说话，德俄裂痕越扯越大。
 
 为了替最坏的局面兜底，俾斯麦在 1879 年与奥匈帝国签下 **德奥同盟**（亦称“二国同盟”）：一旦任何一方遭到俄国进攻，另一方必须出兵相助；若遭其他欧洲大国攻击，盟友至少保持中立。这份条约成了往后三十多年德国外交最坚硬的基石。
 
 > [!NOTE]
-> **俾斯麦的双重保险**
->
-> 签下德奥同盟后，俾斯麦仍死死拉着俄国不放。1881 年他一度重启“三皇同盟”，1887 年又暗中与俄国签下《再保险条约》，承诺若奥匈主动进攻俄国，德国保持中立。他的思路很清晰：既给奥匈撑腰，又绝不把俄国推向法国怀抱。
+> **俾斯麦的双重保险**：签下德奥同盟后，俾斯麦仍死死拉着俄国不放。1881 年他一度重启“三皇同盟”，1887 年又暗中与俄国签下《再保险条约》，承诺若奥匈主动进攻俄国，德国保持中立。他的思路很清晰：既给奥匈撑腰，又绝不把俄国推向法国怀抱。
 
 1882 年，意大利加入德奥阵营，**三国同盟（Triple Alliance）** 正式成形。但这张牌桌从一开始就不太牢靠。意大利统一后，国内民族主义者一直盯着奥匈治下的特伦蒂诺、的里雅斯特，称之为“未收复领土”。罗马之所以忍着旧怨倒向德奥，全是因为前一年被法国狠狠摆了一道——意大利垂涎北非突尼斯许久，法国却在 1881 年抢先出兵建立了保护统治。受挫的意大利急需大国撑腰，才赌气坐进了德奥的阵营。也正因这份同盟底色功利，1914 年大战爆发时，意大利以奥匈主动挑衅不适用防御条款为由拒不出兵，次年干脆反手加入了协约国。
 
@@ -262,7 +239,7 @@ seriesOrder: 1
 
 ![1903 年表现英法友好关系的“英法协约”主题明信片](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Entente-Cordiale-dancing.webp)
 
-另一边，1904—1905 年日俄战争打输之后，元气大伤的俄国也没力气继续在亚洲跟英国耗下去了，而伦敦同样需要稳住东方、把精力收拢回欧洲。1907 年，**《英俄协约》** 落笔，两国围绕波斯、阿富汗和西藏划定各自势力范围，漫长的亚洲冷战暂时休兵。
+另一边，1904—1905 年，俄国输掉了日俄战争，元气大伤，再也没力气继续在亚洲跟英国耗下去了，而伦敦同样需要稳住东方、把精力收拢回欧洲。于是，1907 年，两国签订 **《英俄协约》**，围绕波斯、阿富汗和西藏划定各自势力范围，漫长的亚洲冷战暂时休兵。
 
 ![1907 年英俄协约划分波斯势力范围示意图](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/The-Russo-British-Pact-in-1907.webp)
 
@@ -295,7 +272,7 @@ flowchart LR
     AH ==> |"宿怨与直接摩擦"| SB
 ```
 
-但即便义务不对等，两大阵营成形后，欧洲外交的缓冲垫已经薄得可怕。从前两个国家闹矛盾，列强还能临时合纵连横、彼此掣肘；如今一旦某处冒烟，各国首都立刻会冒出同一套焦虑——今天不替盟友撑腰，明天它垮了或者散伙了，下一次轮到自己挨打时谁来帮忙？地区摩擦就这样被接上了全欧洲的高压电线。
+但即便义务不对等，两大阵营成形后，欧洲外交的缓冲垫已经薄得可怕。从前两个国家闹矛盾，列强还能临时合纵连横、彼此掣肘；如今一旦某处冒烟，各国都会立刻担忧唇亡齿寒——今天不替盟友撑腰，明天它垮了或者散伙了，下一次轮到自己挨打时谁来帮忙？地区摩擦就这样开始牵动整个欧洲。
 
 ![1914 年欧洲主要国家及联盟关系分布示意图](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-Europe-alliances-1914-en.svg)
 
@@ -312,20 +289,13 @@ flowchart LR
 在这片混乱的棋盘上，**塞尔维亚** 是最让维也纳坐立难安的棋子。19 世纪末以来，越来越多塞尔维亚民族主义者梦想以本国为核心，把巴尔干的南斯拉夫各族统一成一个国家。要命的是，数以百万计的南斯拉夫人口就生活在**奥匈帝国**境内。
 
 > [!NOTE]
-> **“南斯拉夫”的理想与裂痕**
->
-> “南斯拉夫”（Yugoslavia，意为“南部斯拉夫”）最初指东南欧使用南斯拉夫语族的塞尔维亚人、克罗地亚人、斯洛文尼亚人等群体。它首先是一种语言、文化和政治想象，但这些群体在宗教、历史记忆与政治诉求上本来就分歧重重——日后建成的南斯拉夫国家，终其一生也没能真正抚平这些隔阂。
+> **“南斯拉夫”的理想与裂痕**：“南斯拉夫”（Yugoslavia，意为“南部斯拉夫”）最初指东南欧使用南斯拉夫语族的塞尔维亚人、克罗地亚人、斯洛文尼亚人等群体。它首先是一种语言、文化和政治想象，但这些群体在宗教、历史记忆与政治诉求上本来就分歧重重——日后建成的南斯拉夫国家，终其一生也没能真正抚平这些隔阂。
 
 1867 年改组而成的奥匈帝国，本质上是一座靠哈布斯堡皇室和庞大官僚军队勉强粘合的多民族大厦。德意志人与匈牙利马扎尔人掌握主导权，屋檐下却还挤着捷克人、斯洛伐克人、波兰人、乌克兰人、罗马尼亚人、克罗地亚人、塞尔维亚人、斯洛文尼亚人和意大利人。
 
-> [!NOTE]
-> **奥匈帝国的两套政府**
->
-> 帝国由奥地利与匈牙利两部分组成，各自拥有独立的政府和议会，共奉同一位君主；只有外交、共同军队及其军费由帝国中央机构统筹。因此维也纳每做一项重大对外决策，都必须先过布达佩斯那一关。
-
 ![1910 年奥匈帝国主要民族与语言群体分布图](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Austria-Hungary-ethnic.svg)
 
-对维也纳的统治者来说，塞尔维亚绝不是一个普通邻国，而是一块贴在帝国南境的强力磁铁：今天它吸走了南斯拉夫人的离心力，明天捷克人、罗马尼亚人、意大利人就会有样学样，整座哈布斯堡大厦随时可能从内部崩塌。塞尔维亚越壮大，维也纳的窒息感就越重。
+对维也纳的统治者来说，塞尔维亚绝不是一个普通邻国，而是一块贴在帝国南境的强力磁铁：今天它吸走了南斯拉夫人，明天捷克人、罗马尼亚人、意大利人就会有样学样，整座哈布斯堡大厦随时可能从内部崩塌。塞尔维亚越壮大，维也纳的窒息感就越重。
 
 ## 两次留满怨气的预演
 
@@ -333,9 +303,9 @@ flowchart LR
 
 ![1908 年《小日报》描绘波斯尼亚危机的政治讽刺画](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Le-Petit-Journal-Balkan-Crisis-%281908%29.webp)
 
-贝尔格莱德怒火中烧，向圣彼得堡求救。可那时的俄国刚在日俄战争和 1905 年革命里摔得鼻青脸肿，根本无力开战。当德国冷着脸明确表态力挺奥匈时，俄国只得咬牙退让，塞尔维亚被迫吞下苦果。这场没打起来的危机，反倒给双方刻下了截然相反的教训：柏林和维也纳尝到了甜头，暗自认定 **“只要够硬气，俄国人最终会服软”**；圣彼得堡则把这次退让记成了奇耻大辱，发誓下一次绝不能再当着全欧洲的面丢掉“斯拉夫保护者”的颜面。
+贝尔格莱德怒火中烧，向圣彼得堡求救。可那时的俄国刚在日俄战争和 1905 年革命里摔得鼻青脸肿，根本无力开战。当德国冷着脸明确表态力挺奥匈时，俄国只得咬牙退让，塞尔维亚被迫吞下苦果。这场没打起来的危机，给双方刻下了两种记忆：柏林和维也纳尝到了甜头，暗自认定 **“只要够硬气，俄国人最终会服软”**；圣彼得堡则把这次退让记成了奇耻大辱，发誓下一次绝不能再当着全欧洲的面丢掉“斯拉夫保护者”的颜面。
 
-没过四年，火药桶真的冒了烟。1912 年，塞尔维亚联合保加利亚、希腊、黑山组成巴尔干同盟，打响第一次巴尔干战争，几乎将奥斯曼帝国扫出欧洲。
+没过几年，火药桶真的冒烟了。1912 年，塞尔维亚联合保加利亚、希腊、黑山组成巴尔干同盟，打响第一次巴尔干战争，几乎将奥斯曼帝国扫出欧洲。
 
 ![1912 年第一次巴尔干战争期间贝尔格莱德的动员场景](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Mobilization-for-the-First-Balkan-War%2C-Belgrade-1912.webp)
 
@@ -343,17 +313,17 @@ flowchart LR
 
 ![1912 年第一次巴尔干战争期间的塞尔维亚军官与士兵](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Srpska-vojska-u-Albaniji-1912.webp)
 
-贝尔格莱德沉浸在胜利的狂喜里，维也纳却一片寒意。南边冒出一个比从前更大、更自信、也更敢叫板的塞尔维亚，让奥匈军政高层越来越相信：**再拖下去，时间只会站在敌人那边，必须趁早找机会把塞尔维亚一劳永逸地打服。**
+贝尔格莱德沉浸在胜利的狂喜里，维也纳却一片寒意。南边冒出一个比从前更大、更自信、也更敢叫板的塞尔维亚，让奥匈军政高层越来越相信：**再拖下去，时间只会站在敌人那边，必须趁早找机会把塞尔维亚收拾掉，以图一劳永逸。**
 
 ![1913 年巴尔干半岛各国疆界与领土分布示意图](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Map-of-the-Balkans-%281913%29---fr.svg)
 
-而俄国之所以死死护着塞尔维亚，也不只是为了泛斯拉夫主义和东正教情谊。巴尔干扼守黑海通往地中海的咽喉，如果任由奥匈把势力铺满东南欧，俄国不仅会丢掉最后一个巴尔干铁杆伙伴，更会在所有盟友和对手眼里沦为纸老虎。奥匈身后站着德国，俄国背后连着法国——巴尔干的每一次颤动，都会顺着这两条神经直传欧洲心脏。
+而俄国之所以死死护着塞尔维亚，也不只是为了泛斯拉夫主义和东正教情谊。巴尔干扼守黑海通往地中海的咽喉，如果任由奥匈把势力铺满东南欧，俄国不仅会丢掉最后一个巴尔干铁杆伙伴，更会在所有盟友和对手眼里沦为纸老虎。奥匈身后站着德国，俄国背后连着法国——巴尔干的每一次颤动，都会顺着这两条神经触动欧洲的心脏。
 
 ---
 
 # 当“动员”等于扣动扳机
 
-如果危机只停留在外交照会里，各国政客或许还能像过去那样讨价还价。真正把 1914 年逼进死胡同的，还有悬在所有大国头顶的两件工业时代产物：**军备竞赛**与**铁路动员时刻表**。
+如果危机只停留在外交照会里，各国政客或许还能像过去那样讨价还价。真正把局势逼进死胡同的，还有悬在所有大国头顶的两件工业时代产物：**军备竞赛**与**铁路动员时刻表**。
 
 ## 北海上的无畏舰竞赛
 
@@ -362,25 +332,23 @@ flowchart LR
 1906 年，英国划时代的 **“无畏”号（HMS Dreadnought）** 战列舰下水，一夜之间让全世界旧式战列舰沦为废铁，也把英德海军竞赛推向白热化。
 
 > [!NOTE]
-> **无畏舰凭什么改写海战？**
->
-> “无畏”号放弃了过去大小火炮混装的做法，统一搭载十门 12 英寸重型主炮，并换装蒸汽轮机，最高航速达到约 21 节。火力与航速的全面领先让它迅速从一艘军舰的舰名，变成整整一代主力战列舰的通称。
+> **无畏舰的“全重炮”革命**：“无畏”号放弃了过去大小火炮混装的做法，统一搭载十门 12 英寸重型主炮，并换装蒸汽轮机，最高航速达到约 21 节。火力与航速的全面领先让它迅速从一艘军舰的舰名，变成整整一代主力战列舰的通称。
 
 ![约 1906—1907 年停泊中的英国“无畏”号战列舰](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/HMS_Dreadnought_1906.webp)
 
-到 1914 年，英国虽然在造舰竞赛中保住了数量优势，英德之间那点残存的互信却早已被一艘艘下水的钢铁巨兽磨得一干二净。
+到 1914 年，英德之间那点残存的互信早已被一艘艘下水的钢铁巨兽磨得一干二净。
 
 ## 停不下来的铁路时刻表
 
-在陆地上，各国同样咬紧牙关扩军：法国延长兵役期限，俄国靠着法国贷款加快军事改革和西部铁路网建设，德奥也连年增兵备战。更致命的是，大规模征兵制改写了“开战”的物理形态。
+在陆地上，各国同样紧锣密鼓地扩军：法国延长兵役期限，俄国靠着法国贷款加快军事改革和西部铁路网建设，德奥也连年增兵备战。更致命的是，大规模征兵制改写了“开战”的物理形态。
 
 1914 年的欧洲大国要在短短一两周内，把数百万正在耕地、做工的预备役男丁召回兵营、发枪配装，再用成千上万趟军列精准运抵边境。哪一个军团在几月几日几点登车、走哪条轨道、在哪一站给蒸汽机车加水、几小时后在哪座车站卸货，全都提前写死在厚如砖头的铁路时刻表里。和平年代，它们只是锁在参谋部保险柜里的纸面推演；**一旦按下总动员的开关，整套庞大机器就会凭着惊人的惯性轰鸣运转**——临时改道或中途喊停，只会让数百万大军和补给车厢撞成一团灾难性的铁路大堵车。
 
-于是，1914 年各国总参谋部里弥漫着一种近乎偏执的焦虑：**谁先动手，谁就抢占先机；如果敌人已经开始动员，我们还傻傻坐在谈判桌前等外交回音，等开打时就已经输了一半。** 动员不再是讨价还价的筹码，它本身就成了拉响战争的枪栓。
+于是，1914 年各国总参谋部里弥漫着一种近乎偏执的焦虑：**谁先动手，谁就抢占先机；如果敌人已经开始动员，我们还傻傻坐在谈判桌前等外交回音，等开打时就已经输了一半。** 动员不再是讨价还价的筹码，它本身就成了打响战争的信号。
 
-这种时间焦虑，在夹在法俄之间的德国身上表现得最为极端。德国总参谋部算过无数遍账：俄国幅员辽阔、铁路稀疏，完成总动员需要数周；法国则能迅速在西境集结重兵。因此柏林的战略核心全系在“时间差”上——一旦确信对俄开战不可避免，德国绝不能坐等两线合围，必须抢在俄军完全展开前先调动主力迅速击垮法国，再乘铁路回师东进；而为了绕开法德边境坚固的防线，这条西进路线恰恰绕不开中立国比利时。
+这种时间焦虑，在夹在法俄之间的德国身上表现得最为极端。德国总参谋部反复算计，认为俄国幅员辽阔、铁路稀疏，完成总动员需要数周时间；而法国则能迅速在西线集结重兵。因此柏林的战略核心全系在“时间差”上——一旦确信对俄开战不可避免，德国绝不能坐等两线合围，必须抢在俄军完全展开前先调动主力迅速击垮法国，再乘铁路回师东进；而为了绕开法德边境坚固的防线，这条西进路线必须“借道”中立国比利时。
 
-这套环环相扣的紧迫算计，平时还锁在柏林的作战室里；七月危机一爆，它便成了逼着外交让路的倒计时器。
+这套环环相扣的紧迫计划，平时还锁在柏林的作战室里；七月危机一爆，它便成了逼着外交让路的倒计时器。
 
 ---
 
@@ -414,7 +382,7 @@ flowchart LR
 
 他大步跨上前，掏出布朗宁手枪，在极近的距离连开两枪。第一发子弹击中索菲腹部，她当场倒向丈夫膝头；第二发击穿了斐迪南的颈动脉。站在脚踏板上的随行伯爵弗朗茨·冯·哈拉赫后来记下了皇储最后的绝望呼喊：“索菲，索菲！别死！为了孩子们活下去！”当哈拉赫焦急询问他伤得重不重时，鲜血顺着嘴角涌出的大公反复低喃着“没什么……没什么……”，很快失去意识。不到半小时，夫妇二人双双身亡。
 
-历史在这里开了一个极其残酷的玩笑：弗朗茨·斐迪南生前反而是维也纳宫廷里**最反对贸然对塞尔维亚动武的人物之一**。他多次顶回军方的开战提议，甚至设想过调整帝国民族结构来缓和矛盾，因为他比谁都清楚，一旦惹来俄国干涉，哈布斯堡帝国自己就会万劫不复。可普林西普的两颗子弹，恰恰替维也纳的主战派清掉了头顶最大的绊脚石。
+历史在这里开了一个残酷的玩笑：弗朗茨·斐迪南生前反而是维也纳宫廷里**最反对贸然对塞尔维亚动武的人物之一**。他多次顶回军方的开战提议，甚至设想过调整帝国民族结构来缓和矛盾，因为他比谁都清楚，一旦惹来俄国干涉，哈布斯堡帝国自己就会万劫不复。可普林西普的两颗子弹，恰恰替维也纳的主战派清掉了最大的绊脚石。
 
 审讯很快挖出了刺客背后的通道。普林西普所在的“青年波斯尼亚”是个松散的激进青年团体，目标各异，共同点只有反抗奥匈统治；而他们手里的手枪、炸弹、射击训练和秘密越境路线，则直接连向塞尔维亚境内的秘密民族主义组织 **“统一或死亡”**——也就是大名鼎鼎的 **“黑手会”（Black Hand）**。
 
@@ -422,15 +390,15 @@ flowchart LR
 
 ## 柏林递来一张“空头支票”
 
-但对盛怒的维也纳而言，真相究竟有几分牵连文官政府，已经不再重要了。刺杀消息传回首都，奥匈外交大臣 **莱奥波德·贝希托尔德（Leopold Berchtold）** 与早就嚷嚷着要打塞尔维亚几十次的帝国总参谋长 **康拉德·冯·赫岑多夫（Conrad von Hötzendorf）** 立刻嗅到了千载难逢的机会：如果连皇储夫妇光天化日被杀，帝国都只换来几句道歉和几个替罪羊，那奥匈的威信就扫地殆尽，必须趁这次机会把塞尔维亚打残。唯一唱反调的是匈牙利首相 **伊什特万·蒂萨（István Tisza）**——他既怕吞并更多斯拉夫人破坏匈牙利在帝国里的政治权重，更怕把俄国招来酿成全欧大战。
+但对盛怒的维也纳而言，真相究竟有几分牵连文官政府，已经不再重要了。刺杀消息传回首都，奥匈外交大臣 **莱奥波德·贝希托尔德（Leopold Berchtold）** 与早就嚷嚷着要打塞尔维亚几十次的帝国总参谋长 **康拉德·冯·赫岑多夫（Conrad von Hötzendorf）** 立刻嗅到了千载难逢的机会：如果连皇储夫妇光天化日被杀，帝国都只换来几句道歉和几个替罪羊，那奥匈的威信就扫地殆尽，必须趁这次机会把塞尔维亚打残。唯一唱反调的是匈牙利首相 **伊什特万·蒂萨（István Tisza）**——他怕吞并更多斯拉夫人破坏匈牙利在帝国里的政治权重，更怕把俄国招来引发全欧大战。
 
 [grid] ![1914 年前后的奥匈外交大臣莱奥波德·贝希托尔德](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Portrait-of-Count-Leopold-Berchtold-%28cropped%29.webp) ![1912 年前后的匈牙利政治家伊什特万·蒂萨](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Tisza-Istv%C3%A1n-portr%C3%A9ja.webp) [/grid]
 
-真正压垮蒂萨顾虑、让维也纳下定决心的，是来自柏林的撑腰。7 月初，奥匈特使赶赴柏林摸底，德皇威廉二世与帝国高层迅速给出明确承诺：无论维也纳决定怎样严厉惩罚塞尔维亚，哪怕惹来俄国干涉，德国都会坚定站在盟友身后。后世把这份几乎不设前提的支持形象地称为 **“空头支票”（Blank Check）**。
+真正打消顾虑、让维也纳下定决心的，是来自柏林的撑腰。7 月初，奥匈特使赶赴柏林摸底，德皇威廉二世与帝国高层迅速给出明确承诺：无论维也纳决定怎样严厉惩罚塞尔维亚，哪怕惹来俄国干涉，德国都会坚定站在盟友身后。后世把这份几乎不设前提的支持形象地称为 **“空头支票”（Blank Check）**。
 
 ![约 1914 年的德国皇帝威廉二世](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Kaiser-Guillermo-II-1914.webp)
 
-柏林并非失去理智，而是经过了一番冷酷的权衡。奥匈是德国唯一靠得住的大国盟友，不能眼睁睁看它在巴尔干步步退让、日益朽坏；更让柏林军政高层焦虑的是，俄国扩军和西部铁路计划预计在 1917 年前后完工，届时德国恐怕再也打不赢两线战争。在他们看来，要是奥匈动作够快、德国撑腰够硬，俄国没准还会像 1908 年那样忍气吞声；即便真打起来，早打也比晚打有利。德国首相 **特奥巴尔德·冯·贝特曼-霍尔韦格（Theobald von Bethmann-Hollweg）** 心里其实清楚此举有多凶险——据他的亲信库尔特·里茨勒在日记里记载，7 月 7 日，忧心忡忡的首相私下把德国这一步称作一次 **“黑暗中的纵身一跃”**（*Sprung ins Dunkle*）。
+柏林并非失去理智，而是经过了一番冷酷的权衡。奥匈是德国唯一靠得住的大国盟友，不能眼睁睁看它在巴尔干步步退让、日益朽坏；更让柏林军政高层焦虑的是，俄国扩军和西部铁路计划预计在 1917 年前后完工，届时德国恐怕再也打不赢两线战争。在他们看来，要是奥匈动作够快、德国态度够硬，俄国没准还会像 1908 年那样忍气吞声；即便真打起来，早打也比晚打有利。德国首相 **特奥巴尔德·冯·贝特曼-霍尔韦格（Theobald von Bethmann-Hollweg）** 心里其实清楚此举有多凶险——据他的亲信库尔特·里茨勒在日记里记载，7 月 7 日，忧心忡忡的首相私下把德国这一步称作一次 **“黑暗中的纵身一跃”**（*Sprung ins Dunkle*）。
 
 拿到柏林的承诺后，奥匈并没有立刻动手，反而按兵不动了整整三个星期。这三周里，维也纳无意寻找妥协，只忙着做两件精密的准备工作：对内说服蒂萨点头，对外则刻意掐准时间，等到法国总统普恩加莱（Raymond Poincaré）结束对圣彼得堡的国事访问、登船返航的那一刻，再把最后通牒拍在桌上，让法俄两国最高层来不及当面商量对策。
 
@@ -442,17 +410,15 @@ flowchart LR
 
 # 失控 37 天
 
-7 月 25 日下午，距离 48 小时大限只剩几分钟，塞尔维亚交出了答复。贝尔格莱德的姿态低到了尘埃里：几乎全盘答应了所有屈辱条件，只对“奥匈官员入境参与司法调查”这一条作了保留，并提议将分歧交由海牙国际仲裁庭裁决。
+7 月 25 日下午，距离 48 小时大限只剩几分钟，塞尔维亚交出了答复，几乎全盘答应了所有屈辱条件，只对“奥匈官员入境参与司法调查”这一条作了保留，并提议将分歧交由海牙国际仲裁庭裁决。
 
-连向来脾气火爆的德皇威廉二世读完答复后，都在文件页边批注称，这是一场伟大的道德胜利，**“开战的理由已经全部消失”**。可铁了心要借机重塑巴尔干格局的维也纳根本不吃这一套——只要不是百分之百全盘照单全收，就算拒绝。奥匈公使当场宣布断交，三天后的 **7 月 28 日**，奥匈帝国正式向塞尔维亚宣战，炮舰随即炮击贝尔格莱德。
+连向来脾气火爆的德皇威廉二世读完答复后，都在文件页边批注称，这是一场伟大的道德胜利，**“开战的理由已经全部消失”**。可铁了心要借机重塑巴尔干格局的维也纳根本不吃这一套——只要不是百分之百照单全收，就算拒绝。奥匈公使当场宣布断交，三天后的 **7 月 28 日**，奥匈帝国正式向塞尔维亚宣战，炮舰随即炮击贝尔格莱德。
 
-至此，战火依然局限在奥塞两国之间。真正把局部战争炸成欧洲全面大战的，是接下来七天里互相踩死的油门。
-
-## 表兄弟的电报，按不住动员键
+## 无法按下刹车的战争
 
 ![1914 年的俄罗斯皇帝尼古拉二世](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Nicholas-II%2C-1914.webp)
 
-奥匈开火后，圣彼得堡被逼上了悬崖。1908 年波斯尼亚危机的耻辱记忆犹在眼前，尼古拉二世（Nicholas II）和他的大臣们都很清楚：如果眼睁睁看着塞尔维亚被奥匈碾碎，俄国在巴尔干的威信和作为欧洲大国的体面就会荡然无存。
+奥匈开火后，圣彼得堡再也坐不住了。1908 年波斯尼亚危机的耻辱记忆犹在眼前，尼古拉二世（Nicholas II）和他的大臣们都很清楚：如果眼睁睁看着塞尔维亚被奥匈碾碎，俄国在巴尔干的威信和作为欧洲大国的体面就会荡然无存。
 
 可俄国军方摆上桌面的是一道要命的选择题：尼古拉二世起初只想针对奥匈方向搞一次“局部动员”，以示威慑又不至于刺激德国；但俄军总参谋部拼命摇头——俄国庞大僵硬的铁路和征兵方案根本没为“只打奥匈不防德国”做好万全准备，一旦德国随后参战，再临时从局部动员切换成全面动员，整条西境防线就会陷入严重混乱。
 
@@ -460,9 +426,9 @@ flowchart LR
 
 7 月 30 日下午，在军方和外交大臣反复施压下，摇摆不定的尼古拉二世终于签下了**全面动员令**。在圣彼得堡眼里，这是防止塞尔维亚灭顶的最后防线；传到柏林眼里，却成了必须立刻反击的警报。俄国已经按下动员键，德国总参谋部认定西线速胜的宝贵时间窗正在一小时一小时关上。柏林向俄国发出停止动员的最后通牒，遭到拒绝后，**8 月 1 日，德国向俄国宣战。**
 
-德俄一开战，法国立刻被拖进了同一个漩涡。法俄之间签有正式军事同盟，巴黎绝不敢坐视俄国被单独击垮、让自己重新孤零零面对德国；而柏林更不敢把主力拉去东线、把空荡荡的西部留给法军。**8 月 3 日，德国向法国宣战**，庞大兵团随即按既定时刻表向西猛推。
+德俄一开战，法国立刻被卷入漩涡。法俄之间签有正式军事同盟，巴黎绝不敢坐视俄国被单独击垮、让自己重新孤零零面对德国；而柏林更不敢把主力拉去东线、把空荡荡的西部留给法军。**8 月 3 日，德国向法国宣战**，庞大兵团随即按既定时刻表向西猛推。
 
-## 踏过“一张废纸”，全欧洲的灯灭了
+## 踏过“一张废纸”
 
 德军西进的路线直指中立国比利时。8 月 2 日晚，德国要求比利时放行借道，遭到布鲁塞尔断然拒绝。**8 月 4 日**，德军越过比利时边境。
 
@@ -471,9 +437,7 @@ flowchart LR
 8 月 4 日当天，英国驻德大使爱德华·戈申（Edward Goschen）奉命向柏林递交最后通牒，要求德军撤出比利时。情绪失控的德国首相贝特曼-霍尔韦格难以置信地朝他嚷道，英国竟然为了“中立”这个词、**为了“一张废纸”（a scrap of paper）** 就要对同宗同源的德国开战。当晚午夜，最后通牒期满，**英国正式向德国宣战**。
 
 > [!NOTE]
-> **英国参战与帝国自治领**
->
-> 1914 年伦敦的宣战不仅决定着英国本土，也自动将加拿大、澳大利亚、新西兰等大英帝国自治领以及印度、各海外殖民地卷入对德战争。很快，来自地球另一端的远征军便陆续跨越大洋，奔赴欧洲与中东战场。
+> **英国参战与帝国自治领**：1914 年伦敦的宣战不仅决定着英国本土，也自动将加拿大、澳大利亚、新西兰等大英帝国自治领以及印度、各海外殖民地卷入对德战争。很快，来自地球另一端的远征军便陆续跨越大洋，奔赴欧洲与中东战场。
 
 短短 37 天，一场发生在巴尔干角落的刺杀，顺着一环扣一环的误判与威慑，烧穿了欧洲的和平底线：
 
@@ -495,7 +459,7 @@ flowchart LR
 
 战后，格雷在回忆录《二十五年》里记下了 8 月 3 日黄昏的一幕。当时他站在伦敦白厅外交部的窗前，正值暮色四合，窗外华灯初放，他对身旁的朋友轻声叹道：**“整个欧洲的灯光正在熄灭，我们在有生之年不会再看到它们重新亮起。”**
 
-那几天里，柏林、巴黎、伦敦、维也纳和圣彼得堡的街头挤满了听取动员令的人群。旗帜挥舞，乐声高昂，许多人欢呼着相信这会是一场干净利落的短期胜利；只是在欢呼声掩盖不住的角落里，送别亲人的母亲与安静攥紧行囊的士兵，已经隐约感到了不安。没有人真正料到，1914 年夏天这声开场的炮响，会把整个旧欧洲埋进长达四年的泥泞与尸骸之中。
+那几天里，柏林、巴黎、伦敦、维也纳和圣彼得堡的街头挤满了听取动员令的人群。旗帜挥舞，乐声高昂，许多人欢呼着相信这会是一场干净利落的速胜；只是在欢呼声掩盖不住的角落里，送别子女的父母与安静攥紧行囊的士兵，已经隐约感到了不安。没有人料到，1914 年夏天这声炮响，会把整个旧欧洲埋进长达四年的泥泞与尸骸之中。
 
 ![1914 年 8 月 1 日柏林街头民众聚集听取动员令](https://img.nightbugclub.cn/posts/history/WWI/260924-WWI-1-from-sarajevo-to-the-wwi/Mobilization-order-is-read-out-in-Berlin%2C-1-August-1914.webp)
 
@@ -503,73 +467,60 @@ flowchart LR
 
 # 参考资料
 
-## 一、写作参考资料
+## 写作参考资料
 
-1. **Christopher Clark — _The Sleepwalkers: How Europe Went to War in 1914_**  
+1. **Christopher Clark** — _The Sleepwalkers: How Europe Went to War in 1914_  
    1914 年战争起源研究代表作，跳出单一“罪魁”叙事，深入剖析欧洲列强如何在信息差与错判互动中滑向全面战争。
 
-2. **Margaret MacMillan — _The War That Ended Peace: The Road to 1914_**  
+2. **Margaret MacMillan** — _The War That Ended Peace: The Road to 1914_  
    聚焦 19 世纪末至 1914 年的欧洲外交文化、大国博弈、军备竞赛与巴尔干危机，完整勾勒大战爆发前的长期格局。
 
-3. **Hew Strachan — _The First World War, Volume I: To Arms_**  
+3. **Hew Strachan** — _The First World War, Volume I: To Arms_  
    第一次世界大战动员机制与战争初期进程的经典学术专著，详论外交危机如何经由铁路时刻表转化为军事行动。
 
-4. **International Encyclopedia of the First World War — July Crisis 1914**  
-   萨拉热窝事件后奥匈、德国、俄国等国的决策链条、“空头支票”、最后通牒与总动员升级过程。  
-   [1914-1918 Online：July Crisis 1914](https://encyclopedia.1914-1918-online.net/article/july_crisis_1914/)
+4. **International Encyclopedia of the First World War** — [July Crisis 1914](https://encyclopedia.1914-1918-online.net/article/july_crisis_1914/)  
+   萨拉热窝事件后奥匈、德国、俄国等国的决策链条、“空头支票”、最后通牒与总动员升级过程。
 
-5. **International Encyclopedia of the First World War — Sarajevo Incident**  
-   萨拉热窝刺杀经过、斐迪南夫妇背景、“青年波斯尼亚”与“黑手会”的联系，以及暗杀对维也纳高层的冲击。  
-   [1914-1918 Online：Sarajevo Incident](https://encyclopedia.1914-1918-online.net/article/sarajevo-incident/)
+5. **International Encyclopedia of the First World War** — [Sarajevo Incident](https://encyclopedia.1914-1918-online.net/article/sarajevo-incident/)  
+   萨拉热窝刺杀经过、斐迪南夫妇背景、“青年波斯尼亚”与“黑手会”的联系，以及暗杀对维也纳高层的冲击。
 
-6. **International Encyclopedia of the First World War — Berchtold, Leopold Graf**  
-   奥匈外交大臣贝希托尔德在刺杀后力推强硬路线、游说柏林撑腰并主导起草最后通牒的经过。  
-   [1914-1918 Online：Leopold Graf Berchtold](https://encyclopedia.1914-1918-online.net/article/berchtold-leopold-graf/)
+6. **International Encyclopedia of the First World War** — [Berchtold, Leopold Graf](https://encyclopedia.1914-1918-online.net/article/berchtold-leopold-graf/)  
+   奥匈外交大臣贝希托尔德在刺杀后力推强硬路线、游说柏林撑腰并主导起草最后通牒的经过。
 
-7. **U.S. Department of State, Office of the Historian — Papers Relating to the Foreign Relations of the United States, 1914, Supplement, The World War**  
-   七月危机期间美国驻欧外交人员对奥塞争端、俄国动员与各国表态的同期档案记录。  
-   [美国国务院历史档案：FRUS 1914 Supplement](https://history.state.gov/historicaldocuments/frus1914Supp)
+7. **U.S. Department of State, Office of the Historian** — [Papers Relating to the Foreign Relations of the United States, 1914, Supplement, The World War](https://history.state.gov/historicaldocuments/frus1914Supp)  
+   七月危机期间美国驻欧外交人员对奥塞争端、俄国动员与各国表态的同期档案记录。
 
-8. **U.S. Department of State, Office of the Historian — The Crisis**  
-   按时间编排的 1914 年 7 月下旬外交电报目录，涵盖奥匈最后通牒、塞尔维亚答复、俄国动员与英方调停往来。  
-   [美国国务院历史档案：The Crisis](https://history.state.gov/historicaldocuments/frus1914Supp/toc-topics)
+8. **U.S. Department of State, Office of the Historian** — [The Crisis](https://history.state.gov/historicaldocuments/frus1914Supp/toc-topics)  
+   按时间编排的 1914 年 7 月下旬外交电报目录，涵盖奥匈最后通牒、塞尔维亚答复、俄国动员与英方调停往来。
 
-9. **Imperial War Museums — First World War history**  
-   战前欧洲联盟格局、海军与陆军扩军、帝国竞争以及 1914 年大战爆发脉络的公共历史专题。  
-   [帝国战争博物馆：First World War history](https://www.iwm.org.uk/history/first-world-war)
+9. **Imperial War Museums** — [First World War history](https://www.iwm.org.uk/history/first-world-war)  
+   战前欧洲联盟格局、海军与陆军扩军、帝国竞争以及 1914 年大战爆发脉络的公共历史专题。
 
-10. **Encyclopaedia Britannica — World War I**  
-    大战爆发背景、巴尔干两次战争、萨拉热窝事件及宣战时间线的综合性参考条目。  
-    [大英百科全书：World War I](https://www.britannica.com/event/World-War-I)
+10. **Encyclopaedia Britannica** — [World War I](https://www.britannica.com/event/World-War-I)  
+    大战爆发背景、巴尔干两次战争、萨拉热窝事件及宣战时间线的综合性参考条目。
 
-11. **Schönbrunn / Habsburger.net — The Dual Monarchy: two states in a single empire**  
-    1867 年二元帝国改组后奥地利与匈牙利各自政府、议会的分权结构及共同军政事务机制。  
-    [Habsburger.net：The Dual Monarchy](https://ww1.habsburger.net/en/chapters/dual-monarchy-two-states-single-empire/1000)
+11. **Schönbrunn / Habsburger.net** — [The Dual Monarchy: two states in a single empire](https://ww1.habsburger.net/en/chapters/dual-monarchy-two-states-single-empire/1000)  
+    1867 年二元帝国改组后奥地利与匈牙利各自政府、议会的分权结构及共同军政事务机制。
 
-12. **Schönbrunn / Habsburger.net — “Indivisible and inseparable” — the supranational state**  
-    哈布斯堡多民族帝国的民族构成、内部离心张力与维也纳的帝国认同困境。  
-    [Habsburger.net：The supranational state](https://ww1.habsburger.net/en/chapters/indivisible-and-inseparable-supranational-state)
+12. **Schönbrunn / Habsburger.net** — [“Indivisible and inseparable” — the supranational state](https://ww1.habsburger.net/en/chapters/indivisible-and-inseparable-supranational-state)  
+    哈布斯堡多民族帝国的民族构成、内部离心张力与维也纳的帝国认同困境。
 
-13. **Manatū Taonga — The British Empire**  
-    1914 年伦敦对德宣战后，大英帝国本土与自治领自动卷入战争的宪政关系。  
-    [NZ History：The British Empire](https://nzhistory.govt.nz/page/british-empire)
+13. **Manatū Taonga** — [The British Empire](https://nzhistory.govt.nz/page/british-empire)  
+    1914 年伦敦对德宣战后，大英帝国本土与自治领自动卷入战争的宪政关系。
 
-14. **Royal Museums Greenwich — Dreadnought (1906); Warship; Battleship**  
-    “无畏号”战列舰十门 12 英寸主炮、蒸汽轮机、21 节航速等技术规格及其改写主力舰标准的历程。  
-    [格林尼治皇家博物馆：“无畏号”](https://www.rmg.co.uk/collections/objects/rmgc-object-67323)
+14. **Royal Museums Greenwich** — [Dreadnought (1906); Warship; Battleship](https://www.rmg.co.uk/collections/objects/rmgc-object-67323)  
+    “无畏号”战列舰十门 12 英寸主炮、蒸汽轮机、21 节航速等技术规格及其改写主力舰标准的历程。
 
-15. **Sir Edward Goschen — Dispatch to Sir Edward Grey（1914 年 8 月 8 日）**  
-    英国驻德大使戈申关于 8 月 4 日与贝特曼-霍尔韦格最后会面的官方报告，原始记载“一张废纸”（a scrap of paper）一语。  
-    [World War I Document Archive：戈申大使报告](https://wwi.lib.byu.edu/index.php/Sir_Edward_Goschen%27s_Account_of_the_Scrap_of_Paper)
+15. **Sir Edward Goschen** — [Dispatch to Sir Edward Grey](https://wwi.lib.byu.edu/index.php/Sir_Edward_Goschen%27s_Account_of_the_Scrap_of_Paper)（1914 年 8 月 8 日）  
+    英国驻德大使戈申关于 8 月 4 日与贝特曼-霍尔韦格最后会面的官方报告，原始记载“一张废纸”（a scrap of paper）一语。
 
-16. **Edward Grey — _Twenty-Five Years, 1892–1916_（1925）**  
+16. **Edward Grey** — _Twenty-Five Years, 1892–1916_（1925）  
     英国外交大臣格雷战后回忆录，记述 1914 年 8 月 3 日黄昏窗前“整个欧洲的灯光正在熄灭”的名句及其语境。
 
-17. **The Willy–Nicky Telegrams（1914 年 7 月 29 日—8 月 1 日）**  
-    德皇威廉二世与俄国沙皇尼古拉二世战前夕英文往来私人电报原文，呈现动员机器与君主私人斡旋的彻底脱节。  
-    [World War I Document Archive：威利—尼基电报集](https://wwi.lib.byu.edu/index.php/The_Willy-Nicky_Telegrams)
+17. **[The Willy–Nicky Telegrams](https://wwi.lib.byu.edu/index.php/The_Willy-Nicky_Telegrams)**（1914 年 7 月 29 日—8 月 1 日）  
+    德皇威廉二世与俄国沙皇尼古拉二世战前夕英文往来私人电报原文，呈现动员机器与君主私人斡旋的彻底脱节。
 
-## 二、文中配图来源
+## 文中配图来源
 
 1. **1890 年奥托·冯·俾斯麦肖像**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Portrait_of_Otto_von_Bismarck_(by_Franz_Seraph_von_Lenbach,_1890).jpg)。弗朗茨·冯·伦巴赫 1890 年绘制的俾斯麦肖像；原作与数字化文件的版权状态见 Commons 文件页，属于公有领域作品。
 

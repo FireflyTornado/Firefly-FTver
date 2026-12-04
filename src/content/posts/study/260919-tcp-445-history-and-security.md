@@ -54,29 +54,28 @@ category: 学习
  * 用途：让地图、全景图或复杂大图突破默认宽度限制、全宽清晰展示。
  * 用法：仅按文章增删文件名匹配项（推荐不含后缀干名），其余参数与移动端规则须随块保留。
  */
-.custom-md center:has(> figure > img[src*="Office-Caldera-2002."]),
-.custom-md center:has(> figure > img[src*="WannaCry-initially-affected-countries."]) {
+.custom-md center:has(
+  > figure > img:is(
+    [src*="Office-Caldera-2002."],
+    [src*="WannaCry-initially-affected-countries."]
+  )
+) {
   --post-wide-max-height: 44rem;
   width: 100%;
   clear: both;
-}
 
-.custom-md center:has(> figure > img[src*="Office-Caldera-2002."]) > figure,
-.custom-md center:has(> figure > img[src*="WannaCry-initially-affected-countries."]) > figure {
-  max-width: none;
-}
+  & > figure {
+    max-width: none;
+  }
 
-.custom-md center:has(> figure > img[src*="Office-Caldera-2002."]) img,
-.custom-md center:has(> figure > img[src*="WannaCry-initially-affected-countries."]) img {
-  width: 100%;
-  max-height: var(--post-wide-max-height);
-  object-fit: contain;
-}
+  & img {
+    width: 100%;
+    max-height: var(--post-wide-max-height);
+    object-fit: contain;
 
-@media (max-width: 640px) {
-  .custom-md center:has(> figure > img[src*="Office-Caldera-2002."]) img,
-  .custom-md center:has(> figure > img[src*="WannaCry-initially-affected-countries."]) img {
-    max-height: none;
+    @media (max-width: 640px) {
+      max-height: none;
+    }
   }
 }
 </style>
@@ -85,14 +84,14 @@ category: 学习
 
 在中文互联网的安全语境里，445 几乎成了“高危”的代名词。但凡提上一嘴，紧跟着弹出来的多半是“永恒之蓝”“勒索病毒”“千万别开公网”一连串警报。听得多了，不少人自然觉得：**445 端口本身就是个安全漏洞。**
 
-可端口说到底只是个门牌号，真正决定祸福的，是住在这扇门后面的服务。TCP 445 背后站着 Windows 网络体系里最核心的基础协议之一——**SMB（Server Message Block）**，以及搭它顺风车的一整套文件共享、命名管道、RPC 远程管理与身份认证机制。从上世纪末办公室局域网里方便同事互传文件的共享目录，到 2008 年横扫内网的 Conficker，再到 2017 年让全球医院停诊、让航运巨头马士基全球港口停摆的 WannaCry 与 NotPetya，直至今天微软推出 **SMB over QUIC** 让 SMB 真正走出 445 端口——这串数字见证了二十多年来网络安全最剧烈的一次观念反转：从“局域网里都是自己人，默认放行”，退守到今天的“每次连接都必须先亮明身份”。
+可端口说到底只是个门牌号，真正决定祸福的，是住在这扇门后面的服务。TCP 445 背后站着 Windows 网络体系里最核心的基础协议之一——**SMB（Server Message Block）**，以及搭它顺风车的一整套文件共享、命名管道、RPC 远程管理与身份认证机制。这串不起眼的数字，见证了二十多年来网络安全最剧烈的一次观念反转：从“局域网里都是自己人，默认放行”，退守到今天的“每次连接都必须先亮明身份”。
 
 > [!NOTE]
 > 本文仅讨论 TCP 445 与 SMB 的历史演变、安全机制与防御思路，不涉及任何漏洞利用代码、攻击载荷或入侵操作步骤。
 
 ---
 
-# 甩掉 NetBIOS 的那一年：一扇为“熟人办公室”设计的门
+# 一扇为“熟人办公室”设计的门
 
 在 Windows 资源管理器里输入 `\\192.168.1.10\share`，回车打开局域网另一台电脑的共享目录——背后干活的就是 **SMB 协议**。在微软的办公生态里，它一边管着共享文件夹和网络打印机，一边承接了大量域环境通信与远程管理任务。
 
@@ -127,7 +126,7 @@ flowchart LR
 
 ---
 
-# 2008 年的警钟：不点鼠标，整片内网照样失守
+# 不点鼠标也能失守的内网
 
 2008 年 10 月 23 日，微软罕见地在常规补丁日之外发布紧急安全公告 **MS08-067**，修补 Windows Server Service 中的一个远程代码执行漏洞——**CVE-2008-4250**。问题出在系统解析特制 RPC 请求时的内存边界校验上：在 Windows 2000、Windows XP 和 Windows Server 2003 上，攻击者**不需要任何账号密码**，只要网络能摸到目标机器的对应服务，发去一包特制数据，就能触发内存破坏并直接接管机器。
 
@@ -143,7 +142,7 @@ Conficker 给全行业上了一堂昂贵的启蒙课：一旦局域网基础服�
 
 ---
 
-# 2017 年：从 10 美元刹停 WannaCry，到马士基全球停摆
+# 10 美元刹停的全球风暴
 
 如果说 2008 年的 Conficker 让网管记住了 445，那么 2017 年接连砸下的两记重锤，则让这个端口号真正出圈，成了连普通网民都听过的“高危符号”。
 
@@ -213,7 +212,7 @@ NotPetya 一举砸碎了“打齐补丁就高枕无忧”的幻想。只要内�
 
 2020 年 3 月，Windows 10 与 Windows Server 里的 SMB 3.1.1 爆出严重远程代码执行漏洞 **CVE-2020-0796**，圈内称作 **SMBGhost**。毛病出在新加入的 SMBv3 压缩功能处理特制数据包时的整数溢出上。好在这次补丁响应快、公网 445 也早已普遍被封，没有重演 WannaCry 的惨剧；但它足够提醒所有人：**换上新协议能甩掉旧包袱，却永远买不到“绝对安全”的免死金牌。**
 
-## 今天的攻击重心：从“打穿协议”转向“借用身份”
+## 从“打穿协议”转向“借用身份”
 
 把视线拉回今天。在一个正常打补丁的现代 Windows 网络里，靠一包特制数据直接打穿 SMB 实现的戏码已经少了很多；现实中围绕 445 的高频风险，早已转向认证机制、配置疏漏与权限滥用——弱口令、过于宽泛的共享权限、匿名或 Guest 访问、未启用 SMB 签名、老旧第三方 NAS 或 Samba 实现漏洞，以及内网攻防里长盛不衰的 **NTLM Relay（NTLM 中继）**。
 
@@ -231,7 +230,7 @@ flowchart LR
 
 整个过程中，攻击者甚至不需要猜出用户的明文密码，就能把受害者的认证过程“借花献佛”转交给另一台没开签名校验的 SMB 服务器，借此执行命令或拉取敏感数据。
 
-## 给 445 穿上铠甲：签名、加密与认证收紧
+## 给 445 穿上铠甲
 
 为了把这些口子逐一焊死，今天跑在 445 上的现代 Windows SMB 早就脱胎换骨了。最核心的两道护甲分工明确：
 
@@ -242,7 +241,7 @@ flowchart LR
 
 ---
 
-# 走出 445：公网隔离、日志噪音与 SMB over QUIC
+# 走出 445
 
 看到这里，你可能还会冒出三个最贴近日常运维的问题：武装到牙齿的现代 SMB 能放上公网吗？日志里满屏 445 扫描要不要慌？如果我偏偏需要跨公网访问文件共享，又该怎么办？
 
@@ -268,7 +267,7 @@ flowchart LR
 2. **445 被扫描**，不等于攻击已经成功；
 3. **445 被扫描**，甚至不等于你的机器开了 445——只要云安全组和系统防火墙拦死了，请求在门口就会被直接丢掉。
 
-## 真正的新篇章：SMB over QUIC
+## SMB over QUIC：真正走出 445
 
 有趣的是，既然全球运营商骨干网和企业边界防火墙早已把 TCP 445 封得密不透风，微软干脆另起炉灶——在 Windows 11、Windows Server 2022 Azure Edition 以及 Windows Server 2025 全版本里正式推出了 **SMB over QUIC**。
 
@@ -278,19 +277,7 @@ flowchart LR
 
 ---
 
-# 从“默认放行”到“先亮身份”：二十年砸出的四条底线
-
-把 TCP 445 这二十多年的起落放进一张时间表，能清晰看见整个行业对“信任”的理解是如何被一场场事故推着改写的：
-
-| 时期 | 标志节点 | 关键变化与历史教训 |
-| --- | --- | --- |
-| 1990s—2000 | NetBIOS（139）→ Direct-hosted SMB（445） | SMB 脱离 NetBIOS 直挂 TCP 445，兼载命名管道与 RPC；沿袭局域网默认互信基因 |
-| 2006—2015 | SMB 2.0 → SMB 3.1.1 持续迭代 | 协议逐步现代化的同时，SMBv1 因兼容需求仍被大量默认保留 |
-| 2008 | MS08-067（CVE-2008-4250）与 Conficker | 无需认证、无需用户点击的网络蠕虫席卷内网，139 / 445 开始被边界与运营商严防 |
-| 2017.03—05 | MS17-010、Shadow Brokers 与 WannaCry | 补丁发布两月后仍引爆全球“蠕虫 + 勒索”灾难；证明补丁落地远比发布更难 |
-| 2017.06 | NotPetya | 组合利用 SMB 漏洞与窃取凭据走合法管理工具横扫企业内网（如马士基）；打破“打补丁即安全”幻想 |
-| 2020 | SMBGhost（CVE-2020-0796） | SMB 3.1.1 压缩功能曝高危漏洞；提醒人们淘汰 SMBv1 后仍需纵深防御 |
-| 2021 至今 | 签名/加密默认强化与 SMB over QUIC | 风险重心转向 NTLM 中继与凭据滥用；SMB 开始借 UDP 443 + TLS 1.3 真正走出 445 |
+# 二十年砸出的四条运维底线
 
 读完这段历史，如果只记住一句“445 很危险，关掉它”，反而错过了最值钱的部分。二十多年的惨痛学费，最终凝结成了四条放之现代运维皆准的底线：
 
@@ -305,45 +292,36 @@ flowchart LR
 
 # 参考资料
 
-## 一、写作参考资料
+## 写作参考资料
 
-1. **Microsoft Security Bulletin MS08-067 — Vulnerability in Server Service Could Allow Remote Code Execution**  
-   微软于 2008 年 10 月发布的紧急安全公告，详述了 Windows Server Service（CVE-2008-4250）的内存边界缺陷、受影响系统范围与蠕虫化预警。  
-   [Microsoft Learn：MS08-067 安全公告](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2008/ms08-067)
+1. **Microsoft Security Bulletin MS08-067** — [Vulnerability in Server Service Could Allow Remote Code Execution](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2008/ms08-067)  
+   微软于 2008 年 10 月发布的紧急安全公告，详述了 Windows Server Service（CVE-2008-4250）的内存边界缺陷、受影响系统范围与蠕虫化预警。
 
-2. **Microsoft Security Bulletin MS17-010 — Security Update for Microsoft Windows SMB Server**  
-   2017 年 3 月 14 日微软针对 SMBv1 高危漏洞群（含 CVE-2017-0144）发布的原始补丁公告与影响说明。  
-   [Microsoft Learn：MS17-010 安全公告](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010)
+2. **Microsoft Security Bulletin MS17-010** — [Security Update for Microsoft Windows SMB Server](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010)  
+   2017 年 3 月 14 日微软针对 SMBv1 高危漏洞群（含 CVE-2017-0144）发布的原始补丁公告与影响说明。
 
-3. **Microsoft Security Blog — WannaCrypt ransomware worm targets out-of-date systems**  
-   WannaCry 爆发当日微软安全团队发布的技术剖析，梳理了勒索加密与 SMB 蠕虫自动扫描结合的传播路径。  
-   [Microsoft Security Blog：WannaCrypt 分析](https://www.microsoft.com/en-us/security/blog/2017/05/12/wannacrypt-ransomware-worm-targets-out-of-date-systems/)
+3. **Microsoft Security Blog** — [WannaCrypt ransomware worm targets out-of-date systems](https://www.microsoft.com/en-us/security/blog/2017/05/12/wannacrypt-ransomware-worm-targets-out-of-date-systems/)  
+   WannaCry 爆发当日微软安全团队发布的技术剖析，梳理了勒索加密与 SMB 蠕虫自动扫描结合的传播路径。
 
-4. **Microsoft Security Blog — New ransomware, old techniques: Petya adds worm capabilities**  
-   记录了 NotPetya 如何同时借助 SMB 漏洞、内网凭据窃取及 PsExec / WMIC 等合法管理工具横向扩散。  
-   [Microsoft Security Blog：NotPetya 分析](https://www.microsoft.com/en-us/security/blog/2017/06/27/new-ransomware-old-techniques-Petya-adds-worm-capabilities/)
+4. **Microsoft Security Blog** — [New ransomware, old techniques: Petya adds worm capabilities](https://www.microsoft.com/en-us/security/blog/2017/06/27/new-ransomware-old-techniques-Petya-adds-worm-capabilities/)  
+   记录了 NotPetya 如何同时借助 SMB 漏洞、内网凭据窃取及 PsExec / WMIC 等合法管理工具横向扩散。
 
-5. **Andy Greenberg — *The Untold Story of NotPetya, the Most Devastating Cyberattack in History*（Wired, 2018）**  
-   《连线》深度调查报道，还原了 NotPetya 击穿马士基（Maersk）全球 76 个港口、4.9 万台终端与 150 台域控制器，以及加纳分部断电域控挽救全局的始末。  
-   [Wired：NotPetya 深度调查](https://www.wired.com/story/notpetya-cyberattack-ukraine-russia-code-crashed-the-world/)
+5. **Andy Greenberg** — [*The Untold Story of NotPetya, the Most Devastating Cyberattack in History*](https://www.wired.com/story/notpetya-cyberattack-ukraine-russia-code-crashed-the-world/)（Wired, 2018）  
+   《连线》深度调查报道，还原了 NotPetya 击穿马士基（Maersk）全球 76 个港口、4.9 万台终端与 150 台域控制器，以及加纳分部断电域控挽救全局的始末。
 
-6. **Microsoft Learn — SMB security hardening in Windows Server and Windows Client**  
-   官方 SMB 加固文档，涵盖淘汰 SMBv1、启用加密传输以及边界端口访问控制等现代部署建议。  
-   [Microsoft Learn：SMB 安全加固指南](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security-hardening)
+6. **Microsoft Learn** — [SMB security hardening in Windows Server and Windows Client](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security-hardening)  
+   官方 SMB 加固文档，涵盖淘汰 SMBv1、启用加密传输以及边界端口访问控制等现代部署建议。
 
-7. **Microsoft Learn — Control SMB signing behavior**  
-   详解 SMB Signing 的完整性校验逻辑，以及它如何阻断中间人篡改与 NTLM 中继攻击。  
-   [Microsoft Learn：控制 SMB 签名行为](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing)
+7. **Microsoft Learn** — [Control SMB signing behavior](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing)  
+   详解 SMB Signing 的完整性校验逻辑，以及它如何阻断中间人篡改与 NTLM 中继攻击。
 
-8. **Microsoft Learn — SMB Security Enhancements**  
-   汇总新版 Windows 在 SMB 上的默认安全基线升级，包括强制签名趋势、NTLM Blocking 策略与身份认证速率限制器。  
-   [Microsoft Learn：SMB 安全增强特性](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security)
+8. **Microsoft Learn** — [SMB Security Enhancements](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security)  
+   汇总新版 Windows 在 SMB 上的默认安全基线升级，包括强制签名趋势、NTLM Blocking 策略与身份认证速率限制器。
 
-9. **Microsoft Learn — SMB over QUIC**  
-   介绍 SMB 3.1.1 迁移至 UDP 443 与 TLS 1.3 加密隧道的设计思路，以及客户端证书访问控制和 KDC Proxy 等跨公网机制。  
-   [Microsoft Learn：SMB over QUIC 官方文档](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-over-quic)
+9. **Microsoft Learn** — [SMB over QUIC](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-over-quic)  
+   介绍 SMB 3.1.1 迁移至 UDP 443 与 TLS 1.3 加密隧道的设计思路，以及客户端证书访问控制和 KDC Proxy 等跨公网机制。
 
-## 二、文中配图来源
+## 文中配图来源
 
 1. **2002 年一间软件公司办公室场景，右侧笔记本正在运行 Windows 2000 安装界面**：[Wikimedia Commons 原图页](https://commons.wikimedia.org/wiki/File:Interior_of_a_Caldera_International_office_Murray_Hill_NJ_June_2002.jpg)。摄影者 Jonathan Schilling；以 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 协议授权。
 
