@@ -3,9 +3,11 @@ title: 客栈的“营业状态”—— Presence 小组件
 description: 让静态网站“活起来”！记录我如何为静态 Astro 博客设计一套实时 Presence 系统，以及具体的部署教程！
 published: 2026-09-18
 updated: 2026-11-29
-tags: [blog, 前端, 组件]
+tags: [blog, 前端, 组件, MDX]
 category: 技术
 ---
+
+import { Badge, StepItem, Steps, TabGroup, Timeline, TimelineItem } from '@/components/firefly-mdx';
 
 > [!NOTE]
 > **更新说明（2026.11.29）**  
@@ -62,10 +64,10 @@ flowchart LR
 
 对外只暴露两个极简接口，读写权限彻底隔离：
 
-| 接口 | 调用方 | 用途 | 是否需要 Token |
+| 接口 | 调用方 | 用途 | 鉴权策略 |
 | --- | --- | --- | --- |
-| `GET /api/presence/` | 访客浏览器 | 读取当前状态 JSON | 否（前端绝不接触密钥） |
-| `POST /api/presence/update/` | Windows Agent | 上报状态变更或发送心跳 | 是（`Authorization: Bearer`） |
+| `GET /api/presence/` | 访客浏览器 | 读取当前状态 JSON | <Badge type="tip">公开无鉴权</Badge>（前端绝不接触密钥） |
+| `POST /api/presence/update/` | Windows Agent | 上报状态变更或发送心跳 | <Badge type="warning">Bearer Token</Badge>（`Authorization` 头校验） |
 
 这套小玩具看着简单，但写代码时有四处刻意为之的设计，决定了它能不能长期挂在后台不出幺蛾子：
 
@@ -101,7 +103,11 @@ Windows 端通过 `user32.dll` 的 `GetForegroundWindow`、`GetWindowThreadProce
 
 # 准备源码与运行环境
 
-先从我的 [Firefly 源码仓库](https://github.com/FireflyTornado/Firefly-FTver) 取得包含 Presence 的完整版本。整套功能涉及的目录分布如下：
+先从我的 Firefly 源码仓库取得包含 Presence 的完整版本：
+
+::github{repo="FireflyTornado/Firefly-FTver"}
+
+整套功能涉及的目录分布如下：
 
 ```text frame="none"
 src/
@@ -123,7 +129,7 @@ deploy/presence/                        # 环境变量、systemd、Nginx 部署�
 | 网站项目 | Astro（本文前端组件按 Astro 写法接入，非 Astro 站见文末最小 JS 示例） |
 | Linux 服务器 | Node.js 24+、pnpm、Nginx、systemd、OpenSSL |
 | Windows 构建机 | Windows x64、Node.js 24+、pnpm、.NET 8 SDK |
-| Windows 运行机 | Windows x64 + 普通用户可写目录（零运行环境依赖，无需装 Node / .NET） |
+| Windows 运行机 | Windows x64 + 普通用户可写目录 <Badge type="tip">零运行依赖</Badge>（无需装 Node / .NET） |
 
 当前仓库根目录 `package.json` 声明 `node >=22.23.4`、`pnpm@12.23.0`，而 `server/presence/package.json` 声明 `node >=24.0.0`（Fastify `^5.6.2`），两边统一用 **Node.js 24** 最省心。下文命令中的示例域名统一写作 `https://example.com`，实操时请换成你已配好 DNS 与 HTTPS 证书的真实域名。
 
@@ -131,7 +137,8 @@ deploy/presence/                        # 环境变量、systemd、Nginx 部署�
 
 # 把前端组件移植到网站
 
-## 1. 复制组件与配置
+<Steps>
+<StepItem title="复制组件与配置">
 
 如果目标站同样是 Astro 项目，先按原路径复制四个文件：
 
@@ -150,7 +157,8 @@ src/utils/presence-store.ts
 }
 ```
 
-## 2. 处理卡片外壳与样式
+</StepItem>
+<StepItem title="处理卡片外壳与样式">
 
 组件默认包裹在 Firefly 的 `WidgetLayout.astro` 里。如果是其他 Astro 主题，去掉 `import WidgetLayout` 那一行，把外层的 `<WidgetLayout ...> ... </WidgetLayout>` 换成自己的语义容器（里面的 `<presence-widget>`、`<script>` 和 `<style>` 保持原样）：
 
@@ -198,9 +206,15 @@ src/utils/presence-store.ts
 
 原组件通过祖先元素的 `.dark` 类切换暗色主题；如果你的站点改用 `data-theme` 等属性控制暗色，顺手替换 `:global(.dark)` 选择器即可。
 
-## 3. 在侧边栏中挂载
+</StepItem>
+<StepItem title="在侧边栏中挂载">
 
-普通 Astro 项目直接在布局或侧边栏导入渲染：
+根据站点是否为 Firefly 主题，切换下方对应接入方式：
+
+<TabGroup labels={["普通 Astro 项目", "Firefly 主题（组件注册表）"]} client:load>
+<div>
+
+普通 Astro 项目直接在布局或侧边栏导入渲染即可：
 
 ```astro title="src/components/layout/SideBar.astro"
 ---
@@ -212,7 +226,10 @@ import Presence from "@/components/widget/Presence.astro";
 </aside>
 ```
 
-如果是带组件注册表的 Firefly 站点，则需在 `SideBar.astro` 的 `componentMap` 注册 `presence: Presence`，在 `src/types/sidebarConfig.ts` 的 `WidgetComponentType` 加入 `"presence"`，并在 `src/config/sidebarConfig.ts` 侧栏数组中启用（仓库源码已配齐，检查开关即可；移动端由 `mobileBottomComponents` 单独配置，不含 `position` 字段）：
+</div>
+<div>
+
+在 `SideBar.astro` 的 `componentMap` 注册 `presence: Presence`，在 `src/types/sidebarConfig.ts` 的 `WidgetComponentType` 加入 `"presence"`，并在 `src/config/sidebarConfig.ts` 侧栏数组中启用（仓库源码已配齐，检查开关即可；移动端由 `mobileBottomComponents` 单独配置，不含 `position` 字段）：
 
 ```ts title="src/config/sidebarConfig.ts"
 {
@@ -223,7 +240,11 @@ import Presence from "@/components/widget/Presence.astro";
 }
 ```
 
-## 4. 确认读取地址与同域边界
+</div>
+</TabGroup>
+
+</StepItem>
+<StepItem title="确认读取地址与同域边界">
 
 前端 `loadPresence()` 默认请求根路径 `/api/presence/`（哪怕博客挂在 `/blog/` 子目录也同样请求站点根目录），由后面的 Nginx 反向代理到后端服务：
 
@@ -236,11 +257,15 @@ const response = await fetch("/api/presence/", {
 
 如果博客托管在静态平台、API 跑在独立域名上，请注意现有 Fastify 服务默认**未开启 CORS**，不能直接把 URL 换成另一个域名完事，必须在代理层或服务端配置好允许来源，并确保 HTTPS 网站只请求 HTTPS 接口。另外，**前端永远只负责公开 GET，绝不要把 Bearer Token 塞进组件或公开环境变量。**
 
-## 5. 可选：本地开发预览
+</StepItem>
+<StepItem title="可选：本地开发预览" type="tip">
 
 在完整仓库里跑 `pnpm install --frozen-lockfile && pnpm dev`，组件底部会自动出现一排仅开发模式可见的 **DEV 状态切换按钮**（包括一个“模拟 120 秒超时”的 `⏱️` 按钮），生产构建时会自动剔除。源码里的 `USE_MOCK_PRESENCE` 默认为 `false`——如果只想纯本地看不同状态的外观而不被真实轮询盖掉，可临时改为 `true`，调完记得改回 `false`。
 
 若在其他 Astro 项目里想复用内存版开发 API，复制 `src/integrations/presence-dev-api.ts` 并在 `astro.config.mjs` 的 `integrations` 数组里追加 `presenceDevApi()` 即可（该开发接口无鉴权、仅存内存，不会变成生产 API）。
+
+</StepItem>
+</Steps>
 
 ---
 
@@ -248,7 +273,8 @@ const response = await fetch("/api/presence/", {
 
 下面按 Linux 原生构建 + `systemd` 常驻的标准生产方式部署。不要直接把 Windows 里的 `node_modules` 拷上 Linux，避免跨平台原生依赖和权限坑。
 
-## 1. 在 Linux 上构建独立发布目录
+<Steps>
+<StepItem title="在 Linux 上构建独立发布目录">
 
 确认 `node -v`、`pnpm -v`、`nginx -v` 正常后，在临时构建目录拉源码并生成纯生产依赖产物：
 
@@ -266,7 +292,8 @@ ls -l release-presence/dist/index.js
 
 `release-presence` 首次应为未使用的空目录；日后升级建议换新目录名或先清理旧构建目录。
 
-## 2. 创建专用用户并安装目录
+</StepItem>
+<StepItem title="创建专用用户并安装目录">
 
 仍在仓库根目录执行，把程序文件（只读）和可变状态文件（可写）彻底分开：
 
@@ -282,7 +309,8 @@ sudo chmod -R a+rX /opt/nightbug-presence
 sudo install -d -o presence -g presence -m 750 /var/lib/nightbug-presence
 ```
 
-## 3. 生成密钥并写入环境变量
+</StepItem>
+<StepItem title="生成密钥并写入环境变量">
 
 用 OpenSSL 生成 32 字节随机密钥（妥善保存，稍后 Windows 客户端要填同一份）：
 
@@ -305,7 +333,8 @@ PRESENCE_PORT=8765
 PRESENCE_STATE_FILE=/var/lib/nightbug-presence/presence.json
 ```
 
-## 4. 安装 systemd 沙箱服务并启动
+</StepItem>
+<StepItem title="安装 systemd 沙箱服务并启动">
 
 安装仓库模板 `deploy/presence/nightbug-presence.service`，顺便确认本机 `node` 的真实路径：
 
@@ -347,7 +376,8 @@ curl -i http://127.0.0.1:8765/api/presence/
 
 首次启动尚未收到上报时，应返回 `200 OK` 与默认离线 JSON（`updatedAt: 0`）。
 
-## 5. 配置 Nginx 反代（无需公网开放 8765）
+</StepItem>
+<StepItem title="配置 Nginx 反代（无需公网开放 8765）" type="important">
 
 在网站 HTTPS 的 `server {}` 块内部（或宝塔站点的 `extension/*.conf` 扩展目录里）引入仓库模板 `deploy/presence/nginx-presence.conf` 中的规则：
 
@@ -376,17 +406,18 @@ sudo systemctl reload nginx
 curl -i https://example.com/api/presence/
 ```
 
-## 6. 验证上报与鉴权
+</StepItem>
+<StepItem title="验证上报与鉴权" type="tip">
 
-先发一条不带 Token 的请求，确认返回 `401 Unauthorized`：
+切换下方两条请求依次验证鉴权边界（带 Token 的命令使用 `read -rsp` 隐藏输入并通过标准输入传给 `curl --config -`，避免把真实密钥留在命令历史或进程参数里）：
+
+<TabGroup labels={["无 Token 测试（预期 401）", "带 Token 安全上报（预期 200）"]} client:load>
 
 ```bash title="Linux 终端"
 curl -i https://example.com/api/presence/update/ \
   -H 'Content-Type: application/json' \
   --data '{"state":"coding","title":"正在写代码"}'
 ```
-
-再测带正确 Token 的上报。下面用 `read -rsp` 隐藏输入并通过标准输入传给 `curl --config -`，避免把真实密钥留在命令历史或进程参数里：
 
 ```bash title="Linux 终端"
 read -rsp 'Presence Token: ' presence_token
@@ -398,13 +429,19 @@ printf 'header = "Authorization: Bearer %s"\n' "$presence_token" | \
 unset presence_token
 ```
 
-应返回 `200 OK`。连续发两次相同的 `state` 再 GET 核对：确认 `since` 保持不变，而 `updatedAt` 正常递增——服务端就算彻底就绪了。
+</TabGroup>
+
+连续发两次相同的 `state` 再 GET 核对：确认 `since` 保持不变，而 `updatedAt` 正常递增——服务端就算彻底就绪了。
+
+</StepItem>
+</Steps>
 
 ---
 
 # 构建并配置 Windows 客户端
 
-## 1. 一键打包双 EXE
+<Steps>
+<StepItem title="一键打包双 EXE">
 
 在装有 Node.js 24、pnpm 和 `.NET 8 SDK` 的 Windows x64 构建机上，切到仓库根目录执行：
 
@@ -423,7 +460,8 @@ release/presence-agent/
 └── README.md
 ```
 
-## 2. 安装目录、加密 Token 与配置
+</StepItem>
+<StepItem title="安装目录、加密 Token 与配置">
 
 把整个发布目录复制到普通用户可写的固定位置（如 `D:\Apps\NightbugPresence\`，避免放在需要管理员权限的 `C:\Program Files`），两个 EXE 必须放在一起。先写入加密 Token（输入无回显）：
 
@@ -458,7 +496,8 @@ Set-Location D:\Apps\NightbugPresence
 .\NightbugPresence.exe --show-config
 ```
 
-## 3. 启动托盘与登录自启
+</StepItem>
+<StepItem title="启动托盘与登录自启" type="tip" icon="rocket">
 
 日常直接双击 `NightbugPresenceTray.exe`（或用 `Start-Process -FilePath .\NightbugPresenceTray.exe -WindowStyle Hidden`），托盘会自动以无窗口方式拉起 `NightbugPresence.exe --worker`。右键托盘图标即可查看当前标题与上次同步时间、暂停/恢复上报、立即同步、查看脱敏配置摘要或重启 Agent。
 
@@ -470,6 +509,9 @@ Set-Location D:\Apps\NightbugPresence
 ```
 
 它会在当前用户注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 写入 `NightbugPresenceTray.exe` 的绝对路径（不含 Token 或敏感参数）。以后如果挪动了程序文件夹，记得先执行 `.\NightbugPresence.exe --disable-autostart`，再从新目录重新启用一次。
+
+</StepItem>
+</Steps>
 
 ---
 
@@ -522,14 +564,16 @@ drawing: {
 
 ## 非 Astro 网站如何接入？
 
-服务端和 Windows Agent 与前端框架完全解耦。哪怕是纯静态 HTML、Vue 或 React 站点，只需要按同样的字段去读 `GET /api/presence/` 即可。下面是一份可直接放进普通页面的最小无依赖示例（默认折叠，点击展开）：
+服务端和 Windows Agent 与前端框架完全解耦。哪怕是纯静态 HTML、Vue 或 React 站点，只需要按同样的字段去读 `GET /api/presence/` 即可。下面是一份可直接放进普通页面的最小无依赖示例：
+
+<TabGroup labels={["index.html", "public/presence.js"]} client:load>
 
 ```html title="index.html"
 <div id="presence" aria-live="polite">正在读取状态……</div>
 <script src="/presence.js" defer></script>
 ```
 
-```js title="public/presence.js" collapse={1-48}
+```js title="public/presence.js"
 const panel = document.querySelector("#presence");
 let lastPresence;
 let loading = false;
@@ -579,6 +623,8 @@ document.addEventListener("visibilitychange", () => {
 });
 ```
 
+</TabGroup>
+
 ---
 
 # 上线验证与排障速查
@@ -606,6 +652,8 @@ document.addEventListener("visibilitychange", () => {
 
 常用排障与停用命令：
 
+<TabGroup labels={["Linux 服务端排障 / 停用", "Windows 客户端诊断"]} client:load>
+
 ```bash title="Linux 服务端排障 / 停用"
 sudo journalctl -u nightbug-presence -n 100 --no-pager
 sudo systemctl status nightbug-presence --no-pager
@@ -616,6 +664,8 @@ sudo systemctl disable --now nightbug-presence   # 彻底停用服务端
 .\NightbugPresence.exe --show-config
 .\NightbugPresence.exe --autostart-status
 ```
+
+</TabGroup>
 
 如果你使用的是宝塔面板，或需要完整的升级回滚与卸载清单，源码 `server/presence/` 目录下还留有三份详尽文档可以直接翻阅：
 - `nightbug-presence-server-deployment-guide-merged.md`
@@ -629,11 +679,15 @@ sudo systemctl disable --now nightbug-presence   # 彻底停用服务端
 <a id="changelog"></a>
 # 更新说明
 
-## 2026.11.29
+<Timeline>
+<TimelineItem date="2026-11-29" title="对照最新源码同步架构与环境说明" type="tip" icon="edit">
 
 - 对照最新仓库 `package.json`，将根目录运行环境要求同步更新为 `node >=22.23.4`、`pnpm@12.23.0`（服务端仍为 `node >=24.0.0`）；
 - 补充前端原生 Web Component、双 EXE + Named Pipe 通信、SHA-256 恒定时间鉴权与临时文件原子落盘等架构说明；
 - 修正原文章节标题层级及部分配置文件代码块路径标题。
+
+</TimelineItem>
+</Timeline>
 
 ---
 

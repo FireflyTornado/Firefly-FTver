@@ -3,10 +3,12 @@ title: 使用 PicX 与 EdgeOne Pages 搭建图床实录
 description: 直连源站取图是很方便，但是太卡了！而现有的图床又有着或这或那的限制。于是我最终决定从自己搭建一个图床，并把现有的引用链接迁移过去。
 published: 2026-10-15
 updated: 2026-11-26
-tags: [blog, 图床, PicX]
+tags: [blog, 图床, PicX, MDX]
 category: 技术
 image: https://img.nightbugclub.cn/posts/test/f3c08ec596129347ef057118aeabf4a61334156f.jpg@672w_378h_1c_!web-search-common-cover.webp
 ---
+
+import { Badge, StepItem, Steps, TabGroup, Timeline, TimelineItem } from '@/components/firefly-mdx';
 
 > [!NOTE]
 > **更新说明（2026.11.26）**  
@@ -55,6 +57,8 @@ image: https://img.nightbugclub.cn/posts/test/f3c08ec596129347ef057118aeabf4a613
 
 # 整体架构：PicX + GitHub + EdgeOne Pages
 
+<Badge type="note">2026.10 初始方案（已演进）</Badge>
+
 整套链路拆成四个清晰角色：
 
 ```mermaid
@@ -71,6 +75,8 @@ flowchart LR
 
 [PicX 的 GitHub 图床](https://github.com/XPoet/picx#github-图床) 负责目录整理、批量上传与链接复制，GitHub 仓库负责存文件，EdgeOne Pages 负责全球/国内边缘分发，而自定义子域名则充当稳定入口——哪怕以后哪天更换底层托管商，只要切 DNS，文章里已经写死的图片链接也不用全盘重改。
 
+::github{repo="XPoet/picx"}
+
 > [!NOTE]
 > 下文统一沿用 **EdgeOne Pages** 这一称呼。部分 [官方文档](https://pages.edgeone.ai/document/build-guide) 现已更名为 EdgeOne Makers，查阅时遇到不同叫法指的是同一平台。
 
@@ -80,11 +86,13 @@ flowchart LR
 
 批量搬图之前，最稳妥的做法永远是**先拿一张测试图走完全流程**（没错，就是本文顶部的封面图）。只有确认上传、部署、域名解析、HTTPS 与自定义链接规则环环相通，后面遇到问题才好排查。
 
-## 1. 准备域名与加速区域
+<Steps>
+<StepItem title="准备域名与加速区域">
 
 提前备好 GitHub 账号、腾讯云账号和可管理 DNS 的域名，给图床划出独立子域名 `img.nightbugclub.cn`。选择加速区域时注意合规前提：“中国大陆”与“全球可用区（含中国大陆）”要求绑定的域名具备 ICP 备案；无备案域名则选“全球可用区（不含中国大陆）”（详见 [EdgeOne 加速区域说明](https://pages.edgeone.ai/document/domain-overview)）。
 
-## 2. 登录 PicX 并上传测试封面
+</StepItem>
+<StepItem title="登录 PicX 并上传测试封面">
 
 打开 [PicX](https://picx.xpoet.cn/) 进入 GitHub 图床，按 PicX v3 的 GitHub OAuth 流程完成授权：先点击“安装 PicX GitHub APP”完成应用安装，再返回点击“GitHub OAuth 授权登录”。v3 默认自动创建并使用 `picx-images-hosting` 仓库的 `master` 分支（具体初始化界面可对照 [PicX 快速开始](https://picx-docs.xpoet.cn/usage-guide/get-start.html)）。
 
@@ -98,7 +106,8 @@ f3c08ec596129347ef057118aeabf4a61334156f.jpg@672w_378h_1c_!web-search-common-cov
 
 注意扩展名前面多出来的那截 `.46h65a4rl`——PicX 开启哈希化与 WebP 压缩后，会自动在原名末尾追加一段随机哈希并转换格式，当时不用手动去改它，访问时认准仓库里实际落盘的文件名即可。另外，面板里自带的“一键部署 GitHub Pages”按钮此时不用点，直接转去配置 EdgeOne。
 
-## 3. 在 EdgeOne 导入仓库并配置纯静态输出
+</StepItem>
+<StepItem title="在 EdgeOne 导入仓库并配置纯静态输出" type="important">
 
 登录腾讯云进入 EdgeOne Pages 新建项目，选择从 Git 仓库导入，按引导授权 GitHub 后选中 `picx-images-hosting`，生产分支填 PicX 实际写入的 `master`，加速区域选前面定好的区域。
 
@@ -129,7 +138,8 @@ picx-images-hosting/
 
 点击“开始部署”后，在详情页确认状态成功、分支为 `master` 且包含测试提交。**记住两个阶段的区别：PicX 提示上传成功只说明文件进了 GitHub，EdgeOne 部署完成才意味着线上真能访问。**
 
-## 4. 绑定自定义域名、DNS 与 HTTPS
+</StepItem>
+<StepItem title="绑定自定义域名、DNS 与 HTTPS">
 
 进入项目的“域名管理”，添加 `img.nightbugclub.cn` 并关联到**生产环境**。按控制台提示在 DNS 服务商处先完成域名归属验证，再添一条指向 EdgeOne CNAME 目标的访问解析：
 
@@ -148,7 +158,8 @@ https://img.nightbugclub.cn/posts/test/f3c08ec596129347ef057118aeabf4a61334156f.
 
 注意仓库名 `picx-images-hosting` 和 GitHub 页面 URL 里的 `blob/master` 都不参与拼接。把完整 URL 贴进浏览器新标签页，封面图秒开就说明整条链路跑通了（纯图片仓没有首页文件，直接打开根域名 `https://img.nightbugclub.cn/` 返回 404 属正常现象）。
 
-## 5. 回到 PicX 切到自定义域名规则并验证自动更新
+</StepItem>
+<StepItem title="回到 PicX 切到自定义域名规则并验证自动更新" type="tip" icon="rocket">
 
 为了让以后复制链接直接吐出自己的域名，回到 PicX 的“我的设置 → 图片链接规则配置”，新增一条规则（例如命名为 `EdgeOne`），模板写成：
 
@@ -157,6 +168,9 @@ https://img.nightbugclub.cn/{{path}}
 ```
 
 保留双层大括号 `{{path}}`，随后在“选择图片链接规则”下拉框里切到这条新规则（修改规则只影响之后复制出的链接，不影响已写入文章的旧地址）。最后再换张新图试传一次，确认 GitHub 产生新提交后 EdgeOne 自动拉起新一轮生产部署，日常工作流便正式定型：**PicX 上传 → GitHub 仓库更新 → EdgeOne 自动部署 → 验证新链 → 写入文章**。
+
+</StepItem>
+</Steps>
 
 ---
 
@@ -215,10 +229,10 @@ https://img.nightbugclub.cn/{{path}}
 
 | 测试方式 | 实测结果 |
 | --- | --- |
-| 直接从 GitHub 仓库读取原文件 | 正常返回图片 |
-| 通过 EdgeOne 自定义域名访问原路径 | 返回 404 |
-| 把路径中的 `'` 手动编码成 `%27` 再访问 EdgeOne | 仍然返回 404 |
-| 去掉文件名里的单引号，重新上传并部署 | 正常返回图片 |
+| 直接从 GitHub 仓库读取原文件 | <Badge type="tip">正常返回图片</Badge> |
+| 通过 EdgeOne 自定义域名访问原路径 | <Badge type="caution">返回 404</Badge> |
+| 把路径中的 `'` 手动编码成 `%27` 再访问 EdgeOne | <Badge type="caution">仍然返回 404</Badge> |
+| 去掉文件名里的单引号，重新上传并部署 | <Badge type="tip">正常返回图片</Badge> |
 
 问题干净利落地锁定在了含单引号的资源路径上。不过这里必须守住一条严谨的边界：**按 [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986#section-3.3) 规范，英文单引号 `'` 本身属于合法的 URL 路径子分隔符（`sub-delims`）**，因此不能以偏概全写成“图床或 URL 不允许单引号”。结合四组对照结果，更可能是当前 EdgeOne Pages 部署或分发链路在处理这类特殊字符路径时存在兼容性问题（具体落在索引还是转义解码环节，仅凭 404 响应无法定论）。
 
@@ -229,13 +243,16 @@ https://img.nightbugclub.cn/{{path}}
 <a id="evolution-2026-11-26"></a>
 # 后续演进（2026.11.26）：告别 PicX Web UI，转向本地 WebP + Git 工作流
 
+<Badge type="tip">当前在用工作流</Badge>
+
 上面这套基于 PicX Web UI 的流程跑了一个多月，冷启动确实很省心；可等图床里的文件攒到上百张、目录按分类和文章越分越细之后，Web UI 的短板很快就藏不住了：
 - **管理太别扭**：跨多级目录建文件夹、批量删旧图、替换同名图片时，在网页端来回点选远不如本地资源管理器和 Git 顺手；
-- **自动附加的后缀成了负担**：此前为了防重名和方便脚本匹配，文件名末尾叠着两层自动后缀——老迁移脚本追加的 `--ff-xxxxxxxx` 编号和 PicX 自动附上的随机哈希（如 `.46h65a4rl`、`.4922iqwlyx`）。真要手动核对文章引用、重排配图或直接从仓库文件名反推 URL 时，这些尾巴反倒成了纯粹的视觉噪音。
+- **自动附加的后缀成了负担**：此前为了防重名和方便脚本匹配，文件名末尾叠着两层自动后缀——老迁移脚本追加的 `--ff-xxxxxxxx` 编号和 PicX 自动附上的随机哈希（如 `.46h65a4rl`、`.4922iqwlyx`）。虽然这样可以放心给图片上长缓存，但真要手动核对文章引用、重排配图或直接从仓库文件名反推 URL 时，这些尾巴反倒成了纯粹的视觉噪音。
 
 既然图片原本就已经存进了本地和 GitHub 仓库、EdgeOne Pages 又天然监听 Git 推送自动部署，**PicX 在整条链路里其实只剩“把原图压缩转成 WebP”这一件事还在发光**。于是我在 11 月底干脆做了一次彻底精简：
 
-## 1. 批量清理文件名后缀
+<Steps>
+<StepItem title="批量清理文件名后缀">
 
 先把 `picx-images-hosting` 仓库里所有存量图片末尾的旧脚本 `--ff-` 编号与 PicX 随机哈希一次性清洗干净，同步更新博客正文与封面引用。拿本文的测试封面和历史配图为例，清洗前后立见高下：
 
@@ -251,7 +268,8 @@ posts/history/WWI/.../TelegramWW1.webp
 
 去掉随机哈希后，只要知道本地文章分类、文章名和图片名，就能直接拼出线上 URL，再也不必传完一张图再去网页端逐个复制链接。
 
-## 2. 用本地 `ffmpeg`（`libwebp`）平替 PicX 压缩
+</StepItem>
+<StepItem title="用本地 ffmpeg（libwebp）平替 PicX 压缩">
 
 翻了下 PicX 的压缩实现，它在浏览器里走的是 `@jsquash/webp`——底层本质就是编译成 WebAssembly 的 Google `libwebp`（默认 `quality=75`、`method=4`、有损压缩并剥离元数据）。
 
@@ -259,9 +277,12 @@ posts/history/WWI/.../TelegramWW1.webp
 - **三档模式可选**：默认 `lossy`（`quality=75`、`compression_level=4`、`-map_metadata -1`，参数完全对齐 PicX）；`smart` 模式下如果 PNG 有损转完反倒比原图大，会自动改试无损 WebP 并择小保留；地图和线条图还可直接切 `lossless`；
 - **原生避开老坑**：自动跳过 `.svg` / `.gif`，多线程原子替换写盘，并内置 `--sanitize-quotes` 与单引号文件名告警，直接把前面踩过的 EdgeOne 单引号 404 坑堵在源头。
 
-## 3. 精简后的日常工作流
+</StepItem>
+<StepItem title="精简后的日常工作流" type="tip" icon="rocket">
 
-彻底甩掉 Web UI 后，整套图床退回到了最干净的 Git 形态：
+彻底甩掉 Web UI 后，整套图床退回到了最干净的 Git 形态。可以点击下方标签页，原地对比前后两代链路：
+
+<TabGroup labels={["当前链路（本地 WebP + Git）", "早期链路（PicX Web UI）"]} client:load>
 
 ```mermaid
 flowchart LR
@@ -276,7 +297,39 @@ flowchart LR
     E["读者浏览器"]:::user -- "请求确定性域名链接" --> D
 ```
 
+```mermaid
+flowchart LR
+    classDef local fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef repo fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef edge fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef user fill:#fef3c7,stroke:#d97706,color:#78350f
+
+    A["本地图片"]:::local -- "PicX Web UI 压缩与上传" --> B["GitHub 图片仓库"]:::repo
+    B -- "自动触发部署" --> C["EdgeOne Pages"]:::edge
+    D["读者浏览器"]:::user -- "请求自定义图片域名" --> C
+```
+
+</TabGroup>
+
 现在给新文章配图，只需把选好的图片放进本地文章同级目录预览满意，审定后丢进 `picx-images-hosting/posts/<分类>/<文章名>/`，拖进 `批量转WebP.bat` 压完直接 `git push`，等 EdgeOne 部署变绿即大功告成——图片有了离线底稿、文件名干净可读，连目录整理和版本回滚都一并交回了最趁手的 Git。
+
+</StepItem>
+</Steps>
+
+# 更新说明
+
+<Timeline>
+<TimelineItem date="2026-10-15" title="第一代图床上线：PicX Web UI + GitHub + EdgeOne" type="note" icon="flag">
+
+零门槛冷启动，跑通自定义子域名 `img.nightbugclub.cn` 与批量外链迁移，期间踩平 Wikimedia 429 限流、SVG `DOCTYPE` 文件头与 EdgeOne 单引号 404 三个坑。
+
+</TimelineItem>
+<TimelineItem date="2026-11-26" title="第二代演进：停用 Web UI，切回本地 ffmpeg + Git" type="tip" icon="rocket">
+
+彻底清洗存量文件名哈希，以本机 `ffmpeg`（`libwebp`）脚本平替网页压缩，日常入库退回极简确定性 Git 工作流。
+
+</TimelineItem>
+</Timeline>
 
 ---
 
