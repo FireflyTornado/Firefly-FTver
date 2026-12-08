@@ -1,11 +1,11 @@
 ---
 title: WWI-专题5 战壕伙食评测：各国士兵吃什么？
 description: 1914 年各国参谋部的纸面热量表个个堪比健身增肌餐，可热饭抬过最后三公里泥沟就会变成一坨冷白油。从全军痛骂的英式梅子苹果酱、法军一天喝到近一升的廉价红酒、华工营蒸笼里冒热气的大馒头，到德军从“炖菜大炮”一路滑坡进代用品地狱，这是一份带着吐槽与饥饿感的战壕米其林避雷指南。
-published: 2026-12-04
+published: 2026-11-10
 tags: [欧洲史, 一战]
 category: 历史
 series: 第一次世界大战
-seriesOrder: 12
+seriesOrder: 15
 ---
 
 <style>
@@ -178,20 +178,20 @@ seriesOrder: 12
 
 英国大兵对这罐果酱唯一表示满意的时刻，是把它吃空以后——1915 年前线手榴弹严重短缺时，士兵们把吃空的 Tickler 果酱铁皮罐塞满炸药、铁钉和碎金属，插上导火索扔进德军战壕，亲切地称之为 **“果酱罐手榴弹”（jam-tin grenade）** 或 **“蒂克勒牌火炮”** 。一道军粮沦落到包装比内容物更有杀伤力，也算是军需史上的奇观了。
 
-![1917年5月阿拉斯战役期间，英军戈登高地团士兵在预备壕内就地切分面包与罐头口粮](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/british-gordon-highlanders-rations-arras-1917.webp)
+![1917年5月阿拉斯战役期间，英军戈登高地团士兵在预备壕内就地切分面包与罐头口粮](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/british-gordon-highlanders-rations-arras-1917.webp)
 
 不过，哪怕天天啃咸牛肉配梅子苹果酱，只要还能喝上一口热茶，英国士兵就能神奇地稳住心态。茶在英军里不是饮料，而是硬通货和心理止痛药——每天 5/8 盎司茶叶配上 3 盎司白糖和炼乳，一天能泡出好几轮。可前沿哪来干净的水源？后勤部门为了省容器，随手征用了大批装过车用汽油和煤油的 **2 加仑方铁桶（petrol tin）** 来往战壕里运水，空桶切掉顶盖、拴根铁丝还能直接架在火上当大茶壶。无论刷多少遍，铁皮焊缝里残留的燃料味都挥之不去。于是整个西线英军共享了一种难以言喻的魔幻风味：**“煤油味甜奶茶”** 。更绝的是，士兵们居然真喝习惯了——不少老兵在日记里承认，在零下几度的雪泥里端起那碗烫嘴的茶时，只要够热够甜，带点汽油香也无所谓。
 
 > [!NOTE]
 > **战壕里的“野生米其林”**：面对常年不变的咸牛肉和硬饼干，英军士兵发展出了一套硬核二创厨艺。把硬饼干塞进沙袋拿枪托砸成碎渣，倒进铁饭盒，拌入咸牛肉刮下来的油脂、一勺梅子苹果酱或炼乳，再浇点热水，架在用空罐头凿孔改成的简易炭炉（brazier）或固体燃料罐（Tommy's Cooker）上咕嘟咕嘟熬成一团糊——这就是传说中的 **“战壕布丁”（trench pudding）** 。卖相一言难尽，但在半夜站完岗的冷风里，这口高糖高油的热糊糊就是救命稻草。
 
-[grid] ![1917年巴波姆附近蒂卢瓦废墟中，英军士兵用铁皮罐炭炉做饭，身旁战友正拎着两只方铁水桶](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/british-trench-brazier-thilloy.webp) ![暴风雪中，英国皇家炮兵士兵挤在师属移动茶水车前手捧热茶碗](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/british-snow-tea-canteen.webp) [/grid]
+[grid] ![1917年巴波姆附近蒂卢瓦废墟中，英军士兵用铁皮罐炭炉做饭，身旁战友正拎着两只方铁水桶](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/british-trench-brazier-thilloy.webp) ![暴风雪中，英国皇家炮兵士兵挤在师属移动茶水车前手捧热茶碗](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/british-snow-tea-canteen.webp) [/grid]
 
 ## 大英帝国的“定制外卖”：薄饼、硬砖与大馒头
 
 如果只盯着本土英国兵，你会低估大英帝国在一战中面对的真正地狱级后勤题——当英军从南亚、大洋洲乃至中国征调来数十万作战部队与劳工时，这套“咸牛肉加饼干”的工业模板瞬间撞上了巨大的文化铁板。
 
-![1914年驻法英属印度士兵光脚蹲在土灶边，用自带铜锅烹制符合宗教戒律的餐食](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/indian-soldier-cooking-france-1914.webp)
+![1914年驻法英属印度士兵光脚蹲在土灶边，用自带铜锅烹制符合宗教戒律的餐食](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/indian-soldier-cooking-france-1914.webp)
 
 最先让英国军需官头皮发麻的，是 1914 年秋紧急驰援西线的 **英属印度军团**。部队的成分极其复杂：印度教徒严禁碰牛肉，穆斯林严禁碰猪肉，锡克教徒和不同种姓对屠宰方式（清真 *halal* 还是锡克教一刀断头的 *jhatka*）以及共灶做饭都有铁律。英军太清楚 1857 年“猪油牛油子弹壳”引发印度大起义的惨痛教训了，这一次半点不敢糊弄。
 
@@ -206,7 +206,7 @@ seriesOrder: 12
 
 英国后勤部只得赶紧调整采购单，给华工营配足面粉、大米、猪肉或羊肉、新鲜蔬菜、花生油、茶叶与食盐，并且直接从华工里挑选熟悉掌勺的中国炊事员负责营地大灶。1917 年 7 月，英国官方战地摄影师约翰·沃里克·布鲁克（John Warwick Brooke）在法国北部卡埃斯特尔（Caestre）的华工营里，拍下了一张让今天中国读者一眼破防的照片：英军尖顶帐篷前，一名打着赤膊的中国炊事员把印着英文航运警示语（*“STOW AWAY FROM ENGINES AND BOILERS”*）的军用木箱改成了揉面槽，身旁土灶大锅上的圆形蒸屉里，白烟缭绕，摆得满满当当的全是 **白花花的大馒头**。当几公里外的英国兵正对着发硬的面包和梅子苹果酱叹气时，华工营的大灶硬是在法兰德斯的草地上，蒸出了一股地道的胶东烟火气。
 
-[grid] ![1917年澳大利亚第4轻骑兵团在沙袋围起的野战炊事房外合影](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/anzac-cookhouse-abasan-1917.webp) ![1917年7月14日，法国卡埃斯特尔华工营的中国炊事员在土灶与自制面箱前蒸制白面馒头](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/chinese-labour-corps-kitchen-caestre-1917.webp) [/grid]
+[grid] ![1917年澳大利亚第4轻骑兵团在沙袋围起的野战炊事房外合影](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/anzac-cookhouse-abasan-1917.webp) ![1917年7月14日，法国卡埃斯特尔华工营的中国炊事员在土灶与自制面箱前蒸制白面馒头](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/chinese-labour-corps-kitchen-caestre-1917.webp) [/grid]
 
 | 维度 | 评分 | 实测锐评 |
 | :--- | :--- | :--- |
@@ -221,7 +221,7 @@ seriesOrder: 12
 
 如果说英国人靠茶吊命，那法国步兵（Poilu）的血管里流的恐怕就是红酒。
 
-![1917年法国画家 R. 塞雷所绘《向“皮纳尔老爹”致敬》，一名法军步兵正郑重向“PINARD”大酒桶行军礼](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/french-salut-au-pinard-1917.webp)
+![1917年法国画家 R. 塞雷所绘《向“皮纳尔老爹”致敬》，一名法军步兵正郑重向“PINARD”大酒桶行军礼](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/french-salut-au-pinard-1917.webp)
 
 一战开打前，法国陆军的常规饮品本是白水。可 1914 年 9 月战壕刚一挖开，高层的态度一夜反转：前线水源被尸体和炮弹化学物严重污染，喝生水容易闹伤寒和痢疾，再加上伤亡惨重、士气紧绷，法军干脆把廉价佐餐红酒——士兵们亲切又戏谑地叫它 **“皮纳尔”（Pinard）** ，甚至尊称 **“皮纳尔老爹”（Le Père Pinard）** ——写进了正式每日配给。
 
@@ -231,11 +231,11 @@ seriesOrder: 12
 
 但跟英国人习惯凑合啃饼干不同，法国人对 **“面包必须是刚烤出来的”** 这件事有着近乎偏执的尊严。为了不让士兵长期啃崩牙的军用干饼（*galettes*），法国后勤部门直接把成排的 **轮式野战面包烤炉（boulangeries de campagne）** 拉到战线后方，像移动工厂一样昼夜不停地烘焙圆面包和军用长面包（*pain de guerre*），再靠窄轨铁路和卡车抢运到前线。与此同时，法军最看重每天两顿热汤炖菜（*la soupe*），哪怕前线炮火连天，每天仍有专门的送饭小队（*corvée de soupe*）提着沉重的保温汤桶、猫着腰在交通壕里狂奔，拿命换战友胃里的一口热乎气。
 
-[grid] ![1916年1月，一名法军步兵在沙袋与原木加固的掩体炊事车旁双手捧杯品尝热饮](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/french-poilu-rolling-kitchen-1916.webp) ![1916年1月，法军成排架设的轮式野战面包烤炉正冒烟烤制军用面包](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/french-field-bakery-ovens-1916.webp) [/grid]
+[grid] ![1916年1月，一名法军步兵在沙袋与原木加固的掩体炊事车旁双手捧杯品尝热饮](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/french-poilu-rolling-kitchen-1916.webp) ![1916年1月，法军成排架设的轮式野战面包烤炉正冒烟烤制军用面包](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/french-field-bakery-ovens-1916.webp) [/grid]
 
 这种对热食和红酒的死磕，让法军在西线大部分时间里吃得比同壕的英军更有“人味”。代价则是极高的后勤损耗——负责抬汤和背锡酒壶的杂役兵经常在半路挨炮弹，送达战壕时，汤桶里混进几把泥土和弹片渣是家常便饭。可只要掀开桶盖还冒着白气，法国大兵还是会熟练地掏出搪瓷杯，先舀一勺热汤，再往自己水壶里灌满今天的 *Pinard*。
 
-![1916年2月10日雪后，法军第302步兵团士兵提着饭盒排队从流动炊事车领取热汤](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/french-soup-distribution-jolival-1916.webp)
+![1916年2月10日雪后，法军第302步兵团士兵提着饭盒排队从流动炊事车领取热汤](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/french-soup-distribution-jolival-1916.webp)
 
 | 维度 | 评分 | 实测锐评 |
 | :--- | :--- | :--- |
@@ -256,7 +256,7 @@ seriesOrder: 12
 
 1917 年 10 月，配属给美军第 1 步兵师的救世军少尉 **海伦·珀维安斯（Helen Purviance）** 和 **玛格丽特·谢尔顿（Margaret Sheldon）** 在法国东部的冷雨泥泞里看着满脸疲惫的新兵，原本想烤点苹果派帮大家解解乡愁。可前线小屋里连正经烤箱都没有，两人灵机一动：烤不了派，那就拿猪油炸面团吧！没有擀面杖，就用洗净的空葡萄酒瓶凑合；没有模具，就拿空的发酵粉铁罐和炼乳筒压出圆环（连传闻里最早几批面团都是借士兵洗净的钢盔或浅平底锅热油炸出来的）。
 
-[grid] ![1918年4月8日法国安索维尔，救世军“甜甜圈姑娘”在断壁残垣旁免费向美军第26师士兵分发甜甜圈与热咖啡](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/us-doughnut-lassies-ansauville-1918.webp) ![1918年驻法美军士兵端着铁饭盒在便携式野战厨房前排队领餐](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/us-aef-portable-kitchen-mess-1918.webp) [/grid]
+[grid] ![1918年4月8日法国安索维尔，救世军“甜甜圈姑娘”在断壁残垣旁免费向美军第26师士兵分发甜甜圈与热咖啡](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/us-doughnut-lassies-ansauville-1918.webp) ![1918年驻法美军士兵端着铁饭盒在便携式野战厨房前排队领餐](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/us-aef-portable-kitchen-mess-1918.webp) [/grid]
 
 油锅一响，焦香混着甜味顺着潮湿的法国村巷飘出去几百米，刚从战壕里撤下来的年轻美国兵瞬间排起长队。每人免费领到几个滚烫松软的甜甜圈配上一大杯热咖啡，恍如在泥地里摸到了老家厨房的门把手。这群顶着炮声炸点心的姑娘很快赢得了 **“甜甜圈姑娘”（Doughnut Lassies）** 的传奇绰号；战后两百万美军把这份战地记忆带回本土，直接把原本不算主流的甜甜圈捧成了美国国民美食——1938 年大萧条时期，救世军为了纪念她们，甚至专门设立了沿袭至今的 **“全国甜甜圈日”（National Donut Day）** 。
 
@@ -275,7 +275,7 @@ seriesOrder: 12
 
 德国人手里有两件当时堪称黑科技的法宝。第一件是德军士兵爱得不行的马拉野战炊事车——**“炖菜大炮”（Gulaschkanone）** 。这辆两轮或四轮铁车装有一根高耸的折叠烟囱，远看活脱脱像一门火炮，核心设计却是极其精巧的双层夹套锅（利用甘油或水浴保温），连灶膛带烟道一体成型。这意味着部队在泥泞公路上急行军时，炊事兵可以**边走边炖肉**；部队刚一停下扎营，掀开锅盖就是滚烫浓稠的土豆炖牛肉、熏肉豆子汤和真咖啡。协约国士兵但凡在战场上缴获一辆德军“炖菜大炮”，开心程度丝毫不亚于缴获一挺重机枪。
 
-![约1914—1915年德国野战明信片：德军士兵围在“炖菜大炮”（野战炊事车）大锅旁打热饭](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/german-gulaschkanone-rations-1914.webp)
+![约1914—1915年德国野战明信片：德军士兵围在“炖菜大炮”（野战炊事车）大锅旁打热饭](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/german-gulaschkanone-rations-1914.webp)
 
 第二件法宝则是现代速食浓汤块的亲祖宗——**“豌豆香肠”（Erbswurst）** 。它压根不是肉肠，而是 1867 年由柏林厨师 **约翰·海因里希·格吕内贝格（Johann Heinrich Grüneberg）** 发明的压缩速食军粮：把豌豆粉、培根脂肪、洋葱和盐压成紧实的圆片，用油纸裹成香肠状。1870 年普法战争爆发前，普鲁士军方一眼相中并重金买断专利，1889 年又由食品巨头 **家乐（Knorr）** 接手量产（竟然一直卖到 2018 年才停产）。打起仗来，德国士兵的铁口粮（*Eiserne Portion*）里塞着一卷豌豆香肠，掰下一片丢进沸水里搅匀，几分钟就是一碗高热量浓汤。1914 年开局那会儿，德军一线士兵每天纸面能拿到 **3,500 到 4,000 大卡** 以上，全麦黑面包（*Kommissbrot*）厚实顶饱，肉、猪油、真咖啡甚至雪茄和啤酒都供应充足。
 
@@ -283,7 +283,7 @@ seriesOrder: 12
 
 最先沦陷的是面包。1914 年底，德国政府颁布法令，强行要求在黑麦面包里掺入 **5%** 马铃薯粉以节省谷物，称之为 **K 面包（K-Brot，既指马铃薯面包 *Kartoffelbrot*，又暗指战争面包 *Kriegsbrot*）** ；没过多久比例涨到 **10%**；到 **1915 年 1 月** 全面实行面包配给券（*Brotkarte*）时，更是推出了掺入高达 **20%** 马铃薯粉的 **KK 面包**。从那以后，面粉里的东西越来越离谱：麸皮、大麦、甜菜渣、芜菁粉，甚至连士兵都在怒骂啃到了“木屑和稻草”。这种灰沉沉的战时面包又粘又酸、极难消化，吃下去胃胀烧心成了全军通病。
 
-[grid] ![家乐（Knorr）自1889年起持续生产的德式“豌豆香肠”浓缩汤块实物与切片](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/german-erbswurst-knorr.webp) ![1915年6月柏林面包配给卡纪念明信片，印有“日用的饮食，今日赐给我们”字样与25克至200克面包券](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/german-brotkarte-1915.webp) [/grid]
+[grid] ![家乐（Knorr）自1889年起持续生产的德式“豌豆香肠”浓缩汤块实物与切片](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/german-erbswurst-knorr.webp) ![1915年6月柏林面包配给卡纪念明信片，印有“日用的饮食，今日赐给我们”字样与25克至200克面包券](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/german-brotkarte-1915.webp) [/grid]
 
 更荒诞的是席卷全德国的 **代用品（Ersatz）** 狂潮。拉丁美洲的咖啡豆断货了？德国人拿烤糊的橡子、大麦、菊苣根甚至烤胡萝卜皮磨粉冲水，端上来黑乎乎苦兮兮，看着像咖啡，里面却连半毫克咖啡因都没有。果酱没水果和糖？拿芜菁加甜菜熬。到了 1916—1917 年那个马铃薯绝收的 **“芜菁之冬”（Steckrübenwinter）** 之后，原本拿来喂猪的饲料芜菁正式接管了帝国的餐桌——后方平民靠芜菁肉排、芜菁汤和芜菁面包吊命，前线曾经风光无限的“炖菜大炮”里，熬的也只剩稀汤寡水、飘着几片灰白萝卜的 **“铁丝网汤”（Drahtverhau）** 。
 
@@ -306,7 +306,7 @@ seriesOrder: 12
 
 意大利算是个颇具黑色幽默色彩的例外。1915 年参战后，意大利皇家陆军被甩上了冰天雪地的阿尔卑斯绝壁与喀斯特乱石坡，很多哨所建在近乎垂直的雪峰岩脊上，骡马和挑夫（*portatori*）一遇暴雪、雪崩或敌军炮火就寸步难行。为了不让山顶的官兵活活饿死，意大利工兵硬是在群峰峡谷间架起了密密麻麻的军用索道网络——**战地索道（*teleferica*）** ，像高空外卖缆车一样，把弹药、木柴连同装在保温容器里的每日伙食（*rancio*）一路吊上云端。可一旦钢缆被炮弹打断或大雪封山，山顶上立刻只剩一句在部队里流传的苦涩吐槽：*“等热饭终于吊上来，菜早凉透了，份量也少了一半。”*
 
-![一战意大利高山战线：意军高山部队利用索道与滑轮向雪山绝壁吊运补给木箱、军犬与火炮](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/italian-alpine-cableway-supplies.webp)
+![一战意大利高山战线：意军高山部队利用索道与滑轮向雪山绝壁吊运补给木箱、军犬与火炮](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/italian-alpine-cableway-supplies.webp)
 
 鲜肉送不上山时，意大利兵最常面对的是印着军需处缩写 **A.M.**（*Amministrazione Militare*）的 **肉罐头（*scatoletta*）** 。因为质地粗糙、肉冻发腻又吃不出本来面目，意大利官兵很快就给 A.M. 编出了一个堪比法军“猴子肉”的毒舌解字——**“死驴肉”（*Asino Morto*）** ，这外号甚至一路跟着意军传进了二战。可只要后勤接得上，意军的标准菜单就把亚平宁半岛的灵魂刻进了骨子里：开战初期纸面日配 **750 克小麦面包**、**200 克意大利面**（北方部队常换成玉米糊 *polenta*）、**375 克鲜肉**（后期缩水到 250 克，常拿咸鳕鱼 *baccalà* 顶替），外加每天 **250 毫升红酒**；到了高海拔严冬或发起绝望冲锋前，军官还会分发辛辣呛喉的 **格拉巴酒（grappa，果渣白兰地）** 壮胆御寒。
 
@@ -327,7 +327,7 @@ seriesOrder: 12
 
 等到战争步入最后一年，最初的咖啡浓缩块早已沦为烤菊苣、无花果渣、大麦与甜菜根压成的苦涩代用块，古拉什大锅里清汤寡水照得出人影。驻守意大利前线的奥匈部队普遍陷入严重营养不良——历史研究记录显示，**1918 年不少前线奥匈士兵的平均体重跌到了区区 50 公斤上下**。啃掺木屑的代用面包、满山挖野菜甚至宰杀瘦骨嶙峋的军马充饥，成了这个古老帝国临终前的日常。
 
-![1915年喀尔巴阡山脉拉沃奇内，奥匈帝国士兵挤在简陋木棚下排队领取野战厨房配给](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/austro-hungarian-field-kitchen-lawoczne-1915.webp)
+![1915年喀尔巴阡山脉拉沃奇内，奥匈帝国士兵挤在简陋木棚下排队领取野战厨房配给](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/austro-hungarian-field-kitchen-lawoczne-1915.webp)
 
 | 维度 | 评分 | 实测锐评 |
 | :--- | :--- | :--- |
@@ -344,7 +344,7 @@ seriesOrder: 12
 
 雪上加霜的是烂透的铁路调度、军需贪腐与动员失控。明明后方产粮区堆着成吨谷物，却因为机车短缺和调度混乱烂在偏远车站；前线战壕里的士兵常常连续几天断顿，好不容易领到手的黑面包发霉长毛，连给 *sukhari* 泡水的柴火都找不到。等到 1917 年严冬连首都彼得格勒都排起一眼望不到头的面包长队时，饭盒见底的俄国士兵已经不再愿意替沙皇扛枪了。
 
-![1914年沙俄帝国军队马拉野战炊事车与正在大锅旁忙碌的俄军炊事兵](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/russian-field-kitchen-1914.webp)
+![1914年沙俄帝国军队马拉野战炊事车与正在大锅旁忙碌的俄军炊事兵](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/russian-field-kitchen-1914.webp)
 
 | 维度 | 评分 | 实测锐评 |
 | :--- | :--- | :--- |
@@ -357,13 +357,13 @@ seriesOrder: 12
 
 在主要参战国里后勤最惨烈的，当属奥斯曼帝国。这个刚打完巴尔干战争、几乎没有现代食品工业的帝国，要同时在加里波利、高加索雪山、美索不达米亚和巴勒斯坦沙漠四面作战。铁路支离破碎、卡车凤毛麟角，许多奥斯曼士兵的口粮退化到了近乎中世纪的简朴程度。撑起大军主食底线的，是帝国传承数百年、经过二次烘烤脱水、硬得像石块却能扛住长途驼运和酷热的军用硬饼 **佩克西梅特（*peksimet*）** ——在后方通风晾干房里，成千上万块硬饼像砖墙一样从地板一直码到天花板。配着它下咽的，通常只有 **碎小麦（*bulgur*）** 、杂粮大麦饼、一小把腌橄榄或无花果干，以及偶尔一碗稀薄的洋葱羊肉汤。
 
-![一战奥斯曼军队后方通风晾干房，准备运往前线的佩克西梅特硬面包干从地面一直堆至天花板](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/ottoman-peksimet-drying-room.webp)
+![一战奥斯曼军队后方通风晾干房，准备运往前线的佩克西梅特硬面包干从地面一直堆至天花板](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/ottoman-peksimet-drying-room.webp)
 
 也正因为两边饭盒里缺的东西刚好互补，加里波利战场上演过一战最令人动容的一场“无人区物物交换”。**1915 年 5 月 19 日**，奥斯曼军团向澳新军团阵地发起惨烈反攻，战败后数千具遗体倒在酷热难当的无人区里腐烂发臭。双方破例达成协议，在 **5 月 24 日** 从早 7 时半到下午 4 时半全线停火掩埋阵亡者。几个小时前还在互相扣扳机的奥斯曼兵和澳新兵走出战壕、并肩挖坑，很快就顺手做起了跨阵营小买卖：奥斯曼士兵掏出品质极佳、让对手垂涎已久的 **土耳其烟草与卷烟**，从澳新兵手里换来自己梦寐以求的 **咸牛肉罐头、白糖和茶叶**。
 
 可惜，一场九小时的停火填不满帝国崩坏的补给黑洞。当战事拖进巴勒斯坦与美索不达米亚漫长酷热的沙漠消耗战后，连佩克西梅特硬饼和稀汤都时常断供；成千上万奥斯曼士兵并非倒在英军机枪下，而是被坏血病、斑疹伤寒和赤裸裸的饥饿拖垮了身体。
 
-![加里波利前线，奥斯曼士兵手捧金属浅盘排队从三口冒烟的黑铁锅前领餐](https://img.nightbugclub.cn/posts/history/WWI/261204-WWI-ST5-trench-food-review/ottoman-kitchen-crew-gallipoli.webp)
+![加里波利前线，奥斯曼士兵手捧金属浅盘排队从三口冒烟的黑铁锅前领餐](https://img.nightbugclub.cn/posts/history/WWI/261110-WWI-ST5-trench-food-review/ottoman-kitchen-crew-gallipoli.webp)
 
 | 维度 | 评分 | 实测锐评 |
 | :--- | :--- | :--- |
