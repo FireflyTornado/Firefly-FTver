@@ -4,6 +4,7 @@ published: 2026-09-13
 tags: [Git]
 description: "本文整理 Git 中常用的分支相关命令。"
 category: 学习
+slug: study/260913-git-branch-commands-guide
 ---
 
 这是一份面向日常开发的 Git 分支命令可视化速查手册。每条会改变提交树或指针位置的命令，都配了笔直对齐的交互式 **“执行前 ↔ 执行后”** 标签页——直接点击顶部 Tab 原地切换，就能像翻两帧动画一样看清提交节点与指针究竟动了哪里。

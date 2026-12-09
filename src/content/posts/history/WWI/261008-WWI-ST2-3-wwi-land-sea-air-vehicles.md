@@ -6,6 +6,7 @@ tags: [欧洲史, 一战]
 category: 历史
 series: 第一次世界大战
 seriesOrder: 8
+slug: wwi-land-sea-air-vehicles
 ---
 
 <style>

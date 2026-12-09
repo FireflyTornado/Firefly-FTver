@@ -5,6 +5,7 @@ pinned: false
 description: 记录 Firefly 全屏壁纸 Hero 布局被旧 localStorage 值覆盖的问题，以及从配置读取链路入手定位并修复问题的过程。
 tags: [Firefly, 前端]
 category: 技术
+slug: tech/260911-firefly-bug-fix
 ---
 
 > [!NOTE]

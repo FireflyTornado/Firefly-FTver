@@ -4,6 +4,9 @@ description: 445 端口？永恒之蓝？从 NetBIOS 与 SMB 的早期时代，�
 published: 2026-09-19
 tags: [网安, 漏洞]
 category: 学习
+series: 互联网安全札记
+seriesOrder: 1
+slug: study/260919-tcp-445-history-and-security
 ---
 
 <style>

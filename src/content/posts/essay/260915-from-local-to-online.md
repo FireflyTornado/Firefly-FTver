@@ -4,6 +4,7 @@ published: 2026-09-15
 tags: [blog]
 description: "备案完成了就万事大吉了吗？明明才刚刚开始好吧。"
 category: 随笔
+slug: essay/260915-from-local-to-online
 ---
 
 <style>

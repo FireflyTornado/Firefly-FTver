@@ -4,6 +4,7 @@ published: 2026-09-12
 tags: [Git, Firefly, 前端]
 description: "记录一次将 upstream/master 合并到个人 master 的过程。"
 category: 学习
+slug: study/260912-git-upstream-merge-practice
 ---
 
 在此之前，我也用过不少次 `git add`、`git commit` 和 `git push`，但说白了只是把 Git 当成一个“存档并传到 GitHub”的工具。真正逼着我把 Git 当成一套版本管理系统去用，是从维护这个博客开始的。

@@ -4,6 +4,7 @@ published: 2026-09-13
 tags: [Git]
 description: "本文记录一些提交commit时会使用到的内容。"
 category: 学习
+slug: study/260913-git-commit-message-guide
 ---
 
 写好 Commit Message 并不是为了强迫症式的“整齐好看”。当项目演进到几百个提交之后，一眼扫过 `git log` 能不能立刻定位某个功能从哪引入、哪个 Bug 何时修掉，甚至 CI 能不能自动生成 Changelog 和升级版本号，靠的全是提交信息里有没有稳定的结构。

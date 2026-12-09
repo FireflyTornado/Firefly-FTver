@@ -6,6 +6,7 @@ tags: [欧洲史, 一战]
 category: 历史
 series: 第一次世界大战
 seriesOrder: 4
+slug: verdun-somme-attrition
 ---
 
 <style>

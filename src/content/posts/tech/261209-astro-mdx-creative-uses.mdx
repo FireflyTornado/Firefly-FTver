@@ -1,0 +1,223 @@
+---
+title: 把静态博客玩活：Astro 与 MDX 的进阶玩法
+description: 为什么不用呢？倒不是因为什么“隐性迁移成本”，而是——我懒得写。MDX 虽然观感好，但是写起来太麻烦了
+published: 2026-12-09
+tags: [MDX, Astro, Svelte, Firefly]
+category: 技术
+slug: astro-mdx-creative-uses
+---
+
+import { Badge, StepItem, Steps, TabGroup } from "@/components/firefly-mdx";
+import AvalancheDemo from "@/components/posts/astro-mdx-creative-uses/AvalancheDemo.svelte";
+import EvihcraDemo from "@/components/posts/astro-mdx-creative-uses/EvihcraDemo.svelte";
+import HydrationTip from "@/components/posts/astro-mdx-creative-uses/HydrationTip.mdx";
+import TelegraphQuote from "@/components/posts/astro-mdx-creative-uses/TelegraphQuote.astro";
+import TelegraphSample from "@/components/posts/astro-mdx-creative-uses/TelegraphSample.mdx";
+import { presenceConfig } from "@/config/presenceConfig";
+
+刚给博客开了 `MDX` 标签、把两篇部署教程换上 `<Steps>` 和 `<TabGroup>` 时，我最直观的感受是：排版变精致了。但这只是 MDX 的冰山一角——拿它只当“带美化外壳的 Markdown”，多少有点大材小用。
+
+MDX 的底层机制极其干脆：**它在编译阶段把整篇 Markdown 文档变成了一个标准的 JavaScript 模块。** 一旦文章本身成了模块，它就能在正文流里直接导入交互组件、读取项目里的真实代码配置、拼装复用的文档片段，甚至临时接管某一种原生 Markdown 语法的渲染方式。
+
+与其隔靴搔痒地罗列特性，不如直接拿这篇页面本身当试验田——下面出现的演示面板、动态配置表与样式接管**都不是静态截图**，可以直接动手输入、切换，甚至现场生成并下载文件。
+
+---
+
+# 让原理自己动起来：可探索式交互科普
+
+静态博客讲计算机原理时，总有一道绕不开的墙：作者写得天花乱坠，读者看着公式和静态截图依然隔着一层纱。国外技术圈把破壁的解法叫做 **Explorable Explanations（可探索式科普）**——在正文里直接嵌一个体积极小的交互玩具，让读者亲手改几个参数，亲眼看系统怎么反应。
+
+Firefly 基于 **Astro 7 + Svelte 5**，天生就是干这件事的好苗子：正文照样编译成零运行时负担的纯静态 HTML，只有嵌进去的那个小卡片会被划成一座独立的 **Astro 岛屿（Island）**，按需加载极少量前端脚本。
+
+## 实验一：亲手触发一次 SHA-256 雪崩效应
+
+在之前那篇 [密码学：从“加密”与“解密”说开去](/posts/study/260921-encryption-and-decryption/) 里，提到密码学哈希有一条核心特性叫 **雪崩效应**：哪怕原文只改动 1 个字符、甚至只改一个字母的大小写，算出来的 256 位指纹也会面目全非，大约一半的比特位会随机翻转。
+
+比起反复看文字描述，直接在下面两个输入框里改一个字母或加个空格，体感要直观得多：
+
+<AvalancheDemo client:visible />
+
+上面这座卡片是纯前端同步算出来的标准 SHA-256（不发任何网络请求），并且通过 `client:visible` 挂载——你滑到这一屏之前，浏览器压根不会加载它的脚本。
+
+## 实验二：在浏览器里现场生成一份合法的“逆压缩包”
+
+另一个更直观的例子，来自站内另一篇 [什么叫你的压缩包越压越大？从 Evihcra 拆解压缩原理的“极限”](/posts/compression-and-evihcra/)。那篇末尾附了 70 行 Python 代码验证 RFC 1951 逆向 DEFLATE 如何把 1 字节合法胀成 289.5 字节；这次我把同一套编码逻辑和标准 ZIP 封装直接搬进 Svelte 组件里，做成了一座可以当场打包下载的迷你实验室：
+
+<EvihcraDemo client:visible />
+
+随便输入一句中文或英文、点一下按钮把 `evihcra-demo.zip` 下到电脑上，再用 7-Zip 或系统自带解压器打开里面的 `hello.txt`——文件明明胀大了两百多倍，解压出来却一字不差。把“看懂原理”推进到“随手验证”，这就是交互式文章最让人上头的地方。
+
+在 `.mdx` 正文里挂这类组件只需要两行代码：
+
+<TabGroup labels={["正文内引入与挂载", "常见水合指令速查"]} client:load>
+
+```mdx title="post.mdx"
+import AvalancheDemo from "@/components/posts/astro-mdx-creative-uses/AvalancheDemo.svelte";
+
+<AvalancheDemo client:visible />
+```
+
+```text frame="none"
+client:load      页面一打开立刻加载 JS（适合首屏就会点击的标签页、切换器）
+client:visible   组件滚进浏览器视野附近才加载 JS（最适合正文里的交互实验室）
+client:idle      等浏览器主线程空闲后再加载（适合优先级较低的小挂件）
+不加指令          仅在构建期做静态 SSR 渲染，向浏览器发送 0 字节客户端 JS
+```
+
+</TabGroup>
+
+---
+
+# 让文档跟着代码跑：直接 import 真实数据
+
+写技术文档最头疼的不是第一遍写出来，而是半年后改了代码却忘了同步文章，文档悄悄过期。
+
+因为 `.mdx` 可以直接 `import` 仓库里的 `.ts` 或 `.json` 文件，文章完全可以在**每次站点构建时直接读取最新源码**，动态生成表格或统计数字。以本站 [客栈的“营业状态”—— Presence 小组件](/posts/tech/260918-presence-component-guide/) 的核心配置文件 `src/config/presenceConfig.ts` 为例——下面这张表**没有手写任何一行 Markdown 表格内容**，而是构建时直接从真实配置对象里循环渲染出来的：
+
+<div class="overflow-x-auto my-4">
+<table>
+	<thead>
+		<tr>
+			<th>状态 Key</th>
+			<th>默认图标</th>
+			<th>展示标题</th>
+			<th>默认文案</th>
+			<th>在线判定</th>
+		</tr>
+	</thead>
+	<tbody>
+		{Object.entries(presenceConfig.states).map(([key, item]) => (
+			<tr>
+				<td><code>{key}</code></td>
+				<td>{item.icon}</td>
+				<td>{item.title}</td>
+				<td>{item.detail}</td>
+				<td>
+					<Badge
+						type={
+							item.availability === "online"
+								? "tip"
+								: item.availability === "idle"
+									? "warning"
+									: "note"
+						}
+					>
+						{item.availability}
+					</Badge>
+				</td>
+			</tr>
+		))}
+	</tbody>
+</table>
+</div>
+
+当前仓库的 `presenceConfig.states` 里一共定义了 **{Object.keys(presenceConfig.states).length}** 种状态（外加 **{presenceConfig.processRules.length}** 组前台进程映射规则）。以后哪天我往 `presenceConfig.ts` 里新增一个 `reading` 或 `drawing` 状态，重新跑一次 `pnpm build`，上面这张表格和数字就会自己跟着刷新，彻底告别“代码改了、文档还是去年的”。
+
+顺着同一条思路，撰写带大量结构化参数的专题时——比如工具横评、书影单，或者几十款装备的对比图鉴——完全可以把原始参数抽成一份 `.json` / `.ts` 数据文件，在 MDX 里接一个轻量的筛选排序组件，数据维护与正文润色各管一摊，省心许多。
+
+---
+
+# 像搭积木一样写长文：片段复用与局部接管样式
+
+除了写 Svelte 交互岛和读数据，MDX 还有两招非常轻量、几乎零客户端 JS 成本的实用技巧。
+
+## 1. 把公共说明抽成独立片段，按需导入
+
+MDX 不只能导入 `.astro` 和 `.svelte`，也能直接把另一份 `.md` 或 `.mdx` 文件当成组件嵌进正文。下面这条提示块本身并没有写在本篇文章里，而是通过 `<HydrationTip />` 从外部片段动态拼进来的：
+
+<HydrationTip />
+
+这个特性特别适合两类场景：
+- **系列文章的统一导览块**：比如十来篇连载历史专题共用一套“系列阅读顺序与地图图例说明”，抽成一个独立片段，改一处全系列同步更新；
+- **多篇技术教程的前置检查**：多篇指南都要交代相同的“Node 24 + `pnpm install --frozen-lockfile`”环境要求，不用每篇反复复制粘贴。
+
+> [!CAUTION]
+> **避开一个 Astro 内容集合的经典坑**：被复用的 `.mdx` 片段**千万不要放进 `src/content/posts/` 目录下**，否则 Astro 的 Content Collection glob 扫描器会把它当成一篇缺少 Frontmatter 的独立文章直接报错。像本文这样统一放进 `src/components/posts/` 下，既能正常 `import`，又绝不会污染文章列表。
+
+## 2. 不污染正文源码的局部样式接管
+
+使用 MDX 绕不开一个很现实的顾虑：文章里一旦塞满私有组件标签，日后迁移博客框架或用本地编辑器查阅时，会不会满屏都是无法渲染的杂乱代码？
+
+MDX 提供了一招极优雅的折中方案——**`components` 映射接管**。一段内容可以继续用 100% 标准纯净的 Markdown 写好（比如普通的 `>` 引用块），只在渲染时把它的 `blockquote` 临时替换成自定义 Astro 组件：
+
+```mdx title="以标准 Markdown 为底稿，仅在渲染层接管样式"
+import TelegraphQuote from "@/components/posts/astro-mdx-creative-uses/TelegraphQuote.astro";
+import TelegraphSample from "@/components/posts/astro-mdx-creative-uses/TelegraphSample.mdx";
+
+<TelegraphSample components={{ blockquote: TelegraphQuote }} />
+```
+
+实际渲染出来的效果长这样（文章其他位置的普通 `>` 引用和提醒框完全不受影响）：
+
+<TelegraphSample components={{ blockquote: TelegraphQuote }} />
+
+如果是一整篇主题化文章（比如全篇做成战地电报风或终端日志风），也可以直接在文章顶部写一行 `export const components = { blockquote: TelegraphQuote }` 批量生效——正文底稿依然干干净净，哪天脱离 MDX 迁移到别的平台，照样无缝退化成标准引用块。
+
+---
+
+# 既然 MDX 这么好用，为什么不全部换成 MDX？
+
+看到这里，很自然会冒出一个问题：既然 `.mdx` 既能写标准 Markdown，又能随时挂组件、读配置、跑交互，那干脆把全站文章一股脑全改成 `.mdx` 不就省事了？
+
+实话实说，最大的劝退理由倒不是什么高深的架构顾虑，而是极朴素的三个字——**太麻烦**。
+
+- **打断码字心流**：写随笔、历史长文或日常杂谈时，顺着思路一路敲 `#`、`>`、`-` 就能一气呵成；换成 `.mdx` 后，写到一半还得停下来惦记组件有没有 `import`、标签有没有闭合、列表后面多敲两个空格会不会炸编译。好端端的写作体验，很容易被直接拉回“写前端页面”的工作状态——很多时候不是用不起，是真懒得伺候它。
+- **体裁并不都吃这一套**：多端部署手册放上步骤条和标签页确实清爽，可要是给一篇夜谈随笔或历史叙事长文塞满徽章、卡片和互动面板，反倒像给一封手写信强行套上 PPT 模板，既喧宾夺主，放在整站里也显得用力过猛。纯 `.md` 的克制留白，本身就是叙事文章最耐看的排版。
+- **跨工具阅读的省心程度**：纯 `.md` 丢进 Obsidian、Typora、GitHub 甚至任意纯文本编辑器都能原样顺畅阅读；而 `.mdx` 一旦离开站点构建环境，在本地编辑器里看到的往往是一堆裸露的 JSX 标签与导入语句。真要长期维护几十上百篇文章，把绝大多数主力留在标准 `.md` 里，翻找、备份与跨平台同步都要轻松得多。
+
+所以这个博客最终定下来的分工非常干脆：**默认一律用 `.md`**；只有当一篇内容确实需要交互实验、动态读取代码配置，或者面对超长多分支实操步骤时，才专门升成 `.mdx`，并大大方方挂上 `MDX` 标签归档。
+
+---
+
+# 保持一点边界感
+
+MDX 的自由度很高，但也容易一不小心用过头：把文章堆成花里胡哨的组件展板，或者埋下一堆迁移债务。落到个人博客的长期维护上，下面四条边界最值得提前划清：
+
+<Steps>
+<StepItem title="组件只当外壳，正文永远守标准 Markdown">
+
+判断一个 MDX 用法会不会“锁死”自己，只看一件事：**把组件标签剥掉之后，剩下的文字还是不是一篇完整可读的文章？** 像 `<Steps>`、`<TabGroup>`、`components` 映射都只是极薄的展示外壳，哪怕未来彻底离开 Astro，写个二三十行脚本就能无损退回纯 `.md`；而交互演示玩具只做正文原理的“加分验证”，绝不把核心论述藏在必须点按钮才能看到的 JS 状态里。
+
+</StepItem>
+<StepItem title="照顾 RSS 订阅者：给交互岛留好 SSR 静态快照" type="important">
+
+Firefly 的 RSS/Atom 生成器（`src/utils/feed-utils.ts`）通过 `AstroContainer` 渲染 MDX 正文，但绝大多数 RSS 阅读器会屏蔽客户端脚本。写 Svelte 交互组件时，务必保证**服务端初始渲染状态就带有一组有意义的默认计算结果**（比如本文的 SHA-256 实验室默认算出 `"Nightbug Inn"` vs `"Nightbug inn"` 的真实比特翻转数，逆压缩实验室默认算出 `"Hello, Evihcra!"` 的 4,343 字节），这样 RSS 读者看到的也是一块完整有料的内容，而不是空壳。
+
+</StepItem>
+<StepItem title="分清目录职责：全站组件与单篇玩具别混放">
+
+全站复用的通用排版组件（`<Steps>`、`<TabGroup>`、`<Timeline>`、`<Badge>`）统一收口在 `src/components/firefly-mdx.ts`；只服务于某一篇文章的专属实验组件（如本文的 `AvalancheDemo.svelte`、`EvihcraDemo.svelte`），则按文章归档在 `src/components/posts/<slug>/` 下。以后删文、重构或排查构建体积时，边界一目了然。
+
+</StepItem>
+<StepItem title="避开 MDX / JSX 的四个常见编译雷区" type="warning">
+
+MDX 会按 JSX 语法严格解析标签与表达式，从 `.md` 转写时最容易踩中四处小坑：
+1. **列表后的组件闭合标签不要缩进**：像 `<StepItem>` / `<TimelineItem>` 里紧跟无序列表后，闭合标签必须顶格对齐，多缩进两个空格就可能被 MDX 误判为列表续行而编译报错；
+2. **裸 `<style>` 里的花括号冲突**：MDX 会把 CSS 里的 `{ ... }` 当成 JS 表达式解析，带复杂文首 `<style>` 多图文布局的历史/长科普文章继续留在 `.md` 反而更省心；
+3. **正文中的 `<`、`{` 与注释**：类似 `<100`、`{foo}` 放进反引号即可安全避雷，HTML 注释 `<!-- ... -->` 在 MDX 里要写成 `{/* ... */}`；
+4. **`<TabGroup>` 的直接子节点计数**：Firefly 的 `TabGroup.svelte` 按直接子元素顺序和 `labels` 一一对应，单个标签页内如果同时包含段落和代码块，记得外层包一层 `<div>...</div>`。
+
+</StepItem>
+</Steps>
+
+---
+
+# 参考资料
+
+1. **MDX Official Documentation** — [What is MDX?](https://mdxjs.com/docs/what-is-mdx/)  
+   介绍 MDX 将 Markdown 与 JSX 编译为 JavaScript 模块的核心工作方式，以及导入数据、导出组件与 `components` 映射规范。
+
+2. **Astro Documentation** — [@astrojs/mdx Integration Guide](https://docs.astro.build/en/guides/integrations-guide/mdx/)  
+   详述 Astro 环境下使用 MDX 导入 Astro/Svelte 组件、复用外部 `.mdx` 片段以及覆盖原生 Markdown 元素的官方写法。
+
+3. **Astro Documentation** — [Astro Islands & Client Directives](https://docs.astro.build/en/concepts/islands/)  
+   说明 Astro 岛屿架构的局部水合机制，以及 `client:load`、`client:visible`、`client:idle` 等指令的加载时机差异。
+
+4. **Svelte Documentation** — [Svelte 5 Runes (`$state` & `$derived`)](https://svelte.dev/docs/svelte/what-are-runes)  
+   介绍 Svelte 5 响应式原语的用法，也是本文两座纯前端交互实验室实现实时状态派生与 SSR 同步渲染的基础。
+
+5. **NIST** — [FIPS PUB 180-4: Secure Hash Standard (SHS)](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)  
+   SHA-256 哈希算法的官方数学标准，定义了消息填充、常量表与 64 轮压缩函数。
+
+6. **Bret Victor** — [Explorable Explanations](https://worrydream.com/ExplorableExplanations/)（2011）  
+   提出“可探索式解释”理念的经典文章，阐明了将交互式模型直接嵌入阅读流如何改变读者理解复杂系统的方式。

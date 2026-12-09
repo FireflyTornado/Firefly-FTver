@@ -1,0 +1,41 @@
+---
+// 局部覆盖 Markdown blockquote 的演示包装组件
+---
+
+<blockquote class="telegraph-quote">
+	<div class="telegraph-meta">
+		<span>DISPATCH // OVERRIDDEN BLOCKQUOTE</span>
+		<span>MDX COMPONENT SWAP</span>
+	</div>
+	<div class="telegraph-body">
+		<slot />
+	</div>
+</blockquote>
+
+<style>
+	.telegraph-quote {
+		margin: 1.25rem 0;
+		padding: 0.9rem 1.1rem;
+		border: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+		border-left: 4px solid var(--primary);
+		border-radius: 0.65rem;
+		background: color-mix(in srgb, var(--card-bg) 90%, var(--primary) 10%);
+		font-style: normal;
+	}
+	.telegraph-meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-bottom: 0.55rem;
+		padding-bottom: 0.4rem;
+		border-bottom: 1px dashed var(--line-divider);
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.72rem;
+		letter-spacing: 0.06em;
+		color: var(--primary);
+	}
+	.telegraph-body :global(p:last-child) {
+		margin-bottom: 0;
+	}
+</style>

@@ -4,6 +4,7 @@ description: 一份“学习资料”有 10 GB，解压完只有几十 KB，比�
 published: 2026-12-07
 tags: [信息论, 计算机基础, 算法]
 category: 学习
+slug: compression-and-evihcra
 ---
 
 <style>

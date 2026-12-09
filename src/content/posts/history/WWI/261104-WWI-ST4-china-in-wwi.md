@@ -6,6 +6,7 @@ tags: [中国近代史, 一战]
 category: 历史
 series: 第一次世界大战
 seriesOrder: 14
+slug: china-in-wwi
 ---
 
 <style>

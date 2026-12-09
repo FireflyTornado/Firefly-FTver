@@ -4,6 +4,9 @@ description: 最好用的加密就是公开？从最基础的加密与解密讲�
 published: 2026-09-21
 tags: [网安, 加密, 签名]
 category: 学习
+series: 互联网安全札记
+seriesOrder: 3
+slug: study/260921-encryption-and-decryption
 ---
 
 <style>

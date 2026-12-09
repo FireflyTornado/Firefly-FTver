@@ -4,6 +4,7 @@ description: 看文章的时候没歌听怎么行？记录我如何从一次歌�
 published: 2026-09-22
 tags: [Firefly, blog, 组件]
 category: 技术
+slug: tech/260922-music-player-improvements
 ---
 
 起因小得不能再小：我在网易云音乐里往博客歌单添了几首新歌，切回网站强刷了半天，侧边栏的播放器却愣是一首新歌都没多出来。

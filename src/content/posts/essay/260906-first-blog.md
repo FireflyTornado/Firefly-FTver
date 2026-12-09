@@ -4,6 +4,7 @@ published: 2026-09-06
 tags: [blog]
 description: "第一篇文章，想写什么写什么好了。"
 category: 随笔
+slug: essay/260906-first-blog
 ---
 
 真到坐在屏幕前准备敲下第一篇文章时，反倒不知道该从哪起头了。
