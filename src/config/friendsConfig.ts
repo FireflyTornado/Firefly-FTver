@@ -32,24 +32,24 @@ export const friendsConfig: FriendLink[] = [
 	//	weight: 10, // 权重，数字越大排序越靠前
 	//	enabled: true, // 是否启用
 	//},
-	{
-		title: "Firefly Docs",
-		imgurl: "https://docs-firefly.cuteleaf.cn/logo.png",
-		desc: "Firefly主题模板文档",
-		siteurl: "https://docs-firefly.cuteleaf.cn",
-		tags: ["Docs"],
-		weight: 9,
-		enabled: true,
-	},
-	{
-		title: "Astro",
-		imgurl: "https://avatars.githubusercontent.com/u/44914786?v=4&s=640",
-		desc: "The web framework for content-driven websites. ⭐️ Star to support our work!",
-		siteurl: "https://github.com/withastro/astro",
-		tags: ["Framework"],
-		weight: 8,
-		enabled: true,
-	},
+	//{
+	//	title: "Firefly Docs",
+	//	imgurl: "https://docs-firefly.cuteleaf.cn/logo.png",
+	//	desc: "Firefly主题模板文档",
+	//	siteurl: "https://docs-firefly.cuteleaf.cn",
+	//	tags: ["Docs"],
+	//	weight: 9,
+	//	enabled: true,
+	//},
+	//{
+	//	title: "Astro",
+	//	imgurl: "https://avatars.githubusercontent.com/u/44914786?v=4&s=640",
+	//	desc: "The web framework for content-driven websites. ⭐️ Star to support our work!",
+	//	siteurl: "https://github.com/withastro/astro",
+	//	tags: ["Framework"],
+	//	weight: 8,
+	//	enabled: true,
+	//},
 	{
 		title: "MRWindの小破站",
 		imgurl: "https://mrwind.top/api/v3/objects/avatar/t075g493urtayt8qqk.jpg",
@@ -59,8 +59,25 @@ export const friendsConfig: FriendLink[] = [
 		weight: 8,
 		enabled: true,
 	},
+	{
+		title: "Hyde Blog",
+		imgurl: "https://seasir.top/assets/avatar.avif",
+		desc: "人心中的成见是一座大山",
+		siteurl: "https://seasir.top",
+		tags: ["Blog"],
+		weight: 8,
+		enabled: true,
+	},
+	{
+		title: "冷汐的杂货铺",
+		imgurl: "https://lengxiqwq.com/avatar.jpg",
+		desc: "你好谢谢小笼包再见",
+		siteurl: "https://lengxiqwq.com",
+		tags: ["Blog"],
+		weight: 8,
+		enabled: true,
+	},
 ];
-
 // 获取启用的友链并进行排序
 export const getEnabledFriends = (): FriendLink[] => {
 	const friends = friendsConfig.filter((friend) => friend.enabled);

@@ -53,7 +53,7 @@ export const siteConfig: SiteConfig = {
 	site_url: "https://inn.nightbugclub.cn",
 
 	// 站点描述
-	description: "欢迎来到虫虫的客栈！这里会用来存放我”能想到的任何东西“喔~",
+	description: "欢迎来到虫虫的客栈！这里会用来存放我“能想到的任何东西”喔~",
 
 	// 站点关键词
 	keywords: [
@@ -76,7 +76,7 @@ export const siteConfig: SiteConfig = {
 	// 主题色
 	themeColor: {
 		// 主题色的默认色相，范围从 0 到 360。例如：红色：0，青色：200，蓝绿色：250，粉色：345
-		hue: 340,
+		hue: 360,
 		// 默认模式："light" 亮色，"dark" 暗色，"system" 跟随系统
 		defaultMode: "dark",
 	},

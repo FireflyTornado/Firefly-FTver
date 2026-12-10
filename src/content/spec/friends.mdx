@@ -8,20 +8,21 @@ description: "与优秀的朋友们一起成长"
 {/* ========== 站点信息 ========= */}
 
 export const site = {
-  name: "Nightbug Inn",
-  desc: "萤火的微光点亮梦幻的夏夜",
+  name: "夜虫客栈",
+  desc: "欢迎来到虫虫的客栈！这里会用来存放我“能想到的任何东西”喔~",
   url: "https://inn.nightbugclub.cn",
-  avatar: "https://weavatar.com/avatar/3d3e23f345617280854129e46af3587b793b807489ef898526cefe329b3d196d?s=640",
+  avatar: "https://inn.nightbugclub.cn/avatar.webp",
   email: "2220789831@qq.com",
+  rss: "https://inn.nightbugclub.cn/rss.xml",
 };
 
 {/* ========= 注意事项 ========== */}
 
 export const notes = [
-  { title: "互换原则", content: "请先将本站添加到您的友链页面，确认后会添加您的友链" },
-  { title: "链接维护", content: "友链网站长期无法访问或内容违规，将会被移除" },
-  { title: "内容要求", content: "内容积极向上，不含有任何含色情/反动/暴力等违法违规内容" },
-  { title: "站点要求", content: "支持 HTTPS，以原创内容为主，能够正常访问且有持续更新" },
+  { title: "互换原则", content: "请先将本站添加到您的友链页面，确认后会添加您的友链喔" },
+  { title: "链接维护", content: "友链网站长期无法访问或内容违规，是会被移除的！" },
+  { title: "内容要求", content: "内容积极向上，不含违规内容" },
+  { title: "站点要求", content: "没什么别的要求，支持 HTTPS，有一点自己的随便什么内容就好" },
 ];
 
 {/* ============================= */}
@@ -58,6 +59,7 @@ export const notes = [
             { label: "站点描述", value: site.desc },
             { label: "站点链接", value: site.url },
             { label: "头像链接", value: site.avatar },
+            { label: "站点RSS", value: site.rss },
           ].map((item) => (
             <div class="flex items-center justify-between gap-2 rounded-lg bg-black/5 dark:bg-white/5 px-3 py-2">
               <div class="min-w-0">
