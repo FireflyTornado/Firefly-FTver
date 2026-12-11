@@ -6,6 +6,7 @@ description: 发之前还在纠结这篇要不要发，没救了……
 image: https://api.nightbugclub.cn/v1/random-pic
 category: 随笔
 slug: introvert-blog-struggle
+pinned: true
 ---
 
 三个月前决定搭起这个网站时，我压根没想过后来会生出这么多心思。那会儿的念头简单得很：找块属于自己的地方，放一点喜欢的东西，顺着兴致研究几个感兴趣的话题，仅此而已。
