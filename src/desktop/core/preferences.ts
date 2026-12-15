@@ -33,6 +33,7 @@ export interface Preferences extends Readable<Values> {
 	pin: (key: "taskPins" | "startPins", id: string) => void;
 	reset: () => void;
 	flush: () => void;
+	destroy: () => void;
 }
 const [read, provide] = createContext<Preferences>();
 export const preferences: () => Preferences = read;
@@ -112,22 +113,35 @@ export function createPreferences(
 			}
 		}
 	}
-	const disk = storage(config.persistence?.enabled !== false);
-	const raw = disk.read();
 	let overrides: Partial<Values> = {};
 	const keys = Object.keys(defaults) as Key[];
 	for (const key of keys) {
 		const base = validate(key, config[key]?.default);
 		if (base !== undefined) Object.assign(defaults, { [key]: base });
-		if (!record(raw) || !can(key)) continue;
-		const value = validate(key, raw[key]);
-		if (value !== undefined) Object.assign(overrides, { [key]: value });
 	}
-	// 仅清理确实被锁定的旧偏好，正常启动和视口变化不写入。
-	if (record(raw) && keys.some((k) => !can(k) && Object.hasOwn(raw, k)))
-		disk.save(overrides);
+	function decode(raw: unknown, locked?: Set<Key>) {
+		const data: Partial<Values> = {};
+		if (record(raw))
+			for (const key of keys) {
+				if (!can(key)) {
+					if (Object.hasOwn(raw, key)) locked?.add(key);
+					continue;
+				}
+				const value = validate(key, raw[key]);
+				if (value !== undefined) Object.assign(data, { [key]: value });
+			}
+		return data;
+	}
 	const effective = () => ({ ...defaults, ...overrides });
 	const store = writable(effective());
+	const disk = storage(
+		config.persistence?.enabled !== false,
+		decode,
+		(data) => {
+			overrides = data;
+			store.set(effective());
+		},
+	);
 	function set<K extends Key>(key: K, next: Values[K]) {
 		if (!can(key)) return;
 		const value = validate(key, next);
@@ -137,7 +151,7 @@ export function createPreferences(
 		if (same(defaults[key])) delete overrides[key];
 		else Object.assign(overrides, { [key]: value });
 		store.set(effective());
-		disk.save(overrides, key === "brightness");
+		disk.save(key, overrides);
 	}
 	return {
 		apps,
@@ -161,5 +175,6 @@ export function createPreferences(
 			store.set(effective());
 		},
 		flush: disk.flush,
+		destroy: disk.destroy,
 	};
 }

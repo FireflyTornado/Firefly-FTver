@@ -26,8 +26,27 @@ const prefs = providePreferences(
 );
 const { dark, category, can } = prefs;
 onDestroy(followTheme(dark.set));
-onDestroy(prefs.flush);
+onDestroy(prefs.destroy);
 let background = $state("");
+let surface: HTMLElement;
+$effect(() => {
+	const view = window.visualViewport;
+	if (!view) return;
+	// 部分移动浏览器只缩小可视视口。缩放时让浏览器自行平移。
+	function fit() {
+		if (!view) return;
+		const keyboard = view.scale === 1 && view.height < innerHeight - 1;
+		surface.style.height = keyboard ? `${view.height}px` : "";
+		surface.style.top = keyboard ? `${view.offsetTop}px` : "";
+	}
+	fit();
+	view.addEventListener("resize", fit);
+	view.addEventListener("scroll", fit);
+	return () => {
+		view.removeEventListener("resize", fit);
+		view.removeEventListener("scroll", fit);
+	};
+});
 const requested = $derived(
 	papers.find((p) => p.id === $prefs.wallpaper) ?? papers[0],
 );
@@ -101,7 +120,7 @@ function dismiss(event: PointerEvent) {
 <svelte:window onpagehide={prefs.flush} onpointerdown={dismiss} onkeydown={event=>{
  if(menu&&event.key==="Escape"){menu=false;start.focus()}
 }} />
-<main class="desktop" class:dark={$dark} class:still={!$prefs.animations} style:--accent={accents[$prefs.accent][$dark?1:0]}>
+<main bind:this={surface} class="desktop" class:dark={$dark} class:still={!$prefs.animations} style:--accent={accents[$prefs.accent][$dark?1:0]}>
  <div class="wallpaper" style:background-image={background?'url("'+background+'")':"none"} style:opacity={$prefs.brightness/100}></div>
  <div class="workspace" use:desktop>
   <DesktopIcons {apps} launch={openApp} {appMenu} {openMenu} personalize={settings?()=>{$category="个性化";openApp(settings)}:undefined}/>

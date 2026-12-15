@@ -30,7 +30,8 @@
 	--preview-duration: 120ms;
 	--blur: 30px;
 	--duration: 150ms;
-	--height: 58px;
+	--safe-bottom: env(safe-area-inset-bottom, 0px);
+	--height: calc(58px + var(--safe-bottom));
 	position: fixed;
 	inset: 0;
 	display: grid;
@@ -237,3 +238,7 @@
 }
 
 @keyframes fade-in {from{opacity:0}}
+.desktop .bar {padding-bottom:var(--safe-bottom)}
+@media(pointer:coarse) {
+	.desktop .chat input {font-size:16px}
+}

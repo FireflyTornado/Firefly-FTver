@@ -8,6 +8,7 @@ export default defineConfig({
 	testMatch: [
 		"**/components/features/CodeGroupManager.spec.ts",
 		"**/desktop/Desktop.spec.ts",
+		"**/desktop/Release.spec.ts",
 	],
 	timeout: 60000,
 	expect: { timeout: 10000 },

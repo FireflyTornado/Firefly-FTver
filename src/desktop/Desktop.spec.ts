@@ -839,6 +839,10 @@ test.describe("Desktop preferences", () => {
 			trigger.x + trigger.width / 2,
 		);
 		await menuItem(p, "从任务栏取消固定").click();
+		// Web Locks commits asynchronously. Capture the baseline after the pin edit.
+		await expect
+			.poll(async () => JSON.parse((await read(p)) ?? "null")?.values.taskPins)
+			.toEqual(["chat", "settings"]);
 		const saved = await read(p);
 		for (const [width, height] of [
 			[1440, 900],
@@ -1116,10 +1120,12 @@ test.describe("Desktop preferences", () => {
 		await task(p, "设置").click();
 		const win = settings(p);
 		await button(win, "松绿").click();
-		expect(JSON.parse((await read(p)) ?? "null")).toEqual({
-			version: 1,
-			values: { accent: "松绿" },
-		});
+		await expect
+			.poll(async () => JSON.parse((await read(p)) ?? "null"))
+			.toEqual({
+				version: 1,
+				values: { accent: "松绿" },
+			});
 		await p.route("**/chat/", async (route) => {
 			const response = await route.fetch();
 			const body = (await response.text())
