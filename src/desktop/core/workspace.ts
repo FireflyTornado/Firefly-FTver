@@ -36,13 +36,31 @@ export function observeWorkspace(
 	const saved = new Map<string, Bounds>();
 	let compact = false;
 	function restore(win: WindowState) {
+		if (
+			!compact &&
+			win.stage === "snapped" &&
+			win.snapRect &&
+			win.restoreBounds
+		) {
+			const { width, height } = wm.getState().viewport;
+			const rect = win.snapRect;
+			const w =
+				Math.round((rect.x + rect.width) * width) - Math.round(rect.x * width);
+			const h =
+				Math.round((rect.y + rect.height) * height) -
+				Math.round(rect.y * height);
+			// A forced snap would grow beyond its cell. Resize releases the snap
+			// without raising the window or replacing the current focus.
+			if (w < win.minSize.width || h < win.minSize.height)
+				wm.resize(win.id, win.restoreBounds);
+		}
 		const bounds = saved.get(win.id);
 		if (!bounds || compact || win.stage !== "normal") return;
 		saved.delete(win.id);
 		wm.resize(win.id, bounds);
 	}
 	const offStage = wm.on("stage", ({ window: win, previous }) => {
-		if (previous === "minimized") restore(win);
+		if (previous === "minimized" || previous === "maximized") restore(win);
 	});
 	const offClose = wm.on("close", ({ window: win }) => saved.delete(win.id));
 	function fit() {
@@ -82,7 +100,8 @@ export function observeWorkspace(
 			for (const win of Object.values(state.windows)) {
 				const app = appFor(win.id);
 				wm.update(win.id, windowLimits({ width, height }, app));
-				restore(win);
+				const updated = wm.get(win.id);
+				if (updated) restore(updated);
 			}
 		});
 	}

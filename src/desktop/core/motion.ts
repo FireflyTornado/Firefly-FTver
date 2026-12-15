@@ -13,9 +13,9 @@ export function windowMotion(wm: WindowManager): {
 } {
 	const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 	const frames = new Map<string, HTMLElement>();
-	const active = new Map<string, Animation>();
+	const active = new Map<string, () => void>();
 	function stop(id: string) {
-		active.get(id)?.cancel();
+		active.get(id)?.();
 		active.delete(id);
 	}
 	function clear() {
@@ -29,17 +29,22 @@ export function windowMotion(wm: WindowManager): {
 		node: HTMLElement,
 		keyframes: Keyframe[],
 		duration: number,
-		remove = false,
+		cleanup?: () => void,
 	) {
 		const animation = node.animate(keyframes, {
 			duration,
 			easing: timing.easing,
 		});
-		active.set(id, animation);
-		animation.onfinish = animation.oncancel = () => {
-			if (remove) node.remove();
-			if (active.get(id) === animation) active.delete(id);
-		};
+		function finish() {
+			animation.onfinish = animation.oncancel = null;
+			cleanup?.();
+			active.delete(id);
+		}
+		active.set(id, () => {
+			animation.cancel();
+			finish();
+		});
+		animation.onfinish = animation.oncancel = finish;
 	}
 	function pose(from: Bounds, to: Bounds) {
 		return {
@@ -73,10 +78,11 @@ export function windowMotion(wm: WindowManager): {
 						?.querySelector(`[data-task="${id}"]`)
 						?.getBoundingClientRect()
 				: null;
-		if (leaving) {
-			if (host.hidden) return;
-			const old = host.getBoundingClientRect();
-			// An inert visual snapshot outlives the real component only for the exit.
+		const restoring = previous === "minimized" && !leaving;
+		if (leaving || restoring) {
+			if (leaving && host.hidden) return;
+			const old = restoring ? bounds : host.getBoundingClientRect();
+			// Keep real controls at their final hit targets throughout taskbar motion.
 			const ghost = panel.cloneNode(true) as HTMLElement;
 			ghost.inert = true;
 			ghost.setAttribute("aria-hidden", "true");
@@ -87,24 +93,24 @@ export function windowMotion(wm: WindowManager): {
 				top: `${old.y}px`,
 				width: `${old.width}px`,
 				height: `${old.height}px`,
-				zIndex: host.style.zIndex,
+				zIndex: restoring ? "2147483645" : host.style.zIndex,
 			});
 			workspace.append(ghost);
 			const end = icon?.width ? { ...pose(icon, old), opacity: 0 } : small;
+			if (restoring) panel.style.opacity = "0";
 			play(
 				id,
 				ghost,
-				[rest, end],
+				restoring ? [end, rest] : [rest, end],
 				stage === "closed" ? timing.close : timing.move,
-				true,
+				() => {
+					ghost.remove();
+					if (restoring) panel.style.removeProperty("opacity");
+				},
 			);
 		} else {
-			const from =
-				previous === "minimized" ? icon : host.getBoundingClientRect();
-			const start = from?.width
-				? { ...pose(from, bounds), opacity: previous === "minimized" ? 0.2 : 1 }
-				: small;
-			play(id, panel, [start, rest], timing.move);
+			const from = host.getBoundingClientRect();
+			play(id, panel, [pose(from, bounds), rest], timing.move);
 		}
 	}
 	const offStage = wm.on("stage", ({ window: win, previous }) =>

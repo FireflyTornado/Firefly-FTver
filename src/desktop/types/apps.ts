@@ -11,6 +11,15 @@ export const glyphs = [
 	"check-line",
 	"leaf-fill",
 	"moon-fill",
+	"restore-line",
+	"minimize-line",
+	"square-line",
+	"pin-line",
+	"eye-line",
+	"grid-line",
+	"grid-3x3-line",
+	"refresh-1-line",
+	"palette-2-line",
 ] as const;
 export type Glyph = (typeof glyphs)[number];
 type Size = { width: number; height: number };

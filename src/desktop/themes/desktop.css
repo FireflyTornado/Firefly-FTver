@@ -49,15 +49,15 @@
 	background:linear-gradient(155deg,color-mix(in srgb,var(--tile),white 32%),var(--tile) 72%);
 	box-shadow:inset 0 1px 2px #ffffff90,0 2px 5px #08143233;
 }
-.shortcuts {display:flex;flex-flow:column wrap;align-content:start;height:100%;padding:18px 12px;gap:8px}
+.shortcuts {position:absolute;inset:0;outline:none}
 .shortcuts button,.pins button {flex-direction:column;width:86px;height:90px;flex:none}
-.shortcuts button {color:white;font-weight:500;text-shadow:0 1px 4px #000,0 0 8px #000;font-size:13px}
-.shortcuts button:is(:hover,:focus-visible) {background:#ffffff26;outline:1px solid #ffffff55}
+.shortcuts button {position:absolute;color:white;font-weight:500;text-shadow:0 1px 4px #000,0 0 8px #000;font-size:13px}
+.shortcuts button:is(:hover,:focus-visible,[aria-pressed=true]) {background:#ffffff26;outline:1px solid #ffffff55}
 .glass {background:var(--bar);border:1px solid #ffffffa8}
 @supports (backdrop-filter:blur(1px)){
 	.glass {background:color-mix(in srgb,var(--bar) 82%,transparent);backdrop-filter:blur(var(--blur)) saturate(1.5)}
 }
-.bar {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px;position:relative}
+.bar {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px;position:relative}
 .bar a {justify-self:start;padding:9px;color:var(--text);font-size:13px}
 .bar time {justify-self:end;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
 .dock {display:flex;gap:4px;overflow:auto;max-width:calc(100vw - 230px)}
@@ -142,13 +142,60 @@
 	.frame [data-wm-controls] [data-wm-maximize] {display:none}
 }
 @media(max-width:599px){
-	.bar {padding:0 5px;grid-template-columns:1fr auto 1fr}
+	.bar {padding:0 18px 0 4px;grid-template-columns:1fr auto 1fr}
 	.bar a span:not(.glyph) {display:none}
 	.bar time {font-size:10px}
-	.dock {gap:0;max-width:calc(100vw - 120px)}
+	.dock {gap:0;max-width:calc(100vw - 132px)}
 	.dock button {width:42px}
 }
 @media(prefers-reduced-motion:reduce){
 	.desktop {--duration:0s;--preview-duration:0s}
 	.desktop button:active {transform:none}
+}
+
+/* wmkit owns positioning and writes the preview z-index inline. */
+.workspace .window-host[data-wm-dragging] {z-index:2147483647!important}
+.workspace .window-host:is([data-wm-stage=snapped],[data-wm-stage=maximized]) .frame {
+	border-radius:0;
+	box-shadow:none;
+	transition:none;
+}
+.workspace .window-host[data-wm-stage=snapped] [data-wm-content] {border-radius:0}
+.workspace .window-host[data-wm-stage=maximized] .frame {border:1px solid var(--border)}
+.workspace .window-host[data-wm-stage=maximized][data-wm-focused] .frame {border-color:var(--focus-border)}
+.shortcuts button[aria-pressed=true] {
+	background:color-mix(in srgb,var(--accent) 40%,#ffffff33);
+	outline:1px solid color-mix(in srgb,var(--accent) 35%,white);
+}
+.shortcuts button:active,.dock button:active {transform:none}
+.shortcuts button.dragging,.dock button.dragging {cursor:grabbing;z-index:2;opacity:.83;background:#ffffff40}
+.shortcuts button.dragging .glyph {scale:1.06}
+.dock:has(.dragging) button:not(.dragging) {transition:translate var(--duration)}
+.dock button:focus-visible {outline-offset:-2px}
+.running::after {width:10px}
+.running[data-stage=minimized]::after {width:6px;opacity:.65}
+.dock button[aria-pressed=true] {background:color-mix(in srgb,var(--accent) 10%,#ffffffc9);box-shadow:inset 0 0 0 1px #ffffff99}
+.dock button:active .glyph {scale:.9}
+.bar .show-desktop {position:absolute;right:0;top:0;width:15px;height:100%;border-radius:0}
+.show-desktop::after {content:"";height:64%;width:1px;background:var(--muted);opacity:.55}
+.desktop [role=tooltip] {position:absolute;bottom:calc(var(--height) + 8px);translate:-50%;pointer-events:none;padding:6px 12px;background:var(--window);border-radius:8px;box-shadow:var(--shadow);font-size:13px}
+.context {
+	position:fixed;z-index:5;padding:5px;
+	width:min(224px,calc(100vw - 12px));
+	max-height:calc(100dvh - 12px);
+	overflow:auto;
+	border-radius:var(--radius);
+	box-shadow:var(--shadow);
+	animation:reveal var(--duration) ease-out;
+}
+.context button {width:100%;display:grid;grid-template-columns:22px 1fr auto;text-align:left;justify-items:start;min-height:36px;padding:6px 10px;gap:8px}
+.context button:focus-visible {outline-offset:-2px;background:#ffffff96}
+.context button:disabled {opacity:.48;cursor:default}
+.context [aria-checked=true] .glyph:last-child {color:var(--accent)}
+.context hr {margin:5px 7px;border-color:#8798ad55}
+.context kbd {font-size:12px;color:var(--muted)}
+@media (pointer:coarse) {
+	.context button {min-height:44px}
+	.bar .show-desktop {width:22px}
+	.bar time {margin-right:6px}
 }

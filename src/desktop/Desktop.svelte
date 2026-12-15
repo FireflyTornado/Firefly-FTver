@@ -1,9 +1,13 @@
 <script lang="ts">
 import { apps } from "./apps/registry";
-import Clock from "./components/Clock.svelte";
+import ContextMenu from "./components/ContextMenu.svelte";
+import DesktopIcons from "./components/DesktopIcons.svelte";
 import Icon from "./components/Icon.svelte";
+import Taskbar from "./components/Taskbar.svelte";
 import Window from "./components/Window.svelte";
 import { type Appearance, accents, setAppearance } from "./core/appearance";
+import type { OpenMenu } from "./core/context-menu";
+import { type AppMenu, appActions, visibleApps } from "./core/taskbar";
 import { createWindows, type Task } from "./core/window-manager";
 import type { DesktopApp } from "./types/apps";
 
@@ -11,11 +15,52 @@ let { wallpaper }: { wallpaper: string } = $props();
 const appearance = $state<Appearance>({ accent: "靛蓝", dim: false });
 setAppearance(appearance);
 let tasks = $state.raw<Task[]>([]);
-const { desktop, bindWindow, launch, toggle } = createWindows(apps, (next) => {
-	tasks = next;
-});
+const { desktop, bindWindow, launch, toggle, command, show } = createWindows(
+	apps,
+	(next) => {
+		tasks = next;
+	},
+);
 let menu = $state(false);
 let start: HTMLButtonElement;
+let context: ContextMenu;
+let order = $state.raw(apps.map((app) => app.id));
+let pins = $state.raw(new Set(order));
+const shown = $derived(visibleApps(order, apps, pins, tasks));
+const settings = apps.find((app) => app.id === "settings");
+
+const openMenu: OpenMenu = (event, items) => {
+	menu = false;
+	context.open(event, items);
+};
+const appMenu: AppMenu = (app, source) =>
+	appActions(
+		app,
+		tasks.find((t) => t.app.id === app.id),
+		source,
+		pins.has(app.id),
+		() => {
+			const next = new Set(pins);
+			if (next.has(app.id)) next.delete(app.id);
+			else next.add(app.id);
+			pins = next;
+		},
+		openApp,
+		command,
+	);
+
+function reorder(id: string, target: string) {
+	const next = [...order];
+	const to = next.indexOf(target);
+	next.splice(next.indexOf(id), 1);
+	next.splice(to, 0, id);
+	order = next;
+}
+function click(app: DesktopApp, task?: Task) {
+	menu = false;
+	if (task) toggle(task);
+	else launch(app);
+}
 
 function openApp(app: DesktopApp) {
 	menu = false;
@@ -32,13 +77,7 @@ function dismiss(event: PointerEvent) {
 }} />
 <main class="desktop" class:dim={appearance.dim} style:--accent={accents[appearance.accent]} style:background-image={"url("+wallpaper+")"}>
 	<div class="workspace" use:desktop>
-		<nav aria-label="桌面快捷方式" class="shortcuts">
-			{#each apps.filter(app=>app.shortcut) as app (app.id)}
-				<button ondblclick={()=>openApp(app)} onclick={event=>{if(event.detail===0)openApp(app)}}>
-					<Icon name={app.icon} color={app.color} size={30} />{app.name}
-				</button>
-			{/each}
-		</nav>
+		<DesktopIcons {apps} launch={openApp} {appMenu} {openMenu} personalize={settings?()=>openApp(settings):undefined} />
 		{#each tasks as task (task.id)}
 			<Window {task} {bindWindow} />
 		{/each}
@@ -59,20 +98,6 @@ function dismiss(event: PointerEvent) {
 			</div>
 		</nav>
 	{/if}
-	<nav aria-label="任务栏" class="bar glass">
-		<a href="/" aria-label="返回主站"><Icon name="home-4-fill" /><span>返回主站</span></a>
-		<div class="dock">
-			<button bind:this={start} class="start" aria-label="开始" aria-expanded={menu} onclick={()=>menu=!menu}><Icon name="butterfly-fill" size={32}/></button>
-			{#each apps as app (app.id)}
-				{@const running=tasks.filter(task=>task.app.id===app.id)}
-				{#if !running.length}
-					<button aria-label={app.name} title={app.name} onclick={()=>openApp(app)}><Icon name={app.icon} color={app.color} /></button>
-				{/if}
-				{#each running as task (task.id)}
-					<button aria-label={app.name} title={app.name} class="running" data-task={task.id} aria-pressed={task.active} onclick={()=>{menu=false;toggle(task)}}><Icon name={app.icon} color={app.color} /></button>
-				{/each}
-			{/each}
-		</div>
-		<Clock />
-	</nav>
+	<Taskbar apps={shown} {tasks} {menu} bind:start toggleStart={()=>menu=!menu} {click} {appMenu} {openMenu} {reorder} {show}/>
+	<ContextMenu bind:this={context}/>
 </main>

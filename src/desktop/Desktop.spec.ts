@@ -402,3 +402,353 @@ test.describe("Window interactions", () => {
 		expect(await box(chat(page))).toEqual(full);
 	});
 });
+
+test.describe("Desktop shell", () => {
+	const shortcut = (page: Page, name: string) =>
+		page.locator(".shortcuts").getByRole("button", { name });
+	const menu = (page: Page) => page.getByRole("menu");
+	const item = (page: Page, name: string) =>
+		menu(page).getByText(name, { exact: true });
+	const rightClick = async (locator: Locator) =>
+		locator.click({ button: "right" });
+	const background = async (page: Page) =>
+		page.mouse.click(1230, 80, { button: "right" });
+	const show = (page: Page) => task(page, "显示桌面").click();
+	const order = (page: Page) =>
+		page
+			.locator(".dock [data-app]")
+			.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-app")));
+	test.beforeEach(async ({ page }) => {
+		await page.goto("/chat/");
+		await expect(task(page, "开始")).toBeVisible();
+	});
+	test("unpinned app enters at launch, leaves at close and can be pinned again", async ({
+		page,
+	}) => {
+		const icon = task(page, "茶室");
+		const link = shortcut(page, "茶室");
+		await rightClick(icon);
+		await item(page, "从任务栏取消固定").click();
+		await expect(icon).toHaveCount(0);
+		await rightClick(link);
+		await expect(link).toHaveAttribute("aria-pressed", "true");
+		await item(page, "打开").click();
+		await expect(icon).toHaveAttribute("aria-pressed", "true");
+		await rightClick(icon);
+		await item(page, "关闭窗口").click();
+		await expect(icon).toHaveCount(0);
+		await expect(page.locator(".exit-copy")).toHaveCount(0);
+		await rightClick(link);
+		await item(page, "固定到任务栏").click();
+		await expect(icon).toBeVisible();
+		await icon.click();
+		await rightClick(icon);
+		await item(page, "从任务栏取消固定").click();
+		await expect(icon).toBeVisible();
+		await rightClick(link);
+		await item(page, "关闭窗口").click();
+		await expect(icon).toHaveCount(0);
+	});
+	test("task menu follows minimized, active and maximized state", async ({
+		page,
+	}) => {
+		const icon = task(page, "设置");
+		await rightClick(icon);
+		await item(page, "打开").click();
+		for (const [action, state] of [
+			["最大化", "maximized"],
+			["最小化", "minimized"],
+			["切换到窗口", "maximized"],
+			["还原", "normal"],
+		]) {
+			await rightClick(icon);
+			await item(page, action).click();
+			await expect(icon).toHaveAttribute("data-stage", state);
+		}
+		await rightClick(icon);
+		await item(page, "关闭窗口").click();
+		await expect(icon).toBeVisible();
+		await expect(icon).not.toHaveAttribute("data-task", /.+/);
+	});
+	test("menu stays inside viewport, keyboard traversal and focus return", async ({
+		page,
+	}) => {
+		await page.mouse.click(1278, 657, { button: "right" });
+		await expect(menu(page)).toBeInViewport({ ratio: 1 });
+		await expect(
+			menu(page).getByRole("menuitemcheckbox").first(),
+		).toBeFocused();
+		await page.keyboard.press("ArrowDown");
+		await page.keyboard.press("Enter");
+		await background(page);
+		await expect(item(page, "自动排列图标")).toHaveAttribute(
+			"aria-checked",
+			"true",
+		);
+		await expect(item(page, "对齐到网格")).toBeDisabled();
+		await page.keyboard.press("ArrowDown");
+		await page.keyboard.press("ArrowDown");
+		await expect(item(page, "刷新桌面")).toBeFocused();
+		await page.mouse.click(650, 250);
+		await expect(menu(page)).toHaveCount(0);
+		await rightClick(task(page, "关于"));
+		await expect(menu(page)).toBeInViewport({ ratio: 1 });
+		await page.keyboard.press("Escape");
+		await expect(task(page, "关于")).toBeFocused();
+		await rightClick(shortcut(page, "关于"));
+		await rightClick(task(page, "设置"));
+		await expect(menu(page)).toHaveCount(1);
+	});
+	test("custom menus leave application inputs native, refresh preserves drafts", async ({
+		page,
+	}) => {
+		await task(page, "茶室").click();
+		const input = page.getByRole("textbox");
+		await input.fill("本地草稿");
+		expect(
+			await input.evaluate((el) =>
+				el.dispatchEvent(
+					new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+				),
+			),
+		).toBe(true);
+		await rightClick(input);
+		await expect(menu(page)).toHaveCount(0);
+		await background(page);
+		await item(page, "刷新桌面").click();
+		await expect(input).toHaveValue("本地草稿");
+		await background(page);
+		await item(page, "显示桌面图标").click();
+		await expect(shortcut(page, "茶室")).toHaveCount(0);
+		await background(page);
+		await item(page, "显示桌面图标").click();
+		await expect(shortcut(page, "茶室")).toBeVisible();
+		await background(page);
+		await item(page, "个性化").click();
+		await expect(frame(page, "设置")).toBeVisible();
+	});
+	test("taskbar drag sorts by id, cancels cleanly and does not launch", async ({
+		page,
+	}) => {
+		const chat = task(page, "茶室");
+		await chat.hover();
+		await expect(page.getByRole("tooltip")).toHaveText("茶室");
+		await drag(page, chat, 104, 0);
+		await expect(page.getByRole("tooltip")).toHaveCount(0);
+		expect(await order(page)).toEqual(["settings", "about", "chat"]);
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		await chat.click();
+		await chat.hover();
+		await page.mouse.down();
+		await page.mouse.move(520, 690, { steps: 6 });
+		await page.keyboard.press("Escape");
+		await page.mouse.up();
+		expect(await order(page)).toEqual(["settings", "about", "chat"]);
+		await expect(chat).toHaveAttribute("aria-pressed", "true");
+		await drag(page, chat, -100, 0);
+		expect(await order(page)).toEqual(["chat", "settings", "about"]);
+		await expect(chat).toHaveAttribute("aria-pressed", "true");
+	});
+	test("shortcut selection, Enter, blank deselection and double click", async ({
+		page,
+	}) => {
+		const link = shortcut(page, "关于");
+		await link.click();
+		await expect(link).toHaveAttribute("aria-pressed", "true");
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		await page.mouse.click(450, 250);
+		await expect(link).toHaveAttribute("aria-pressed", "false");
+		await link.click();
+		await page.keyboard.press("Enter");
+		await expect(frame(page, "关于")).toBeVisible();
+		await shortcut(page, "茶室").dblclick();
+		await expect(frame(page, "茶室")).toBeVisible();
+	});
+	test("grid, free positioning, collision avoidance, resize and auto layout", async ({
+		page,
+	}) => {
+		const link = shortcut(page, "茶室");
+		const first = await box(link);
+		await drag(page, link, 203, 118);
+		const moved = await box(link);
+		expect(moved).toMatchObject({ x: 200, y: 116 });
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		await drag(page, link, -188, 0);
+		expect(await box(link)).not.toEqual(await box(shortcut(page, "设置")));
+		await background(page);
+		await item(page, "对齐到网格").click();
+		const old = await box(link);
+		await drag(page, link, 257, 117);
+		expect(await box(link)).toMatchObject({ x: old.x + 257, y: old.y + 117 });
+		await drag(page, link, 1200, 800);
+		const edge = await box(link);
+		expect(edge.x + edge.width).toBe(1280);
+		expect(edge.y + edge.height).toBe((await box(bar(page))).y);
+		await page.setViewportSize({ width: 390, height: 844 });
+		await expect.poll(() => box(link)).toEqual(first);
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await expect.poll(() => box(link)).toEqual(edge);
+		await background(page);
+		await item(page, "自动排列图标").click();
+		expect(await box(link)).toEqual(first);
+		await drag(page, link, 300, 150);
+		expect(await box(link)).toEqual(first);
+	});
+	test("shortcut drag cancels on blur, pointer cancellation and viewport changes", async ({
+		page,
+	}) => {
+		const link = shortcut(page, "设置");
+		const first = await box(link);
+		for (const reason of ["blur", "pointercancel", "resize"]) {
+			await link.hover();
+			await page.mouse.down();
+			await page.mouse.move(650, 500, { steps: 6 });
+			await expect(link).toHaveClass(/dragging/);
+			if (reason === "resize")
+				await page.setViewportSize({ width: 1050, height: 690 });
+			else if (reason === "blur")
+				await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+			else await link.dispatchEvent("pointercancel", { pointerId: 1 });
+			await page.mouse.up();
+			await expect.poll(() => box(link)).toEqual(first);
+		}
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+	});
+	test("mobile tap launches, switches, minimizes and restores", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await shortcut(page, "茶室").click();
+		const chat = frame(page, "茶室");
+		await expect
+			.poll(() => box(chat))
+			.toEqual({ x: 0, y: 0, width: 390, height: 786 });
+		await task(page, "设置").click();
+		await task(page, "茶室").click();
+		await expect(chat).toHaveAttribute("data-wm-focused", "");
+		await task(page, "茶室").click();
+		await expect(chat).toBeHidden();
+		await task(page, "茶室").click();
+		await expect(chat).toBeVisible();
+		await rightClick(task(page, "茶室"));
+		await expect(menu(page)).toBeInViewport({ ratio: 1 });
+	});
+
+	async function snapChat(page: Page, x: number, y: number) {
+		await task(page, "茶室").click();
+		const chat = frame(page, "茶室");
+		const title = chat.locator("[data-wm-drag]");
+		await title.hover({ position: { x: 190, y: 20 } });
+		await page.mouse.down();
+		await page.mouse.move(x, y, { steps: 8 });
+		const preview = page.locator("[data-wm-snap-preview]");
+		await expect(preview).toBeVisible();
+		const z = async (node: Locator) =>
+			Number(await node.evaluate((el) => getComputedStyle(el).zIndex));
+		expect(await z(chat)).toBeGreaterThan(await z(preview));
+		await page.mouse.up();
+		await expect(chat).toHaveAttribute("data-wm-stage", "snapped");
+		await expect(chat.locator(".frame")).toHaveCSS("box-shadow", "none");
+		await expect(chat.locator(".frame")).toHaveCSS("border-radius", "0px");
+		return chat;
+	}
+	test("show desktop restores visible geometry, stack and focus only", async ({
+		page,
+	}) => {
+		const chat = await snapChat(page, 1, 350);
+		const half = await box(chat);
+		await task(page, "关于").click();
+		const about = frame(page, "关于");
+		await about.getByLabel("最大化").click();
+		await task(page, "设置").click();
+		const settings = frame(page, "设置");
+		const normal = await box(settings);
+		const stack = () =>
+			page
+				.locator("[data-wm-window]")
+				.evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).zIndex));
+		const before = await stack();
+		await show(page);
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		await show(page);
+		await expect(settings).toHaveAttribute("data-wm-focused", "");
+		expect(await stack()).toEqual(before);
+		expect(await box(settings)).toEqual(normal);
+		expect(await box(chat)).toEqual(half);
+		expect(await box(about)).toEqual(await box(page.locator(".workspace")));
+		await task(page, "设置").click();
+		await show(page);
+		await show(page);
+		await expect(settings).toBeHidden();
+		await expect(about).toHaveAttribute("data-wm-focused", "");
+	});
+	test("show desktop skips closed tasks and ends on manual activation or launch", async ({
+		page,
+	}) => {
+		await task(page, "设置").click();
+		await task(page, "茶室").click();
+		await show(page);
+		await rightClick(task(page, "茶室"));
+		await item(page, "关闭窗口").click();
+		await show(page);
+		await expect(frame(page, "设置")).toBeVisible();
+		await expect(page.locator("[data-wm-window]")).toHaveCount(1);
+		await show(page);
+		await task(page, "关于").click();
+		await show(page);
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		await show(page);
+		await expect(frame(page, "设置")).toBeHidden();
+		await task(page, "设置").click();
+		await show(page);
+		await task(page, "关于").click();
+		await show(page);
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		await show(page);
+		await expect(frame(page, "设置")).toBeHidden();
+	});
+	test("half to maximize to half and drag out preserves normal bounds", async ({
+		page,
+	}) => {
+		const chat = await snapChat(page, 1, 250);
+		const half = await box(chat);
+		await chat.getByLabel("最大化").click();
+		await chat.getByLabel("还原").click();
+		expect(await box(chat)).toEqual(half);
+		await chat.locator("header").hover();
+		await drag(page, chat.locator("header"), 240, 160);
+		expect(await box(chat)).toMatchObject({ width: 620, height: 460 });
+	});
+	test("quarter survives minimize and restore before drag out", async ({
+		page,
+	}) => {
+		const chat = await snapChat(page, 1, 1);
+		const quarter = await box(chat);
+		await task(page, "茶室").click();
+		await task(page, "茶室").click();
+		expect(await box(chat)).toEqual(quarter);
+		await chat.locator("header").hover();
+		await drag(page, chat.locator("header"), 180, 100);
+		expect(await box(chat)).toMatchObject({ width: 620, height: 460 });
+	});
+	test("maximize, minimize and restore to normal", async ({ page }) => {
+		const icon = task(page, "茶室");
+		await icon.click();
+		const chat = frame(page, "茶室");
+		const normal = await box(chat);
+		await chat.getByLabel("最大化").click();
+		await icon.click();
+		await icon.click();
+		expect((await box(chat.getByLabel("关闭"))).width).toBe(46);
+		await chat.getByLabel("还原").click();
+		expect(await box(chat)).toEqual(normal);
+	});
+	test("undersized snap becomes an accessible floating window", async ({
+		page,
+	}) => {
+		const chat = await snapChat(page, 1279, 1);
+		await page.setViewportSize({ width: 660, height: 520 });
+		await expect(chat).toHaveAttribute("data-wm-stage", "normal");
+		await expect(chat.getByLabel("关闭")).toBeInViewport({ ratio: 1 });
+	});
+});

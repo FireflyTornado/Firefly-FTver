@@ -1,3 +1,4 @@
+import type { WindowStage } from "@surdeddd/wmkit";
 import {
 	createDesktop,
 	createManager,
@@ -5,14 +6,20 @@ import {
 } from "@surdeddd/wmkit/svelte";
 import type { DesktopApp } from "../types/apps";
 import { windowMotion } from "./motion";
+import { showDesktop } from "./show-desktop";
 import { installSnap } from "./snap";
 import { observeWorkspace, windowLimits } from "./workspace";
-
+export type WindowCommand = (
+	id: string,
+	action: "restore" | "minimize" | "maximize" | "close",
+) => void;
 export type Task = {
 	id: string;
 	app: DesktopApp;
 	active: boolean;
 	maximized: boolean;
+	stage: WindowStage;
+	canMaximize: boolean;
 };
 
 export function createWindows(
@@ -23,6 +30,8 @@ export function createWindows(
 	bindWindow: SvelteDesktop["window"];
 	launch(app: DesktopApp): void;
 	toggle(task: Task): void;
+	command: WindowCommand;
+	show: () => void;
 } {
 	const wm = createManager({
 		historyLimit: 0,
@@ -34,7 +43,6 @@ export function createWindows(
 	const bindings = createDesktop(wm, {
 		autoViewport: false,
 		snap: false,
-
 		grouping: false,
 		animation: false,
 	});
@@ -54,11 +62,21 @@ export function createWindows(
 				id: win.id,
 				app: appFor(win.id),
 				active: win.id === focusedId,
-				maximized: win.stage === "maximized",
+				maximized:
+					win.stage === "maximized" || win.restoreStage === "maximized",
+				stage: win.stage,
+				canMaximize: win.maximizable,
 			})),
 		);
 	}
-	for (const event of ["open", "close", "focus", "stage", "order"] as const)
+	for (const event of [
+		"open",
+		"close",
+		"focus",
+		"stage",
+		"order",
+		"update",
+	] as const)
 		wm.on(event, publish);
 
 	function desktop(node: HTMLElement) {
@@ -128,5 +146,25 @@ export function createWindows(
 			},
 		};
 	};
-	return { desktop, bindWindow, launch, toggle };
+	const command: WindowCommand = (id, action) => {
+		const win = wm.get(id);
+		if (!win) return;
+		if (action === "close") {
+			void wm.requestClose(id);
+			return;
+		}
+		if (action === "maximize") {
+			if (!win.maximizable) return;
+			if (win.stage === "minimized") wm.restore(id);
+		}
+		wm[action](id);
+	};
+	return {
+		desktop,
+		bindWindow,
+		launch,
+		toggle,
+		command,
+		show: showDesktop(wm),
+	};
 }
