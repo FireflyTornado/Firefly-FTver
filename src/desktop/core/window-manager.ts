@@ -4,6 +4,9 @@ import {
 	type SvelteDesktop,
 } from "@surdeddd/wmkit/svelte";
 import type { DesktopApp } from "../types/apps";
+import { windowMotion } from "./motion";
+import { installSnap } from "./snap";
+import { observeWorkspace, windowLimits } from "./workspace";
 
 export type Task = {
 	id: string;
@@ -27,9 +30,11 @@ export function createWindows(
 		// wmkit caps visibility at each window's dimensions.
 		minVisible: Number.MAX_SAFE_INTEGER,
 	});
+	const motion = windowMotion(wm);
 	const bindings = createDesktop(wm, {
 		autoViewport: false,
 		snap: false,
+
 		grouping: false,
 		animation: false,
 	});
@@ -56,42 +61,17 @@ export function createWindows(
 	for (const event of ["open", "close", "focus", "stage", "order"] as const)
 		wm.on(event, publish);
 
-	function limits(app: DesktopApp) {
-		const { width, height } = wm.getState().viewport;
-		const compact = width < 600 || height < 340;
-		return {
-			minSize: compact
-				? { width, height }
-				: {
-						width: Math.min(width, app.min.width),
-						height: Math.min(height, app.min.height),
-					},
-			maxSize: { width, height },
-			draggable: !compact,
-			resizable: !compact,
-			maximizable: !compact,
-		};
-	}
-
 	function desktop(node: HTMLElement) {
 		const binding = bindings.desktop(node);
-		function fit() {
-			const width = node.clientWidth;
-			const height = node.clientHeight;
-			if (!width || !height) return;
-			wm.batch(() => {
-				wm.setViewport({ width, height });
-				for (const win of Object.values(wm.getState().windows)) {
-					wm.update(win.id, limits(appFor(win.id)));
-				}
-			});
-		}
-		fit();
-		const observer = new ResizeObserver(fit);
-		observer.observe(node);
+		const controller = bindings.binder.controller();
+		if (!controller) throw new Error("窗口管理器未就绪");
+		const removeSnap = installSnap(controller);
+		const disconnect = observeWorkspace(node, wm, appFor);
 		return {
 			destroy() {
-				observer.disconnect();
+				disconnect();
+				removeSnap();
+				motion.destroy();
 				binding.destroy();
 				wm.destroy();
 			},
@@ -109,7 +89,7 @@ export function createWindows(
 			(win) => win.meta.app === app.id,
 		);
 		if (app.singleInstance && existing) return activate(existing.id);
-		const options = limits(app);
+		const options = windowLimits(viewport, app);
 		const width = Math.min(viewport.width, app.size.width);
 		const height = Math.min(viewport.height, app.size.height);
 		const offset = (Object.keys(windows).length % 4) * 38;
@@ -129,6 +109,7 @@ export function createWindows(
 			draggable: options.draggable,
 			resizable: options.resizable,
 			maximizable: options.maximizable,
+			// Direct keyboard snap bypasses the minimum-size check in our drop target.
 			snappable: false,
 		});
 	}
@@ -137,5 +118,15 @@ export function createWindows(
 		if (task.active) wm.minimize(task.id);
 		else activate(task.id);
 	}
-	return { desktop, bindWindow: bindings.window, launch, toggle };
+	const bindWindow: SvelteDesktop["window"] = (node, params) => {
+		const binding = bindings.window(node, params);
+		const unmount = motion.mount(params.id, node);
+		return {
+			destroy() {
+				unmount();
+				binding.destroy();
+			},
+		};
+	};
+	return { desktop, bindWindow, launch, toggle };
 }

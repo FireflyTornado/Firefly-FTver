@@ -165,3 +165,240 @@ test("Swup hands off to a fresh document on every desktop visit", async ({
 	await expect(page.locator("#swup-container")).toBeVisible();
 	expect(errors).toEqual([]);
 });
+
+test.describe("Window interactions", () => {
+	test.use({ viewport: { width: 1281, height: 821 } });
+	const preview = (page: Page) => page.locator("[data-wm-snap-preview]");
+	const chat = (page: Page) => frame(page, "茶室");
+	const title = (page: Page) => chat(page).locator("[data-wm-drag]");
+	const left = { x: 0, y: 0, width: 641, height: 763 };
+	const right = { x: 641, y: 0, width: 640, height: 763 };
+	const full = { x: 0, y: 0, width: 1281, height: 763 };
+	async function begin(page: Page, x: number, y: number) {
+		await title(page).hover({ position: { x: 180, y: 20 } });
+		await page.mouse.down();
+		await page.mouse.move(x, y, { steps: 8 });
+	}
+	async function snap(page: Page, x: number, y: number, expected: typeof full) {
+		await begin(page, x, y);
+		await expect(preview(page)).toBeVisible();
+		expect(await box(preview(page))).toEqual(expected);
+		await page.mouse.up();
+		await expect.poll(() => box(chat(page))).toEqual(expected);
+		await expect(preview(page)).toBeHidden();
+	}
+	test.beforeEach(async ({ page }) => {
+		await page.goto("/chat/");
+		await task(page, "茶室").click();
+		await expect(chat(page)).toBeVisible();
+	});
+	test("odd halves, maximize from snap and restore through taskbar", async ({
+		page,
+	}) => {
+		await snap(page, 1, 250, left);
+		await chat(page).getByLabel("最大化").click();
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "maximized");
+		await chat(page).getByLabel("还原").click();
+		expect(await box(chat(page))).toEqual(left);
+		await snap(page, 1280, 360, right);
+		await task(page, "茶室").click();
+		await expect(chat(page)).toBeHidden();
+		await task(page, "茶室").click();
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "snapped");
+		expect(await box(chat(page))).toEqual(right);
+	});
+	test("four corners win over edges and repeated snapping preserves normal size", async ({
+		page,
+	}) => {
+		await snap(page, 1, 25, { ...left, height: 382 });
+		await snap(page, 1260, 1, { ...right, height: 382 });
+		await snap(page, 1, 745, { ...left, y: 382, height: 381 });
+		await snap(page, 1279, 760, { ...right, y: 382, height: 381 });
+		await begin(page, 620, 300);
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "normal");
+		await page.mouse.move(650, 320);
+		await page.mouse.up();
+		expect(await box(chat(page))).toMatchObject({ width: 620, height: 460 });
+	});
+	test("top maximize, minimize, tiny movement and proportional drag restore", async ({
+		page,
+	}) => {
+		await snap(page, 600, 2, full);
+		await task(page, "茶室").click();
+		await task(page, "茶室").click();
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "maximized");
+		await title(page).hover({ position: { x: 640, y: 18 } });
+		await page.mouse.down();
+		await page.mouse.move(640, 19);
+		await page.mouse.up();
+		expect(await box(chat(page))).toEqual(full);
+		await page.mouse.down();
+		await page.mouse.move(640, 195, { steps: 10 });
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "normal");
+		await page.mouse.move(700, 250);
+		await page.mouse.up();
+		const b = await box(chat(page));
+		expect(b.width).toBe(620);
+		expect(Math.abs(b.x + b.width / 2 - 700)).toBeLessThan(2);
+		expect(b.y).toBe(231);
+	});
+	test("preview changes targets without resizing, exits and ignores bottom center", async ({
+		page,
+	}) => {
+		await page.mouse.move(1, 200);
+		await expect(preview(page)).toBeHidden();
+		await begin(page, 2, 200);
+		await expect(preview(page)).toBeVisible();
+		await expect(preview(page)).toHaveCSS("pointer-events", "none");
+		await page.mouse.move(1279, 350);
+		await expect.poll(() => box(preview(page))).toEqual(right);
+		expect((await box(chat(page))).width).toBe(620);
+		await page.mouse.move(600, 400);
+		await expect(preview(page)).toBeHidden();
+		await page.mouse.move(601, 762);
+		await page.mouse.up();
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "normal");
+	});
+	for (const reason of ["Escape", "pointercancel", "blur"]) {
+		test(`cancel drag on ${reason}`, async ({ page }) => {
+			const initial = await box(chat(page));
+			await begin(page, 1, 320);
+			await expect(preview(page)).toBeVisible();
+			if (reason === "Escape") await page.keyboard.press("Escape");
+			else if (reason === "blur")
+				await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+			else await title(page).dispatchEvent("pointercancel", { pointerId: 1 });
+			await expect(preview(page)).toBeHidden();
+			await page.mouse.up();
+			expect(await box(chat(page))).toEqual(initial);
+		});
+	}
+	test("rejects undersized halves and quarters and ignores resize", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 650, height: 570 });
+		await begin(page, 1, 200);
+		await expect(preview(page)).toBeHidden();
+		await page.mouse.up();
+		await expect(preview(page)).toBeHidden();
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "normal");
+		await page.setViewportSize({ width: 940, height: 570 });
+		await begin(page, 1, 1);
+		await expect(preview(page)).toBeHidden();
+		await page.mouse.up();
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "normal");
+		await chat(page).locator('[data-wm-resize="e"]').hover();
+		await page.mouse.down();
+		await page.mouse.move(939, 230, { steps: 8 });
+		await expect(preview(page)).toBeHidden();
+		await page.mouse.up();
+		expect((await box(chat(page))).width).toBeGreaterThan(620);
+	});
+	test("compact round trip preserves visible and minimized layouts and forgets closed windows", async ({
+		page,
+	}) => {
+		await snap(page, 2, 200, left);
+		await task(page, "设置").click();
+		const settings = frame(page, "设置");
+		const normal = await box(settings);
+		await task(page, "设置").click();
+		await task(page, "关于").click();
+		const about = frame(page, "关于");
+		await page.setViewportSize({ width: 390, height: 844 });
+		await expect
+			.poll(() => box(about))
+			.toEqual({ x: 0, y: 0, width: 390, height: 786 });
+		await about.getByLabel("关闭").click();
+		await begin(page, 1, 240);
+		await page.mouse.up();
+		await expect(preview(page)).toBeHidden();
+		expect((await box(chat(page))).width).toBe(390);
+		await page.setViewportSize({ width: 1281, height: 821 });
+		await expect.poll(() => box(chat(page))).toEqual(left);
+		await expect(settings).toBeHidden();
+		await expect(about).toHaveCount(0);
+		await task(page, "设置").click();
+		expect(await box(settings)).toEqual(normal);
+		await page.setViewportSize({ width: 1000, height: 700 });
+		await expect
+			.poll(() => box(chat(page)))
+			.toEqual({ x: 0, y: 0, width: 500, height: 642 });
+	});
+	test("two windows can share a target and keep separate restore sizes", async ({
+		page,
+	}) => {
+		await snap(page, 1, 220, left);
+		await task(page, "关于").click();
+		const about = frame(page, "关于");
+		await about
+			.locator("[data-wm-drag]")
+			.hover({ position: { x: 115, y: 21 } });
+		await page.mouse.down();
+		await page.mouse.move(1, 220, { steps: 10 });
+		await page.mouse.up();
+		await expect.poll(() => box(about)).toEqual(left);
+		expect(await box(chat(page))).toEqual(left);
+		await task(page, "茶室").click();
+		await expect(chat(page)).toHaveAttribute("data-wm-focused", "");
+		await begin(page, 760, 280);
+		await page.mouse.up();
+		expect(await box(chat(page))).toMatchObject({ width: 620, height: 460 });
+		expect(await box(about)).toEqual(left);
+	});
+	test("desktop geometry survives compact mode including a mobile launch", async ({
+		page,
+	}) => {
+		await drag(page, title(page), -71, 27);
+		const normal = await box(chat(page));
+		await task(page, "关于").click();
+		const about = frame(page, "关于");
+		await about.getByLabel("最大化").click();
+		await page.setViewportSize({ width: 375, height: 667 });
+		await expect
+			.poll(() => box(about))
+			.toEqual({ x: 0, y: 0, width: 375, height: 609 });
+		await task(page, "设置").click();
+		await page.setViewportSize({ width: 1281, height: 821 });
+		await expect.poll(() => box(chat(page))).toEqual(normal);
+		expect(await box(about)).toEqual(full);
+		expect(await box(frame(page, "设置"))).toMatchObject({
+			width: 480,
+			height: 380,
+		});
+		await expect(task(page, "设置")).toHaveAttribute("aria-pressed", "true");
+	});
+	test("rapid stage reversals interrupt motion, close cleans up", async ({
+		page,
+	}) => {
+		const icon = task(page, "茶室");
+		await chat(page).getByLabel("最大化").click();
+		expect(
+			await chat(page)
+				.locator(".frame")
+				.evaluate((el) => el.getAnimations().length),
+		).toBeGreaterThan(0);
+		for (let i = 0; i < 4; i++) await icon.click();
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "maximized");
+		await chat(page).getByLabel("关闭").click();
+		await expect(page.locator(".exit-copy")).toHaveCount(0);
+		await icon.click();
+		await expect(chat(page)).toHaveAttribute("data-wm-stage", "normal");
+		await expect(page.locator("[data-wm-window]")).toHaveCount(1);
+	});
+	test("reduced motion skips transitions without changing geometry", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await snap(page, 1, 230, left);
+		await chat(page).getByLabel("最大化").click();
+		expect(
+			await chat(page).evaluate(
+				(el) => el.getAnimations({ subtree: true }).length,
+			),
+		).toBe(0);
+		await task(page, "茶室").click();
+		await expect(page.locator(".exit-copy")).toHaveCount(0);
+		await task(page, "茶室").click();
+		expect(await box(chat(page))).toEqual(full);
+	});
+});

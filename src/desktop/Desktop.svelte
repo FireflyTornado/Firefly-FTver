@@ -69,7 +69,7 @@ function dismiss(event: PointerEvent) {
 					<button aria-label={app.name} title={app.name} onclick={()=>openApp(app)}><Icon name={app.icon} color={app.color} /></button>
 				{/if}
 				{#each running as task (task.id)}
-					<button aria-label={app.name} title={app.name} class="running" aria-pressed={task.active} onclick={()=>{menu=false;toggle(task)}}><Icon name={app.icon} color={app.color} /></button>
+					<button aria-label={app.name} title={app.name} class="running" data-task={task.id} aria-pressed={task.active} onclick={()=>{menu=false;toggle(task)}}><Icon name={app.icon} color={app.color} /></button>
 				{/each}
 			{/each}
 		</div>
