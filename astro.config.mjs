@@ -123,6 +123,8 @@ export default defineConfig({
 	integrations: [
 		presenceDevApi(),
 		swup({
+			// The desktop has its own document and no blog swap containers.
+			ignore: /^\/chat\/?(?:[?#]|$)/,
 			theme: false,
 			animationClass: "transition-swup-", // see https://swup.js.org/options/#animationselector
 			// the default value `transition-` cause transition delay
