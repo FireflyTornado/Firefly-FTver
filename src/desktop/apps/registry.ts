@@ -23,7 +23,7 @@ export const apps: readonly DesktopApp[] = [
 		icon: "settings-2-fill",
 		color: "#536c96",
 		component: Settings,
-		size: { width: 480, height: 380 },
+		size: { width: 736, height: 542 },
 		min: { width: 340, height: 270 },
 	},
 	{

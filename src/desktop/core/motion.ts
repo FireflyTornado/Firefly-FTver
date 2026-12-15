@@ -7,7 +7,10 @@ const timing = {
 	easing: "cubic-bezier(.2,.8,.2,1)",
 };
 
-export function windowMotion(wm: WindowManager): {
+export function windowMotion(
+	wm: WindowManager,
+	enabled: () => boolean,
+): {
 	mount(id: string, node: HTMLElement): () => void;
 	destroy(): void;
 } {
@@ -64,7 +67,12 @@ export function windowMotion(wm: WindowManager): {
 	) {
 		stop(id);
 		const host = frames.get(id);
-		if (!host || reduced.matches || host.hasAttribute("data-wm-resizing"))
+		if (
+			!host ||
+			!enabled() ||
+			reduced.matches ||
+			host.hasAttribute("data-wm-resizing")
+		)
 			return;
 		const leaving = stage === "closed" || stage === "minimized";
 		if (!leaving && stage === "normal" && host.hasAttribute("data-wm-dragging"))
@@ -125,7 +133,7 @@ export function windowMotion(wm: WindowManager): {
 			const interrupt = () => stop(id);
 			node.addEventListener("pointerdown", interrupt, true);
 			const panel = node.querySelector<HTMLElement>(".frame");
-			if (panel && !reduced.matches)
+			if (panel && enabled() && !reduced.matches)
 				play(id, panel, [{ opacity: 0 }, { opacity: 1 }], timing.open);
 			return () => {
 				node.removeEventListener("pointerdown", interrupt, true);

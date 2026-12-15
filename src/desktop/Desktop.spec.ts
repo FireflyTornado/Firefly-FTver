@@ -58,10 +58,10 @@ test.describe("Firefly Desktop", () => {
 		await page.keyboard.press("Escape");
 		await expect(start).toBeFocused();
 		await start.click();
-		await menu.getByText("设置").click();
+		await menu.locator(".pins").getByText("设置").click();
 		await expect(menu).toBeHidden();
 		await frame(page, "设置").getByLabel("松绿").click();
-		await expect(start).toHaveCSS("color", "rgb(0, 117, 99)");
+		await expect(start).toHaveCSS("color", "rgb(101, 222, 189)");
 	});
 	test("move, resize from edge and corner, maximize and restore", async ({
 		page,
@@ -362,8 +362,8 @@ test.describe("Window interactions", () => {
 		await expect.poll(() => box(chat(page))).toEqual(normal);
 		expect(await box(about)).toEqual(full);
 		expect(await box(frame(page, "设置"))).toMatchObject({
-			width: 480,
-			height: 380,
+			width: 736,
+			height: 542,
 		});
 		await expect(task(page, "设置")).toHaveAttribute("aria-pressed", "true");
 	});
@@ -750,5 +750,438 @@ test.describe("Desktop shell", () => {
 		await page.setViewportSize({ width: 660, height: 520 });
 		await expect(chat).toHaveAttribute("data-wm-stage", "normal");
 		await expect(chat.getByLabel("关闭")).toBeInViewport({ ratio: 1 });
+	});
+});
+
+test.describe("Desktop preferences", () => {
+	const key = "firefly.desktop.preferences";
+	const settings = (page: Page) => frame(page, "设置");
+	const button = (target: Locator, name: string) =>
+		target.getByRole("button", { name, exact: true });
+	const menuItem = (page: Page, name: string) =>
+		page.getByRole("menu").getByText(name, { exact: true });
+	const right = (target: Locator) => target.click({ button: "right" });
+	const shortcut = (p: Page) => p.locator(".shortcuts button").first();
+	const start = (p: Page) => p.locator(".menu");
+	const open = async (p: Page) => {
+		await p.goto("/chat/");
+		await expect(task(p, "开始")).toBeVisible();
+	};
+	const read = (p: Page) => p.evaluate((k) => localStorage.getItem(k), key);
+	async function seed(p: Page, data: unknown) {
+		await open(p);
+		await p.evaluate(
+			([k, v]) => localStorage.setItem(k, v),
+			[key, typeof data === "string" ? data : JSON.stringify(data)],
+		);
+		await p.reload();
+		await expect(task(p, "开始")).toBeVisible();
+	}
+	test("appearance persists, reset keeps windows and messages, refresh forgets chat", async ({
+		page: p,
+	}) => {
+		await open(p);
+		await p.evaluate(() => localStorage.setItem("theme", "dark"));
+		await task(p, "茶室").click();
+		await p.getByRole("textbox").fill("仅在本次对话");
+		await p.getByLabel("发送").click();
+		await task(p, "设置").click();
+		const win = settings(p);
+		await button(win, "松绿").click();
+		await button(win, "海风").click();
+		await win.getByRole("slider").fill("53");
+		await expect(p.locator(".wallpaper")).toHaveCSS("opacity", "0.53");
+		await expect(p.locator(".wallpaper")).toHaveCSS("background-image", /d1\./);
+		await p.reload();
+		await expect(p.locator(".wallpaper")).toHaveCSS("opacity", "0.53");
+		await expect(p.locator(".wallpaper")).toHaveCSS("background-image", /d1\./);
+		await expect(task(p, "开始")).toHaveCSS("color", "rgb(101, 222, 189)");
+		expect(await read(p)).not.toContain("仅在本次对话");
+		await expect(p.getByRole("dialog")).toHaveCount(0);
+		await task(p, "茶室").click();
+		await expect(p.getByRole("log")).not.toContainText("仅在本次对话");
+		await p.getByRole("textbox").fill("重置后保留");
+		await p.getByLabel("发送").click();
+		await task(p, "设置").click();
+		await button(win, "系统").click();
+		await button(win, "恢复默认设置").click();
+		await button(win, "取消").click();
+		expect(await read(p)).toContain("松绿");
+		await button(win, "恢复默认设置").click();
+		await button(win, "确认恢复").click();
+		await expect(p.getByRole("log")).toContainText("重置后保留");
+		expect(await read(p)).toBeNull();
+		expect(await p.evaluate(() => localStorage.getItem("theme"))).toBe("dark");
+		await p.reload();
+		await expect(p.locator(".wallpaper")).toHaveCSS("opacity", "1");
+		await expect(p.locator(".wallpaper")).toHaveCSS("background-image", /b1\./);
+	});
+	test("icon geometry survives resize, mobile, reload and task order", async ({
+		page: p,
+	}) => {
+		await p.setViewportSize({ width: 1920, height: 1080 });
+		await open(p);
+		await drag(p, shortcut(p), 1630, 800);
+		const original = await box(shortcut(p));
+		expect(original.x).toBeGreaterThan(1500);
+		await drag(p, task(p, "茶室"), 103, 0);
+		await right(task(p, "关于"));
+		await expect
+			.poll(async () => {
+				const r = await box(p.getByRole("menu"));
+				return (await box(bar(p))).y - r.y - r.height;
+			})
+			.toBe(8);
+		const panel = await box(p.getByRole("menu"));
+		const trigger = await box(task(p, "关于"));
+		expect(panel.y + panel.height).toBe((await box(bar(p))).y - 8);
+		expect(panel.x + panel.width / 2).toBeCloseTo(
+			trigger.x + trigger.width / 2,
+		);
+		await menuItem(p, "从任务栏取消固定").click();
+		const saved = await read(p);
+		for (const [width, height] of [
+			[1440, 900],
+			[1366, 768],
+			[390, 844],
+			[1920, 1080],
+		]) {
+			await p.setViewportSize({ width, height });
+			await p.reload();
+			await expect(shortcut(p)).toBeInViewport({ ratio: 1 });
+			await expect(task(p, "关于")).toHaveCount(0);
+			await expect(p.locator(".dock [data-app]").first()).toHaveAttribute(
+				"data-app",
+				"settings",
+			);
+			expect(await read(p)).toBe(saved);
+		}
+		await expect.poll(() => box(shortcut(p))).toEqual(original);
+	});
+	test("start pins independent of task pins, keyboard dismissal and all apps", async ({
+		page: p,
+	}) => {
+		await open(p);
+		await task(p, "开始").click();
+		const pin = (name: string) => button(start(p).locator(".pins"), name);
+		await right(pin("茶室"));
+		await p.keyboard.press("Escape");
+		await expect(pin("茶室")).toBeFocused();
+		await p.keyboard.press("Escape");
+		await expect(task(p, "开始")).toBeFocused();
+		await task(p, "开始").click();
+		for (const name of ["茶室", "设置", "关于"]) {
+			await right(pin(name));
+			await menuItem(p, "从开始菜单取消固定").click();
+			await expect(task(p, name)).toBeVisible();
+		}
+		await p.reload();
+		await task(p, "开始").click();
+		await expect(start(p)).toContainText("还没有固定应用");
+		await button(start(p), "全部应用").click();
+		const chat = button(start(p), "茶室");
+		await right(chat);
+		await menuItem(p, "从任务栏取消固定").click();
+		await expect(task(p, "茶室")).toHaveCount(0);
+		await chat.click();
+		await expect(frame(p, "茶室")).toBeVisible();
+		await expect(start(p)).toHaveCount(0);
+		await task(p, "开始").click();
+		await button(start(p), "全部应用").click();
+		await right(chat);
+		await menuItem(p, "固定到开始菜单").click();
+		await right(chat);
+		await menuItem(p, "关闭窗口").click();
+		await expect(task(p, "茶室")).toHaveCount(0);
+		await button(start(p), "返回").click();
+		await pin("茶室").click();
+		await expect(frame(p, "茶室")).toBeVisible();
+	});
+
+	// Playwright modifies the static Astro island props only in the test response.
+	async function policy(p: Page, lock: boolean) {
+		await p.route("**/chat/", async (route) => {
+			const response = await route.fetch();
+			const html = await response.text();
+			const body = lock
+				? html.replaceAll(
+						"allowUserChange&quot;:[0,true]",
+						"allowUserChange&quot;:[0,false]",
+					)
+				: html.replace("enabled&quot;:[0,true]", "enabled&quot;:[0,false]");
+			expect(body).not.toBe(html);
+			await route.fulfill({ response, body });
+		});
+	}
+	test("administrator locks reject stored overrides and prevent menu, settings and drag edits", async ({
+		page: p,
+	}) => {
+		await policy(p, true);
+		await seed(p, {
+			version: 1,
+			values: {
+				wallpaper: "d1",
+				brightness: 40,
+				accent: "松绿",
+				visible: false,
+				positions: { chat: { x: 400, y: 300 } },
+				layout: "auto",
+				taskPins: [],
+				order: ["about"],
+				startPins: [],
+				animations: false,
+			},
+		});
+		expect(await read(p)).toBeNull();
+		await expect(p.locator(".wallpaper")).toHaveCSS("background-image", /b1\./);
+		const pos = await box(shortcut(p));
+		expect(pos.x).toBe(12);
+		await drag(p, shortcut(p), 300, 150);
+		expect(await box(shortcut(p))).toEqual(pos);
+		const chat = task(p, "茶室");
+		const original = await box(chat);
+		await drag(p, chat, 105, 0);
+		expect(await box(chat)).toEqual(original);
+		await right(chat);
+		await expect(menuItem(p, "从任务栏取消固定")).toBeDisabled();
+		await right(shortcut(p));
+		await expect(menuItem(p, "从任务栏取消固定")).toBeDisabled();
+		await p.mouse.click(1050, 70, { button: "right" });
+		for (const name of ["显示桌面图标", "自动排列图标", "对齐到网格"])
+			await expect(menuItem(p, name)).toBeDisabled();
+		await task(p, "开始").click();
+		await right(button(start(p), "茶室"));
+		await expect(menuItem(p, "从开始菜单取消固定")).toBeDisabled();
+		await task(p, "设置").click();
+		const win = settings(p);
+		await expect(button(win, "松绿")).toBeDisabled();
+		await expect(button(win, "海风")).toBeDisabled();
+		await expect(win.getByRole("slider")).toBeDisabled();
+		await button(win, "辅助功能").click();
+		await expect(win.getByLabel("动画效果")).toBeDisabled();
+		await expect(win.getByLabel("动画效果")).toBeChecked();
+		expect(await read(p)).toBeNull();
+	});
+	test("disabled persistence leaves stored preferences untouched", async ({
+		page: p,
+	}) => {
+		await policy(p, false);
+		await seed(p, { version: 1, values: { visible: false } });
+		await expect(shortcut(p)).toBeVisible();
+		const before = await read(p);
+		await task(p, "设置").click();
+		await button(settings(p), "松绿").click();
+		await expect(button(settings(p), "松绿")).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+		await p.reload();
+		await task(p, "设置").click();
+		await expect(button(settings(p), "靛蓝")).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+		expect(await read(p)).toBe(before);
+	});
+	for (const [name, raw] of Object.entries({
+		broken: "{",
+		old: { version: 0, values: { visible: false } },
+		future: { version: 99, values: { visible: false } },
+		invalid: {
+			version: 1,
+			values: {
+				visible: "false",
+				accent: "toString",
+				wallpaper: "missing",
+				brightness: 200,
+				animations: 0,
+				positions: { chat: { x: -3, y: "x" } },
+				order: ["no", "chat", "chat"],
+				taskPins: ["chat", "chat", "ghost", "settings"],
+			},
+		},
+	})) {
+		test(`storage fallback ${name}`, async ({ page: p }) => {
+			await seed(p, raw);
+			await expect(shortcut(p)).toHaveCount(1);
+			await expect.poll(async () => (await box(shortcut(p))).x).toBe(12);
+			await expect(task(p, "茶室")).toHaveCount(1);
+			await expect(p.locator(".wallpaper")).toHaveCSS(
+				"background-image",
+				/b1\./,
+			);
+			await expect(p.locator(".wallpaper")).toHaveCSS("opacity", "1");
+			await task(p, "设置").click();
+			await expect(button(settings(p), "靛蓝")).toHaveAttribute(
+				"aria-pressed",
+				"true",
+			);
+			await button(settings(p), "赤陶").click();
+			if (name === "future") expect(await read(p)).toBe(JSON.stringify(raw));
+		});
+	}
+	for (const blocked of [true, false])
+		test(blocked ? "storage denied" : "quota full", async ({ page: p }) => {
+			await p.addInitScript((deny) => {
+				if (deny)
+					Object.defineProperty(window, "localStorage", {
+						get() {
+							throw new DOMException("denied", "SecurityError");
+						},
+					});
+				else
+					Storage.prototype.setItem = () => {
+						throw new DOMException("full", "QuotaExceededError");
+					};
+			}, blocked);
+			await open(p);
+			await task(p, "设置").click();
+			await button(settings(p), "松绿").click();
+			await expect(button(settings(p), "松绿")).toHaveAttribute(
+				"aria-pressed",
+				"true",
+			);
+		});
+	for (const theme of ["light", "dark", "system"])
+		test(`site mode ${theme}`, async ({ page: p }) => {
+			await p.emulateMedia({ colorScheme: "light" });
+			await p.addInitScript(
+				(mode) => localStorage.setItem("theme", mode),
+				theme,
+			);
+			await open(p);
+			const html = p.locator("html");
+			await expect(html).toHaveCSS(
+				"color-scheme",
+				theme === "dark" ? "dark" : "light",
+			);
+			await p.emulateMedia({ colorScheme: "dark" });
+			await expect(html).toHaveCSS(
+				"color-scheme",
+				theme === "light" ? "light" : "dark",
+			);
+			await task(p, "设置").click();
+			await expect(settings(p)).toContainText(
+				theme === "light" ? "浅色" : "深色",
+			);
+			await button(settings(p), "湖蓝").click();
+			await expect(task(p, "开始")).toHaveCSS(
+				"color",
+				theme === "light" ? "rgb(0, 108, 137)" : "rgb(118, 214, 245)",
+			);
+			await right(task(p, "设置"));
+			await expect(p.getByRole("menu")).toBeVisible();
+			await p.evaluate(() => {
+				localStorage.setItem("theme", "light");
+				window.dispatchEvent(new Event("theme-change"));
+			});
+			await expect(html).toHaveCSS("color-scheme", "light");
+		});
+	test("settings container adapts to resizing, snap, mobile and personalization shortcut", async ({
+		page: p,
+	}) => {
+		await p.setViewportSize({ width: 1366, height: 768 });
+		await open(p);
+		await task(p, "设置").click();
+		const win = settings(p);
+		const nav = win.getByRole("navigation");
+		await expect(nav).toHaveCSS("display", "block");
+		await drag(p, win.locator('[data-wm-resize="e"]'), -220, 0);
+		await expect(nav).toHaveCSS("display", "flex");
+		await button(win, "辅助功能").click();
+		await win.getByLabel("动画效果").uncheck();
+		await expect(p.locator(".desktop")).toHaveCSS("--duration", "0s");
+		await p.mouse.click(1300, 60, { button: "right" });
+		await menuItem(p, "个性化").click();
+		await expect(win).toHaveCount(1);
+		await expect(win.getByRole("slider")).toBeVisible();
+		await win.locator("header").hover({ position: { x: 150, y: 20 } });
+		await p.mouse.down();
+		await p.mouse.move(2, 2, { steps: 10 });
+		await p.mouse.up();
+		await expect(win).toHaveAttribute("data-wm-stage", "snapped");
+		await expect(button(win, "系统")).toBeInViewport();
+		await p.setViewportSize({ width: 390, height: 844 });
+		await expect(nav).toHaveCSS("display", "flex");
+		await expect(button(win, "松绿")).toBeInViewport();
+		await p.reload();
+		await expect(p.locator(".desktop")).toHaveClass(/still/);
+	});
+
+	test("preferences contain only edits, default changes and independent locks apply", async ({
+		page: p,
+	}) => {
+		await open(p);
+		expect(await read(p)).toBeNull();
+		await task(p, "设置").click();
+		const win = settings(p);
+		await button(win, "松绿").click();
+		expect(JSON.parse((await read(p)) ?? "null")).toEqual({
+			version: 1,
+			values: { accent: "松绿" },
+		});
+		await p.route("**/chat/", async (route) => {
+			const response = await route.fetch();
+			const body = (await response.text())
+				.replace("default&quot;:[0,100]", "default&quot;:[0,75]")
+				.replace(
+					"靛蓝&quot;],&quot;allowUserChange&quot;:[0,true]",
+					"湖蓝&quot;],&quot;allowUserChange&quot;:[0,false]",
+				);
+			await route.fulfill({ response, body });
+		});
+		await p.reload();
+		await task(p, "设置").click();
+		await expect(button(win, "湖蓝")).toHaveAttribute("aria-pressed", "true");
+		await expect(button(win, "松绿")).toBeDisabled();
+		await expect(win.getByRole("slider")).toHaveValue("75");
+		await expect(button(win, "海风")).toBeEnabled();
+		await p.unroute("**/chat/");
+		await p.reload();
+		await task(p, "设置").click();
+		await expect(button(win, "靛蓝")).toHaveAttribute("aria-pressed", "true");
+	});
+	test("visibility, automatic and free layout persist independently of responsive geometry", async ({
+		page: p,
+	}) => {
+		await open(p);
+		const win = settings(p);
+		await task(p, "设置").click();
+		await button(win, "桌面").click();
+		await win.getByLabel("自动排列图标").check();
+		await win.getByLabel("显示桌面图标").uncheck();
+		await p.reload();
+		await task(p, "设置").click();
+		await expect(shortcut(p)).toHaveCount(0);
+		await button(win, "桌面").click();
+		await expect(win.getByLabel("自动排列图标")).toBeChecked();
+		await win.getByLabel("自动排列图标").uncheck();
+		await win.getByLabel("对齐到网格").uncheck();
+		await win.getByLabel("显示桌面图标").check();
+		await p.reload();
+		await expect(shortcut(p)).toBeVisible();
+		await p.mouse.click(1150, 100, { button: "right" });
+		await expect(menuItem(p, "对齐到网格")).toHaveAttribute(
+			"aria-checked",
+			"false",
+		);
+	});
+	test("theme follows cross-tab storage and fallback wallpaper loads", async ({
+		page: p,
+	}) => {
+		await p.route("**/d1.*.avif", (route) => route.abort());
+		await open(p);
+		const second = await p.context().newPage();
+		await second.goto("/chat/");
+		await second.evaluate(() => localStorage.setItem("theme", "light"));
+		await expect(p.locator("html")).toHaveCSS("color-scheme", "light");
+		await second.evaluate(() => localStorage.setItem("theme", "dark"));
+		await expect(p.locator("html")).toHaveCSS("color-scheme", "dark");
+		await second.close();
+		await task(p, "设置").click();
+		await button(settings(p), "花月").click();
+		await expect(p.locator(".wallpaper")).toHaveCSS("background-image", /d4\./);
+		await button(settings(p), "海风").click();
+		await expect(p.locator(".wallpaper")).toHaveCSS("background-image", /b1\./);
 	});
 });

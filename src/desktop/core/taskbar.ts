@@ -4,7 +4,7 @@ import type { Task, WindowCommand } from "./window-manager";
 
 export type AppMenu = (
 	app: DesktopApp,
-	source: "shortcut" | "taskbar",
+	source: "shortcut" | "taskbar" | "start",
 ) => MenuEntry[];
 
 export function visibleApps(
@@ -25,15 +25,17 @@ export function visibleApps(
 export function appActions(
 	app: DesktopApp,
 	task: Task | undefined,
-	source: "shortcut" | "taskbar",
+	source: "shortcut" | "taskbar" | "start",
 	pinned: boolean,
-	togglePin: () => void,
+	togglePin: (() => void) | undefined,
 	launch: (app: DesktopApp) => void,
 	command: WindowCommand,
+	startPinned: boolean,
+	toggleStart: (() => void) | undefined,
 ): MenuEntry[] {
 	const items: MenuEntry[] = [
 		{
-			label: task && source === "taskbar" ? "切换到窗口" : "打开",
+			label: task && source !== "shortcut" ? "切换到窗口" : "打开",
 			icon: app.icon,
 			run: () => launch(app),
 		},
@@ -58,10 +60,18 @@ export function appActions(
 				run: () => command(task.id, "maximize"),
 			});
 	}
+	if (source === "start")
+		items.push({
+			label: startPinned ? "从开始菜单取消固定" : "固定到开始菜单",
+			icon: "pin-line",
+			disabled: !toggleStart,
+			run: () => toggleStart?.(),
+		});
 	items.push("separator", {
 		label: pinned ? "从任务栏取消固定" : "固定到任务栏",
 		icon: "pin-line",
-		run: togglePin,
+		disabled: !togglePin,
+		run: () => togglePin?.(),
 	});
 	if (task)
 		items.push({

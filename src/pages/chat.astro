@@ -1,21 +1,14 @@
 ---
-import { getImage } from "astro:assets";
 import { icons } from "@iconify-json/mingcute";
-import wallpaper from "@/assets/images/DesktopWallpaper/b1.png";
+import { desktopConfig } from "@/desktop/config/desktopConfig";
+import { wallpapers } from "@/desktop/config/wallpapers";
 import Desktop from "@/desktop/Desktop.svelte";
 import { glyphs } from "@/desktop/types/apps";
 import DesktopLayout from "@/layouts/DesktopLayout.astro";
-
-const background = await getImage({
-	src: wallpaper,
-	width: 1920,
-	format: "webp",
-	quality: 83,
-});
 ---
 <DesktopLayout>
 	<svg width="0" height="0" aria-hidden="true" style="position:absolute">
 		{glyphs.map(name => <symbol id={name} viewBox="0 0 24 24" set:html={icons.icons[name].body} />)}
 	</svg>
-	<Desktop client:only="svelte" wallpaper={background.src} />
+	<Desktop client:only="svelte" papers={await wallpapers()} config={desktopConfig} />
 </DesktopLayout>

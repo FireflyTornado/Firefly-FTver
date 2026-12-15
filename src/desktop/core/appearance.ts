@@ -1,12 +1,9 @@
-import { createContext } from "svelte";
-
+// 浅色背景和深色背景分别使用深、浅两档强调色。
 export const accents = {
-	靛蓝: "#385dc9",
-	松绿: "#007563",
-	紫藤: "#8048bb",
-	赤陶: "#ae4930",
+	靛蓝: ["#385dc9", "#9cbaff"],
+	松绿: ["#007563", "#65debd"],
+	紫藤: ["#8048bb", "#d0a5ff"],
+	赤陶: ["#ae4930", "#ffa98e"],
+	蔷薇: ["#af3166", "#ff9bc8"],
+	湖蓝: ["#006c89", "#76d6f5"],
 } as const;
-export type Appearance = { accent: keyof typeof accents; dim: boolean };
-const [read, provide] = createContext<Appearance>();
-export const getAppearance: () => Appearance = read;
-export const setAppearance: (value: Appearance) => Appearance = provide;

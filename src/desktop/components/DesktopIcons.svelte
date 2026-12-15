@@ -7,6 +7,7 @@ import {
 	type Point,
 } from "../core/desktop-icons";
 import { drag } from "../core/drag";
+import { preferences } from "../core/preferences";
 import type { AppMenu } from "../core/taskbar";
 import type { DesktopApp } from "../types/apps";
 import Icon from "./Icon.svelte";
@@ -25,36 +26,37 @@ let {
 	personalize?: () => void;
 } = $props();
 let area: HTMLElement;
-let visible = $state(true);
+const prefs = preferences();
+const { can } = prefs;
+const visible = $derived($prefs.visible);
 let selected = $state("");
-let mode = $state<Mode>("grid");
+const mode = $derived($prefs.layout);
 let mobile = $state(false);
 let positions = $state.raw<Record<string, Point>>({});
-let desktopPositions: Record<string, Point> = {};
+const desktopPositions = $derived($prefs.positions);
 const shortcuts = $derived(apps.filter((app) => app.shortcut));
 
-function layout(moved?: string) {
+function layout() {
 	const width = area.clientWidth;
 	const height = area.clientHeight;
-	mobile = width < 600 || height < 340;
+	const compact = width < 600 || height < 340;
+	mobile = compact;
 	positions = arrange(
 		shortcuts.map((app) => app.id),
 		width,
 		height,
-		mobile ? "auto" : mode,
+		compact ? "auto" : mode,
 		desktopPositions,
-		moved,
 	);
-	if (!mobile) desktopPositions = positions;
 }
 $effect(() => {
+	layout();
 	const observer = new ResizeObserver(() => layout());
 	observer.observe(area);
 	return () => observer.disconnect();
 });
 function change(next: Mode) {
-	mode = next;
-	layout();
+	prefs.set("layout", next);
 }
 function background(): MenuEntry[] {
 	const items: MenuEntry[] = [
@@ -62,8 +64,9 @@ function background(): MenuEntry[] {
 			icon: "eye-line",
 			label: "显示桌面图标",
 			checked: visible,
+			disabled: !can("visible"),
 			run: () => {
-				visible = !visible;
+				prefs.set("visible", !visible);
 				selected = "";
 			},
 		},
@@ -71,14 +74,14 @@ function background(): MenuEntry[] {
 			icon: "grid-line",
 			label: "自动排列图标",
 			checked: mode === "auto",
-			disabled: mobile,
+			disabled: !can("layout") || mobile,
 			run: () => change(mode === "auto" ? "grid" : "auto"),
 		},
 		{
 			icon: "grid-3x3-line",
 			label: "对齐到网格",
 			checked: mode !== "free",
-			disabled: mobile || mode === "auto",
+			disabled: !can("layout") || mobile || mode === "auto",
 			run: () => change(mode === "grid" ? "free" : "grid"),
 		},
 		"separator",
@@ -89,7 +92,7 @@ function background(): MenuEntry[] {
 	return items;
 }
 function start(id: string, event: PointerEvent) {
-	if (mobile || mode === "auto") return;
+	if (!can("positions") || mobile || mode === "auto") return;
 	const button = event.currentTarget as HTMLButtonElement;
 	const width = area.clientWidth;
 	const height = area.clientHeight;
@@ -105,8 +108,19 @@ function start(id: string, event: PointerEvent) {
 		finish(cancelled: boolean) {
 			button.style.translate = "";
 			if (cancelled || mobile) return;
-			desktopPositions = { ...desktopPositions, [id]: point };
-			layout(id);
+			const placed = arrange(
+				shortcuts.map((a) => a.id),
+				width,
+				height,
+				mode,
+				{ ...positions, [id]: point },
+				id,
+			);
+			prefs.set("positions", {
+				...positions,
+				...desktopPositions,
+				[id]: placed[id],
+			});
 		},
 	};
 }

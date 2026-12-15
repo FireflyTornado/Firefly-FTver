@@ -32,7 +32,9 @@ function close(restore = true) {
 			if (current) return;
 			const target = owner.isConnected
 				? owner
-				: document.querySelector<HTMLElement>(".desktop .start");
+				: document.querySelector<HTMLElement>(
+						".desktop .menu-heading button, .desktop .start",
+					);
 			target?.focus({ preventScroll: true });
 		});
 }
@@ -59,6 +61,15 @@ $effect(() => {
 	const node = panel;
 	function place() {
 		if (!menu) return;
+		const bar = menu.owner.closest(".bar");
+		if (bar) {
+			node.style.animationName = "fade-in";
+			const rect = menu.owner.getBoundingClientRect();
+			const bottom = bar.getBoundingClientRect().top - 8;
+			node.style.maxHeight = `${Math.max(44, bottom - 6)}px`;
+			menu.x = rect.left + (rect.width - node.offsetWidth) / 2;
+			menu.y = bottom - node.offsetHeight;
+		}
 		node.style.left = `${Math.max(6, Math.min(menu.x, innerWidth - node.offsetWidth - 6))}px`;
 		node.style.top = `${Math.max(6, Math.min(menu.y, innerHeight - node.offsetHeight - 6))}px`;
 	}

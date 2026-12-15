@@ -2,6 +2,7 @@
 import { onDestroy } from "svelte";
 import type { OpenMenu } from "../core/context-menu";
 import { drag } from "../core/drag";
+import { preferences } from "../core/preferences";
 import type { AppMenu } from "../core/taskbar";
 import type { Task } from "../core/window-manager";
 import type { DesktopApp } from "../types/apps";
@@ -32,6 +33,7 @@ let {
 	show: () => void;
 } = $props();
 
+const { can } = preferences();
 let dock: HTMLDivElement;
 let timer: number | undefined;
 let hint = $state<{ name: string; x: number }>();
@@ -52,6 +54,7 @@ onDestroy(hide);
 
 function sort(id: string, event: PointerEvent) {
 	hide();
+	if (!can("order")) return;
 	const buttons = Array.from(
 		dock.querySelectorAll<HTMLButtonElement>("[data-app]"),
 	);

@@ -25,6 +25,7 @@ export type Task = {
 export function createWindows(
 	apps: readonly DesktopApp[],
 	render: (tasks: Task[]) => void,
+	animations: () => boolean,
 ): {
 	desktop: SvelteDesktop["desktop"];
 	bindWindow: SvelteDesktop["window"];
@@ -39,7 +40,7 @@ export function createWindows(
 		// wmkit caps visibility at each window's dimensions.
 		minVisible: Number.MAX_SAFE_INTEGER,
 	});
-	const motion = windowMotion(wm);
+	const motion = windowMotion(wm, animations);
 	const bindings = createDesktop(wm, {
 		autoViewport: false,
 		snap: false,

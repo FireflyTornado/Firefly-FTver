@@ -37,12 +37,12 @@ async function send(event: SubmitEvent) {
 <style>
 .chat {height:100%;display:grid;grid-template-rows:1fr auto}
 .log {overflow:auto;padding:20px}
-.welcome {text-align:center;margin:18px 0 30px;color:#007563}
+.welcome {text-align:center;margin:18px 0 30px;color:var(--accent)}
 .welcome p {color:var(--muted);font-size:13px}
-.bubble {background:white;border:1px solid var(--border);border-radius:14px 14px 14px 4px;width:fit-content;max-width:90%;padding:11px 15px;margin:12px 0;overflow-wrap:anywhere}
-.mine {margin-left:auto;background:var(--accent);color:white;border-radius:14px 14px 4px}
-form {display:flex;gap:8px;background:white;margin:12px;padding:6px;border:1px solid var(--border);border-radius:12px}
+.bubble {background:var(--surface);border:1px solid var(--border);border-radius:14px 14px 14px 4px;width:fit-content;max-width:90%;padding:11px 15px;margin:12px 0;overflow-wrap:anywhere}
+.mine {margin-left:auto;background:var(--accent);color:var(--on-accent);border-radius:14px 14px 4px}
+form {display:flex;gap:8px;background:var(--input);margin:12px;padding:6px;border:1px solid var(--border);border-radius:12px}
 input {flex:1;min-width:0;padding:0 10px}
-button {padding:9px;background:var(--accent);color:white}
+button {padding:9px;background:var(--accent);color:var(--on-accent)}
 button:disabled {opacity:.5}
 </style>
