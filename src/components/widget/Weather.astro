@@ -1,33 +1,52 @@
 ---
+/**
+ * 侧边栏天气预报组件
+ *
+ * 数据源：UAPI 免费天气接口（https://uapis.cn/api/v1/misc/weather）
+ * - 定位方式：优先使用传入的 `adcode` 或 `city`；均未传入时由接口按访客 IP 自动定位。
+ * - 展示区块：实时天气与高低温、分钟级降水提示、接下来 24 小时逐时预报、未来 3 天预报、
+ *   生活指数（4 项）、扩展气象指标与空气质量/污染物浓度。
+ * - 缓存策略：按定位维度写入 localStorage（30 分钟有效），采用「先展示缓存 + 后台静默刷新」的 SWR 模式。
+ * - 限流兜底：默认走访客匿名额度；仅当触发 HTTP 429 且配置了 `PUBLIC_UAPI_KEY` 时带 Key 重试一次。
+ */
 import { Icon } from "astro-icon/components";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 
 interface Props {
+	/** 额外透传给外层 WidgetLayout 的 CSS 类名 */
 	class?: string;
+	/** 额外透传给外层 WidgetLayout 的内联样式（如入场动画延迟） */
 	style?: string;
+	/** 可选：固定查询的城市名称（如 "北京"）；未传时与 adcode 共同缺省则按 IP 自动定位 */
 	city?: string;
+	/** 可选：固定查询的行政区划代码（优先级高于 city，如 "110000"） */
 	adcode?: string;
+	/** 是否展示扩展气象指标与空气质量区块，默认 true */
 	extended?: boolean;
 }
 
 const { class: className, style, city, adcode, extended = true } = Astro.props;
 
-// 缓存键名
-const CACHE_KEY = "weather_data_cache";
-const CACHE_DURATION = 30 * 60 * 1000; // 30分钟缓存
+// UAPI Key 兜底：仅当访客（匿名）额度被限流（429）时才使用。
+// 只从部署平台环境变量 PUBLIC_UAPI_KEY 注入 —— 带 PUBLIC_ 前缀才会进入浏览器端代码；
+// 禁止写进 src/config 等仓库文件（避免泄露密钥）。
+// 注意：静态站点没有服务端，该值会出现在页面源码中，请使用有额度上限的 Key。
+const uapiKey = (import.meta.env.PUBLIC_UAPI_KEY || "").trim();
 
+// 卡片默认折叠高度（桌面端 >=768px 会在下方样式中覆盖为 10rem，避免高低温行被裁切）
 const COLLAPSED_HEIGHT = "9rem";
 ---
 
 <WidgetLayout name="天气预报" id="weather-widget" isCollapsed={true} collapsedHeight={COLLAPSED_HEIGHT} class={className} style={style}>
-	<div class="weather-container" data-weather-init>
-		<!-- 加载状态 -->
+	<!-- 通过 data-* 将构建期 props 与兜底 Key 传递给打包后的客户端模块脚本 -->
+	<div class="weather-container" data-weather-init data-city={city} data-adcode={adcode} data-api-key={uapiKey || undefined} data-extended={extended ? "true" : "false"}>
+		<!-- 加载状态（无缓存首次请求时展示） -->
 		<div class="weather-loading" data-weather-loading>
 			<div class="loading-spinner"></div>
 			<span class="loading-text">加载中...</span>
 		</div>
 
-		<!-- 错误状态 -->
+		<!-- 错误状态（无可用缓存且请求失败时展示，支持手动清缓存重试） -->
 		<div class="weather-error weather-hidden" data-weather-error>
 			<Icon name="material-symbols:error-outline" class="error-icon" />
 			<span class="error-text" data-error-message>加载失败</span>
@@ -37,9 +56,9 @@ const COLLAPSED_HEIGHT = "9rem";
 			</button>
 		</div>
 
-		<!-- 天气数据 -->
+		<!-- 天气主内容区 -->
 		<div class="weather-content weather-hidden" data-weather-content>
-			<!-- 头部：城市和天气图标 -->
+			<!-- 头部：城市/区县名称与动态天气图标 -->
 			<div class="weather-header">
 				<div class="location-info">
 					<Icon name="material-symbols:location-on" class="location-icon" />
@@ -47,25 +66,59 @@ const COLLAPSED_HEIGHT = "9rem";
 					<span class="district text-neutral-600 dark:text-neutral-100" data-district></span>
 				</div>
 				<div class="weather-icon-wrapper" data-weather-icon-wrapper>
-					<Icon name="material-symbols:wb-sunny" class="weather-icon" data-weather-icon />
+					<!-- 使用 iconify-icon 自定义元素而非构建期静态 <Icon>，以便运行时通过 icon 属性动态切换图标 -->
+					<iconify-icon class="weather-icon" data-weather-icon icon="material-symbols:wb-sunny"></iconify-icon>
 				</div>
 			</div>
 
-			<!-- 温度显示 -->
+			<!-- 当前温度与天气状况文字 -->
 			<div class="temperature-section">
 				<span class="temperature" data-temperature>--</span>
 				<span class="temperature-unit">°</span>
-				<span class="weather-desc dark:text-neutral-100" data-weather>1</span>
+				<span class="weather-desc dark:text-neutral-100" data-weather>--</span>
 			</div>
 
-			<!-- 最高/最低温度 -->
+			<!-- 当日最高/最低温度 -->
 			<div class="temperature-range" data-temperature-range>
 				<span class="temp-max">高温 <span data-temp-max>--</span>°C</span>
 				<span class="temp-divider">/</span>
 				<span class="temp-min">低温 <span data-temp-min>--</span>°C</span>
 			</div>
 
-			<!-- 扩展信息（当 extended=true 时显示） -->
+			<!-- 分钟级降水提示（接口返回有效降水文案时展示，无降水时自动隐藏） -->
+			<div class="minutely-bar weather-hidden" data-minutely-bar>
+				<Icon name="material-symbols:rainy" class="minutely-icon" />
+				<span class="minutely-text" data-minutely-summary></span>
+			</div>
+
+			<!-- 接下来 24 小时逐时预报（hourly=true，横向滚动条） -->
+			<div class="hourly-section weather-hidden" data-hourly-section>
+				<div class="section-title">
+					<Icon name="material-symbols:schedule" class="section-icon" />
+					<span>接下来 24 小时</span>
+				</div>
+				<div class="hourly-strip" data-hourly-strip></div>
+			</div>
+
+			<!-- 未来 3 天预报（复用 forecast=true 返回数组，无需额外请求） -->
+			<div class="forecast-section weather-hidden" data-forecast-section>
+				<div class="section-title">
+					<Icon name="material-symbols:calendar-month" class="section-icon" />
+					<span>未来 3 天</span>
+				</div>
+				<div class="forecast-list" data-forecast-list></div>
+			</div>
+
+			<!-- 生活指数（indices=true，精选穿衣/雨伞/运动/感冒 4 项） -->
+			<div class="indices-section weather-hidden" data-indices-section>
+				<div class="section-title">
+					<Icon name="material-symbols:checklist" class="section-icon" />
+					<span>生活指数</span>
+				</div>
+				<div class="indices-grid" data-indices-grid></div>
+			</div>
+
+			<!-- 扩展气象指标与空气质量（当 extended=true 时显示） -->
 			<div class="weather-extended" data-weather-extended>
 				<!-- 第一行：风力和能见度 -->
 				<div class="extended-item">
@@ -82,7 +135,7 @@ const COLLAPSED_HEIGHT = "9rem";
 						<span class="extended-value dark:text-neutral-100" data-visibility>--km</span>
 					</div>
 				</div>
-				<!-- 第二行：体温度和湿度 -->
+				<!-- 第二行：体感温度和湿度 -->
 				<div class="extended-item">
 					<Icon name="material-symbols:thermostat" class="extended-icon icon-feels-like" />
 					<div class="extended-content">
@@ -105,7 +158,6 @@ const COLLAPSED_HEIGHT = "9rem";
 						<span class="extended-value dark:text-neutral-100" data-pressure>--hPa</span>
 					</div>
 				</div>
-				<!-- 空气质量 -->
 				<div class="extended-item aqi-item" data-aqi-section>
 					<Icon name="material-symbols:eco" class="extended-icon icon-aqi" />
 					<div class="extended-content">
@@ -131,7 +183,7 @@ const COLLAPSED_HEIGHT = "9rem";
 						<span class="extended-value dark:text-neutral-100" data-uv>--</span>
 					</div>
 				</div>
-				<!-- 第五行：降水量和降水概率 -->
+				<!-- 第五行：当前降水量和未来 2 小时累计降水量 -->
 				<div class="extended-item">
 					<Icon name="material-symbols:rainy" class="extended-icon icon-precipitation" />
 					<div class="extended-content">
@@ -142,11 +194,11 @@ const COLLAPSED_HEIGHT = "9rem";
 				<div class="extended-item">
 					<Icon name="material-symbols:water-drop" class="extended-icon icon-pop" />
 					<div class="extended-content">
-						<span class="extended-label dark:text-neutral-100">降水概率</span>
-						<span class="extended-value dark:text-neutral-100" data-pop>--%</span>
+						<span class="extended-label dark:text-neutral-100">2 小时降水</span>
+						<span class="extended-value dark:text-neutral-100" data-precip-2h>--mm</span>
 					</div>
 				</div>
-				<!-- 第六行：日出和日落 -->
+				<!-- 第六行：日出和日落时间 -->
 				<div class="extended-item">
 					<Icon name="material-symbols:wb-sunny" class="extended-icon icon-sunrise" />
 					<div class="extended-content">
@@ -161,7 +213,7 @@ const COLLAPSED_HEIGHT = "9rem";
 						<span class="extended-value dark:text-neutral-100" data-sunset>--:--</span>
 					</div>
 				</div>
-				<!-- 污染物详情 -->
+				<!-- 空气污染物详情（跨两列展示） -->
 				<div class="extended-item pollutants-item full-width" data-pollutants-section>
 					<Icon name="material-symbols:science" class="extended-icon icon-pollutants" />
 					<div class="extended-content pollutants-content">
@@ -178,7 +230,7 @@ const COLLAPSED_HEIGHT = "9rem";
 				</div>
 			</div>
 
-			<!-- 更新时间 -->
+			<!-- 数据发布/更新时间 -->
 			<div class="update-time">
 				<Icon name="material-symbols:schedule" class="time-icon dark:text-neutral-100" />
 				<span data-report-time class="time-text dark:text-neutral-100"></span>
@@ -194,7 +246,7 @@ const COLLAPSED_HEIGHT = "9rem";
 		width: 100%;
 	}
 
-	/* 隐藏状态 */
+	/* 通用隐藏状态（高于各区域 display 规则） */
 	.weather-hidden {
 		display: none !important;
 	}
@@ -213,7 +265,7 @@ const COLLAPSED_HEIGHT = "9rem";
 		width: 2rem;
 		height: 2rem;
 		border: 2px solid var(--primary);
-		border-top-color: var(--primary);
+		border-top-color: transparent;
 		border-radius: 50%;
 		animation: spin 0.8s linear infinite;
 	}
@@ -270,7 +322,7 @@ const COLLAPSED_HEIGHT = "9rem";
 		color: white;
 	}
 
-	/* 天气内容 */
+	/* 天气内容容器 */
 	.weather-content {
 		display: flex;
 		flex-direction: column;
@@ -317,10 +369,14 @@ const COLLAPSED_HEIGHT = "9rem";
 		flex-shrink: 0;
 	}
 
+	/* 兼容 iconify-icon 自定义元素，显式设定块级尺寸占位避免加载前后抖动 */
 	.weather-icon {
 		font-size: 3rem;
 		color: var(--primary);
 		animation: float 3s ease-in-out infinite;
+		display: inline-block;
+		width: 1em;
+		height: 1em;
 	}
 
 	@keyframes float {
@@ -366,12 +422,25 @@ const COLLAPSED_HEIGHT = "9rem";
 		font-size: 0.875rem;
 	}
 
-	.temp-max {
+	/* 当日与未来 3 天共用高低温色板 */
+	.temp-max,
+	:global(.forecast-hi) {
 		color: #ef4444;
 	}
 
-	.temp-min {
+	.temp-min,
+	:global(.forecast-lo) {
 		color: #3b82f6;
+	}
+
+	:global(html.dark) .temp-max,
+	:global(html.dark .forecast-hi) {
+		color: #f87171;
+	}
+
+	:global(html.dark) .temp-min,
+	:global(html.dark .forecast-lo) {
+		color: #60a5fa;
 	}
 
 	.temp-divider {
@@ -384,23 +453,24 @@ const COLLAPSED_HEIGHT = "9rem";
 		justify-content: center;
 		gap: 0.25rem;
 		font-size: 0.75rem;
-		}
+	}
 
 	.time-icon {
 		font-size: 0.875rem;
 	}
 
-	/* 扩展信息 */
+	/* 扩展信息网格 */
 	.weather-extended {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
 		gap: 0.5rem;
-		padding-top: 1rem;
-		border-top: 1px dashed var(--primary);
-		justify-items: center;
+		padding-top: 0.9rem;
+		border-top: 1px dashed color-mix(in srgb, var(--primary) 35%, transparent);
+		justify-items: stretch;
 	}
 
-	.extended-item {
+	/* 注意：生活指数条目由客户端脚本注入，不带 Astro scoped 属性，因此共用类使用 :global() */
+	:global(.extended-item) {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -409,83 +479,50 @@ const COLLAPSED_HEIGHT = "9rem";
 		transition: transform 0.2s ease, box-shadow 0.2s ease;
 	}
 
-	.extended-item:hover {
+	:global(.extended-item:hover) {
 		transform: translateY(-2px);
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 	}
 
-	.extended-icon {
+	:global(.extended-icon) {
 		font-size: 1.25rem;
 		color: var(--primary);
 	}
 
-	/* 不同图标颜色 */
-	.icon-feels-like {
-		color: #f97316;
-	}
+	/* 扩展指标分类图标色板 */
+	.icon-feels-like { color: #f97316; }
+	.icon-visibility { color: #3b82f6; }
+	.icon-pressure { color: #8b5cf6; }
+	.icon-uv { color: #eab308; }
+	.icon-precipitation { color: #06b6d4; }
+	.icon-cloud { color: #64748b; }
+	.icon-aqi { color: #22c55e; }
+	.icon-pollutants { color: #ef4444; }
+	.icon-sunrise { color: #fbbf24; }
+	.icon-sunset { color: #fb923c; }
+	.icon-pop { color: #0ea5e9; }
 
-	.icon-visibility {
-		color: #3b82f6;
-	}
-
-	.icon-pressure {
-		color: #8b5cf6;
-	}
-
-	.icon-uv {
-		color: #eab308;
-	}
-
-	.icon-precipitation {
-		color: #06b6d4;
-	}
-
-	.icon-cloud {
-		color: #64748b;
-	}
-
-	.icon-aqi {
-		color: #22c55e;
-	}
-
-	.icon-pollutants {
-		color: #ef4444;
-	}
-
-	.icon-sunrise {
-		color: #fbbf24;
-	}
-
-	.icon-sunset {
-		color: #fb923c;
-	}
-
-	.icon-pop {
-		color: #0ea5e9;
-	}
-
-	.extended-content {
+	:global(.extended-content) {
 		display: flex;
 		flex-direction: column;
 	}
 
-	.extended-label {
+	:global(.extended-label) {
 		font-size: 0.625rem;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 	}
 
-	.extended-value {
+	:global(.extended-value) {
 		font-size: 0.875rem;
 		font-weight: 500;
 	}
 
-	/* 全宽条目 */
 	.extended-item.full-width {
 		grid-column: 1 / -1;
 	}
 
-	/* 空气质量 */
+	/* 空气质量数值与等级徽章 */
 	.aqi-value {
 		font-weight: 600;
 	}
@@ -497,297 +534,1008 @@ const COLLAPSED_HEIGHT = "9rem";
 		margin-left: 0.25rem;
 	}
 
-	.aqi-good {
-		background: #22c55e;
-		color: white;
-	}
-
-	.aqi-moderate {
-		background: #eab308;
-		color: #1f2937;
-	}
-
-	.aqi-bad {
-		background: #ef4444;
-		color: white;
-	}
+	.aqi-good { background: #22c55e; color: white; }
+	.aqi-moderate { background: #eab308; color: #1f2937; }
+	.aqi-bad { background: #ef4444; color: white; }
 
 	.aqi-level {
 		font-size: 0.75rem;
 		margin-left: 0.25rem;
 	}
 
-	/* 污染物网格 */
-	.pollutants-content {
-		width: 100%;
-	}
+	/* 污染物浓度 3 列网格 */
+	.pollutants-content { width: 100%; }
 
 	.pollutants-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 0.25rem;
-		margin-top: 0.25rem;
+		gap: 0.3rem 0.5rem;
+		margin-top: 0.3rem;
 	}
 
-	.pollutant {
-		font-size: 0.75rem;
-	}
+	.pollutant { font-size: 0.75rem; }
 
-	/* 响应式调整 */
+	/* 窄屏响应适配 */
 	@media (max-width: 320px) {
-		.weather-extended {
-			grid-template-columns: 1fr;
-		}
+		.weather-extended { grid-template-columns: 1fr; }
 	}
 
-	/* 响应式适配 */
 	@media (max-width: 380px) {
-		.weather-icon {
-			font-size: 2.5rem;
-		}
-
-		.temperature {
-			font-size: 2rem;
-		}
-
-		.pollutants-grid {
-			grid-template-columns: repeat(2, 1fr);
-		}
+		.weather-icon { font-size: 2.5rem; }
+		.temperature { font-size: 2rem; }
+		.pollutants-grid { grid-template-columns: repeat(2, 1fr); }
 	}
 
-	/* 桌面端：折叠高度加大，避免温度范围被裁切 */
+	/* 桌面端：折叠高度略加大，避免最高/最低温度行被裁切 */
 	@media (min-width: 768px) {
 		:global(#weather-widget.collapsed) {
 			height: 10rem;
 		}
 	}
 
-	/* 深色模式优化 */
-	:global(html.dark) .extended-item:hover {
+	:global(html.dark .extended-item:hover) {
 		transform: translateY(-2px);
 		box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
 	}
 
-	:global(html.dark) .weather-icon {
+	:global(html.dark) .weather-icon { color: var(--primary); }
+	:global(html.dark) .temperature { color: #fff; }
+
+	/* 分钟级降水提示条（静态模板，保持组件作用域） */
+	.minutely-bar {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.4rem 0.55rem;
+		border-radius: 0.5rem;
+		background: rgba(59, 130, 246, 0.12);
+		font-size: 0.75rem;
+		line-height: 1.45;
+	}
+
+	:global(html.dark) .minutely-bar {
+		background: rgba(96, 165, 250, 0.16);
+	}
+
+	.minutely-icon {
+		flex: none;
+		font-size: 1.1rem;
+		color: #0ea5e9;
+	}
+
+	.minutely-text {
+		opacity: 0.9;
+	}
+
+	/* 预报 / 逐时 / 生活指数通用分区容器与标题 */
+	.forecast-section,
+	.hourly-section,
+	.indices-section {
+		padding-top: 0.9rem;
+		border-top: 1px dashed color-mix(in srgb, var(--primary) 35%, transparent);
+	}
+
+	.section-title {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin-bottom: 0.5rem;
+		font-size: 0.625rem;
+		line-height: 1.4;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.section-icon {
+		font-size: 0.95rem;
 		color: var(--primary);
 	}
 
-	:global(html.dark) .temperature {
-		color: #fff;
+	/* 接下来 24 小时：外层容器静态，子项由脚本注入 */
+	.hourly-strip {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.25rem;
+		overflow-x: auto;
+		overflow-y: hidden;
+		padding-bottom: 0.25rem;
+		scroll-snap-type: x proximity;
+		-webkit-overflow-scrolling: touch;
 	}
+
+	.hourly-strip::-webkit-scrollbar {
+		height: 4px;
+	}
+
+	.hourly-strip::-webkit-scrollbar-thumb {
+		background: rgba(0, 0, 0, 0.14);
+		border-radius: 2px;
+	}
+
+	:global(html.dark) .hourly-strip::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.2);
+	}
+
+	:global(.hourly-item) {
+		flex: 0 0 auto;
+		width: 2.8rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.1rem;
+		padding: 0.25rem 0.05rem;
+		border-radius: 0.4rem;
+		scroll-snap-align: start;
+		transition: background 0.2s ease;
+	}
+
+	:global(.hourly-item:hover),
+	:global(.hourly-item.is-now) {
+		background: var(--btn-regular-bg);
+	}
+
+	:global(.hourly-item.is-now .hourly-time) {
+		opacity: 1;
+		font-weight: 600;
+	}
+
+	:global(.hourly-item.is-now .hourly-temp) {
+		font-weight: 600;
+	}
+
+	:global(.hourly-time) {
+		font-size: 0.625rem;
+		opacity: 0.7;
+		white-space: nowrap;
+	}
+
+	:global(.hourly-icon) {
+		font-size: 1.25rem;
+		line-height: 1;
+	}
+
+	:global(.hourly-temp) {
+		font-size: 0.78rem;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	/* 逐时与未来 3 天天气图标色调：沿用扩展区 .icon-* 色板 */
+	:global(.tone-sunny) { color: #eab308; }
+	:global(.tone-partly) { color: #64748b; }
+	:global(.tone-cloud) { color: #64748b; }
+	:global(.tone-rain) { color: #0ea5e9; }
+	:global(.tone-snow) { color: #06b6d4; }
+	:global(.tone-thunder) { color: #8b5cf6; }
+	:global(.tone-fog) { color: #64748b; }
+
+	/* 未来 3 天：外层容器静态，行由脚本注入 */
+	.forecast-list {
+		display: flex;
+		flex-direction: column;
+	}
+
+	:global(.forecast-row) {
+		display: grid;
+		grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.32rem 0;
+		font-size: 0.78rem;
+	}
+
+	:global(.forecast-row + .forecast-row) {
+		border-top: 1px solid rgba(0, 0, 0, 0.05);
+	}
+
+	:global(.forecast-week) {
+		font-weight: 600;
+		opacity: 0.9;
+	}
+
+	:global(.forecast-desc) {
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+		min-width: 0;
+		opacity: 0.9;
+	}
+
+	:global(.forecast-icon) {
+		flex: none;
+		font-size: 1.1rem;
+		line-height: 1;
+	}
+
+	:global(.forecast-text) {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	:global(.forecast-temp) {
+		display: inline-flex;
+		align-items: baseline;
+		justify-content: flex-end;
+		gap: 0.4rem;
+		font-size: 0.875rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	:global(.forecast-hi) {
+		font-weight: 600;
+	}
+
+	:global(.forecast-lo) {
+		font-weight: 500;
+	}
+
+	/* 生活指数：与 .weather-extended 同构（两列布局、复用 .extended-item 视觉风格） */
+	.indices-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 0.45rem;
+		justify-items: stretch;
+	}
+
+	.indices-grid :global(.extended-item) {
+		padding: 0.35rem 0.5rem;
+		gap: 0.4rem;
+	}
+
+	.indices-grid :global(.extended-icon) {
+		font-size: 1.15rem;
+	}
+
+	@media (max-width: 320px) {
+		.indices-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	/* ---------- 深色模式：动态注入区块一并使用全局选择器 ---------- */
+	:global(html.dark) .section-title,
+	:global(html.dark) .minutely-text {
+		color: rgb(245 245 245);
+	}
+
+	:global(html.dark .forecast-week),
+	:global(html.dark .forecast-desc),
+	:global(html.dark .forecast-temp),
+	:global(html.dark .hourly-time),
+	:global(html.dark .hourly-temp) {
+		color: rgb(245 245 245);
+	}
+
+	:global(html.dark .forecast-desc),
+	:global(html.dark .forecast-temp) {
+		opacity: 1;
+	}
+
+	:global(html.dark .forecast-row + .forecast-row) {
+		border-top-color: rgba(255, 255, 255, 0.06);
+	}
+
+	:global(html.dark .tone-sunny) { color: #facc15; }
+
+	:global(html.dark .tone-partly),
+	:global(html.dark .tone-cloud),
+	:global(html.dark .tone-fog) {
+		color: #94a3b8;
+	}
+
+	:global(html.dark .tone-rain) { color: #38bdf8; }
+	:global(html.dark .tone-snow) { color: #22d3ee; }
+	:global(html.dark .tone-thunder) { color: #a78bfa; }
 </style>
 
-<script is:inline define:vars={{ city, adcode, CACHE_KEY, CACHE_DURATION, extended }}>
-	(function () {
+<script>
+	(() => {
 		const API_URL = "https://uapis.cn/api/v1/misc/weather?";
 
-		// 缓存管理
-		const cacheManager = {
-			set: function (key, data) {
-				try {
-					localStorage.setItem(key, JSON.stringify({
-						data,
-						timestamp: Date.now()
-					}));
-				} catch {
-					// 忽略存储错误
-				}
-			}
+		// 本地缓存前缀与有效期（30 分钟）
+		const CACHE_KEY = "weather_data_cache";
+		const CACHE_TTL = 30 * 60 * 1000;
+
+		/** 单日预报条目（来自 forecast=true） */
+		interface WeatherForecastDay {
+			date?: string | null;
+			week?: string | null;
+			temp_max?: number | string | null;
+			temp_min?: number | string | null;
+			weather_day?: string | null;
+			weather_night?: string | null;
+			pop?: number | string | null;
+			sunrise?: string | null;
+			sunset?: string | null;
+		}
+
+		/** 生活指数单项（来自 indices=true） */
+		interface LifeIndex {
+			level?: string | null;
+			brief?: string | null;
+			advice?: string | null;
+		}
+
+		/** 逐小时预报条目（来自 hourly=true） */
+		interface HourlyForecastItem {
+			time?: string | null;
+			temperature?: number | string | null;
+			weather?: string | null;
+			pop?: number | string | null;
+		}
+
+		/** 分钟级降水预报（来自 minutely=true，仅国内城市提供） */
+		interface MinutelyPrecip {
+			summary?: string | null;
+			update_time?: string | null;
+			data?: Array<{ time?: string; precip?: number; type?: string }>;
+		}
+
+		/** UAPI 天气接口响应体（仅列出本组件消费的字段） */
+		interface WeatherData {
+			city?: string | null;
+			district?: string | null;
+			temperature?: number | string | null;
+			weather?: string | null;
+			weather_icon?: number | string | null;
+			report_time?: string | null;
+			wind_direction?: string | null;
+			wind_power?: string | null;
+			temp_max?: number | string | null;
+			temp_min?: number | string | null;
+			feels_like?: number | string | null;
+			visibility?: number | string | null;
+			pressure?: number | string | null;
+			humidity?: number | string | null;
+			uv?: number | string | null;
+			precipitation?: number | string | null;
+			cloud?: number | string | null;
+			aqi?: number | string | null;
+			aqi_category?: string | null;
+			aqi_level?: number | string | null;
+			air_pollutants?: Record<string, number | string | null | undefined>;
+			forecast?: WeatherForecastDay[];
+			hourly_forecast?: HourlyForecastItem[] | null;
+			minutely_precip?: MinutelyPrecip | null;
+			life_indices?: Record<string, LifeIndex> | null;
+		}
+
+		// Iconify 运行时只加载一次，将进行中的 Promise 挂在 window 上供同页多组件复用
+		const iconifyWindow = window as Window & {
+			__iconifyLoading?: Promise<void>;
 		};
 
-		// 获取天气数据 - 支持 IP 自动定位
-		async function fetchWeather() {
+		/**
+		 * 按需加载 Iconify Web Component 运行时，以支持 <iconify-icon> 动态切换图标。
+		 * 脚本加载失败时也会 resolve，避免阻塞温度与文字信息渲染。
+		 */
+		function ensureIconifyLoaded(): Promise<void> {
+			if (typeof customElements !== "undefined" && customElements.get("iconify-icon")) {
+				return Promise.resolve();
+			}
+			if (iconifyWindow.__iconifyLoading) return iconifyWindow.__iconifyLoading;
+			iconifyWindow.__iconifyLoading = new Promise<void>((resolve) => {
+				const s = document.createElement("script");
+				s.src = "https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js";
+				s.onload = () => resolve();
+				s.onerror = () => resolve();
+				document.head.appendChild(s);
+			});
+			return iconifyWindow.__iconifyLoading;
+		}
+
+		/** 带过期时间（TTL）的 localStorage 缓存管理器，吞掉隐私模式/配额异常 */
+		const cacheManager = {
+			set(key: string, data: WeatherData) {
+				try {
+					localStorage.setItem(
+						key,
+						JSON.stringify({
+							data,
+							timestamp: Date.now(),
+						}),
+					);
+				} catch {}
+			},
+			get(key: string): WeatherData | null {
+				try {
+					const raw = localStorage.getItem(key);
+					if (!raw) return null;
+					const parsed = JSON.parse(raw);
+					if (!parsed || !parsed.data) return null;
+					if (Date.now() - (parsed.timestamp || 0) > CACHE_TTL) {
+						localStorage.removeItem(key);
+						return null;
+					}
+					return parsed.data as WeatherData;
+				} catch {
+					return null;
+				}
+			},
+			remove(key: string) {
+				try {
+					localStorage.removeItem(key);
+				} catch {}
+			},
+		};
+
+		/**
+		 * 按查询维度生成缓存键。
+		 * IP 自动定位模式下同样缓存（存在访客各自的 localStorage），避免频繁切页反复请求触发限流。
+		 */
+		function getCacheKey(adcode: string, city: string): string {
+			if (adcode) return `${CACHE_KEY}adcode_${adcode}`;
+			if (city) return `${CACHE_KEY}city_${city}`;
+			return `${CACHE_KEY}ip`;
+		}
+
+		/** 格式化展示值：仅在 null/undefined/空字符串 时回退，避免将合法的数值 0 误判为空 */
+		function fmt(value: unknown, suffix = "", fallback = "--"): string {
+			if (value === null || value === undefined || value === "") return fallback;
+			return `${value}${suffix}`;
+		}
+
+		/** HTML 特殊字符转义，防止动态拼装 innerHTML 时引入 XSS */
+		function escapeHtml(value: unknown): string {
+			return String(value ?? "").replace(
+				/[&<>"]/g,
+				(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string,
+			);
+		}
+
+		/** 读取当前容器注入的兜底 UAPI Key（为空表示仅使用访客匿名额度） */
+		function getApiKey(container: HTMLElement): string {
+			return container?.dataset.apiKey || "";
+		}
+
+		/**
+		 * 发起单次天气请求，附带 8 秒 AbortController 超时控制。
+		 * apiKey 为空时走访客匿名额度，非空时携带 X-API-Key 请求头。
+		 */
+		async function requestWeather(
+			adcode: string,
+			city: string,
+			extended: boolean,
+			apiKey: string,
+		): Promise<Response> {
 			const params = new URLSearchParams();
 			if (adcode) {
 				params.set("adcode", adcode);
 			} else if (city) {
 				params.set("city", city);
 			}
-			// 如果都没传，不传任何参数，让接口自动根据 IP 定位
 			if (extended) {
 				params.set("extended", "true");
 			}
-			// 添加 forecast=true 获取最高/最低温度
+			// 一次性拉取多日预报、分钟级降水、24 小时逐时与生活指数；接口未返回的字段由前端自动隐藏
 			params.set("forecast", "true");
+			params.set("minutely", "true");
+			params.set("hourly", "true");
+			params.set("indices", "true");
 
-			const url = API_URL + params.toString();
-			const response = await fetch(url);
+			const controller = new AbortController();
+			const timer = setTimeout(() => controller.abort(), 8000);
+			try {
+				return await fetch(API_URL + params.toString(), {
+					signal: controller.signal,
+					headers: apiKey ? { "X-API-Key": apiKey } : undefined,
+				});
+			} catch (e) {
+				if (e instanceof Error && e.name === "AbortError") {
+					throw new Error("请求超时，请稍后重试");
+				}
+				throw e;
+			} finally {
+				clearTimeout(timer);
+			}
+		}
+
+		/**
+		 * 拉取天气数据并写入缓存。
+		 * 访客额度优先：先发起匿名请求；仅当返回 429 限流且配置了 apiKey 时才带 Key 重试一次，尽量节省 Key 额度。
+		 */
+		async function fetchWeather(
+			adcode: string,
+			city: string,
+			extended: boolean,
+			apiKey: string,
+		): Promise<WeatherData> {
+			let response = await requestWeather(adcode, city, extended, "");
+
+			if (!response.ok && response.status === 429 && apiKey) {
+				response = await requestWeather(adcode, city, extended, apiKey);
+			}
 
 			if (!response.ok) {
+				if (response.status === 429) {
+					throw new Error(
+						apiKey ? "接口请求过于频繁，请稍后重试" : "访客额度已用完，请稍后重试",
+					);
+				}
 				throw new Error(`请求失败: ${response.status}`);
 			}
 
-			const data = await response.json();
-			
-			// 只有指定了城市或adcode时才缓存，IP自动定位不缓存
-			// 因为IP可能会变化（切换网络、VPN等）
-			if (adcode || city) {
-				const cacheKey = adcode ? `adcode_${adcode}` : `city_${city}`;
-				cacheManager.set(CACHE_KEY + cacheKey, data);
+			const data = (await response.json()) as WeatherData;
+
+			const cacheKey = getCacheKey(adcode, city);
+			if (cacheKey) {
+				cacheManager.set(cacheKey, data);
 			}
-			
+
 			return data;
 		}
 
-		// 天气图标映射
-		const weatherIcons = {
-			"100": "material-symbols:wb-sunny",
-			"101": "material-symbols:cloudy",
-			"102": "material-symbols:cloudy",
+		// 天气图标映射表
+		// 码值来源：https://uapis.cn/openapi.json 中 weather_icon 字段的 enum / enumLabels
+		// uapis.cn 使用和风天气「旧版」编码（共 443 个码值），并非新版 QWeather 精简编码：
+		//   100s 晴/多云（150-153 为夜间）· 300s 雨 · 400s 雪 · 500s 雾/霾/沙尘
+		//   800s 月相 · 900s 冷热 · 1001+ 各类预警 · 1201+ 水文地质 · 2000+ 国际预警
+		const FALLBACK_WEATHER_ICON = "material-symbols:cloud";
+
+		const weatherIcons: Record<string, string> = {
+			// —— 晴 / 多云（白天） ——
+			"100": "material-symbols:sunny",
+			"101": "material-symbols:cloud",
+			"102": "material-symbols:partly-cloudy-day",
 			"103": "material-symbols:partly-cloudy-day",
-			"104": "material-symbols:cloudy",
-			"200": "material-symbols:air",
-			"201": "material-symbols:water-drop",
-			"202": "material-symbols:thunderstorm",
-			"203": "material-symbols:rainy",
-			"204": "material-symbols:ac-unit",
-			"205": "material-symbols:rainy",
-			"206": "material-symbols:thunderstorm",
-			"207": "material-symbols:snowing",
-			"208": "material-symbols:rainy",
-			"209": "material-symbols:rainy",
-			"210": "material-symbols:thunderstorm"
+			"104": "material-symbols:cloud",
+			// —— 晴 / 多云（夜间） ——
+			"150": "material-symbols:clear-night",
+			"151": "material-symbols:partly-cloudy-night",
+			"152": "material-symbols:partly-cloudy-night",
+			"153": "material-symbols:partly-cloudy-night",
+			// —— 雨 ——
+			"300": "material-symbols:rainy",
+			"301": "material-symbols:rainy-heavy",
+			"302": "material-symbols:thunderstorm",
+			"303": "material-symbols:thunderstorm",
+			"304": "material-symbols:weather-hail",
+			"305": "material-symbols:rainy-light",
+			"306": "material-symbols:rainy",
+			"307": "material-symbols:rainy-heavy",
+			"308": "material-symbols:rainy-heavy",
+			"309": "material-symbols:rainy-light",
+			"310": "material-symbols:rainy-heavy",
+			"311": "material-symbols:rainy-heavy",
+			"312": "material-symbols:rainy-heavy",
+			"313": "material-symbols:weather-mix",
+			"314": "material-symbols:rainy-light",
+			"315": "material-symbols:rainy",
+			"316": "material-symbols:rainy-heavy",
+			"317": "material-symbols:rainy-heavy",
+			"318": "material-symbols:rainy-heavy",
+			"350": "material-symbols:rainy",
+			"351": "material-symbols:rainy-heavy",
+			"399": "material-symbols:rainy",
+			// —— 雪 / 雨夹雪 ——
+			"400": "material-symbols:snowing",
+			"401": "material-symbols:snowing",
+			"402": "material-symbols:snowing-heavy",
+			"403": "material-symbols:snowing-heavy",
+			"404": "material-symbols:weather-mix",
+			"405": "material-symbols:weather-mix",
+			"406": "material-symbols:weather-mix",
+			"407": "material-symbols:snowing",
+			"408": "material-symbols:snowing",
+			"409": "material-symbols:snowing-heavy",
+			"410": "material-symbols:snowing-heavy",
+			"456": "material-symbols:weather-mix",
+			"457": "material-symbols:snowing",
+			"499": "material-symbols:snowing",
+			// —— 雾 / 霾 / 沙尘 ——
+			"500": "material-symbols:foggy",
+			"501": "material-symbols:foggy",
+			"502": "material-symbols:foggy",
+			"503": "material-symbols:storm",
+			"504": "material-symbols:storm",
+			"507": "material-symbols:storm",
+			"508": "material-symbols:storm",
+			"509": "material-symbols:foggy",
+			"510": "material-symbols:foggy",
+			"511": "material-symbols:foggy",
+			"512": "material-symbols:foggy",
+			"513": "material-symbols:foggy",
+			"514": "material-symbols:foggy",
+			"515": "material-symbols:foggy",
+			// —— 月相 ——
+			"800": "material-symbols:dark-mode",
+			"801": "material-symbols:nightlight",
+			"802": "material-symbols:nightlight",
+			"803": "material-symbols:nightlight",
+			"804": "material-symbols:brightness-1",
+			"805": "material-symbols:nightlight",
+			"806": "material-symbols:nightlight",
+			"807": "material-symbols:nightlight",
+			// —— 其他 ——
+			"900": "material-symbols:mode-heat",
+			"901": "material-symbols:severe-cold",
+			"999": "material-symbols:help",
+			// —— 常见预警（1001+） ——
+			"1001": "material-symbols:cyclone",
+			"1002": "material-symbols:tornado",
+			"1003": "material-symbols:rainy-heavy",
+			"1004": "material-symbols:snowing-heavy",
+			"1005": "material-symbols:severe-cold",
+			"1006": "material-symbols:air",
+			"1007": "material-symbols:storm",
+			"1008": "material-symbols:ac-unit",
+			"1009": "material-symbols:mode-heat",
+			"1010": "material-symbols:air",
+			"1014": "material-symbols:thunderstorm",
+			"1015": "material-symbols:ac-unit",
+			"1016": "material-symbols:ac-unit",
+			"1017": "material-symbols:foggy",
+			"1019": "material-symbols:foggy",
+			"1021": "material-symbols:ac-unit",
+			"1022": "material-symbols:water-drop",
+			"1025": "material-symbols:local-fire-department",
+			"1027": "material-symbols:ac-unit",
+			"1029": "material-symbols:masks",
+			"1031": "material-symbols:thunderstorm",
+			"1033": "material-symbols:snowing-heavy",
+			"1036": "material-symbols:flood",
+			"1037": "material-symbols:landslide",
+			"1038": "material-symbols:rainy-heavy",
+			"1040": "material-symbols:snowing-heavy",
+			"1043": "material-symbols:thunderstorm",
+			"1049": "material-symbols:cyclone",
+			"1053": "material-symbols:foggy",
+			"1063": "material-symbols:rainy-heavy",
+			"1075": "material-symbols:flood",
+			"1077": "material-symbols:local-fire-department",
+			"1079": "material-symbols:agriculture",
+			"1081": "material-symbols:ac-unit",
+			// —— 水文 / 地质 ——
+			"1247": "material-symbols:volcano",
+			"1271": "material-symbols:masks",
+			"1272": "material-symbols:masks",
+			"1273": "material-symbols:masks",
+			"1274": "material-symbols:masks",
 		};
 
-		function getWeatherIcon(weatherIcon) {
-			return weatherIcons[weatherIcon] || "material-symbols:wb-sunny";
+		/** 预警类码值数量庞大（1001-2554），未逐一列举的按编码区间回退到同类图标 */
+		function getWeatherAlertIcon(code: string | number): string | null {
+			const n = Number(code);
+			if (!Number.isFinite(n)) return null;
+			if (n >= 1001 && n <= 1089) return "material-symbols:warning"; // 国内预警 / 气象指数
+			if (n >= 1201 && n <= 1221) return "material-symbols:flood"; // 洪水 / 内涝 / 干旱
+			if (n >= 1241 && n <= 1251) return "material-symbols:landslide"; // 地质灾害
+			if (n >= 1601 && n <= 1805) return "material-symbols:warning"; // 港澳预警
+			if (n >= 2000 && n <= 2999) return "material-symbols:warning"; // 国际预警
+			if (n >= 1000) return "material-symbols:warning";
+			return null;
 		}
 
-		// 更新UI
-		function updateUI(container, data, error = null) {
+		/** 将天气图标码（兼容数字、字符串及空值）解析为 material-symbols 图标名 */
+		function getWeatherIcon(weatherIcon: string | number | null | undefined): string {
+			if (weatherIcon === null || weatherIcon === undefined) {
+				return FALLBACK_WEATHER_ICON;
+			}
+			const key = String(weatherIcon).trim();
+			if (!key) return FALLBACK_WEATHER_ICON;
+			return weatherIcons[key] || getWeatherAlertIcon(key) || FALLBACK_WEATHER_ICON;
+		}
+
+		/** 根据接口数据或错误信息刷新整个天气卡片 DOM */
+		function updateUI(
+			container: HTMLElement,
+			data: WeatherData | null,
+			error: string | null = null,
+		): void {
 			const loading = container.querySelector("[data-weather-loading]");
 			const errorEl = container.querySelector("[data-weather-error]");
 			const content = container.querySelector("[data-weather-content]");
 			const errorMsg = container.querySelector("[data-error-message]");
 
-			// 隐藏加载状态
-			loading.classList.add("weather-hidden");
+			if (loading) loading.classList.add("weather-hidden");
 
 			if (error) {
-				// 如果有错误，显示错误信息，但不隐藏已有的内容
-				errorEl.classList.remove("weather-hidden");
+				if (errorEl) errorEl.classList.remove("weather-hidden");
 				if (errorMsg) errorMsg.textContent = error;
-				// 保留服务端渲染的内容（如果有的话）
 				return;
 			}
 
-			if (!data) {
-				// 如果没有数据也没有错误，不做任何操作
-				return;
-			}
+			if (!data) return;
 
-			// 隐藏错误状态
-			errorEl.classList.add("weather-hidden");
+			if (errorEl) errorEl.classList.add("weather-hidden");
 
-			// 更新数据
-			const setData = (selector, value) => {
+			const setData = (selector: string, value: string): void => {
 				const el = container.querySelector(selector);
-				if (el) el.textContent = value || "--";
+				if (el) el.textContent = value;
 			};
 
-			setData("[data-city]", data.city);
-			setData("[data-district]", data.district);
-			setData("[data-temperature]", data.temperature);
-			setData("[data-weather]", data.weather);
-			setData("[data-wind]", `${data.wind_direction} ${data.wind_power}`);
-			setData("[data-humidity]", `${data.humidity}%`);
-			setData("[data-report-time]", data.report_time);
+			// 基础实时信息
+			setData("[data-city]", fmt(data.city));
+			setData("[data-district]", fmt(data.district, "", ""));
+			setData("[data-temperature]", fmt(data.temperature));
+			setData("[data-weather]", fmt(data.weather));
+			setData("[data-report-time]", fmt(data.report_time, "", ""));
 
-			// 更新最高/最低温度
-			setData("[data-temp-max]", data.temp_max != null ? String(data.temp_max) : "--");
-			setData("[data-temp-min]", data.temp_min != null ? String(data.temp_min) : "--");
+			// 风向与风力过滤空值后再拼接，避免出现 "undefined undefined"
+			const windParts = [data.wind_direction, data.wind_power].filter(
+				(v) => v !== null && v !== undefined && v !== "",
+			);
+			setData("[data-wind]", windParts.length ? windParts.join(" ") : "--");
 
-			// 更新天气图标
+			setData("[data-temp-max]", fmt(data.temp_max));
+			setData("[data-temp-min]", fmt(data.temp_min));
+
+			// 更新 <iconify-icon> 的 icon 属性以触发运行时图标切换
 			const iconEl = container.querySelector("[data-weather-icon]");
 			if (iconEl) {
-				iconEl.setAttribute("name", getWeatherIcon(data.weather_icon));
+				const iconName = getWeatherIcon(data.weather_icon);
+				iconEl.setAttribute("icon", iconName);
 			}
 
-			// 更新扩展数据
+			// 扩展指标与空气质量区块
 			const extendedSection = container.querySelector("[data-weather-extended]");
 			if (extendedSection) {
-				// 从 forecast 数组中获取日出日落时间
-				const todayForecast = data.forecast && data.forecast.length > 0 ? data.forecast[0] : null;
-				
-				setData("[data-feels-like]", data.feels_like != null ? `${data.feels_like}°C` : "--°C");
-				setData("[data-visibility]", data.visibility != null ? `${data.visibility}km` : "--km");
-				setData("[data-pressure]", data.pressure != null ? `${data.pressure}hPa` : "--hPa");
-				setData("[data-uv]", data.uv != null ? String(data.uv) : "--");
-				setData("[data-precipitation]", data.precipitation != null ? `${data.precipitation}mm` : "--mm");
-				setData("[data-cloud]", data.cloud != null ? `${data.cloud}%` : "--%");
-				setData("[data-sunrise]", todayForecast?.sunrise || "--:--");
-				setData("[data-sunset]", todayForecast?.sunset || "--:--");
-				// 降水概率（从 forecast 获取）
-				setData("[data-pop]", todayForecast?.pop != null ? `${todayForecast.pop}%` : "--%");
-				
-				// 空气质量
-				const aqiEl = container.querySelector("[data-aqi]");
-				const aqiCategoryEl = container.querySelector("[data-aqi-category]");
-				if (data.aqi != null) {
-					if (aqiEl) aqiEl.textContent = String(data.aqi);
-					if (aqiCategoryEl) {
-						aqiCategoryEl.textContent = data.aqi_category || "--";
-						// 根据空气质量等级添加样式
-						aqiCategoryEl.className = "aqi-tag";
-						if (data.aqi_level === 1) aqiCategoryEl.classList.add("aqi-good");
-						else if (data.aqi_level === 2) aqiCategoryEl.classList.add("aqi-moderate");
-						else if (data.aqi_level >= 3) aqiCategoryEl.classList.add("aqi-bad");
-					}
+				if (container.dataset.extended === "false") {
+					extendedSection.classList.add("weather-hidden");
 				} else {
-					if (aqiEl) aqiEl.textContent = "--";
-					if (aqiCategoryEl) aqiCategoryEl.textContent = "--";
-				}
+					extendedSection.classList.remove("weather-hidden");
 
-				// 污染物浓度
-				const pollutants = data.air_pollutants || {};
-				setData("[data-pm25]", pollutants.pm25 != null ? `${pollutants.pm25}` : "--");
-				setData("[data-pm10]", pollutants.pm10 != null ? `${pollutants.pm10}` : "--");
-				setData("[data-o3]", pollutants.o3 != null ? `${pollutants.o3}` : "--");
-				setData("[data-no2]", pollutants.no2 != null ? `${pollutants.no2}` : "--");
-				setData("[data-so2]", pollutants.so2 != null ? `${pollutants.so2}` : "--");
-				setData("[data-co]", pollutants.co != null ? `${pollutants.co}` : "--");
+					const todayForecast = data.forecast && data.forecast.length > 0 ? data.forecast[0] : null;
+
+					setData("[data-feels-like]", fmt(data.feels_like, "°C", "--°C"));
+					setData("[data-visibility]", fmt(data.visibility, "km", "--km"));
+					setData("[data-pressure]", fmt(data.pressure, "hPa", "--hPa"));
+					setData("[data-humidity]", fmt(data.humidity, "%", "--%"));
+
+					// 紫外线：顶层 uv（0-11 数值）若接口未返回，则回落到生活指数中的等级文字（如「高」「适宜」）
+					const uvLevel = String(data.life_indices?.uv?.level || "").trim();
+					setData("[data-uv]", fmt(data.uv, "", uvLevel || "--"));
+					setData("[data-precipitation]", fmt(data.precipitation, "mm", "--mm"));
+					setData("[data-cloud]", fmt(data.cloud, "%", "--%"));
+
+					// 接口不提供降水概率；改由分钟级预报（24 条 × 5 分钟）累加未来 2 小时降水量
+					const minutely = Array.isArray(data.minutely_precip?.data)
+						? data.minutely_precip.data
+						: [];
+					const precip2h = minutely.reduce((sum, item) => {
+						const v = Number(item?.precip);
+						return Number.isFinite(v) ? sum + v : sum;
+					}, 0);
+					setData("[data-precip-2h]", minutely.length ? `${precip2h.toFixed(1)}mm` : "--mm");
+					setData("[data-sunrise]", fmt(todayForecast?.sunrise, "", "--:--"));
+					setData("[data-sunset]", fmt(todayForecast?.sunset, "", "--:--"));
+
+					// 空气质量等级徽章着色（1 优 / 2 良 / 3+ 污染）
+					const aqiEl = container.querySelector("[data-aqi]");
+					const aqiCategoryEl = container.querySelector("[data-aqi-category]");
+					if (aqiEl) aqiEl.textContent = fmt(data.aqi);
+					if (aqiCategoryEl) {
+						aqiCategoryEl.textContent = fmt(data.aqi_category);
+						aqiCategoryEl.className = "aqi-tag";
+						const level = Number(data.aqi_level);
+						if (level === 1) aqiCategoryEl.classList.add("aqi-good");
+						else if (level === 2) aqiCategoryEl.classList.add("aqi-moderate");
+						else if (level >= 3) aqiCategoryEl.classList.add("aqi-bad");
+					}
+
+					// 6 项主要空气污染物浓度
+					const pollutants = data.air_pollutants || {};
+					["pm25", "pm10", "o3", "no2", "so2", "co"].forEach((key) => {
+						setData(`[data-${key}]`, fmt(pollutants[key]));
+					});
+				}
 			}
 
-			// 显示内容
-			content.classList.remove("weather-hidden");
+			// 渲染新增的 4 个预报/指数子区块
+			renderMinutely(container, data);
+			renderHourly(container, data);
+			renderForecast(container, data);
+			renderIndices(container, data);
+
+			if (content) content.classList.remove("weather-hidden");
 		}
 
-		// 初始化组件
-		function initWidget(container) {
+		/** 分钟级降水提示：仅在有实际降水描述时显示一句话提醒，无降水时隐藏 */
+		function renderMinutely(container: HTMLElement, data: WeatherData): void {
+			const bar = container.querySelector<HTMLElement>("[data-minutely-bar]");
+			const textEl = container.querySelector<HTMLElement>("[data-minutely-summary]");
+			if (!bar || !textEl) return;
+			const summary = String(data.minutely_precip?.summary || "").trim();
+			const noRain = !summary || /无降水|没有降水|暂无降水/.test(summary);
+			if (noRain) {
+				bar.classList.add("weather-hidden");
+				return;
+			}
+			textEl.textContent = summary;
+			bar.classList.remove("weather-hidden");
+		}
+
+		// 中文天气描述 → Iconify 图标与色调类名（供逐时与未来 3 天共用，按从特殊到一般顺序匹配）
+		const WEATHER_META_RULES: Array<[RegExp, string, string]> = [
+			[/雷/, "thunderstorm", "thunder"],
+			[/雨夹雪/, "weather-snowy-rainy", "snow"],
+			[/雪/, "weather-snowy", "snow"],
+			[/雨/, "rainy", "rain"],
+			[/雾/, "foggy", "fog"],
+			[/霾|沙尘|浮尘/, "haze", "fog"],
+			[/阴/, "cloud", "cloud"],
+			[/多云/, "partly-cloudy-day", "partly"],
+			[/晴/, "wb-sunny", "sunny"],
+		];
+
+		function weatherMeta(weather: string): { icon: string; tone: string } {
+			for (const [re, icon, tone] of WEATHER_META_RULES) {
+				if (re.test(weather)) return { icon: `material-symbols:${icon}`, tone };
+			}
+			return { icon: FALLBACK_WEATHER_ICON, tone: "cloud" };
+		}
+
+		/** 渲染接下来 24 小时逐时预报横向滚动条 */
+		function renderHourly(container: HTMLElement, data: WeatherData): void {
+			const section = container.querySelector<HTMLElement>("[data-hourly-section]");
+			const strip = container.querySelector<HTMLElement>("[data-hourly-strip]");
+			if (!section || !strip) return;
+			const hours = Array.isArray(data.hourly_forecast) ? data.hourly_forecast.slice(0, 24) : [];
+			if (!hours.length) {
+				section.classList.add("weather-hidden");
+				return;
+			}
+			strip.innerHTML = hours
+				.map((h, index) => {
+					const m = String(h.time || "").match(/[T ](\d{2}):/);
+					const label = index === 0 ? "现在" : m ? `${m[1]}时` : "--";
+					const temp =
+						h.temperature === null || h.temperature === undefined
+							? "--"
+							: escapeHtml(h.temperature);
+					const rawWeather = String(h.weather || "");
+					const meta = weatherMeta(rawWeather);
+					const weather = escapeHtml(rawWeather);
+					const nowClass = index === 0 ? " is-now" : "";
+					return `<div class="hourly-item${nowClass}" title="${label} ${weather} ${temp}°">
+						<span class="hourly-time">${label}</span>
+						<iconify-icon class="hourly-icon tone-${meta.tone}" icon="${meta.icon}"></iconify-icon>
+						<span class="hourly-temp">${temp}°</span>
+					</div>`;
+				})
+				.join("");
+			section.classList.remove("weather-hidden");
+		}
+
+		/** 渲染未来 3 天预报列表（复用已请求的 forecast 数据） */
+		function renderForecast(container: HTMLElement, data: WeatherData): void {
+			const section = container.querySelector<HTMLElement>("[data-forecast-section]");
+			const list = container.querySelector<HTMLElement>("[data-forecast-list]");
+			if (!section || !list) return;
+			const days = Array.isArray(data.forecast) ? data.forecast.slice(0, 3) : [];
+			if (!days.length) {
+				section.classList.add("weather-hidden");
+				return;
+			}
+			list.innerHTML = days
+				.map((d, i) => {
+					const week = i === 0 ? "今天" : escapeHtml(d.week || d.date || "");
+					const hi = d.temp_max === null || d.temp_max === undefined ? "--" : escapeHtml(d.temp_max);
+					const lo = d.temp_min === null || d.temp_min === undefined ? "--" : escapeHtml(d.temp_min);
+					const rawDay = String(d.weather_day || "");
+					const meta = weatherMeta(rawDay);
+					const desc = escapeHtml(rawDay);
+					return `<div class="forecast-row">
+						<span class="forecast-week">${week}</span>
+						<span class="forecast-desc">
+							<iconify-icon class="forecast-icon tone-${meta.tone}" icon="${meta.icon}"></iconify-icon>
+							<span class="forecast-text">${desc}</span>
+						</span>
+						<span class="forecast-temp"><b class="forecast-hi">${hi}°</b><span class="forecast-lo">${lo}°</span></span>
+					</div>`;
+				})
+				.join("");
+			section.classList.remove("weather-hidden");
+		}
+
+		/** 渲染生活指数（精选穿衣、雨伞、运动、感冒 4 项，hover 展示简要建议） */
+		function renderIndices(container: HTMLElement, data: WeatherData): void {
+			const section = container.querySelector<HTMLElement>("[data-indices-section]");
+			const grid = container.querySelector<HTMLElement>("[data-indices-grid]");
+			if (!section || !grid) return;
+			// [接口键名, 显示标签, material-symbols 图标名, 图标颜色]
+			const map: Array<[string, string, string, string]> = [
+				["clothing", "穿衣", "apparel", "#f97316"],
+				["umbrella", "雨伞", "umbrella", "#0ea5e9"],
+				["exercise", "运动", "directions-run", "#22c55e"],
+				["cold_risk", "感冒", "sick", "#ef4444"],
+			];
+			const items = map
+				.map(([key, label, icon, color]) => {
+					const item = data.life_indices?.[key];
+					const level = String(item?.level || "").trim();
+					if (!level) return "";
+					const brief = String(item?.brief || "").trim();
+					const tip = `${label}：${level}${brief ? ` · ${brief}` : ""}`;
+					return [
+						`<div class="extended-item" title="${escapeHtml(tip)}">`,
+						`<iconify-icon class="extended-icon" style="color:${color}" icon="material-symbols:${icon}"></iconify-icon>`,
+						'<div class="extended-content">',
+						`<span class="extended-label dark:text-neutral-100">${escapeHtml(label)}</span>`,
+						`<span class="extended-value dark:text-neutral-100">${escapeHtml(level)}</span>`,
+						"</div></div>",
+					].join("");
+				})
+				.filter(Boolean);
+			if (!items.length) {
+				section.classList.add("weather-hidden");
+				return;
+			}
+			grid.innerHTML = items.join("");
+			section.classList.remove("weather-hidden");
+		}
+
+		/** 初始化单个天气组件实例 */
+		function initWidget(container: HTMLElement): void {
+			// 防止重复绑定事件与重复发起请求
+			if (container.dataset.weatherInited === "true") return;
+			container.dataset.weatherInited = "true";
+
+			const adcode = container.dataset.adcode || "";
+			const city = container.dataset.city || "";
+			const extended = container.dataset.extended === "true";
+			const apiKey = getApiKey(container);
+			const cacheKey = getCacheKey(adcode, city);
+
 			const retryBtn = container.querySelector("[data-retry-btn]");
 			const content = container.querySelector("[data-weather-content]");
 			const loading = container.querySelector("[data-weather-loading]");
 			const errorEl = container.querySelector("[data-weather-error]");
 
-			async function loadWeather() {
-				// 显示加载状态，隐藏其他状态
-				loading.classList.remove("weather-hidden");
-				errorEl.classList.add("weather-hidden");
-				content.classList.add("weather-hidden");
+			// 请求递增序号，用于丢弃乱序返回的过期响应（竞态保护）
+			let requestSeq = 0;
+
+			async function loadWeather(forceRefresh = false): Promise<void> {
+				const seq = ++requestSeq;
+
+				// SWR：非强制刷新时优先读取 30 分钟内缓存立即上屏，随后后台静默拉取最新数据
+				const cached = !forceRefresh && cacheKey ? cacheManager.get(cacheKey) : null;
+
+				if (cached) {
+					updateUI(container, cached);
+				} else {
+					if (loading) loading.classList.remove("weather-hidden");
+					if (errorEl) errorEl.classList.add("weather-hidden");
+					if (content) content.classList.add("weather-hidden");
+				}
 
 				try {
-					const data = await fetchWeather();
+					const data = await fetchWeather(adcode, city, extended, apiKey);
+					if (seq !== requestSeq) return;
 					updateUI(container, data);
 				} catch (e) {
-					updateUI(container, null, e.message || "获取天气信息失败");
+					if (seq !== requestSeq) return;
+					// 已有缓存展示时静默忽略后台刷新失败，仅在无缓存时展示错误面板
+					if (!cached) {
+						const message = e instanceof Error && e.message ? e.message : "获取天气信息失败";
+						updateUI(container, null, message);
+					}
 				}
 			}
 
-			// 重试按钮 - 清除缓存后重新加载
 			if (retryBtn) {
 				retryBtn.addEventListener("click", () => {
-					// 清除缓存，强制重新请求
-					const cacheKey = adcode ? `adcode_${adcode}` : (city ? `city_${city}` : 'ip_location');
-					localStorage.removeItem(CACHE_KEY + cacheKey);
-					loadWeather();
+					if (cacheKey) cacheManager.remove(cacheKey);
+					loadWeather(true);
 				});
 			}
 
-			// 自动加载天气数据（基于用户浏览器IP定位）
-			loadWeather();
+			// 先确保 Iconify 运行时加载完成再触发首次渲染（避免 icon 属性在自定义元素未升级前设置失效），
+			// 并利用 requestIdleCallback 延后至浏览器空闲期执行，减少对首屏渲染的抢占。
+			ensureIconifyLoaded().then(() => {
+				const schedule: (cb: () => void) => void =
+					typeof window.requestIdleCallback === "function"
+						? (cb) => window.requestIdleCallback(cb, { timeout: 2000 })
+						: (cb) => setTimeout(cb, 300);
+				schedule(() => loadWeather());
+			});
 		}
 
-		// 启动
-		document.querySelectorAll("[data-weather-init]").forEach(initWidget);
+		// 扫描并初始化页面上所有天气卡片实例
+		document
+			.querySelectorAll<HTMLElement>("[data-weather-init]")
+			.forEach((el) => initWidget(el));
 	})();
 </script>

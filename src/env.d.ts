@@ -6,6 +6,9 @@ declare global {
 		readonly MEILI_MASTER_KEY: string;
 		// 视图设置面板总开关，可在部署平台配置（true / 1 / on / yes 开启）
 		readonly PUBLIC_DISPLAY_SETTINGS?: string;
+		// UAPI 天气接口的兜底 API Key：仅当访客（匿名）额度触发 429 限流时才携带重试。
+		// 只从部署平台环境变量注入，禁止写进 src/config 等会提交到仓库的文件。
+		readonly PUBLIC_UAPI_KEY?: string;
 	}
 
 	interface ITOCManager {
