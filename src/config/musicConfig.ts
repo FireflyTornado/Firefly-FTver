@@ -43,7 +43,7 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 		type: "playlist",
 		// 歌单/专辑/单曲 ID 或搜索关键词
 		id: "18370245453",
-		// 认证 token（可选）
+		// 认证 token（可选）；如使用自建鉴权接口，建议通过环境变量 PUBLIC_METING_AUTH 注入而非写入仓库
 		auth: "",
 		// 备用 API 配置（当主 API 超时或失败时使用）
 		fallbackApis: [

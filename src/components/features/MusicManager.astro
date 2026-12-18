@@ -30,10 +30,19 @@ const localPlaylist =
 			})
 		: [];
 
+// Meting 鉴权 token 优先从环境变量 PUBLIC_METING_AUTH 读取，避免写入仓库配置
+const metingAuth = (
+	import.meta.env.PUBLIC_METING_AUTH ||
+	config.meting?.auth ||
+	""
+).trim();
+
 const managerConfigStr = JSON.stringify({
 	siteTitle: siteConfig.title,
 	mode: config.mode,
-	meting: config.meting,
+	meting: config.meting
+		? { ...config.meting, auth: metingAuth }
+		: config.meting,
 	localPlaylist: localPlaylist,
 	volume: config.volume ?? 0.7,
 	playMode: config.playMode ?? "list",

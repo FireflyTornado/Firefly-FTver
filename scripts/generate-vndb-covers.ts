@@ -119,10 +119,11 @@ async function main() {
 	}
 
 	await fs.mkdir(OUTPUT_DIR, { recursive: true });
+	const apiToken = (process.env.VNDB_API_TOKEN || config.apiToken || "").trim();
 	const items = await fetchAllItems(
 		config.apiUrl || "https://api.vndb.org/kana",
 		userId,
-		config.apiToken || "",
+		apiToken,
 	);
 	const results = await mapLimit(items, CONCURRENCY, async (item, index) => {
 		const result = await downloadCover(item);
