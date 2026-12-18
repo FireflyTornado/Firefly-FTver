@@ -1,5 +1,4 @@
 {
-  "src:assets/images/avatar.avif": "dcd8d5d1cecabea9a9",
   "src:assets/images/MobileWallpaper/m6.avif": "ccd0cbdddddbcccac9",
   "src:assets/images/MobileWallpaper/m5.avif": "e1cec9cbb9b7b19a9b",
   "src:assets/images/MobileWallpaper/m4.avif": "c0a59ed4ac9cad8f7f",
@@ -17,7 +16,6 @@
   "public:assets/images/sponsor/wechat.png": "d5d5d5dad9d7dbd8cf",
   "public:assets/images/sponsor/alipay.png": "8ebbde91bedf93c0e0",
   "public:assets/images/ad/ad1.webp": "a1b8b68a8e918c8f93",
-  "src:assets/images/avatar1.png": "e8c5c5e3b7b9c99b9b",
   "src:assets/images/DesktopWallpaper/b1.png": "494243243d5c2e3438",
   "public:places/images/嘉兴-2025.04/秀洲公园2.jpg": "182f6120200a443c27",
   "public:places/images/嘉兴-2025.04/秀洲公园.jpg": "384048454a525c5849",
@@ -45,5 +43,7 @@
   "src:assets/images/logo/lightimg.png": "68736c717b71898884",
   "src:assets/images/logo/darkimg.png": "68736c717b71898884",
   "public:assets/images/footer/beian.png": "af5a46ae614ac28e56",
-  "src:assets/images/navbar/navbar-img.png": "888f76888c6d93966f"
+  "src:assets/images/navbar/navbar-img.png": "888f76888c6d93966f",
+  "public:avatar.webp": "efced3e9c2c6c5a6ac",
+  "src:assets/images/avatar.jpeg": "f0cccfebc2c5c09fa3"
 }
