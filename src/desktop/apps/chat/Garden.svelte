@@ -1,0 +1,5 @@
+<div id="garden" aria-hidden="true"><svg viewBox="0 0 240 135" preserveAspectRatio="none"><defs><linearGradient id="mist" x2="0%" y2="100%"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+<path fill="url(#mist)" d="M0 51Q40 60 74 78Q104 62 157 51L174 58Q198 38 240 25V136H0Z"/><path fill="url(#mist)" d="M0 62L77 89L112 82L149 91Q200 62 240 58V136H0Z"/>
+<g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".63"><path d="M-9 129Q56 111 94 51M37 109Q42 92 36 69M58 93Q88 90 110 75M242 120Q194 115 163 78M208 112Q230 84 221 62"/></g>
+<g fill="currentColor" opacity=".63"><path d="M90 58Q78 37 109 22Q110 44 90 58M39 85Q19 80 21 53Q43 66 39 85M71 77Q48 64 62 41Q75 53 71 77M93 85Q107 61 136 67Q117 84 93 85M187 101Q155 105 139 82Q176 84 187 101M223 82Q207 58 231 42Q238 67 223 82M53 100Q85 88 90 99Q81 111 53 100"/></g>
+<g fill="var(--spark)"><circle cx="53" cy="28" r="2"/><circle cx="140" cy="51" r="2.7"/><circle cx="205" cy="63" r="1.8"/><path d="M177 18l2 8 7 2-7 2-2 8-2-8-7-2 7-2Z"/></g></svg></div>

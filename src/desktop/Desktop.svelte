@@ -1,6 +1,7 @@
 <script lang="ts">
-import { onDestroy, untrack } from "svelte";
-import { apps } from "./apps/registry";
+import { onDestroy, onMount, untrack } from "svelte";
+import { provideTea } from "./apps/chat/session";
+import { apps, teaSettings } from "./apps/registry";
 import ContextMenu from "./components/ContextMenu.svelte";
 import DesktopIcons from "./components/DesktopIcons.svelte";
 import StartMenu from "./components/StartMenu.svelte";
@@ -19,8 +20,11 @@ import { type AppMenu, appActions, visibleApps } from "./core/taskbar";
 import { createWindows, type Task } from "./core/window-manager";
 import type { DesktopApp } from "./types/apps";
 
-let { papers, config }: { papers: Wallpaper[]; config: DesktopConfig } =
-	$props();
+let {
+	papers,
+	config,
+	initial,
+}: { initial?: string; papers: Wallpaper[]; config: DesktopConfig } = $props();
 const prefs = providePreferences(
 	untrack(() => createPreferences(config, apps, papers)),
 );
@@ -64,15 +68,43 @@ $effect(() => {
 });
 let tasks = $state.raw<Task[]>([]);
 const { desktop, bindWindow, launch, toggle, command, show } = createWindows(
-	apps,
+	[...apps, teaSettings],
 	(next) => (tasks = next),
 	() => $prefs.animations,
 );
 let menu = $state(false);
 let start: HTMLButtonElement;
 let context: ContextMenu;
+const tea = provideTea({
+	open: () => {
+		const chat = apps.find((app) => app.id === "chat");
+		if (chat) launch(chat);
+	},
+	settings: () => launch(teaSettings),
+	exit: () => {
+		for (const t of tasks)
+			if (t.app.id === "chat" || t.app === teaSettings) command(t.id, "close");
+	},
+	active: () =>
+		tasks.some(
+			(t) => t.app.id === "chat" && t.active && t.stage !== "minimized",
+		),
+});
+const { notice } = tea;
+onMount(() => {
+	const app = apps.find((a) => a.id === (initial ?? config.startup));
+	if (app)
+		launch(
+			app.id === "chat" ? { ...app, size: { width: 1180, height: 736 } } : app,
+		);
+});
 const shown = $derived(
-	visibleApps($prefs.order, apps, new Set($prefs.taskPins), tasks),
+	visibleApps(
+		[...$prefs.order, teaSettings.id],
+		[...apps, teaSettings],
+		new Set($prefs.taskPins),
+		tasks,
+	),
 );
 const settings = apps.find((app) => app.id === "settings");
 const openMenu: OpenMenu = (event, items) => {
@@ -85,14 +117,19 @@ const appMenu: AppMenu = (app, source) =>
 		tasks.find((t) => t.app.id === app.id),
 		source,
 		$prefs.taskPins.includes(app.id),
-		can("taskPins") ? () => prefs.pin("taskPins", app.id) : undefined,
+		app !== teaSettings && can("taskPins")
+			? () => prefs.pin("taskPins", app.id)
+			: undefined,
 		openApp,
 		command,
 		$prefs.startPins.includes(app.id),
-		can("startPins") ? () => prefs.pin("startPins", app.id) : undefined,
+		app !== teaSettings && can("startPins")
+			? () => prefs.pin("startPins", app.id)
+			: undefined,
 	);
 
 function reorder(id: string, target: string) {
+	if ([id, target].includes(teaSettings.id)) return;
 	const next = [...$prefs.order];
 	const to = next.indexOf(target);
 	next.splice(next.indexOf(id), 1);
@@ -132,5 +169,6 @@ function dismiss(event: PointerEvent) {
   <StartMenu {settings} {appMenu} {openMenu} launch={openApp}/>
  {/if}
  <Taskbar apps={shown} {tasks} {menu} bind:start toggleStart={()=>menu=!menu} {click} {appMenu} {openMenu} {reorder} {show}/>
+ {#if $notice}<button class="tea-notice" onclick={$notice.jump}>{$notice.text}</button>{/if}
  <ContextMenu bind:this={context}/>
 </main>

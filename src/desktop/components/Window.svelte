@@ -1,7 +1,10 @@
 <script lang="ts">
+import { useTea } from "../apps/chat/session";
+
 import type { createWindows, Task } from "../core/window-manager";
 import Icon from "./Icon.svelte";
 
+const { background } = useTea();
 let {
 	task,
 	bindWindow,
@@ -18,7 +21,7 @@ const App = $derived(task.app.component);
 			<div data-wm-controls>
 				<button data-wm-minimize aria-label="最小化"><span class="min"></span></button>
 				<button data-wm-maximize aria-label={task.maximized?"还原":"最大化"}><span class="max" class:restore={task.maximized}></span></button>
-				<button data-wm-close aria-label="关闭"><Icon name="close-line" size={17} /></button>
+				<button data-wm-minimize={task.app.id==="chat"&&$background?"":undefined} data-wm-close={task.app.id==="chat"&&$background?undefined:""} aria-label="关闭"><Icon name="close-line" size={17} /></button>
 			</div>
 		</header>
 		<div data-wm-content><App /></div>

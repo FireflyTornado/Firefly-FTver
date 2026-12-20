@@ -1,14 +1,4 @@
 ---
-import { icons } from "@iconify-json/mingcute";
-import { desktopConfig } from "@/desktop/config/desktopConfig";
-import { wallpapers } from "@/desktop/config/wallpapers";
-import Desktop from "@/desktop/Desktop.svelte";
-import { glyphs } from "@/desktop/types/apps";
-import DesktopLayout from "@/layouts/DesktopLayout.astro";
+const target = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}os/chat/`;
 ---
-<DesktopLayout>
-	<svg width="0" height="0" aria-hidden="true" style="position:absolute">
-		{glyphs.map(name => <symbol id={name} viewBox="0 0 24 24" set:html={icons.icons[name].body} />)}
-	</svg>
-	<Desktop client:only="svelte" papers={await wallpapers()} config={desktopConfig} />
-</DesktopLayout>
+<html lang="zh-CN"><head><meta charset="utf-8"/><title>茶室 · 夜萤幻想系统</title></head><body><a href={target}>前往茶室</a><script is:inline define:vars={{target}}>location.replace(target+location.search+location.hash)</script></body></html>

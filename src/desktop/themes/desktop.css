@@ -242,3 +242,5 @@
 @media(pointer:coarse) {
 	.desktop .chat input {font-size:16px}
 }
+.tea-badge{position:absolute;right:0;top:0;background:#b64141;color:#fff;padding:0 5px;border-radius:1rem;font-size:11px}
+.desktop .tea-notice{position:absolute;bottom:calc(var(--height) + 12px);right:12px;max-width:92vw;padding:18px;background:var(--surface);box-shadow:var(--shadow);color:var(--text);border-left:4px solid var(--accent)}

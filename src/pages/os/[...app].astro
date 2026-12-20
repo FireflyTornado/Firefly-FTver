@@ -1,0 +1,18 @@
+---
+import { icons } from "@iconify-json/mingcute";
+import { desktopConfig } from "@/desktop/config/desktopConfig";
+import { applicationRoutes } from "@/desktop/config/routes";
+import { wallpapers } from "@/desktop/config/wallpapers";
+import Desktop from "@/desktop/Desktop.svelte";
+import { glyphs } from "@/desktop/types/apps";
+import DesktopLayout from "@/layouts/DesktopLayout.astro";
+export function getStaticPaths() {
+	return [undefined, ...applicationRoutes].map((app) => ({ params: { app } }));
+}
+---
+<DesktopLayout>
+	<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+		{glyphs.map(name => <symbol id={name} viewBox="0 0 24 24" set:html={icons.icons[name].body} />)}
+	</svg>
+	<Desktop initial={Astro.params.app} client:only="svelte" papers={await wallpapers()} config={desktopConfig} />
+</DesktopLayout>

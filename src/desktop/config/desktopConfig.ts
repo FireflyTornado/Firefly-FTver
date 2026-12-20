@@ -2,6 +2,7 @@ import type { DesktopConfig } from "../core/preferences";
 
 // 每项 default 为站长默认值，allowUserChange 设为 false 后禁止修改并忽略旧偏好。
 export const desktopConfig: DesktopConfig = {
+	startup: null, // null 为空桌面，或填写注册应用 ID
 	// 个性化。壁纸 ID 见 wallpapers.ts，亮度为 20～100 的整数。
 	wallpaper: { default: "b1", allowUserChange: true },
 	brightness: { default: 100, allowUserChange: true },

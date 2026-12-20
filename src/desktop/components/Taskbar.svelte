@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onDestroy } from "svelte";
+import { useTea } from "../apps/chat/session";
 import type { OpenMenu } from "../core/context-menu";
 import { drag } from "../core/drag";
 import { preferences } from "../core/preferences";
@@ -9,6 +10,7 @@ import type { DesktopApp } from "../types/apps";
 import Clock from "./Clock.svelte";
 import Icon from "./Icon.svelte";
 
+const { badge } = useTea();
 let {
 	apps,
 	tasks,
@@ -105,7 +107,7 @@ function sort(id: string, event: PointerEvent) {
 				onpointerenter={event=>hover(event,app.name)} onpointerleave={hide}
 				onclick={()=>{hide();click(app,task)}}
 				oncontextmenu={event=>{hide();openMenu(event,()=>appMenu(app,"taskbar"))}}>
-				<Icon name={app.icon} color={app.color} />
+				<Icon name={app.icon} color={app.color} />{#if app.id==="chat" && $badge}<b class="tea-badge">{$badge}</b>{/if}
 			</button>
 		{/each}
 	</div>

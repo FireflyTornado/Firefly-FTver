@@ -5,7 +5,7 @@ const task = (page: Page, id: string) =>
 	page.locator(`.bar [data-app="${id}"]`);
 const win = (page: Page) => page.locator(".window-host");
 async function enter(page: Page) {
-	await page.goto("/chat/");
+	await page.goto("/os/");
 	await expect(task(page, "chat")).toBeVisible();
 }
 const stored = (page: Page) =>
@@ -105,9 +105,9 @@ test.describe("RC compatibility", () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await enter(page);
+		await page.goto("http://127.0.0.1:4337/os/");
 		await page.locator(".shortcuts").getByText("茶室").click();
-		const input = page.getByRole("textbox");
+		const input = page.getByRole("textbox", { name: "消息" });
 		await input.fill("茶室输入测试");
 		for (const [width, height] of [
 			[390, 440],
@@ -402,7 +402,7 @@ test("RC 30 full blog round trips", async ({ page }) => {
 		await expect(page.locator(".desktop")).toHaveCount(0);
 		await page.evaluate(() => {
 			const link = document.createElement("a");
-			link.href = "/chat/";
+			link.href = "/os/";
 			document.body.append(link);
 			link.click();
 		});

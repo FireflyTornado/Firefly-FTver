@@ -124,7 +124,7 @@ export default defineConfig({
 		presenceDevApi(),
 		swup({
 			// The desktop has its own document and no blog swap containers.
-			ignore: /^\/chat\/?(?:[?#]|$)/,
+			ignore: /\/(?:os(?:\/chat)?|chat)\/?(?:[?#]|$)/,
 			theme: false,
 			animationClass: "transition-swup-", // see https://swup.js.org/options/#animationselector
 			// the default value `transition-` cause transition delay

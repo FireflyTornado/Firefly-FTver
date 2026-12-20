@@ -21,7 +21,7 @@ export type Values = {
 type Key = keyof Values;
 export type DesktopConfig = {
 	[K in Key]?: { default?: Values[K]; allowUserChange?: boolean };
-} & { persistence?: { enabled: boolean } };
+} & { startup?: string | null; persistence?: { enabled: boolean } };
 export interface Preferences extends Readable<Values> {
 	apps: readonly DesktopApp[];
 	papers: Wallpaper[];

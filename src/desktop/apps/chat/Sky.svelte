@@ -1,0 +1,6 @@
+<svg id="sky" viewBox="0 0 750 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="light"><stop stop-color="#fff1b4"/><stop offset=".16" stop-color="#ffdd75" stop-opacity=".6"/><stop offset="1" stop-color="#ffc449" stop-opacity="0"/></radialGradient></defs><g id="lights">{#each Array(78) as _,i}<circle cx={(i*137)%750} cy={(i*i*97)%677} r={1+i%3} fill="var(--spark)" opacity={0.26+i%5/10}/>{/each}</g>
+<g class="morning"><circle cx="590" cy="137" r="113" fill="url(#light)" opacity=".48"/><circle cx="590" cy="137" r="29" fill="#fff0bc" opacity=".93"/><g fill="none" stroke="#fff" stroke-width="3" opacity=".9" stroke-linecap="round"><path d="M496 151h97m-57 10h99m-29-43h60"/></g>
+<g fill="none" stroke="#376e6e" opacity=".42" stroke-linecap="round" stroke-width="2"><path d="M456 163q9-3 13 4 2-8 11-10m-42 27q7-2 11 3 1-5 7-8"/></g></g><g class="evening">
+<g fill="none" stroke="#a1c6f7" opacity=".18"><path d="M434 197l38-41 61 13 37-54 80 20 30 68"/><circle cx="570" cy="115" r="6"/><circle cx="472" cy="156" r="4"/></g>
+<path d="M607 98a33 33 0 1 0 43-42 29 29 0 0 1-43 42" fill="#ffe3a4" opacity=".21"/>
+</g><path fill="#6481ab" opacity=".1" d="M0 490l100-36 71 39 76-14 73 31 68-29 148-39 42 21 95-42 77 19v260H0Z"/><path fill="#081632" opacity=".25" d="M0 487l87 26 79-14 109 44 58-8 99 29 133-62 49 12 136-48v234H0Z"/></svg>

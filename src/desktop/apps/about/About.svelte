@@ -3,8 +3,8 @@ import Icon from "../../components/Icon.svelte";
 </script>
 <div class="about">
 	<Icon name="butterfly-fill" size={58} />
-	<h2>Firefly Desktop</h2>
-	<p>萤火桌面 · v0.2.0.rc1</p>
+	<h2>夜萤幻想系统</h2>
+	<p>v0.3.0.dev1</p>
 	<p>Astro · Svelte 5 · wmkit</p>
 	<a href="/">返回主站</a>
 </div>

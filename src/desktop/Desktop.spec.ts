@@ -20,13 +20,14 @@ async function drag(page: Page, handle: Locator, dx: number, dy: number) {
 }
 test.describe("Firefly Desktop", () => {
 	test.beforeEach(async ({ page }) => {
-		await page.goto("/chat/");
+		await page.goto("/os/");
 		await expect(page.locator("[data-wm-desktop]")).toHaveCount(1);
 		await expect(bar(page)).toBeVisible();
 	});
 	test("standalone desktop, shortcuts, single instance and local messages", async ({
 		page,
 	}) => {
+		await page.goto("http://127.0.0.1:4337/os/");
 		await expect(page.locator("#swup-container,footer")).toHaveCount(0);
 		await expect(bar(page).locator("time")).toHaveText(/\d\d:\d\d/);
 		const shortcut = page
@@ -37,12 +38,13 @@ test.describe("Firefly Desktop", () => {
 		await shortcut.dblclick();
 		const chat = frame(page, "茶室");
 		await expect(chat).toBeVisible();
-		await chat.getByRole("textbox").fill("一杯龙井");
+		await chat.getByRole("textbox", { name: "消息" }).fill("一杯龙井");
 		await chat.getByRole("button", { name: "发送" }).click();
 		await shortcut.dblclick();
 		await expect(chat).toHaveCount(1);
-		await expect(chat.getByText("一杯龙井")).toBeVisible();
-		await chat.getByLabel("关闭").click();
+		await expect(chat.getByRole("log").getByText("一杯龙井")).toBeVisible();
+		await chat.getByTitle("更多选项").click();
+		await chat.getByText("退出应用").click();
 		await expect(page.locator("[data-wm-window]")).toHaveCount(0);
 	});
 	test("start menu dismisses with background and Escape, launches settings", async ({
@@ -148,7 +150,7 @@ test("Swup hands off to a fresh document on every desktop visit", async ({
 		await page.evaluate(() => {
 			Reflect.set(window, "__fromBlog", true);
 			const link = document.createElement("a");
-			link.href = "/chat/";
+			link.href = "/os/";
 			link.textContent = "桌面测试入口";
 			document.body.append(link);
 			link.click();
@@ -188,7 +190,7 @@ test.describe("Window interactions", () => {
 		await expect(preview(page)).toBeHidden();
 	}
 	test.beforeEach(async ({ page }) => {
-		await page.goto("/chat/");
+		await page.goto("/os/");
 		await task(page, "茶室").click();
 		await expect(chat(page)).toBeVisible();
 	});
@@ -419,7 +421,7 @@ test.describe("Desktop shell", () => {
 			.locator(".dock [data-app]")
 			.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-app")));
 	test.beforeEach(async ({ page }) => {
-		await page.goto("/chat/");
+		await page.goto("/os/");
 		await expect(task(page, "开始")).toBeVisible();
 	});
 	test("unpinned app enters at launch, leaves at close and can be pinned again", async ({
@@ -502,8 +504,9 @@ test.describe("Desktop shell", () => {
 	test("custom menus leave application inputs native, refresh preserves drafts", async ({
 		page,
 	}) => {
+		await page.goto("http://127.0.0.1:4337/os/");
 		await task(page, "茶室").click();
-		const input = page.getByRole("textbox");
+		const input = page.getByRole("textbox", { name: "消息" });
 		await input.fill("本地草稿");
 		expect(
 			await input.evaluate((el) =>
@@ -764,7 +767,7 @@ test.describe("Desktop preferences", () => {
 	const shortcut = (p: Page) => p.locator(".shortcuts button").first();
 	const start = (p: Page) => p.locator(".menu");
 	const open = async (p: Page) => {
-		await p.goto("/chat/");
+		await p.goto("/os/");
 		await expect(task(p, "开始")).toBeVisible();
 	};
 	const read = (p: Page) => p.evaluate((k) => localStorage.getItem(k), key);
@@ -780,10 +783,10 @@ test.describe("Desktop preferences", () => {
 	test("appearance persists, reset keeps windows and messages, refresh forgets chat", async ({
 		page: p,
 	}) => {
-		await open(p);
+		await p.goto("http://127.0.0.1:4337/os/");
 		await p.evaluate(() => localStorage.setItem("theme", "dark"));
 		await task(p, "茶室").click();
-		await p.getByRole("textbox").fill("仅在本次对话");
+		await p.getByRole("textbox", { name: "消息" }).fill("仅在本次对话");
 		await p.getByLabel("发送").click();
 		await task(p, "设置").click();
 		const win = settings(p);
@@ -800,7 +803,7 @@ test.describe("Desktop preferences", () => {
 		await expect(p.getByRole("dialog")).toHaveCount(0);
 		await task(p, "茶室").click();
 		await expect(p.getByRole("log")).not.toContainText("仅在本次对话");
-		await p.getByRole("textbox").fill("重置后保留");
+		await p.getByRole("textbox", { name: "消息" }).fill("重置后保留");
 		await p.getByLabel("发送").click();
 		await task(p, "设置").click();
 		await button(win, "系统").click();
@@ -904,7 +907,7 @@ test.describe("Desktop preferences", () => {
 
 	// Playwright modifies the static Astro island props only in the test response.
 	async function policy(p: Page, lock: boolean) {
-		await p.route("**/chat/", async (route) => {
+		await p.route("**/os/", async (route) => {
 			const response = await route.fetch();
 			const html = await response.text();
 			const body = lock
@@ -1126,7 +1129,7 @@ test.describe("Desktop preferences", () => {
 				version: 1,
 				values: { accent: "松绿" },
 			});
-		await p.route("**/chat/", async (route) => {
+		await p.route("**/os/", async (route) => {
 			const response = await route.fetch();
 			const body = (await response.text())
 				.replace("default&quot;:[0,100]", "default&quot;:[0,75]")
@@ -1142,7 +1145,7 @@ test.describe("Desktop preferences", () => {
 		await expect(button(win, "松绿")).toBeDisabled();
 		await expect(win.getByRole("slider")).toHaveValue("75");
 		await expect(button(win, "海风")).toBeEnabled();
-		await p.unroute("**/chat/");
+		await p.unroute("**/os/");
 		await p.reload();
 		await task(p, "设置").click();
 		await expect(button(win, "靛蓝")).toHaveAttribute("aria-pressed", "true");
@@ -1178,7 +1181,7 @@ test.describe("Desktop preferences", () => {
 		await p.route("**/d1.*.avif", (route) => route.abort());
 		await open(p);
 		const second = await p.context().newPage();
-		await second.goto("/chat/");
+		await second.goto("/os/");
 		await second.evaluate(() => localStorage.setItem("theme", "light"));
 		await expect(p.locator("html")).toHaveCSS("color-scheme", "light");
 		await second.evaluate(() => localStorage.setItem("theme", "dark"));
