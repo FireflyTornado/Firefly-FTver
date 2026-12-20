@@ -1,0 +1,760 @@
+import type {
+	Admission,
+	ChannelInfo,
+	ClientV1,
+	Member,
+	Mode,
+	Page,
+	Redaction,
+	ServerV1,
+	Session,
+	Transaction,
+} from "./contracts";
+import { clientFrame, serverFrame } from "./frames";
+import { applyPage, type Channel, type Room, redact, validText } from "./model";
+
+type Frame = Extract<ServerV1, { channel: string }>;
+type LiveRoom = Room & {
+	ready: boolean;
+	cursor?: string;
+	roster: Member[];
+	progress?: string | null;
+	initial?: string;
+	waiting?: Frame[];
+	unseen: string[];
+	version: number;
+	subscribed: boolean;
+};
+function create(id: Channel): LiveRoom {
+	return {
+		id,
+		name: "",
+		intro: "",
+		announcement: "",
+		pins: [],
+		items: [],
+		members: [],
+		canRead: false,
+		canSend: false,
+		canPin: false,
+		unread: 0,
+		ready: false,
+		roster: [],
+		unseen: [],
+		version: 0,
+		subscribed: false,
+	};
+}
+class Failure extends Error {
+	constructor(
+		public status: number,
+		code: string,
+		public retry = 1000,
+	) {
+		super(code);
+	}
+}
+// Kept only for the lifetime of this local Waline page, including app reopen.
+let credential = "";
+const path = (r: Room) => `channels/${r.id}`;
+const messages = (r: Room) => `${path(r)}/messages`;
+
+const jitter = (ms: number) => ms + Math.ceil(Math.random() * 250);
+type Task = { txn: string; text: string; state: string };
+export class Live {
+	rooms: LiveRoom[] = $state<LiveRoom[]>([]);
+	selected: Channel = $state<Channel>("local");
+	user: Session | undefined = $state<Session>();
+	status: string = $state("正在连接");
+	error: string = $state("");
+	mode: Mode = $state<Mode>("online");
+	drafts: Record<Channel, string> = $state({ local: "", lobby: "" });
+	tasks: { local: Task[]; lobby: Task[] } = $state<{
+		local: Task[];
+		lobby: Task[];
+	}>({ local: [], lobby: [] });
+	busy: boolean = $state(false);
+	private epoch = 0;
+	private pause(ms: number) {
+		const signal = this.controller.signal;
+		return new Promise<void>((resolve) => {
+			const finish = () => {
+				clearTimeout(timer);
+				signal.removeEventListener("abort", finish);
+				resolve();
+			};
+			const timer = window.setTimeout(finish, ms);
+			signal.addEventListener("abort", finish, { once: true });
+		});
+	}
+	private cycle = 0;
+	private controller = new AbortController();
+	private ws?: WebSocket;
+	private retry = 0;
+	private reconnect?: number;
+	private verify?: number;
+	private stable?: number;
+	private hello = false;
+	private destroyed = false;
+	private renewed = false;
+	private changed = new BroadcastChannel("tea-local-session");
+	constructor(
+		private clear: () => void,
+		private notify: (id: Channel, event: string, related: boolean) => void,
+	) {
+		this.changed.onmessage = () => {
+			credential = "";
+			this.reset();
+			this.error = "其他标签页已切换账号，请重新登录";
+		};
+	}
+	private async api<T>(
+		url: string,
+		post = false,
+		body?: unknown,
+		auth = false,
+	): Promise<T> {
+		const signal = this.controller.signal;
+		const res = await fetch(`/api/v1/${url}`, {
+			method: post ? "POST" : "GET",
+			headers: {
+				...(body ? { "Content-Type": "application/json" } : {}),
+				...(auth ? { Authorization: `Bearer ${credential}` } : {}),
+			},
+			body: JSON.stringify(body),
+			cache: "no-store",
+			signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+		});
+		const data = res.status === 204 ? null : await res.json();
+		signal.throwIfAborted();
+		if (!res.ok) throw new Failure(res.status, data.error, data.retryMs);
+		return data;
+	}
+	private disconnect() {
+		this.cycle++;
+		clearTimeout(this.reconnect);
+		clearTimeout(this.verify);
+		clearTimeout(this.stable);
+		this.ws?.close();
+		this.ws = undefined;
+		this.hello = false;
+		for (const r of this.rooms) {
+			r.version++;
+			r.ready = false;
+			r.canSend = false;
+			r.subscribed = false;
+			r.initial = undefined;
+			r.waiting = undefined;
+			r.roster = [];
+		}
+		this.clear();
+	}
+	private reset() {
+		this.epoch++;
+		this.controller.abort();
+		this.controller = new AbortController();
+		this.disconnect();
+		this.user = undefined;
+		this.rooms = [];
+		this.drafts = { local: "", lobby: "" };
+		this.tasks = { local: [], lobby: [] };
+		this.busy = false;
+		this.retry = 0;
+		this.error = "";
+		this.status = "未登录";
+	}
+	stop(): void {
+		this.destroyed = true;
+		this.reset();
+		this.changed.close();
+	}
+	private fail(e: unknown, r?: LiveRoom) {
+		if (this.destroyed) return;
+		const f = e instanceof Failure ? e : new Failure(0, "网络异常");
+		if (f.message === "REVERIFY_REQUIRED" && credential && !this.renewed) {
+			this.renewed = true;
+			void this.start(true);
+			return;
+		}
+		if (
+			f.status === 401 ||
+			["ACCOUNT_CHANGED", "ACCOUNT_DISABLED", "UPSTREAM_DISABLED"].includes(
+				f.message,
+			)
+		) {
+			credential = "";
+			this.reset();
+			this.error = `请重新登录 · ${f.message}`;
+			return;
+		}
+		this.error = f.message;
+		if (f.status === 403 || f.message === "PAUSED") {
+			if (r && f.message === "HISTORY_FORBIDDEN") {
+				this.purge(r);
+				return;
+			}
+			if (r) this.resync(r);
+			return;
+		}
+		if (f.status === 409) {
+			if (f.message === "RULES_CHANGED") void this.start();
+			return;
+		}
+		if (!f.status || f.status === 503 || f.status === 429)
+			this.recover(f.status === 429 ? jitter(f.retry) : 0);
+	}
+	private recover(min = 0) {
+		this.disconnect();
+		this.status = "连接中断，正在重试";
+		if (this.retry >= 8) {
+			this.status = "连接中断，请手动重连";
+			return;
+		}
+		this.reconnect = window.setTimeout(
+			() => void this.start(),
+			min + Math.random() * Math.min(30000, 1000 * 2 ** this.retry++),
+		);
+	}
+	async login(email: string, password: string): Promise<void> {
+		if (this.busy) return;
+		credential = "";
+		this.reset();
+		this.busy = true;
+		const gen = this.epoch;
+		try {
+			await navigator.locks.request("tea-account", async () => {
+				if (gen !== this.epoch) return;
+				const response = await fetch("/api/token", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ email, password }),
+					signal: AbortSignal.any([
+						this.controller.signal,
+						AbortSignal.timeout(15000),
+					]),
+				});
+				const token = (await response.json()).data?.token;
+				if (gen !== this.epoch) return;
+				if (!response.ok || !token) throw new Failure(401, "Waline 登录失败");
+				await this.api("auth/logout", true);
+				if (gen !== this.epoch) return;
+				this.changed.postMessage("logout");
+				credential = token;
+				const user = await this.api<Session>(
+					"auth/waline",
+					true,
+					undefined,
+					true,
+				);
+				if (gen !== this.epoch) return;
+				this.user = user;
+				await this.start();
+			});
+		} catch (e) {
+			if (gen === this.epoch) this.fail(e);
+		} finally {
+			if (gen === this.epoch) this.busy = false;
+		}
+	}
+	async logout(): Promise<void> {
+		credential = "";
+		this.reset();
+		this.busy = true;
+		this.changed.postMessage("logout");
+		const gen = this.epoch;
+		try {
+			await navigator.locks.request("tea-account", () =>
+				this.api("auth/logout", true),
+			);
+			if (gen === this.epoch) await this.start();
+		} catch {
+			if (gen === this.epoch) this.error = "本地已清理，设备注销未确认";
+		} finally {
+			if (gen === this.epoch) this.busy = false;
+		}
+	}
+	async checkSession(): Promise<void> {
+		const cycle = this.cycle;
+		try {
+			const user = await this.api<Session>("auth/me");
+			if (cycle !== this.cycle) return;
+			if (
+				user.refreshRequired ||
+				user.mxid !== this.user?.mxid ||
+				user.rulesVersion !== this.user?.rulesVersion
+			)
+				await this.start(user.refreshRequired);
+		} catch (e) {
+			if (cycle === this.cycle) this.fail(e);
+		}
+	}
+	async start(refresh = false, target?: string | null): Promise<void> {
+		if (this.destroyed) return;
+		this.disconnect();
+		const cycle = this.cycle;
+		this.status = "正在核验";
+		try {
+			if (credential) {
+				let session = await this.api<Session>("auth/me");
+				if (cycle !== this.cycle) return;
+				if (
+					refresh ||
+					session.refreshRequired ||
+					session.verifyAt <= Date.now()
+				) {
+					session = await this.api<Session>(
+						"auth/refresh",
+						true,
+						undefined,
+						true,
+					);
+					if (cycle !== this.cycle) return;
+				}
+				if (this.user?.mxid && this.user.mxid !== session.mxid) {
+					if (session.membership !== "rules_changed") {
+						credential = "";
+						this.reset();
+						return;
+					}
+					for (const r of this.rooms) this.purge(r);
+				}
+				this.user = session;
+				this.renewed = false;
+				this.verify = window.setTimeout(
+					() => void this.start(true),
+					Math.max(1000, session.verifyAt - Date.now()),
+				);
+			} else {
+				// A cookie alone cannot identify the owner of a Waline draft.
+				const tea = await this.api<{ membership: string }>("tea");
+				if (cycle !== this.cycle) return;
+				if (tea.membership !== "guest") {
+					this.status = "请使用本地 Waline 登录";
+					return;
+				}
+			}
+			const list = await this.api<ChannelInfo[]>("channels");
+			if (cycle !== this.cycle) return;
+			if (this.error === "网络异常") this.error = "";
+			this.configure(list, target);
+		} catch (e) {
+			if (cycle === this.cycle) this.fail(e);
+		}
+	}
+	private configure(list: ChannelInfo[], target?: string | null) {
+		const existing = this.rooms;
+		this.rooms = list
+			.sort((a, b) => a.order - b.order)
+			.flatMap((c) =>
+				c.id === "local" || c.id === "lobby"
+					? [existing.find((r) => r.id === c.id) ?? create(c.id)]
+					: [],
+			);
+		if (!existing.length || !this.rooms.some((r) => r.id === this.selected))
+			this.selected =
+				this.rooms.find((r) => r.id === target)?.id ??
+				this.rooms.find((r) => r.id === list.find((c) => c.default)?.id)?.id ??
+				this.rooms[0]?.id ??
+				"local";
+		for (const r of this.rooms) {
+			const info = list.find((c) => c.id === r.id);
+			if (info) this.configureRoom(r, info);
+		}
+		if (this.user?.membership === "active") this.connect();
+		else this.status = this.user ? "待确认" : "游客";
+	}
+	private configureRoom(r: LiveRoom, c: ChannelInfo) {
+		if (!c.canRead || r.membership !== c.membership) this.purge(r);
+		Object.assign(r, {
+			name: c.name,
+			intro: c.description,
+			canSend: c.canSend,
+			canRead: c.canRead,
+			membership: c.membership,
+			paused: c.status === "paused",
+		});
+		if (!r.canRead) return;
+		if (c.membership === "join" && this.user?.membership === "active") {
+			if (this.hello) this.subscribe(r);
+		} else void this.page(r);
+	}
+	private purge(r: LiveRoom) {
+		Object.assign(r, create(r.id), {
+			name: r.name,
+			intro: r.intro,
+			membership: undefined,
+			paused: false,
+			cursor: undefined,
+			initial: undefined,
+			before: null,
+			after: null,
+			progress: null,
+			waiting: undefined,
+			version: r.version + 1,
+		});
+		this.tasks[r.id] = [];
+		this.clear();
+	}
+	private current(r: LiveRoom, v: number) {
+		return this.rooms.includes(r) && r.version === v;
+	}
+	private resync(r: LiveRoom) {
+		if (r.subscribed) this.write({ type: "unsubscribe", channel: r.id });
+		this.purge(r);
+		const v = r.version;
+		void this.api<ChannelInfo>(path(r))
+			.then((c) => {
+				if (this.current(r, v)) this.configureRoom(r, c);
+			})
+			.catch((e) => {
+				if (this.current(r, v)) this.fail(e);
+			});
+	}
+	async page(r: LiveRoom, older = false): Promise<void> {
+		const v = r.version;
+		try {
+			const p = await this.api<Page>(
+				messages(r) +
+					(older && r.before ? `?before=${encodeURIComponent(r.before)}` : ""),
+			);
+			if (!this.current(r, v) || !r.canRead) return;
+			applyPage(r, p, older ? "older" : "latest");
+			if (!older) {
+				const frames = r.waiting ?? [];
+				r.waiting = undefined;
+				if (r.initial) {
+					r.cursor = r.initial;
+					r.initial = undefined;
+				}
+				for (const f of frames) this.frame(r, f);
+				r.ready = true;
+			}
+		} catch (e) {
+			if (this.current(r, v)) this.fail(e, r);
+		}
+	}
+	write(f: ClientV1): void {
+		if (this.ws?.readyState === 1 && this.hello && clientFrame(f))
+			this.ws.send(JSON.stringify(f));
+	}
+	private subscribe(r: LiveRoom) {
+		if (r.subscribed) return;
+		r.subscribed = true;
+		this.write({ type: "subscribe", channel: r.id, cursor: r.cursor });
+	}
+	private connect() {
+		const socket = new WebSocket(`wss://${location.host}/api/v1/realtime`);
+		this.ws = socket;
+		this.stable = window.setTimeout(() => {
+			if (!this.hello) socket.close();
+		}, 10000);
+		socket.onclose = () => {
+			if (socket === this.ws) this.recover();
+		};
+		socket.onmessage = ({ data }) => {
+			if (socket !== this.ws) return;
+			try {
+				const f: unknown = JSON.parse(data);
+				if (!serverFrame(f) || (!this.hello && f.type !== "hello"))
+					throw Error();
+				if (f.type === "hello") {
+					if (this.hello) {
+						this.mode = f.mode;
+						return;
+					}
+					this.hello = true;
+					this.mode = f.mode;
+					this.status = "已连接";
+					clearTimeout(this.stable);
+					this.stable = window.setTimeout(() => {
+						this.retry = 0;
+					}, 30000);
+					for (const r of this.rooms)
+						if (r.canRead && r.membership === "join") this.subscribe(r);
+				} else if (f.type === "error") {
+					if (f.code !== "READ_REJECTED") this.error = f.code;
+				} else {
+					const r = this.rooms.find((x) => x.id === f.channel);
+					if (r?.subscribed) this.frame(r, f);
+				}
+			} catch {
+				this.disconnect();
+				this.status = "实时协议异常，请重连";
+			}
+		};
+	}
+	private frame(r: LiveRoom, f: Frame) {
+		if (
+			f.type === "resync_required" ||
+			(f.type === "permission" && !f.canRead)
+		) {
+			this.resync(r);
+			return;
+		}
+		if (r.waiting && f.type !== "permission") {
+			if (r.waiting.length >= 512) {
+				this.resync(r);
+				return;
+			}
+			r.waiting.push(f);
+			return;
+		}
+		switch (f.type) {
+			case "snapshot":
+				r.roster = f.members;
+				r.progress = f.progress;
+				r.canSend = f.canSend;
+				if (!r.cursor) {
+					r.initial = f.cursor;
+					r.waiting = [];
+					void this.page(r);
+				}
+				return;
+			case "caught_up":
+				r.ready = true;
+				break;
+			case "message": {
+				const fresh = !r.items.some((m) => m.id === f.item.id);
+				const { before, after } = r;
+				applyPage(
+					r,
+					{
+						items: [f.item],
+						before: before ?? null,
+						after: after ?? null,
+						hasMore: false,
+					},
+					"newer",
+				);
+				if (
+					fresh &&
+					f.item.sender !== this.user?.mxid &&
+					f.item.type !== "redacted"
+				) {
+					r.unseen.push(f.item.id);
+					if (r.ready)
+						this.notify(
+							r.id,
+							f.item.id,
+							r.items.some(
+								(m) =>
+									!m.withdrawn &&
+									m.id === f.item.replyTo &&
+									m.sender === this.user?.mxid,
+							),
+						);
+				}
+				break;
+			}
+			case "redaction":
+				redact(r, f.eventId);
+				r.unseen = r.unseen.filter((id) => id !== f.eventId);
+				this.clear();
+				break;
+			case "member":
+				r.roster = r.roster.filter((p) => p.mxid !== f.mxid);
+				if (f.member) r.roster.push(f.member);
+				return;
+			case "permission":
+				r.canSend = f.canSend;
+				return;
+			case "read": {
+				if (f.private) {
+					r.progress = f.eventId;
+					const i = r.items.findIndex((m) => m.id === f.eventId);
+					r.unseen = r.unseen.filter(
+						(id) => r.items.findIndex((m) => m.id === id) > i,
+					);
+				} else {
+					const m = r.items.find((m) => m.id === f.eventId);
+					if (m) m.read = [...new Set([...(m.read ?? []), f.mxid])];
+				}
+				return;
+			}
+		}
+		r.cursor = f.cursor;
+	}
+
+	async membership(join: boolean): Promise<void> {
+		const r = this.rooms.find((x) => x.id === this.selected);
+		if (!r || this.busy) return;
+		const gen = this.epoch;
+		this.busy = true;
+		if (!join) {
+			if (r.subscribed) this.write({ type: "unsubscribe", channel: r.id });
+			this.purge(r);
+		}
+		try {
+			const c = await this.api<ChannelInfo>(
+				path(r) + (join ? "/join" : "/leave"),
+				true,
+			);
+			if (gen !== this.epoch) return;
+			if (r.subscribed) this.write({ type: "unsubscribe", channel: r.id });
+			this.purge(r);
+			this.configureRoom(r, c);
+		} catch (e) {
+			if (gen === this.epoch) this.fail(e, r);
+		} finally {
+			if (gen === this.epoch) this.busy = false;
+		}
+	}
+	async withdraw(id: string, txn: string): Promise<void> {
+		const r = this.rooms.find((x) => x.id === this.selected);
+		if (
+			!r?.ready ||
+			!r.items.some(
+				(m) => m.id === id && m.txn === txn && m.sender === this.user?.mxid,
+			)
+		)
+			return;
+		const v = r.version;
+		try {
+			const result = await this.api<Redaction>(
+				`${messages(r)}/${txn}/redact`,
+				true,
+			);
+			if (this.current(r, v) && result.eventId === id) {
+				redact(r, id);
+				this.clear();
+			}
+		} catch (e) {
+			if (this.current(r, v)) this.fail(e, r);
+		}
+	}
+	async send(confirm = false): Promise<void> {
+		const id = this.selected;
+		const r = this.rooms.find((x) => x.id === id);
+		const user = this.user;
+		const text = this.drafts[id];
+		const gen = this.epoch;
+		if (this.busy || !user || !r || !validText(text)) return;
+		this.error = "";
+		const task = { text, txn: crypto.randomUUID(), state: "确认中" };
+		if (user.membership !== "active") {
+			if (!confirm) return;
+			this.busy = true;
+			const cycle = this.cycle;
+			try {
+				const admission = await this.api<Admission>(
+					"tea/join",
+					true,
+					{ rulesVersion: user.rulesVersion },
+					true,
+				);
+				if (gen !== this.epoch || cycle !== this.cycle) return;
+				this.disconnect();
+				this.user = admission;
+				this.verify = window.setTimeout(
+					() => void this.start(true),
+					Math.max(1000, admission.verifyAt - Date.now()),
+				);
+				this.configure(admission.channels);
+				const c = admission.channels.find((x) => x.id === id);
+				if (
+					!c?.canSend ||
+					c.joinError ||
+					c.status !== "ready" ||
+					this.selected !== id ||
+					this.drafts[id] !== text
+				) {
+					this.error = "未发送，请核对频道状态";
+					return;
+				}
+			} catch (e) {
+				if (gen === this.epoch) {
+					this.fail(e);
+					if (!(e instanceof Failure))
+						this.error = "确认结果未知，正在重新核验，请勿重复提交";
+				}
+				return;
+			} finally {
+				if (gen === this.epoch) this.busy = false;
+			}
+		} else if (!r.canSend || !r.ready) return;
+		this.drafts[id] = "";
+		this.tasks[id].push(task);
+		const pending = this.tasks[id].at(-1);
+		if (pending) void this.deliver(r, pending);
+	}
+	retryTask(id: Channel, t: Task): void {
+		const r = this.rooms.find((x) => x.id === id);
+		if (!r?.ready || !r.canSend) return;
+		if (t.state === "结果未知") {
+			void this.deliver(r, t, true);
+			return;
+		}
+		if (this.drafts[id]) {
+			this.error = "请先处理当前草稿";
+			return;
+		}
+		this.drafts[id] = t.text;
+		this.tasks[id] = this.tasks[id].filter((x) => x !== t);
+	}
+	private async deliver(r: LiveRoom, t: Task, queryFirst = false) {
+		let lookup = queryFirst;
+		const sender = this.user?.mxid;
+		if (!sender) return;
+		const valid = () => this.tasks[r.id].includes(t) && !this.destroyed;
+		t.state = "确认中";
+		for (let i = 0; i < 10 && valid(); i++) {
+			if ((!lookup && !r.canSend) || (!lookup && i > 0 && !r.ready)) {
+				t.state = "结果未知";
+				return;
+			}
+			try {
+				const tx = await this.api<Transaction>(
+					messages(r) + (lookup ? `/${t.txn}` : ""),
+					!lookup,
+					lookup ? undefined : { txn: t.txn, text: t.text },
+				);
+				if (!valid()) return;
+				if (tx.txn !== t.txn) {
+					t.state = "事务冲突";
+					return;
+				}
+				if (tx.status === "sent" && tx.eventId) {
+					const m = r.items.find((x) => x.id === tx.eventId);
+					if (m && !m.withdrawn) m.txn = t.txn;
+					else if (!m)
+						r.items.push({
+							id: tx.eventId,
+							sender,
+							txn: t.txn,
+							time: Date.now(),
+							text: t.text,
+						});
+					this.tasks[r.id] = this.tasks[r.id].filter((x) => x !== t);
+					return;
+				}
+				if (tx.status === "failed" || tx.status === "cancelled") {
+					t.state = tx.status === "failed" ? "发送失败" : "已取消";
+					return;
+				}
+				lookup = true;
+				t.state = "排队中";
+			} catch (e) {
+				if (!valid()) return;
+				if (e instanceof Failure) {
+					if (e.status === 429) {
+						t.state = "限流等待";
+						await this.pause(jitter(e.retry));
+						continue;
+					}
+					if (lookup && e.message === "TXN_NOT_FOUND") {
+						lookup = false;
+						continue;
+					}
+					if (e.status !== 503) {
+						t.state = e.status === 409 ? "事务冲突" : "发送失败";
+						this.fail(e, r);
+						return;
+					}
+				}
+				lookup = true;
+			}
+			await this.pause(Math.min(8000, 1000 * 2 ** i));
+		}
+		if (valid()) t.state = "结果未知";
+	}
+}

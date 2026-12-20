@@ -1,5 +1,11 @@
 <script lang="ts">
-const room = import.meta.env.DEV ? import("./Room.svelte") : null;
+const room = import.meta.env.DEV
+	? import.meta.env.PUBLIC_TEA_LOCAL === "1"
+		? location.origin === "https://tea.test:19443"
+			? import("./LiveRoom.svelte")
+			: null
+		: import("./Room.svelte")
+	: null;
 </script>
 {#if room}
  {#await room}<p>正在准备茶室…</p>{:then module}<module.default />{:catch}<p>茶室加载失败，请刷新后重试。</p>{/await}

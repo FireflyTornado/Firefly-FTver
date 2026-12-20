@@ -69,7 +69,7 @@ export const teaConfig: {
 			allowUserChange: true,
 		},
 		receipts: {
-			label: "向其他人显示我的已读状态（模拟）",
+			label: "向其他人显示我的已读状态",
 			default: true,
 			allowUserChange: true,
 		},

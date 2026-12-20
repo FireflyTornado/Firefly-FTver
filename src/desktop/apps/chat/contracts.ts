@@ -1,4 +1,4 @@
-// tea-room-server fb2fb85 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+// tea-room-server 6d6d407 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
 export interface RulesRequest {
 	rulesVersion: string;
 }
@@ -62,3 +62,38 @@ export interface Page {
 	after: string | null;
 	hasMore: boolean;
 }
+export type Mode = "online" | "away" | "dnd" | "invisible";
+export type Member = {
+	mxid: string;
+	name: string;
+	avatar: string;
+	source: "tea" | "matrix";
+	status: Exclude<Mode, "invisible"> | "offline" | "unknown";
+	typing: boolean;
+};
+export type ClientV1 =
+	| { type: "subscribe"; channel: string; cursor?: string }
+	| { type: "unsubscribe" | "activity"; channel: string }
+	| { type: "typing"; channel: string; active: boolean }
+	| { type: "read"; channel: string; eventId: string; publish: boolean }
+	| { type: "presence"; mode: Mode };
+export type ServerV1 =
+	| { type: "hello"; version: 1; mode: Mode }
+	| { type: "error"; code: string }
+	| ({ channel: string } & (
+			| {
+					type: "snapshot";
+					cursor: string;
+					members: Member[];
+					canSend: boolean;
+					progress: string | null;
+			  }
+			| { type: "caught_up"; cursor: string }
+			| { type: "message"; item: Message; cursor: string }
+			| { type: "redaction"; eventId: string; cursor: string }
+			| { type: "member"; mxid: string; member: Member | null }
+			| { type: "permission"; canSend: boolean; canRead: boolean }
+			| { type: "read"; mxid: string; eventId: string; private: boolean }
+			| { type: "resync_required"; code: string }
+	  ));
+export type Redaction = { eventId: string; redactionId: string };
