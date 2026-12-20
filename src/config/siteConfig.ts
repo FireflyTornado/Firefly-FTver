@@ -323,7 +323,8 @@ export const siteConfig: SiteConfig = {
 		apiUrl: "https://api.vndb.org/kana",
 		// 条目详情页地址，末尾需要带 /
 		vnBaseUrl: "https://vndb.org/",
-		// 私密列表访问令牌，仅 static 模式下使用；不要把真实令牌提交到公开仓库！
+		// 私密列表访问令牌，仅 static 模式下使用；
+		// 优先通过构建期环境变量 VNDB_API_TOKEN 注入，不要把真实令牌提交到仓库！
 		apiToken: "",
 		// NSFW 处理："off" 不过滤 | "blur" 仅模糊封面 | "hide" 隐藏条目
 		nsfw: "hide",
@@ -333,8 +334,9 @@ export const siteConfig: SiteConfig = {
 	mal: {
 		// MyAnimeList 用户名（列表需为公开状态，私密列表无法读取）
 		username: "cuteleaf",
-		// MyAnimeList Client ID，在 https://myanimelist.net/apiconfig 注册免费应用后获取
-		clientId: "	0ef34371450f9c6c809deaadec6aa8f3",
+		// MyAnimeList Client ID，在 https://myanimelist.net/apiconfig 注册免费应用后获取；
+		// 优先通过构建期环境变量 MAL_CLIENT_ID 注入，此处保持留空，不要把真实 Client ID 提交到仓库。
+		clientId: "",
 		// MAL API 地址
 		apiUrl: "https://api.myanimelist.net/v2",
 		// 动画条目详情页地址，末尾需要带 /

@@ -1,10 +1,12 @@
 import type { PlacesMapConfig } from "@/types/placesMapConfig";
 
 export const placesMapConfig: PlacesMapConfig = {
-	// 高德地图 Web 端 JS API Key，用于加载 AMap JS API。
-	amapKey: "090e501aa2cd417e078dfada6a95db07",
-	// 高德地图安全密钥，用于配置 AMap JS API 的 securityJsCode。
-	amapSecurityJsCode: "2fabc347f23c1a8466d83f3f5027ac44",
+	// 高德地图 Web 端 JS API Key（用于加载 AMap JS API）。
+	// 强烈建议通过部署平台环境变量 PUBLIC_AMAP_KEY 注入（本地写入 .env），此处保持留空，禁止提交真实密钥。
+	amapKey: "",
+	// 高德地图安全密钥（用于配置 AMap JS API 的 securityJsCode）。
+	// 强烈建议通过部署平台环境变量 PUBLIC_AMAP_SECURITY_CODE 注入（本地写入 .env），此处保持留空。
+	amapSecurityJsCode: "",
 	// 是否启用 Places 行政区边界查询和区域填色：
 	// true：根据 Location 的 province / city / district 调用 AMap.DistrictSearch，
 	//       查询行政区边界并绘制 Polygon。

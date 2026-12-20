@@ -10,7 +10,7 @@ const config = {
 	el: "#waline",
 	path: Astro.props.path,
 	dark: "html.dark",
-	wordLimit: ["2", "300"],
+	wordLimit: ["2", "1000"],
 	...(commentConfig.waline?.visitorCount ? { pageview: true } : {}),
 };
 ---

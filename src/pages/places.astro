@@ -63,8 +63,18 @@ const clientSortedTrips = sortedTrips.map((trip, index) =>
 const displayTitle = i18n(I18nKey.placesTitle);
 const displaySubtitle = i18n(I18nKey.placesSubtitle);
 const ownerLocation = placesMapConfig.ownerLocation;
-const amapKey = placesMapConfig.amapKey?.trim() || "";
-const amapSecurityJsCode = placesMapConfig.amapSecurityJsCode?.trim() || "";
+// 高德密钥优先从环境变量读取（PUBLIC_AMAP_KEY / PUBLIC_AMAP_SECURITY_CODE），
+// 配置文件中的字段仅保留为空值回退，避免真实密钥进入仓库。
+const amapKey = (
+	import.meta.env.PUBLIC_AMAP_KEY ||
+	placesMapConfig.amapKey ||
+	""
+).trim();
+const amapSecurityJsCode = (
+	import.meta.env.PUBLIC_AMAP_SECURITY_CODE ||
+	placesMapConfig.amapSecurityJsCode ||
+	""
+).trim();
 const reverseGeocode = placesMapConfig.reverseGeocode === true;
 const areaHighlightEnabled = placesMapConfig.areaHighlight !== false;
 const configuredDistrictQueryInterval = Number(

@@ -1,5 +1,5 @@
 ---
-title: 从文件共享到蠕虫风暴：TCP 445 端口的前世与今生
+title: TCP 445 端口的前世与今生
 description: 445 端口？永恒之蓝？从 NetBIOS 与 SMB 的早期时代，到 Conficker、EternalBlue、WannaCry，再到现代 SMB 签名、加密与 NTLM 防护：回顾 TCP 445 端口二十余年的变迁。
 published: 2026-09-19
 tags: [网安, 漏洞]

@@ -32,7 +32,12 @@ const vndbConfig = {
 	downloadCovers: siteConfig.vndb?.downloadCovers ?? false,
 	apiUrl: siteConfig.vndb?.apiUrl || "https://api.vndb.org/kana",
 	vnBaseUrl: siteConfig.vndb?.vnBaseUrl || "https://vndb.org/",
-	apiToken: siteConfig.vndb?.apiToken || "",
+	// 优先从构建期私有环境变量 VNDB_API_TOKEN 读取，避免将令牌写入仓库配置
+	apiToken: (
+		import.meta.env.VNDB_API_TOKEN ||
+		siteConfig.vndb?.apiToken ||
+		""
+	).trim(),
 	pagination: {
 		limit: 100,
 		delay: 100,

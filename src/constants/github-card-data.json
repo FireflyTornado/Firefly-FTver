@@ -5,10 +5,28 @@
 		"avatarUrl": "https://avatars.githubusercontent.com/u/43440669?v=4",
 		"license": "MIT"
 	},
+	"fireflytornado/firefly-ftver": {
+		"description": "A modified version of the Firefly.",
+		"language": "Astro",
+		"avatarUrl": "https://avatars.githubusercontent.com/u/175701186?v=4",
+		"license": "MIT"
+	},
+	"henglie/evihcra": {
+		"description": "不压缩包 Evihcra：生成更大的标准压缩包，不填充无效数据。C++ / Win32 + GDI+ / CLI。",
+		"language": "C++",
+		"avatarUrl": "https://avatars.githubusercontent.com/u/90338155?v=4",
+		"license": "Apache-2.0"
+	},
 	"saicaca/fuwari": {
 		"description": "✨A static blog template built with Astro. ",
 		"language": "Astro",
 		"avatarUrl": "https://avatars.githubusercontent.com/u/25200299?v=4",
 		"license": "MIT"
+	},
+	"xpoet/picx": {
+		"description": "🏞️ PicX，免费、安全的一站式在线图片处理平台。",
+		"language": "TypeScript",
+		"avatarUrl": "https://avatars.githubusercontent.com/u/24516169?v=4",
+		"license": "AGPL-3.0"
 	}
 }

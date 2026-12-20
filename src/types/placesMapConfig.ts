@@ -1,8 +1,8 @@
 export interface PlacesMapConfig {
-	/** 高德地图 Web 端 JS API Key，用于加载 AMap JS API。 */
-	amapKey: string;
-	/** 高德地图安全密钥，用于配置 AMap JS API 的 securityJsCode。 */
-	amapSecurityJsCode: string;
+	/** 高德地图 Web 端 JS API Key；优先从环境变量 PUBLIC_AMAP_KEY 读取，此处仅作回退留空。 */
+	amapKey?: string;
+	/** 高德地图安全密钥（securityJsCode）；优先从环境变量 PUBLIC_AMAP_SECURITY_CODE 读取，此处仅作回退留空。 */
+	amapSecurityJsCode?: string;
 	/** 是否启用 Places 行政区边界查询和 Polygon 区域填色。 */
 	areaHighlight: boolean;
 	/** DistrictSearch.search() 真实请求之间的最小间隔，单位为毫秒。 */

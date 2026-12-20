@@ -27,7 +27,12 @@ const buildTime = formatDateI18n(new Date());
 ////////////// MyAnimeList 配置 ////////////////////////
 const malConfig = {
 	username: siteConfig.mal?.username || "",
-	clientId: siteConfig.mal?.clientId || "",
+	// 优先从构建期私有环境变量 MAL_CLIENT_ID 读取，避免将密钥写入仓库配置
+	clientId: (
+		import.meta.env.MAL_CLIENT_ID ||
+		siteConfig.mal?.clientId ||
+		""
+	).trim(),
 	apiUrl: siteConfig.mal?.apiUrl || "https://api.myanimelist.net/v2",
 	animeBaseUrl:
 		siteConfig.mal?.animeBaseUrl || "https://myanimelist.net/anime/",

@@ -38,6 +38,15 @@ jobs:
         run: pnpm install --no-frozen-lockfile
       
       - name: Build site
+        env:
+          # 按需在仓库 Settings → Secrets and variables → Actions 中配置对应密钥（未配置时为空字符串，不影响构建）
+          PUBLIC_AMAP_KEY: ${{ secrets.PUBLIC_AMAP_KEY }}
+          PUBLIC_AMAP_SECURITY_CODE: ${{ secrets.PUBLIC_AMAP_SECURITY_CODE }}
+          PUBLIC_UAPI_KEY: ${{ secrets.PUBLIC_UAPI_KEY }}
+          PUBLIC_METING_AUTH: ${{ secrets.PUBLIC_METING_AUTH }}
+          MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          VNDB_API_TOKEN: ${{ secrets.VNDB_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm run build
 
       - name: Create .nojekyll file
