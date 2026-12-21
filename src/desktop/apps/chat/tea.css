@@ -1603,6 +1603,44 @@
 	margin-top: -8px;
 }
 #app .sheet > button,
+#app .tea-emo-fallback {
+	display: inline-block;
+	padding: 0 4px;
+	border-radius: 4px;
+	background: var(--hover);
+	font-size: 0.9em;
+}
+#app .interconnect-banner {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 8px 14px 4px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+	background: color-mix(in srgb, var(--accent) 10%, var(--field));
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+#app .interconnect-copy {
+	min-width: 0;
+}
+#app .interconnect-copy b {
+	display: block;
+	font-size: 13px;
+	margin-bottom: 2px;
+}
+#app .interconnect-copy p {
+	margin: 0;
+	opacity: 0.9;
+	overflow-wrap: anywhere;
+}
+#app .interconnect-copy a {
+	display: inline-block;
+	margin-top: 4px;
+	color: var(--accent);
+	text-decoration: underline;
+}
 #app .reactions button {
 	padding: 9px 12px;
 	background: var(--hover);
@@ -1845,6 +1883,9 @@
 	min-width: 0;
 }
 #app .tea-badge {
+	position: static;
+	right: auto;
+	top: auto;
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;

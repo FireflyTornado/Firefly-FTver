@@ -6,6 +6,7 @@ import type {
 	ClientV1,
 	Directory,
 	EditResponse,
+	InterconnectNotice,
 	Member,
 	MemberList,
 	Mode,
@@ -37,14 +38,20 @@ type Frame = Extract<ServerV1, { channel: string }>;
 type LiveRoom = Room & {
 	ready: boolean;
 	channelAnnouncement: Announcement | null;
+	interconnectNotice: InterconnectNotice | null;
 	rosterLoaded: boolean;
 	rosterError: string;
 	pinList?: PinList;
 	pinSeq: number;
 	reactSeq: number;
+	reactTick: number;
 	reactBusy: boolean;
 	reactError: string;
 	reactAllowed: boolean;
+	reactLoaded: Set<string>;
+	reactDirty: Set<string>;
+	reactFailures: number;
+	reactBackoffUntil: number;
 	counts: Record<string, Reactions["items"][number]["counts"]>;
 	pinBusy: boolean;
 	pinError: string;
@@ -64,6 +71,7 @@ function create(id: Channel): LiveRoom {
 		intro: "",
 		announcement: "",
 		channelAnnouncement: null,
+		interconnectNotice: null,
 		rosterLoaded: false,
 		rosterError: "",
 		pins: [],
@@ -80,6 +88,11 @@ function create(id: Channel): LiveRoom {
 		reactError: "",
 		reactAllowed: true,
 		reactSeq: 0,
+		reactTick: 0,
+		reactLoaded: new Set<string>(),
+		reactDirty: new Set<string>(),
+		reactFailures: 0,
+		reactBackoffUntil: 0,
 		counts: {},
 		pinBusy: false,
 		pinError: "",
@@ -326,6 +339,10 @@ export class Live {
 			r.version++;
 			r.ready = false;
 			r.counts = {};
+			r.reactLoaded = new Set();
+			r.reactDirty = new Set();
+			r.reactFailures = 0;
+			r.reactBackoffUntil = 0;
 			r.reactBusy = false;
 			r.pinList = undefined;
 			r.pinBusy = false;
@@ -735,6 +752,7 @@ export class Live {
 			name: c.name,
 			intro: c.description,
 			channelAnnouncement: c.canRead ? c.announcement : null,
+			interconnectNotice: c.interconnectNotice ?? null,
 			announcement: c.canRead && c.announcement ? c.announcement.body : "",
 			canSend: c.canSend,
 			canRead: c.canRead,
@@ -895,6 +913,8 @@ export class Live {
 				return;
 			case "caught_up":
 				r.ready = true;
+				r.reactLoaded.clear();
+				r.reactTick++;
 				break;
 			case "message": {
 				if (f.item.threadRoot) {
@@ -997,6 +1017,8 @@ export class Live {
 					}
 				}
 				delete r.counts[f.eventId];
+				r.reactLoaded.delete(f.eventId);
+				r.reactDirty.delete(f.eventId);
 				r.pinList = undefined;
 				if (r.id === this.selected) void this.refreshPins();
 				if (this.replies[r.id] === f.eventId) delete this.replies[r.id];
@@ -1022,6 +1044,13 @@ export class Live {
 			case "permission":
 				r.canSend = f.canSend;
 				return;
+			case "reaction": {
+				for (const id of f.eventIds) {
+					r.reactDirty.add(id);
+				}
+				r.reactTick++;
+				return;
+			}
 			case "read": {
 				if (f.private) {
 					r.progress = f.eventId;
@@ -1101,7 +1130,17 @@ export class Live {
 		)
 			this.notify(r.id, item.id, related, mentioned);
 	}
-	async reactions(ids: string[], key = ""): Promise<void> {
+	markReactionsDirty(r: LiveRoom, ids: string[]): void {
+		let changed = false;
+		for (const id of ids) {
+			if (id) {
+				r.reactDirty.add(id);
+				changed = true;
+			}
+		}
+		if (changed) r.reactTick++;
+	}
+	async reactions(ids: string[], key = "", force = false): Promise<void> {
 		const r = this.rooms.find((x) => x.id === this.selected);
 		if (
 			!ids.length ||
@@ -1111,18 +1150,26 @@ export class Live {
 			!this.user?.mxid
 		)
 			return;
+		const unique = [...new Set(ids.filter(Boolean))];
+		const targetIds = key
+			? unique
+			: force
+				? unique
+				: unique.filter((id) => !r.reactLoaded.has(id) || r.reactDirty.has(id));
+		if (!targetIds.length) return;
+		if (!key && !force && Date.now() < r.reactBackoffUntil) return;
 		const v = r.version;
 		const seq = ++r.reactSeq;
 		const valid = () => this.current(r, v) && seq === r.reactSeq;
 		const action = key
-			? r.counts[ids[0]]?.some((e) => e.key === key && e.mine)
+			? r.counts[targetIds[0]]?.some((e) => e.key === key && e.mine)
 				? "remove"
 				: "add"
 			: "list";
 		if (key) r.reactBusy = true;
 		try {
-			for (let i = 0; i < ids.length; i += 16) {
-				const subset = ids.slice(i, i + 16);
+			for (let i = 0; i < targetIds.length; i += 16) {
+				const subset = targetIds.slice(i, i + 16);
 				const data = await this.api<Reactions>(`${path(r)}/reactions`, true, {
 					ids: subset.join(","),
 					action,
@@ -1130,15 +1177,27 @@ export class Live {
 				});
 				if (!valid()) return;
 				r.reactAllowed = data.canReact;
-				for (const id of subset) delete r.counts[id];
+				for (const id of subset) {
+					delete r.counts[id];
+					r.reactLoaded.add(id);
+					r.reactDirty.delete(id);
+				}
 				for (const item of data.items)
 					if (r.items.some((m) => m.id === item.id && !m.withdrawn))
 						r.counts[item.id] = item.counts;
 			}
+			r.reactFailures = 0;
+			r.reactBackoffUntil = 0;
 			r.reactError = "";
 		} catch (e) {
 			if (!valid()) return;
-			for (const id of ids) delete r.counts[id];
+			for (const id of targetIds) {
+				delete r.counts[id];
+				r.reactLoaded.delete(id);
+			}
+			r.reactFailures = Math.min(r.reactFailures + 1, 5);
+			r.reactBackoffUntil =
+				Date.now() + Math.min(30000, 2000 * 2 ** (r.reactFailures - 1));
 			if (
 				e instanceof Failure &&
 				(e.status === 401 ||

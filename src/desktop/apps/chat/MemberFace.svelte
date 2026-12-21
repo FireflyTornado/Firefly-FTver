@@ -27,7 +27,7 @@ const imgUrl = $derived(
 	!broken &&
 		channel &&
 		avatar &&
-		/^mxc:\/\/matrix\.test\/[\w-]+$/.test(avatar)
+		/^mxc:\/\/[a-z0-9.-]{1,128}(?::\d{1,5})?\/[\w-]{1,200}$/i.test(avatar)
 		? `/api/v1/channels/${encodeURIComponent(channel)}/avatar?mxid=${encodeURIComponent(mxid)}`
 		: "",
 );

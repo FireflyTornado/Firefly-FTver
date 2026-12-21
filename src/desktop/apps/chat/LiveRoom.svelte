@@ -377,32 +377,71 @@ $effect(() => {
 });
 
 const pins = $derived(room?.ready ? (room.pinList?.items ?? []) : []);
+const NOTICE_DISMISS_KEY = "firefly.tea.interconnect-notice.v1";
+let dismissedNoticeVersion = $state("");
+function readDismissedNotice(): string {
+	try {
+		return localStorage.getItem(NOTICE_DISMISS_KEY) ?? "";
+	} catch {
+		return dismissedNoticeVersion;
+	}
+}
+function dismissInterconnectNotice(version: string) {
+	dismissedNoticeVersion = version;
+	try {
+		localStorage.setItem(NOTICE_DISMISS_KEY, version);
+	} catch {}
+}
+const activeNotice = $derived.by(() => {
+	const n = room?.interconnectNotice;
+	if (!n) return null;
+	if (dismissedNoticeVersion === n.version) return null;
+	return n;
+});
+
 let reactionTimer = 0;
-function scheduleReactions() {
+function visibleEventIds(): string[] {
+	if (!stream) return [];
+	const box = stream.getBoundingClientRect();
+	return Array.from(stream.querySelectorAll<HTMLElement>("[data-event]"))
+		.filter((el) => {
+			const b = el.getBoundingClientRect();
+			return b.bottom > box.top && b.top < box.bottom;
+		})
+		.map((el) => el.dataset.event ?? "")
+		.filter(Boolean);
+}
+function scheduleReactions(force = false, delay = 250) {
 	clearTimeout(reactionTimer);
 	reactionTimer = window.setTimeout(() => {
-		if (!stream || !room?.ready || document.hidden) return;
-		const box = stream.getBoundingClientRect();
-		const ids = Array.from(stream.querySelectorAll<HTMLElement>("[data-event]"))
-			.filter((el) => {
-				const b = el.getBoundingClientRect();
-				return b.bottom > box.top && b.top < box.bottom;
-			})
-			.map((el) => el.dataset.event ?? "");
-		void live.reactions(ids);
-	}, 250);
+		if (!stream || !room?.ready || room.membership !== "join" || document.hidden)
+			return;
+		const ids = visibleEventIds();
+		if (ids.length) void live.reactions(ids, "", force);
+	}, delay);
 }
 $effect(() => {
 	if (!room?.ready || room.membership !== "join") return;
 	void room.items.length;
-	scheduleReactions();
-	const poll = setInterval(scheduleReactions, 5000);
+	scheduleReactions(false, 250);
+	// Low-frequency fallback reconcile (60s) as safety net when foreground; paused when hidden.
+	const poll = setInterval(() => {
+		if (!document.hidden) scheduleReactions(true, 0);
+	}, 60000);
 	return () => {
 		clearInterval(poll);
 		clearTimeout(reactionTimer);
 	};
 });
+$effect(() => {
+	if (!room?.ready || room.membership !== "join") return;
+	void room.reactTick;
+	untrack(() => {
+		if (!document.hidden) scheduleReactions(false, 120);
+	});
+});
 onMount(() => {
+	dismissedNoticeVersion = readDismissedNotice();
 	function expire() {
 		for (const channel of live.rooms) {
 			for (const item of channel.items) {
@@ -1009,7 +1048,16 @@ onMount(() => {
 	};
 });
 function resume() {
-	if (document.hidden || !live.user || live.busy) return;
+	if (document.hidden) {
+		clearTimeout(reactionTimer);
+		return;
+	}
+	if (room?.ready && room.membership === "join") {
+		const ids = visibleEventIds();
+		if (ids.length) live.markReactionsDirty(room, ids);
+		scheduleReactions(false, 80);
+	}
+	if (!live.user || live.busy) return;
 	if (live.user.refreshRequired || live.user.verifyAt <= Date.now())
 		void live.start();
 	else void live.checkSession();
@@ -1073,6 +1121,22 @@ function resume() {
 {/if}
 <button class="icon" aria-label="更多选项" title="更多选项" disabled={live.busy} onclick={()=>openSheet("茶室菜单")}><Icon name="MoreHorizontal"/></button>
 </div>
+{#if activeNotice}
+	{@const noticeUrl = safeExternalUrl(activeNotice.link?.url)}
+	<div class="interconnect-banner" role="note" aria-label={activeNotice.title}>
+		<Icon name="Globe" />
+		<div class="grow interconnect-copy">
+			<b>{activeNotice.title}</b>
+			<p>{activeNotice.body}</p>
+			{#if noticeUrl && activeNotice.link}
+				<a href={noticeUrl} target="_blank" rel="noopener noreferrer">{activeNotice.link.label}</a>
+			{/if}
+		</div>
+		<button type="button" class="icon" aria-label="收起互联提示" title="收起互联提示" onclick={() => dismissInterconnectNotice(activeNotice.version)}>
+			<Icon name="X" />
+		</button>
+	</div>
+{/if}
 {#if room?.ready&&pins.length}
 <div id="pin"><Icon name="Pin"/><b>置顶</b><button class="ellipsis grow" onclick={()=>locate(pins[0].id)}>{pinText(pins[0])}</button><button onclick={()=>openSheet("置顶消息")}>共 {pins.length} 条 <Icon name="ChevronRight"/></button></div>
 {:else if room?.ready&&room.pinError}<small>{room.pinError}</small>{/if}
@@ -1132,7 +1196,7 @@ function resume() {
 	onpointerup={cancelLongPress}
 	onpointercancel={cancelLongPress}
 >
-<div class="bubble" class:sticker-media={isStickerMedia}>{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{#if m.media&&room.canRead}{#key live.user?.deviceTag}<MediaTile meta={m.media} id={m.id} channel={room.id} device={live.user?.deviceTag} sticker={!!m.sticker}/>{/key}{:else}<RichText text={m.text} formatted={m.formatted}/>{#if chain && m.editedAt}<small class="edited-tag inline">已编辑</small>{/if}{/if}</div>
+<div class="bubble" class:sticker-media={isStickerMedia}>{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{#if m.media&&room.canRead}{#key live.user?.deviceTag}<MediaTile meta={m.media} id={m.id} channel={room.id} device={live.user?.deviceTag} sticker={!!m.sticker}/>{/key}{:else}<RichText text={m.text} formatted={m.formatted} channel={room.id} eventId={m.id}/>{#if chain && m.editedAt}<small class="edited-tag inline">已编辑</small>{/if}{/if}</div>
 <button class="more" aria-label="消息操作" title="消息操作" onclick={(e)=>openMenuAt(e,m,false)}><Icon name="MoreHorizontal"/></button>
 {#if room.canSend&&m.replyable}<button class="more desktop-quick" aria-label="回复" title="回复" onclick={()=>{live.replies[live.selected]=m.id;composer?.focus()}}>↩</button>{/if}
 {#if mine&&room.membership==="join"}{#if m.txn||m.canRedact}<button class="more desktop-quick" aria-label="撤回" title="撤回" onclick={()=>live.withdraw(m.id,m.txn)}><Icon name="X"/></button>{:else}<small class="desktop-quick">只读</small>{/if}{/if}

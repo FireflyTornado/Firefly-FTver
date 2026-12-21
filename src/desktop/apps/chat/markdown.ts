@@ -10,6 +10,7 @@ export type MdInline =
 	| { kind: "link"; href: string; label: string }
 	| { kind: "spoiler"; reason: string; children: MdInline[] }
 	| { kind: "sticker"; code: string; url: string }
+	| { kind: "emoticon"; alt: string; mxc: string }
 	| { kind: "br" };
 
 export type MdBlock =
@@ -217,6 +218,13 @@ export function parseMessageBlocks(
 				const alt = el.getAttribute("alt") ?? "";
 				const localUrl = STICKER_MAP.get(alt);
 				if (localUrl) return [{ kind: "sticker", code: alt, url: localUrl }];
+				const src = el.getAttribute("src") ?? "";
+				if (
+					el.hasAttribute("data-mx-emoticon") &&
+					/^mxc:\/\/[a-z0-9.-]{1,128}(?::\d{1,5})?\/[\w-]{1,200}$/i.test(src)
+				) {
+					return [{ kind: "emoticon", alt: alt || ":emoji:", mxc: src }];
+				}
 				return alt ? [{ kind: "text", text: alt }] : [];
 			}
 			const children = Array.from(el.childNodes).flatMap(walkInlines);

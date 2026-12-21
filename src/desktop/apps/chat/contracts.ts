@@ -1,4 +1,4 @@
-// tea-room-server v0.1.0-dev.9 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+// tea-room-server v0.1.0-dev.10 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
 export type BadgeKind =
 	| "owner"
 	| "admin"
@@ -40,6 +40,12 @@ export interface Announcement {
 	title: string;
 	body: string;
 	updatedAt: number;
+	link?: { label: string; url: string };
+}
+export interface InterconnectNotice {
+	title: string;
+	body: string;
+	version: string;
 	link?: { label: string; url: string };
 }
 export interface BioRequest {
@@ -139,6 +145,7 @@ export interface ChannelInfo {
 	canRead: boolean;
 	canSend: boolean;
 	announcement: Announcement | null;
+	interconnectNotice?: InterconnectNotice;
 	joinError?: string;
 }
 export type Admission = Session & { channels: ChannelInfo[] };
@@ -266,6 +273,7 @@ export type ServerV1 =
 			| { type: "member"; mxid: string; member: Member | null }
 			| { type: "permission"; canSend: boolean; canRead: boolean }
 			| { type: "read"; mxid: string; eventId: string; private: boolean }
+			| { type: "reaction"; eventIds: string[] }
 			| { type: "resync_required"; code: string }
 	  ));
 export type Redaction = { eventId: string; redactionId: string };

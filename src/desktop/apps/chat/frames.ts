@@ -130,6 +130,13 @@ export function serverFrame(raw: unknown): raw is ServerV1 {
 			);
 		case "read":
 			return bool(v.private) && str(v.eventId) && str(v.mxid);
+		case "reaction":
+			return (
+				Array.isArray(v.eventIds) &&
+				v.eventIds.length > 0 &&
+				v.eventIds.length <= 32 &&
+				v.eventIds.every((id) => str(id) && id.startsWith("$") && id.length <= 512)
+			);
 		case "resync_required":
 			return str(v.code);
 		default:

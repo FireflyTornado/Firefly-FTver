@@ -12,6 +12,10 @@ Object.defineProperty(globalThis, "localStorage", {
 		removeItem: (k) => {
 			delete store[k];
 		},
+		get length() {
+			return Object.keys(store).length;
+		},
+		key: (i) => Object.keys(store)[i] ?? null,
 	},
 });
 const slot = () => new DraftSlot("@demo:matrix.test", "local");

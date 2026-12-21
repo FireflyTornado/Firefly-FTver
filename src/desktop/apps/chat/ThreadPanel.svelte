@@ -239,7 +239,7 @@ $effect(() => {
 									sticker={!!rootMessage.sticker}
 								/>
 							{:else}
-								<RichText text={rootMessage.text} formatted={rootMessage.formatted} />
+								<RichText text={rootMessage.text} formatted={rootMessage.formatted} {channel} eventId={rootMessage.id} />
 							{/if}
 						</div>
 					{/if}
@@ -329,7 +329,7 @@ $effect(() => {
 									sticker={!!m.sticker}
 								/>
 							{:else}
-								<RichText text={m.text} formatted={m.formatted} />
+								<RichText text={m.text} formatted={m.formatted} {channel} eventId={m.id} />
 								{#if m.previewUrls?.length}
 									<LinkPreviewCard
 										{channel}
