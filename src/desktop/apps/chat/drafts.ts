@@ -30,8 +30,13 @@ function read(key: string) {
 }
 export function forgetDrafts(mx: string): void {
 	try {
-		for (const id of ["local", "lobby"])
-			localStorage.removeItem(`${prefix + mx}.${id}`);
+		const head = `${prefix + mx}.`;
+		const keys: string[] = [];
+		for (let i = 0; i < localStorage.length; i++) {
+			const k = localStorage.key(i);
+			if (k?.startsWith(head)) keys.push(k);
+		}
+		for (const k of keys) localStorage.removeItem(k);
 	} catch {}
 }
 // Storage is origin scoped. Compare the exact observed revision before replacing it.
@@ -39,8 +44,10 @@ export class DraftSlot {
 	key: string;
 	private raw: string | null = null;
 	private last = "";
-	constructor(mx: string, id: Channel) {
-		this.key = `${prefix + mx}.${id}`;
+	constructor(mx: string, id: Channel, threadRoot?: string) {
+		this.key = threadRoot
+			? `${prefix + mx}.${id}.thread.${threadRoot}`
+			: `${prefix + mx}.${id}`;
 	}
 	load(): Draft | undefined {
 		for (const k of Object.keys(localStorage))

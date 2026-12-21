@@ -48,11 +48,11 @@ const inspect = JSON.parse(docker("inspect", gateway))[0];
 if (
 	inspect.Config.Labels["com.docker.compose.project"] !==
 		`tea-restore-${lab}` ||
-	inspect.Config.Image !==
+	(inspect.Config.Image !==
 		(baseline
 			? "tea-dev1-gateway:0.1.0-dev.4"
-			: `tea-dev1-gateway:0.1.0-dev.8`) &&
-	inspect.Config.Image !== `tea-dev1-gateway:0.1.0-dev.8-${lab}` ||
+			: `tea-dev1-gateway:0.1.0-dev.9`) &&
+	inspect.Config.Image !== `tea-dev1-gateway:0.1.0-dev.9-${lab}`) ||
 	!inspect.NetworkSettings.Networks[`tea-restore-${lab}_default`]
 )
 	throw Error("Wrong laboratory");
@@ -62,7 +62,7 @@ const archive =
 	(process.platform === "win32" && existsSync("D:/Firefly-Desktop-Docs")
 		? "D:/Firefly-Desktop-Docs"
 		: join(homedir(), "Firefly-Desktop-Docs"));
-const dir = join(archive, "desktop-v0.3.0.dev6") + sep;
+const dir = join(archive, "desktop-v0.3.0.dev7") + sep;
 mkdirSync(dir, { recursive: true });
 const log = (event) => {
 	if (typeof event === "string" && event.startsWith("PASS"))
@@ -978,13 +978,17 @@ try {
 					await inbound.waitFor();
 					insist(
 						(await inbound.locator(".bubble").textContent()).includes(
-							fallback,
+							"hidden",
 						) &&
+							!(await inbound.locator(".bubble").textContent()).includes(
+								"old",
+							) &&
 							!(await inbound.locator(".bubble").textContent()).includes(
 								"legacy",
 							) &&
 							(await inbound.locator(".mention").count()) === 1 &&
 							(await inbound.locator(".quote").count()) === 1 &&
+							(await inbound.locator(".bubble strong").count()) === 1 &&
 							!(await inbound.locator(".bubble b").count()),
 					);
 					mark();

@@ -32,7 +32,10 @@ export async function exercise({
 		await item.hover();
 		await item.getByTitle("消息操作").click();
 	};
-	const close = (p) => p.locator(".sheet").getByTitle("收起").click();
+	const close = async (p) => {
+		if (await p.locator(".msg-menu").count()) await p.keyboard.press("Escape");
+		else await p.locator(".sheet").getByTitle("收起").click();
+	};
 	const reload = async () => {
 		await a.reload({ waitUntil: "domcontentloaded" });
 		await input.waitFor();
@@ -134,7 +137,7 @@ export async function exercise({
 		stage("one");
 		await loss("pins");
 		await more(a, sample);
-		await a.locator(".sheet").getByText("置顶", { exact: true }).click();
+		await a.locator(".msg-menu").getByText("置顶", { exact: true }).click();
 		stage("pin-read");
 		await count(a, 1).waitFor();
 		await count(b, 1).waitFor();

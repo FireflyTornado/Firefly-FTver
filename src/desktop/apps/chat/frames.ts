@@ -72,6 +72,25 @@ function item(m: Message, c: string) {
 				(m.media.expires === null || Number.isSafeInteger(m.media.expires)))) &&
 		(str(m.replyTo) || m.replyTo === null) &&
 		(m.canRedact === undefined || bool(m.canRedact)) &&
+		(m.canEdit === undefined || bool(m.canEdit)) &&
+		(m.formatted === undefined || str(m.formatted)) &&
+		(m.hasSpoiler === undefined || bool(m.hasSpoiler)) &&
+		(m.editedAt === undefined || (num(m.editedAt) && m.editedAt > 0)) &&
+		(m.editEventId === undefined || str(m.editEventId)) &&
+		(m.threadRoot === undefined || str(m.threadRoot)) &&
+		(m.thread === undefined ||
+			(!!m.thread &&
+				num(m.thread.count) &&
+				m.thread.count >= 0 &&
+				str(m.thread.latestId) &&
+				str(m.thread.latestSender) &&
+				(m.thread.latestName === undefined || str(m.thread.latestName)) &&
+				num(m.thread.latestTime) &&
+				str(m.thread.latestText))) &&
+		(m.previewUrls === undefined ||
+			(Array.isArray(m.previewUrls) &&
+				m.previewUrls.length <= 4 &&
+				m.previewUrls.every(str))) &&
 		(m.mentions === undefined ||
 			(Array.isArray(m.mentions) &&
 				m.mentions.length <= 8 &&

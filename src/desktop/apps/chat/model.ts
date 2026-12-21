@@ -4,6 +4,7 @@ import type {
 	Problem,
 	RulesRequest,
 	TextRequest,
+	ThreadSummary,
 	Transaction,
 } from "./contracts";
 export type Channel = "local" | "lobby";
@@ -22,18 +23,26 @@ export type Message = {
 	sender: string;
 	time: number;
 	text: string;
+	formatted?: string;
+	hasSpoiler?: boolean;
 	reply?: string;
 	system?: boolean;
 	withdrawn?: boolean;
 	edited?: boolean;
+	editedAt?: number;
+	editEventId?: string;
 	image?: string;
 	sticker?: boolean;
 	reactions?: Record<string, string[]>;
 	read?: string[];
 	txn?: string;
 	canRedact?: boolean;
+	canEdit?: boolean;
 	mentions?: string[];
 	replyable?: boolean;
+	threadRoot?: string;
+	thread?: ThreadSummary;
+	previewUrls?: string[];
 	state?:
 		| "pending"
 		| "failed"
@@ -93,8 +102,15 @@ export function merge(room: Room, m: Message): void {
 	}
 	const target = old || local;
 	if (target) {
-		if (target.edited && !m.edited) return;
-		Object.assign(target, m, { state: m.state });
+		const preserveTxn = m.txn ?? target.txn;
+		const preserveRead = m.read ?? target.read;
+		const preserveThread = m.thread ?? target.thread;
+		Object.assign(target, m, {
+			txn: preserveTxn,
+			read: preserveRead,
+			thread: preserveThread,
+			state: m.state,
+		});
 	} else room.items.push(m);
 }
 export function redact(room: Room, id: string): void {
@@ -112,11 +128,14 @@ export function redact(room: Room, id: string): void {
 }
 export const MAX = 2000;
 export function validText(text: string): boolean {
+	const withoutCode = text
+		.replace(/```[^\n]*\n[\s\S]*?```/g, " ")
+		.replace(/`[^`\n]+`/g, " ");
 	return (
 		!!text.trim() &&
 		Array.from(text).length <= MAX &&
 		!/\p{Cs}/u.test(text) &&
-		!/<\/?[a-z][^>]*>/i.test(text) &&
+		!/<\/?[a-z][^>]*>/i.test(withoutCode) &&
 		!/\p{Cc}/u.test(text.replace(/[\n\r\t]/g, ""))
 	);
 }
@@ -157,12 +176,21 @@ export function applyPage(
 			sender: item.sender,
 			time: item.time,
 			text,
+			formatted: item.formatted,
+			hasSpoiler: item.hasSpoiler,
+			edited: Boolean(item.editedAt),
+			editedAt: item.editedAt,
+			editEventId: item.editEventId,
 			media: item.media,
 			sticker: item.type === "sticker",
 			reply: item.replyTo ?? undefined,
 			canRedact: item.canRedact,
+			canEdit: item.canEdit,
 			mentions: item.mentions,
 			replyable: item.type === "text",
+			threadRoot: item.threadRoot,
+			thread: item.thread,
+			previewUrls: item.previewUrls,
 		});
 	}
 	room.items.sort((a, b) => a.time - b.time);

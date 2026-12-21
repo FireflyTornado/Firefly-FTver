@@ -2,7 +2,7 @@
 import { onMount, tick, untrack } from "svelte";
 import { preferences } from "../../core/preferences";
 import Brand from "./Brand.svelte";
-import type { Member, Mode } from "./contracts";
+import type { Member, Mode, SearchHit } from "./contracts";
 import {
 	badgeTone,
 	groupRoster,
@@ -11,17 +11,26 @@ import {
 	statusIndex,
 } from "./format-utils";
 import Garden from "./Garden.svelte";
-import InlineTea from "./InlineTea.svelte";
+import LinkPreviewCard from "./LinkPreviewCard.svelte";
 import { Live } from "./live.svelte";
+import {
+	applyFormatToolbar,
+	type FormatAction,
+	redactSpoilers,
+} from "./markdown";
 import MediaTile from "./MediaTile.svelte";
 import MediaTray from "./MediaTray.svelte";
 import MemberCard from "./MemberCard.svelte";
 import MemberFace from "./MemberFace.svelte";
-import { type Channel, validText } from "./model";
+import MessageMenu from "./MessageMenu.svelte";
+import { type Channel, type Message, validText } from "./model";
+import RichText from "./RichText.svelte";
+import SearchModal, { type SearchFilterState } from "./SearchModal.svelte";
 import SitesPanel from "./SitesPanel.svelte";
 import Sky from "./Sky.svelte";
 import Icon from "./Symbol.svelte";
 import { useTea } from "./session";
+import ThreadPanel from "./ThreadPanel.svelte";
 import "./tea.css";
 
 const shell = useTea();
@@ -30,14 +39,15 @@ const { dark } = preferences();
 const night = $derived(
 	$options.theme === "流萤" || ($options.theme === "跟随桌面" && $dark),
 );
+let appEl = $state<HTMLDivElement>();
 let filter = $state("");
 let search = $state("");
 let sheet = $state("");
-let keyword = $state("");
 let drawer = $state(false);
 let panel = $state<boolean>();
-let panelView = $state<"members" | "sites">("members");
-let sitesFromTop = $state(false);
+let panelView = $state<"members" | "sites" | "threads" | "thread">("members");
+let panelFromTop = $state(false);
+let threadOrigin = $state<"timeline" | "threads">("timeline");
 let panelEl = $state<HTMLElement>();
 let memberScrollTop = 0;
 let groupOpen = $state<Record<number, boolean>>({
@@ -53,6 +63,50 @@ let mediaPickerOpen = $state(false);
 let mediaBusy = $state(false);
 let mediaPending = $state(0);
 let emojiBtn = $state<HTMLButtonElement>();
+let formatOpen = $state(false);
+let toast = $state("");
+let toastTimer = 0;
+
+let msgMenu = $state<{
+	message: Message;
+	x: number;
+	y: number;
+	inThread: boolean;
+} | null>(null);
+let detailsMsg = $state<Message | null>(null);
+
+let editing = $state<{
+	channel: Channel;
+	eventId: string;
+	txn: string;
+	text: string;
+	expectedEditId: string;
+	mentions: string[];
+	saving: boolean;
+	error: string;
+	conflictText?: string;
+	conflictEditId?: string;
+} | null>(null);
+let editInput = $state<HTMLTextAreaElement>();
+
+let searchState = $state<SearchFilterState>({
+	q: "",
+	scope: "current",
+	sender: "",
+	fromDate: "",
+	toDate: "",
+	kind: "all",
+	response: null,
+	items: [],
+});
+let fromSearch = $state(false);
+let threadHighlight = $state("");
+let pendingJump = $state<{
+	channel: Channel;
+	messageId: string;
+	threadRoot?: string;
+	fromSearch: boolean;
+} | null>(null);
 
 let width = $state(0);
 let email = $state("");
@@ -65,6 +119,7 @@ let navigation = 0;
 function forgetPosition() {
 	back = undefined;
 	highlighted = "";
+	fromSearch = false;
 	navigation++;
 }
 let readAt = 0;
@@ -79,6 +134,16 @@ let query = $state("");
 let choice = $state(0);
 let range: { start: number; end: number } | undefined;
 
+let lpTimer = 0;
+let lpOrigin: { x: number; y: number } | null = null;
+
+function showToast(msg: string) {
+	clearTimeout(toastTimer);
+	toast = msg;
+	toastTimer = window.setTimeout(() => {
+		toast = "";
+	}, 2200);
+}
 function rememberFocus() {
 	if (document.activeElement instanceof HTMLElement)
 		lastFocus = document.activeElement;
@@ -94,11 +159,22 @@ function closePicker() {
 	query = "";
 	choice = 0;
 }
+function closeMenu() {
+	msgMenu = null;
+	restoreFocus();
+}
+function cancelEdit() {
+	editing = null;
+	restoreFocus();
+}
 function clear(hard = false) {
 	closePicker();
 	forgetPosition();
 	mediaPickerOpen = false;
-	sheet = keyword = lastRead = "";
+	msgMenu = null;
+	editing = null;
+	sheet = lastRead = "";
+	detailsMsg = null;
 	typed = 0;
 	$notice = null;
 	$badge = 0;
@@ -107,11 +183,25 @@ function clear(hard = false) {
 		profileMxid = "";
 		search = filter = "";
 		panelView = "members";
-		sitesFromTop = false;
+		panelFromTop = false;
+		threadHighlight = "";
+		searchState = {
+			q: "",
+			scope: "current",
+			sender: "",
+			fromDate: "",
+			toDate: "",
+			kind: "all",
+			response: null,
+			items: [],
+		};
 	}
 }
 const live = new Live(clear, notify);
 const room = $derived(live.rooms.find((c) => c.id === live.selected));
+const channelNames = $derived(
+	Object.fromEntries(live.rooms.map((c) => [c.id, c.name])),
+);
 const grouped = $derived(groupRoster(room?.roster ?? [], search));
 const narrow = $derived(width > 0 && width < 1100);
 const members = $derived(panel ?? width >= 1100);
@@ -168,36 +258,90 @@ function openSheet(name: string) {
 }
 function closeSheet() {
 	sheet = "";
-	keyword = "";
+	detailsMsg = null;
 	restoreFocus();
 }
 function openSites(fromTop = false) {
 	rememberFocus();
 	if (panelView === "members" && panelEl)
 		memberScrollTop = panelEl.scrollTop;
-	sitesFromTop = fromTop && narrow && !members;
+	if (panelView === "thread") live.closeThread();
+	panelFromTop = fromTop && narrow && !members;
 	panelView = "sites";
 	if (!members) panel = true;
 	if (!live.directory && !live.directoryLoading) void live.loadDirectory();
 }
-function leaveSites() {
-	if (sitesFromTop && narrow) {
+function openThreads(fromTop = false) {
+	if (!room?.ready || !room.canRead) return;
+	rememberFocus();
+	if (panelView === "members" && panelEl)
+		memberScrollTop = panelEl.scrollTop;
+	if (panelView === "thread") live.closeThread();
+	panelFromTop = fromTop && narrow && !members;
+	panelView = "threads";
+	if (!members) panel = true;
+	void live.loadThreads(false);
+}
+async function openThreadView(
+	ch: Channel,
+	rootId: string,
+	highlightId = "",
+	origin: "timeline" | "threads" = "timeline",
+) {
+	rememberFocus();
+	if (panelView === "members" && panelEl)
+		memberScrollTop = panelEl.scrollTop;
+	threadOrigin = origin;
+	panelFromTop = narrow && !members;
+	panelView = "thread";
+	threadHighlight = highlightId;
+	if (!members) panel = true;
+	await live.openThread(ch, rootId);
+	if (highlightId && live.activeThread?.rootId === rootId) {
+		for (let i = 0; i < 4; i++) {
+			const hit =
+				live.activeThread.root?.id === highlightId ||
+				live.activeThread.items.some((m) => m.id === highlightId);
+			if (hit || !live.activeThread.hasMore) break;
+			await live.loadOlderThreadReplies();
+		}
+		const found =
+			live.activeThread.root?.id === highlightId ||
+			live.activeThread.items.some((m) => m.id === highlightId);
+		if (!found) {
+			live.error = "消息已撤回或不可访问";
+		}
+	}
+}
+function leavePanelSubView() {
+	if (panelView === "thread") {
+		live.closeThread();
+		threadHighlight = "";
+		if (threadOrigin === "threads") {
+			panelView = "threads";
+			void live.loadThreads(false);
+			return;
+		}
+	}
+	if (panelFromTop && narrow) {
 		panel = false;
 		panelView = "members";
-		sitesFromTop = false;
+		panelFromTop = false;
 		restoreFocus();
 		return;
 	}
 	panelView = "members";
-	sitesFromTop = false;
+	panelFromTop = false;
 	void tick().then(() => {
 		if (panelEl) panelEl.scrollTop = memberScrollTop;
 	});
 }
 function closePanel() {
+	if (panelView === "thread") live.closeThread();
 	panel = false;
 	panelView = "members";
-	sitesFromTop = false;
+	panelFromTop = false;
+	threadHighlight = "";
 	restoreFocus();
 }
 function mentionFromCard(mxid: string) {
@@ -225,6 +369,13 @@ $effect(() => {
 		untrack(() => live.syncDraft(id));
 	}
 });
+$effect(() => {
+	if (!live.activeThread || live.needsLogin || !live.user?.mxid) return;
+	void live.threadDraft;
+	void live.threadReplyTo;
+	untrack(() => live.syncThreadDraft());
+});
+
 const pins = $derived(room?.ready ? (room.pinList?.items ?? []) : []);
 let reactionTimer = 0;
 function scheduleReactions() {
@@ -263,14 +414,15 @@ onMount(() => {
 		}
 	}
 	const timer = setInterval(expire, 1000);
-	return () => clearInterval(timer);
+	return () => {
+		clearInterval(timer);
+		clearTimeout(toastTimer);
+		clearTimeout(lpTimer);
+	};
 });
-let actionId = $state("");
-const currentMessage = $derived(
-	room?.items.find((x) => x.id === actionId && !x.withdrawn),
-);
 function pinText(m: { text: string | null; type: string }) {
-	return m.type === "redacted" ? "原消息已撤回" : (m.text ?? "暂不支持的媒体");
+	if (m.type === "redacted") return "原消息已撤回";
+	return m.text ? redactSpoilers(m.text) : "暂不支持的媒体";
 }
 $effect(() => {
 	if (!room?.ready || room.membership !== "join") return;
@@ -301,7 +453,7 @@ function quote(id: string) {
 	const target = room?.items.find((m) => m.id === id);
 	if (!target) return "查看原消息";
 	if (target.withdrawn) return "原消息已撤回";
-	return target.text.slice(0, 90);
+	return redactSpoilers(target.text).slice(0, 90);
 }
 function person(mx: string) {
 	return room?.roster.find((p) => p.mxid === mx)?.name ?? mx;
@@ -312,6 +464,163 @@ function openPicker() {
 	picker = true;
 	composer?.focus();
 }
+function applyComposerFmt(action: FormatAction | "mention") {
+	if (action === "mention") {
+		openPicker();
+		return;
+	}
+	const el = composer;
+	const cur = live.drafts[live.selected] ?? "";
+	const start = el?.selectionStart ?? cur.length;
+	const end = el?.selectionEnd ?? cur.length;
+	const next = applyFormatToolbar(cur, start, end, action);
+	live.drafts[live.selected] = next.value;
+	void tick().then(() => {
+		el?.focus();
+		el?.setSelectionRange(next.selectionStart, next.selectionEnd);
+	});
+}
+function openMenuAt(
+	e: MouseEvent | { x: number; y: number },
+	m: Message,
+	inThread = false,
+) {
+	rememberFocus();
+	const rect = appEl?.getBoundingClientRect();
+	let x = 24;
+	let y = 80;
+	if ("clientX" in e) {
+		if (e.detail === 0 && e.currentTarget instanceof HTMLElement) {
+			const b = e.currentTarget.getBoundingClientRect();
+			x = b.left - (rect?.left ?? 0);
+			y = b.bottom - (rect?.top ?? 0) + 4;
+		} else {
+			x = e.clientX - (rect?.left ?? 0);
+			y = e.clientY - (rect?.top ?? 0);
+		}
+	} else {
+		x = e.x - (rect?.left ?? 0);
+		y = e.y - (rect?.top ?? 0);
+	}
+	msgMenu = { message: m, x, y, inThread };
+}
+function onMsgContextMenu(e: MouseEvent, m: Message) {
+	if (window.getSelection()?.toString()) return;
+	e.preventDefault();
+	openMenuAt(e, m, false);
+}
+function startLongPress(e: PointerEvent, m: Message) {
+	if (e.pointerType !== "touch") return;
+	clearTimeout(lpTimer);
+	lpOrigin = { x: e.clientX, y: e.clientY };
+	const pt = { x: e.clientX, y: e.clientY };
+	lpTimer = window.setTimeout(() => {
+		lpOrigin = null;
+		if (!window.getSelection()?.toString()) openMenuAt(pt, m, false);
+	}, 480);
+}
+function moveLongPress(e: PointerEvent) {
+	if (!lpOrigin) return;
+	if (
+		Math.hypot(e.clientX - lpOrigin.x, e.clientY - lpOrigin.y) > 10
+	) {
+		clearTimeout(lpTimer);
+		lpOrigin = null;
+	}
+}
+function cancelLongPress() {
+	clearTimeout(lpTimer);
+	lpOrigin = null;
+}
+
+async function copyText(text: string, label: string) {
+	try {
+		await navigator.clipboard.writeText(text);
+		showToast(label);
+	} catch {
+		live.error = "复制失败，请手动选中复制";
+	}
+}
+function copyMessageLink(m: Message) {
+	if (!room) return;
+	const url = new URL(location.href);
+	url.searchParams.set("channel", room.id);
+	if (m.threadRoot) url.searchParams.set("thread", m.threadRoot);
+	else url.searchParams.delete("thread");
+	url.searchParams.set("message", m.id);
+	void copyText(url.toString(), "已复制消息链接");
+}
+function startEdit(m: Message) {
+	if (!room) return;
+	rememberFocus();
+	editing = {
+		channel: room.id,
+		eventId: m.id,
+		txn: crypto.randomUUID(),
+		text: m.text,
+		expectedEditId: m.editEventId ?? "",
+		mentions: [...(m.mentions ?? [])],
+		saving: false,
+		error: "",
+	};
+	void tick().then(() => {
+		editInput?.focus();
+		if (editInput) {
+			const len = editInput.value.length;
+			editInput.setSelectionRange(len, len);
+		}
+	});
+}
+async function submitEdit(override = false) {
+	const ed = editing;
+	if (!ed || ed.saving || !validText(ed.text)) return;
+	ed.saving = true;
+	ed.error = "";
+	const expected =
+		override && ed.conflictEditId !== undefined
+			? ed.conflictEditId
+			: ed.expectedEditId;
+	const res = await live.editMessage(
+		ed.channel,
+		ed.eventId,
+		ed.txn,
+		ed.text,
+		ed.mentions,
+		expected,
+	);
+	if (editing !== ed) return;
+	ed.saving = false;
+	if (res.ok) {
+		editing = null;
+		showToast("消息已更新");
+		restoreFocus();
+		return;
+	}
+	ed.error = res.error ?? "保存失败";
+	if (res.conflict) {
+		ed.conflictText = res.latestText;
+		ed.conflictEditId = res.latestEditId;
+		ed.txn = crypto.randomUUID();
+	}
+}
+function editKeydown(e: KeyboardEvent) {
+	if (e.isComposing || e.keyCode === 229) return;
+	if (e.key === "Escape") {
+		e.preventDefault();
+		e.stopPropagation();
+		cancelEdit();
+		return;
+	}
+	if (
+		e.key === "Enter" &&
+		!e.shiftKey &&
+		(!$options.ctrl || e.ctrlKey || e.metaKey)
+	) {
+		e.preventDefault();
+		void submitEdit(false);
+	}
+}
+
 function onInput(e: Event) {
 	typed = Date.now();
 	const field = e.currentTarget as HTMLTextAreaElement;
@@ -382,6 +691,16 @@ function keydown(e: KeyboardEvent) {
 function handleGlobalKeydown(e: KeyboardEvent) {
 	activity();
 	if (e.key !== "Escape") return;
+	if (msgMenu) {
+		e.preventDefault();
+		closeMenu();
+		return;
+	}
+	if (editing) {
+		e.preventDefault();
+		cancelEdit();
+		return;
+	}
 	if (profileMxid) {
 		e.preventDefault();
 		closeProfile();
@@ -404,9 +723,14 @@ function handleGlobalKeydown(e: KeyboardEvent) {
 		composer?.focus();
 		return;
 	}
-	if (panelView === "sites" && members) {
+	if (
+		(panelView === "thread" ||
+			panelView === "threads" ||
+			panelView === "sites") &&
+		members
+	) {
 		e.preventDefault();
-		leaveSites();
+		leavePanelSubView();
 		return;
 	}
 	if (drawer) {
@@ -429,6 +753,7 @@ const active = () =>
 	!drawer &&
 	!sheet &&
 	!profileMxid &&
+	!msgMenu &&
 	!(members && narrow);
 let audio: AudioContext | undefined;
 function notify(
@@ -465,37 +790,46 @@ function notify(
 				? "茶室有人回复你"
 				: "茶室收到新消息",
 		jump: () => {
-			if (
-				!live.rooms.some(
-					(r) =>
-						r.id === id &&
-						r.ready &&
-						r.items.some((m) => m.id === event && !m.withdrawn),
-				)
-			)
-				return;
 			shell.open();
-			change(id);
-			void locate(event);
+			if (live.selected !== id) change(id);
+			pendingJump = { channel: id, messageId: event, fromSearch: false };
 		},
 	};
 }
 function change(id: Channel) {
 	closePicker();
 	mediaPickerOpen = false;
+	msgMenu = null;
+	editing = null;
 	forgetPosition();
 	stopTyping();
+	if (panelView === "thread") live.closeThread();
 	live.selected = id;
 	drawer = false;
 	panel = undefined;
 	panelView = "members";
-	sitesFromTop = false;
+	panelFromTop = false;
+	threadHighlight = "";
 	profileMxid = "";
-	sheet = keyword = "";
+	sheet = "";
+	detailsMsg = null;
 	bottom = true;
 	$notice = null;
 }
-async function locate(id: string) {
+function jumpFromSearch(hit: SearchHit) {
+	const targetChannel = hit.channelId as Channel;
+	sheet = "";
+	if (live.selected !== targetChannel) {
+		change(targetChannel);
+	}
+	pendingJump = {
+		channel: targetChannel,
+		messageId: hit.id,
+		threadRoot: hit.threadRoot,
+		fromSearch: true,
+	};
+}
+async function locate(id: string, markFromSearch = false) {
 	sheet = "";
 	const target = room;
 	if (!target?.ready) return;
@@ -510,13 +844,19 @@ async function locate(id: string) {
 		top: stream?.scrollTop ?? 0,
 		offset: (anchor?.getBoundingClientRect().top ?? 0) - box,
 	};
-	await live.locate(target, id);
-	await tick();
+	const located = await live.locate(target, id);
 	if (run !== navigation || room !== target || !room.ready) return;
+	if (located?.threadRoot) {
+		fromSearch = markFromSearch;
+		await openThreadView(target.id, located.threadRoot, located.id, "timeline");
+		return;
+	}
+	await tick();
 	const el = stream?.querySelector(`[data-event="${CSS.escape(id)}"]`);
 	if (el) {
 		back ??= position;
 		highlighted = id;
+		fromSearch = markFromSearch;
 		bottom = false;
 		el.scrollIntoView({ block: "center" });
 	} else live.error = "消息已撤回或不可访问";
@@ -611,23 +951,56 @@ function signals() {
 $effect(() => {
 	$badge = live.rooms.reduce((n, c) => n + (c.ready ? c.unseen.length : 0), 0);
 });
-let link = new URLSearchParams(location.search).get("message");
+
 $effect(() => {
-	if (!room?.ready || !stream) return;
+	const jump = pendingJump;
+	if (!jump) return;
+	if (!room || room.id !== jump.channel) return;
+	if (!room.ready) {
+		if (!live.busy && (!room.canRead || room.paused || room.membership === "left")) {
+			pendingJump = null;
+			live.error = "消息已撤回或不可访问";
+		}
+		return;
+	}
+	if (!stream) return;
+	pendingJump = null;
+	bottom = false;
+	if (jump.threadRoot) {
+		fromSearch = jump.fromSearch;
+		void openThreadView(
+			jump.channel,
+			jump.threadRoot,
+			jump.messageId,
+			"timeline",
+		);
+	} else if (jump.messageId) {
+		void locate(jump.messageId, jump.fromSearch);
+	}
+});
+$effect(() => {
+	if (!room?.ready || !stream || pendingJump) return;
 	const id = room.id;
 	const count = room.items.length;
-	if (link) {
-		const target = link;
-		link = null;
-		bottom = false;
-		void locate(target);
-	} else if (bottom && id && count)
+	if (bottom && id && count)
 		void tick().then(() => {
-			if (bottom && !back) end();
+			if (bottom && !back && !pendingJump) end();
 		});
 });
 onMount(() => {
-	void live.start(new URLSearchParams(location.search).get("channel"));
+	const qs = new URLSearchParams(location.search);
+	const qsChannel = qs.get("channel");
+	const qsMessage = qs.get("message");
+	const qsThread = qs.get("thread");
+	if (qsMessage || qsThread) {
+		pendingJump = {
+			channel: qsChannel === "lobby" ? "lobby" : "local",
+			messageId: qsMessage ?? "",
+			threadRoot: qsThread ?? undefined,
+			fromSearch: false,
+		};
+	}
+	void live.start(qsChannel);
 	const timer = setInterval(signals, 300);
 	return () => {
 		clearInterval(timer);
@@ -644,7 +1017,7 @@ function resume() {
 </script>
 <svelte:document onvisibilitychange={resume}/>
 <svelte:window onstorage={e=>live.storageChanged(e.key)} onpointerdown={activity} onkeydown={handleGlobalKeydown}/>
-<div id="app" class="c" class:n={night} class:d={!night} class:list={drawer} class:compact={$options.compact} class:plain={!$options.sky} bind:clientWidth={width} style:--msg={`${$options.font}px`} style:--light={$options.light/100}>
+<div id="app" bind:this={appEl} class="c" class:n={night} class:d={!night} class:list={drawer} class:compact={$options.compact} class:plain={!$options.sky} bind:clientWidth={width} style:--msg={`${$options.font}px`} style:--light={$options.light/100}>
 <div id="bodygrid">
 {#if drawer}<button class="scrim" aria-label="收起频道" onclick={()=>{drawer=false;restoreFocus()}}></button>{/if}
 <nav aria-label="频道">
@@ -656,7 +1029,7 @@ function resume() {
 <button class="rooms" class:on={c===room} disabled={live.busy} onclick={()=>change(c.id)}>
 <span class="roomicon" class:sky={c.id==="lobby"}><Icon name={c.id==="lobby"?"Globe":"Coffee"}/></span>
 <span class="grow"><span class="row"><b>{c.name}</b></span>
-<span class="row"><span class="preview">{last?(last.withdrawn?"消息已撤回":last.text):c.intro}</span>{#if c.ready&&c.unseen.length}<span class="count">{c.unseen.length}</span>{/if}</span></span></button>
+<span class="row"><span class="preview">{last?(last.withdrawn?"消息已撤回":redactSpoilers(last.text)):c.intro}</span>{#if c.ready&&c.unseen.length}<span class="count">{c.unseen.length}</span>{/if}</span></span></button>
 {/each}
 <Garden/>
 <div class="identity">
@@ -692,10 +1065,11 @@ function resume() {
 {/if}
 </div>
 {#if room?.ready && room.canRead}
+<button class="icon" class:active={members && (panelView==="threads" || panelView==="thread")} aria-label="频道线程" title="频道线程" onclick={()=>openThreads(true)}><Icon name="MessageSquare"/></button>
 <button class="icon" class:active={members && panelView==="sites"} aria-label="互联友站" title="互联友站" onclick={()=>openSites(true)}><Icon name="Globe"/></button>
 <button class="icon" aria-label="搜索消息" title="搜索消息" onclick={()=>openSheet("搜索消息")}><Icon name="Search"/></button>
 <button class="icon wide" aria-label="切换排列" title="切换排列" onclick={()=> $options.compact=!$options.compact}><Icon name="Rows3"/></button>
-<button class="icon" class:active={members && panelView==="members"} aria-label="频道详情" title="频道详情" onclick={()=>{if(members&&panelView==="members")closePanel();else{rememberFocus();panelView="members";panel=true}}}><Icon name="Users"/></button>
+<button class="icon" class:active={members && panelView==="members"} aria-label="频道详情" title="频道详情" onclick={()=>{if(members&&panelView==="members")closePanel();else{rememberFocus();if(panelView==="thread")live.closeThread();panelView="members";panel=true}}}><Icon name="Users"/></button>
 {/if}
 <button class="icon" aria-label="更多选项" title="更多选项" disabled={live.busy} onclick={()=>openSheet("茶室菜单")}><Icon name="MoreHorizontal"/></button>
 </div>
@@ -745,22 +1119,46 @@ function resume() {
 		{/if}
 		{#if !mine && p?.siteName}<span class="tag">{p.siteName}</span>{/if}
 		<time>{new Date(m.time).toLocaleTimeString()}</time>
+		{#if m.editedAt}<small class="edited-tag" title={`编辑于 ${new Date(m.editedAt).toLocaleString("zh-CN")}`}>已编辑</small>{/if}
 		{#if mine}<Icon name="Check"/>{/if}
 	</div>
 {/if}
-<div class="message-line">
-<div class="bubble" class:sticker-media={isStickerMedia}>{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{#if m.media&&room.canRead}{#key live.user?.deviceTag}<MediaTile meta={m.media} id={m.id} channel={room.id} device={live.user?.deviceTag} sticker={!!m.sticker}/>{/key}{:else}<InlineTea text={m.text}/>{/if}</div>
-{#if room.pinList?.canPin||room.canSend}<button class="more" aria-label="消息操作" title="消息操作" onclick={()=>{actionId=m.id;openSheet("消息操作")}}><Icon name="MoreHorizontal"/></button>{/if}
-{#if room.canSend&&m.replyable}<button class="more" aria-label="回复" title="回复" onclick={()=>{live.replies[live.selected]=m.id;composer?.focus()}}>↩</button>{/if}
-{#if mine&&room.membership==="join"}{#if m.txn||m.canRedact}<button class="more" aria-label="撤回" title="撤回" onclick={()=>live.withdraw(m.id,m.txn)}><Icon name="X"/></button>{:else}<small>缺少可核验的发送记录，只读</small>{/if}{/if}
+<div
+	class="message-line"
+	role="group"
+	oncontextmenu={(e)=>onMsgContextMenu(e,m)}
+	onpointerdown={(e)=>startLongPress(e,m)}
+	onpointermove={moveLongPress}
+	onpointerup={cancelLongPress}
+	onpointercancel={cancelLongPress}
+>
+<div class="bubble" class:sticker-media={isStickerMedia}>{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{#if m.media&&room.canRead}{#key live.user?.deviceTag}<MediaTile meta={m.media} id={m.id} channel={room.id} device={live.user?.deviceTag} sticker={!!m.sticker}/>{/key}{:else}<RichText text={m.text} formatted={m.formatted}/>{#if chain && m.editedAt}<small class="edited-tag inline">已编辑</small>{/if}{/if}</div>
+<button class="more" aria-label="消息操作" title="消息操作" onclick={(e)=>openMenuAt(e,m,false)}><Icon name="MoreHorizontal"/></button>
+{#if room.canSend&&m.replyable}<button class="more desktop-quick" aria-label="回复" title="回复" onclick={()=>{live.replies[live.selected]=m.id;composer?.focus()}}>↩</button>{/if}
+{#if mine&&room.membership==="join"}{#if m.txn||m.canRedact}<button class="more desktop-quick" aria-label="撤回" title="撤回" onclick={()=>live.withdraw(m.id,m.txn)}><Icon name="X"/></button>{:else}<small class="desktop-quick">只读</small>{/if}{/if}
 </div>
+{#if !m.media && m.previewUrls?.length && room.canRead}
+	<LinkPreviewCard channel={room.id} eventId={m.id} device={live.user?.deviceTag} revision={m.editEventId} />
+{/if}
+{#if m.thread?.count}
+	<button
+		type="button"
+		class="thread-badge"
+		onclick={() => void openThreadView(room.id, m.id, "", "timeline")}
+	>
+		<Icon name="MessageSquare" />
+		<b>{m.thread.count} 条回复</b>
+		<span class="ellipsis">{m.thread.latestName ?? m.thread.latestSender}：{m.thread.latestText}</span>
+		<small>{relativeTime(m.thread.latestTime)}</small>
+	</button>
+{/if}
 {#if room.counts[m.id]?.length}<div class="react">{#each room.counts[m.id] as e}<button class:on={e.mine} disabled={room.reactBusy||!room.canSend||!room.reactAllowed} onclick={()=>live.reactions([m.id],e.key)}>{e.key} {e.count}</button>{/each}</div>{/if}
 {#if mine&&m.read?.length}<small class="receipt">{m.read.length} 人已读</small>{/if}
 </div></div>
 {/if}
 {/each}
 </div>
-{#if back||!bottom}<div id="jumpZone">{#if back}<button onclick={goBack}>返回原位置</button>{/if}<button onclick={end}>↓ 最新消息</button></div>{/if}
+{#if back||!bottom||fromSearch}<div id="jumpZone">{#if fromSearch}<button onclick={()=>openSheet("搜索消息")}>返回搜索</button>{/if}{#if back}<button onclick={goBack}>返回原位置</button>{/if}{#if back||!bottom}<button onclick={end}>↓ 最新消息</button>{/if}</div>{/if}
 {/if}
 {#if !live.user||live.needsLogin}
 <form id="guestbar" onsubmit={e=>{e.preventDefault();void live.login(email,password);password=email=""}}>
@@ -771,6 +1169,49 @@ function resume() {
 </form>
 {:else if room&&(joining||room.ready)}
 <footer>
+{#if editing && editing.channel === room.id}
+	<div class="edit-bar" role="region" aria-label="正在编辑消息">
+		<div class="row edit-head">
+			<b>正在编辑消息（不影响当前频道草稿）</b>
+			<button type="button" onclick={cancelEdit}>取消</button>
+		</div>
+		{#if editing.error}
+			<div class="edit-error">
+				<span>{editing.error}</span>
+				{#if editing.conflictText !== undefined}
+					<small class="edit-conflict-latest">最新内容：{redactSpoilers(editing.conflictText).slice(0, 120)}</small>
+					<div class="row edit-conflict-actions">
+						<button type="button" class="primary" disabled={editing.saving} onclick={() => void submitEdit(true)}>确认覆盖</button>
+						<button type="button" onclick={cancelEdit}>放弃编辑</button>
+					</div>
+				{:else}
+					<button type="button" disabled={editing.saving} onclick={() => void submitEdit(false)}>重试</button>
+				{/if}
+			</div>
+		{/if}
+		<textarea
+			bind:this={editInput}
+			aria-label="编辑消息内容"
+			rows="2"
+			disabled={editing.saving}
+			bind:value={editing.text}
+			onkeydown={editKeydown}
+		></textarea>
+		<div class="row edit-actions">
+			<small>{Array.from(editing.text).length}/2000</small>
+			<span class="grow"></span>
+			<button type="button" onclick={cancelEdit}>取消</button>
+			<button
+				type="button"
+				class="primary"
+				disabled={editing.saving || !validText(editing.text)}
+				onclick={() => void submitEdit(false)}
+			>
+				{editing.saving ? "保存中…" : "保存编辑"}
+			</button>
+		</div>
+	</div>
+{/if}
 {#if live.conflicts[room.id]}<div class="row">另一标签已更新草稿<button onclick={()=>live.clearDraft(live.selected,true)}>载入新版</button><button onclick={()=>live.syncDraft(live.selected,true)}>保留本页</button></div>{/if}
 {#if joining}<div class="consent">仅限本地测试。昵称、头像、消息可能跨站展示及同步。加入即同意<button onclick={()=>openSheet("茶室规则")}>茶室规则 v{live.user.rulesVersion}</button>与<button onclick={()=>openSheet("隐私说明")}>隐私说明</button>。</div>
 {:else if !room.canSend}<small>当前只读，草稿已保留</small>{/if}
@@ -787,8 +1228,22 @@ function resume() {
 <div class="choices"><div class="row">选择要提及的成员 <button onclick={closePicker}>收起</button></div>
 {#each candidates as p,i (p.mxid)}<button class:chosen={choice===i} onclick={()=>pick(p.mxid)}>{p.name} <small>{p.mxid}</small></button>{:else}<small>没有匹配成员</small>{/each}</div>
 {/if}
+{#if formatOpen && room.canSend}
+	<div class="fmt-bar" role="toolbar" aria-label="Markdown 格式工具栏">
+		<button type="button" title="粗体 (**文字**)" onclick={()=>applyComposerFmt("bold")}><b>B</b></button>
+		<button type="button" title="斜体 (*文字*)" onclick={()=>applyComposerFmt("italic")}><i>I</i></button>
+		<button type="button" title="删除线 (~~文字~~)" onclick={()=>applyComposerFmt("strike")}><s>S</s></button>
+		<button type="button" title="行内代码 (`代码`)" onclick={()=>applyComposerFmt("code")}><Icon name="Code"/></button>
+		<button type="button" title="代码块" onclick={()=>applyComposerFmt("codeBlock")}>{"{ }"}</button>
+		<button type="button" title="引用 (> 文字)" onclick={()=>applyComposerFmt("quote")}>&gt;</button>
+		<button type="button" title="链接" onclick={()=>applyComposerFmt("link")}><Icon name="Link"/></button>
+		<button type="button" title="列表" onclick={()=>applyComposerFmt("list")}>• 列表</button>
+		<button type="button" title="剧透隐藏 (||内容||)" onclick={()=>applyComposerFmt("spoiler")}><Icon name="EyeOff"/></button>
+		<button type="button" title="提及成员" onclick={()=>applyComposerFmt("mention")}><Icon name="AtSign"/></button>
+	</div>
+{/if}
 {#if room.canSend&&live.user&&composer}{#key room.id+live.user.deviceTag}<MediaTray bind:this={tray} {composer} channel={room.id} device={live.user.deviceTag} bind:pickerOpen={mediaPickerOpen} bind:busy={mediaBusy} bind:pendingCount={mediaPending}/>{/key}{/if}
-<textarea bind:this={composer} aria-label="消息" disabled={live.busy} placeholder={`发送到「${room.name}」`} bind:value={live.drafts[live.selected]} oninput={onInput} onblur={stopTyping} onkeydown={keydown}></textarea>
+<textarea bind:this={composer} aria-label="消息" disabled={live.busy} placeholder={`发送到「${room.name}」（支持 Markdown、代码块与 ||剧透||）`} bind:value={live.drafts[live.selected]} oninput={onInput} onblur={stopTyping} onkeydown={keydown}></textarea>
 <div class="tool">
 {#if room.canSend&&live.user}
 	<button
@@ -824,6 +1279,17 @@ function resume() {
 	>
 		<Icon name="AtSign"/>
 	</button>
+	<button
+		type="button"
+		class="icon tool-btn"
+		class:active={formatOpen}
+		aria-label="格式工具栏"
+		title="格式工具栏"
+		aria-expanded={formatOpen}
+		onclick={()=>{formatOpen=!formatOpen}}
+	>
+		<Icon name="Type"/>
+	</button>
 {/if}
 <button type="button" class="icon tool-btn wide" aria-label="聊天外观" title="聊天外观" onclick={shell.settings}><Icon name="Sparkles"/></button>
 <small class="typing-hint ellipsis">{room.roster.filter(p=>p.typing&&p.mxid!==live.user?.mxid).map(p=>`${p.name} 正在输入`).join("、")}</small>
@@ -834,7 +1300,12 @@ function resume() {
 </main>
 {#if room?.ready && room.canRead && members}
 {#if narrow}<button class="scrim" aria-label="收起侧栏" onclick={closePanel}></button>{/if}
-<aside id="panel" bind:this={panelEl} aria-label={panelView === "sites" ? "互联友站" : "频道成员"}>
+<aside
+	id="panel"
+	class:wide-panel={panelView === "threads" || panelView === "thread"}
+	bind:this={panelEl}
+	aria-label={panelView === "sites" ? "互联友站" : panelView === "threads" ? "频道线程" : panelView === "thread" ? "线程详情" : "频道成员"}
+>
 	{#if panelView === "sites"}
 		<SitesPanel
 			directory={live.directory}
@@ -842,10 +1313,45 @@ function resume() {
 			error={live.directoryError}
 			roster={room.roster}
 			{narrow}
-			onBack={leaveSites}
+			onBack={leavePanelSubView}
 			onClose={closePanel}
 			onRetry={() => void live.loadDirectory()}
 			onOpenOwner={(mx) => openProfile(mx)}
+		/>
+	{:else if panelView === "threads" || panelView === "thread"}
+		<ThreadPanel
+			mode={panelView}
+			channel={room.id}
+			channelName={room.name}
+			roster={room.roster}
+			myMxid={live.user?.mxid}
+			deviceTag={live.user?.deviceTag}
+			canSend={room.canSend && live.user?.membership === "active"}
+			{narrow}
+			ctrlSend={$options.ctrl}
+			threadList={live.threadList}
+			threadListLoading={live.threadListLoading}
+			threadListError={live.threadListError}
+			threadListHasMore={Boolean(live.threadListCursor)}
+			rootId={live.activeThread?.rootId ?? ""}
+			rootMessage={live.activeThread?.root ?? null}
+			rootUnavailable={Boolean(live.activeThread?.rootUnavailable)}
+			items={live.activeThread?.items ?? []}
+			loading={Boolean(live.activeThread?.loading)}
+			error={live.activeThread?.error ?? ""}
+			hasMore={Boolean(live.activeThread?.hasMore)}
+			bind:draft={live.threadDraft}
+			bind:replyTo={live.threadReplyTo}
+			highlightedId={threadHighlight}
+			sending={live.threadSending}
+			onBack={leavePanelSubView}
+			onClose={closePanel}
+			onOpenThread={(rootId) => void openThreadView(room.id, rootId, "", "threads")}
+			onLoadMoreList={() => void live.loadThreads(Boolean(live.threadList.length))}
+			onLoadOlderReplies={() => void live.loadOlderThreadReplies()}
+			onSendReply={() => void live.sendThreadReply()}
+			onOpenProfile={(mx) => openProfile(mx)}
+			onOpenMenu={(e, m) => openMenuAt(e, m, true)}
 		/>
 	{:else}
 		<div class="row panel-head">
@@ -861,6 +1367,12 @@ function resume() {
 		<button class="federation" onclick={() => openSites(false)}>
 			<Icon name="Globe" />
 			<span class="grow">互联站点 · {siteCount}</span>
+			<Icon name="ChevronRight" />
+		</button>
+
+		<button class="federation" onclick={() => openThreads(false)}>
+			<Icon name="MessageSquare" />
+			<span class="grow">频道线程</span>
 			<Icon name="ChevronRight" />
 		</button>
 
@@ -940,15 +1452,59 @@ function resume() {
 </aside>
 {/if}
 </div>
+
+{#if toast}
+	<div id="toast" role="status" aria-live="polite">{toast}</div>
+{/if}
+
+{#if msgMenu && room?.ready}
+	{@const m = msgMenu.message}
+	<MessageMenu
+		message={m}
+		x={msgMenu.x}
+		y={msgMenu.y}
+		bounds={{ width: appEl?.clientWidth ?? 800, height: appEl?.clientHeight ?? 600 }}
+		mine={m.sender === live.user?.mxid}
+		canSend={room.canSend && live.user?.membership === "active"}
+		canPin={Boolean(room.pinList?.canPin)}
+		isPinned={pins.some((p) => p.id === m.id)}
+		canReact={Boolean(room.reactAllowed)}
+		reactBusy={Boolean(room.reactBusy)}
+		pinBusy={Boolean(room.pinBusy)}
+		inThread={msgMenu.inThread}
+		onClose={closeMenu}
+		onReply={() => {
+			if (msgMenu?.inThread) {
+				live.threadReplyTo = m.id;
+			} else {
+				live.replies[live.selected] = m.id;
+				composer?.focus();
+			}
+		}}
+		onThread={() => void openThreadView(room.id, m.id, "", "timeline")}
+		onCopyText={() => void copyText(m.text, "已复制消息文字")}
+		onCopyLink={() => copyMessageLink(m)}
+		onEdit={() => startEdit(m)}
+		onReact={(emoji) => void live.reactions([m.id], emoji)}
+		onPin={() => void live.refreshPins(m.id)}
+		onDetails={() => {
+			detailsMsg = m;
+			openSheet("消息详情");
+		}}
+		onRedact={() => void live.withdraw(m.id, m.txn)}
+	/>
+{/if}
+
 {#if sheet}
 <button class="scrim" aria-label="收起浮层" onclick={closeSheet}></button>
-<section class="sheet" class:pinSheet={sheet==="置顶消息"} role="dialog" aria-modal="true" aria-label={sheet}>
+<section class="sheet" class:pinSheet={sheet==="置顶消息"} class:searchSheet={sheet==="搜索消息"} role="dialog" aria-modal="true" aria-label={sheet}>
 <div class="row"><h2>{sheet}</h2><button aria-label="收起" title="收起" class="icon" onclick={closeSheet}><Icon name="X"/></button></div>
 {#if sheet==="茶室菜单"}
 {#if room?.ready && room.canRead && room.channelAnnouncement}
 	<button onclick={()=>{sheet="频道公告"}}>频道公告</button>
 {/if}
 {#if room?.ready && room.canRead}
+	<button onclick={()=>{sheet="";openThreads(true)}}>频道线程</button>
 	<button onclick={()=>{sheet="";openSites(true)}}>互联友站</button>
 {/if}
 <button onclick={()=>{closeSheet();shell.settings()}}>茶室设置</button>
@@ -985,13 +1541,34 @@ function resume() {
 <p>{pinText(entry)}</p><div class="row"><button disabled={entry.type==="redacted"} onclick={()=>locate(entry.id)}>定位消息</button>
 {#if room.pinList?.canPin}<button disabled={room.pinBusy} onclick={()=>live.refreshPins(entry.id)}>取消置顶</button>{/if}</div></article>
 {:else}<p>{room.pinError||"暂无置顶消息"}</p>{/each}
-{:else if sheet==="消息操作"&&room?.ready&&currentMessage}
-{#if room.canSend&&room.reactAllowed}<div class="reactions">{#each ["👍","❤️","😂","🎉","😮","😢"] as emoji}<button disabled={room.reactBusy} onclick={()=>{closeSheet();void live.reactions([actionId],emoji)}}>{emoji}</button>{/each}</div>{/if}
-{#if room.pinList?.canPin}<button disabled={room.pinBusy} onclick={()=>{closeSheet();void live.refreshPins(actionId)}}>{pins.some(p=>p.id===actionId)?"取消置顶":"置顶"}</button>{/if}
+{:else if sheet==="消息详情"&&detailsMsg&&room?.ready}
+	<dl class="details-list">
+		<dt>发送者</dt>
+		<dd>{person(detailsMsg.sender)}（{detailsMsg.sender}）</dd>
+		<dt>频道</dt>
+		<dd>{room.name}{detailsMsg.threadRoot ? " · 线程回复" : ""}</dd>
+		<dt>消息类型</dt>
+		<dd>{detailsMsg.withdrawn ? "已撤回" : detailsMsg.sticker ? "贴纸" : detailsMsg.media ? "图片/媒体" : "文字消息"}</dd>
+		<dt>发送时间</dt>
+		<dd>{new Date(detailsMsg.time).toLocaleString("zh-CN")}</dd>
+		{#if detailsMsg.editedAt}
+			<dt>最后编辑</dt>
+			<dd>{new Date(detailsMsg.editedAt).toLocaleString("zh-CN")}</dd>
+		{/if}
+		<dt>事件标识</dt>
+		<dd><code>{detailsMsg.id}</code></dd>
+	</dl>
 {:else if sheet==="茶室规则"}<p>仅使用虚构数据，尊重他人，请勿发布个人信息。</p>
 {:else if sheet==="隐私说明"}<p>本轮消息及资料保存在本地隔离服务，频道成员可见，公开频道游客可读。输入与回执限本地。</p>
-{:else if room?.ready}<input class="search" type="search" placeholder="搜索已加载消息" bind:value={keyword}/>
-{#each room.items.filter(m=>!m.withdrawn&&keyword&&m.text.includes(keyword)) as m}<button onclick={()=>locate(m.id)}>{m.text}</button>{/each}
+{:else if sheet==="搜索消息" && room?.ready}
+	<SearchModal
+		currentChannel={room.id}
+		{channelNames}
+		bind:state={searchState}
+		onSearch={(params, signal) => live.search(params, signal)}
+		onJump={jumpFromSearch}
+		onClose={closeSheet}
+	/>
 {/if}
 </section>
 {/if}
@@ -1027,5 +1604,5 @@ function resume() {
 #app .pinSheet article{overflow-wrap:anywhere;padding:12px;border-bottom:1px solid var(--line)}
 #app .pinSheet p{white-space:pre-wrap}
 #app .typing-hint{max-width:140px}
-@container (max-width:600px){#app .sheet.pinSheet{position:absolute;inset:0;transform:none;width:100%;height:100%;max-height:none;max-width:none;border-radius:0}}
+@container (max-width:600px){#app .sheet.pinSheet,#app .sheet.searchSheet{position:absolute;inset:0;transform:none;width:100%;height:100%;max-height:none;max-width:none;border-radius:0}}
 </style>

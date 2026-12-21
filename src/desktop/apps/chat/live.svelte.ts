@@ -5,6 +5,7 @@ import type {
 	ChannelInfo,
 	ClientV1,
 	Directory,
+	EditResponse,
 	Member,
 	MemberList,
 	Mode,
@@ -12,13 +13,25 @@ import type {
 	PinList,
 	Reactions,
 	Redaction,
+	SearchResponse,
 	ServerV1,
 	Session,
+	ThreadListItem,
+	ThreadListResponse,
+	ThreadPage,
 	Transaction,
 } from "./contracts";
 import { DraftSlot, forgetDrafts } from "./drafts";
 import { clientFrame, serverFrame } from "./frames";
-import { applyPage, type Channel, type Room, redact, validText } from "./model";
+import { redactSpoilers } from "./markdown";
+import {
+	applyPage,
+	type Channel,
+	type Message,
+	type Room,
+	redact,
+	validText,
+} from "./model";
 
 type Frame = Extract<ServerV1, { channel: string }>;
 type LiveRoom = Room & {
@@ -133,6 +146,26 @@ export class Live {
 	directory: Directory | null = $state(null);
 	directoryLoading: boolean = $state(false);
 	directoryError: string = $state("");
+	threadList: ThreadListItem[] = $state([]);
+	threadListCursor: string | null = $state(null);
+	threadListLoading: boolean = $state(false);
+	threadListError: string = $state("");
+	activeThread: {
+		channel: Channel;
+		rootId: string;
+		root: Message | null;
+		rootUnavailable: boolean;
+		items: Message[];
+		before: string | null;
+		hasMore: boolean;
+		loading: boolean;
+		error: string;
+	} | null = $state(null);
+	threadDraft: string = $state("");
+	threadReplyTo: string | undefined = $state(undefined);
+	threadSending: boolean = $state(false);
+	private threadSlot?: DraftSlot;
+	private threadSeq = 0;
 	private epoch = 0;
 	private slots: Partial<Record<Channel, DraftSlot>> = {};
 	conflicts: Partial<Record<Channel, boolean>> = $state({});
@@ -259,8 +292,11 @@ export class Live {
 		post = false,
 		body?: unknown,
 		auth = false,
+		extraSignal?: AbortSignal,
 	): Promise<T> {
 		const signal = this.controller.signal;
+		const signals = [signal, AbortSignal.timeout(15000)];
+		if (extraSignal) signals.push(extraSignal);
 		const res = await fetch(`/api/v1/${url}`, {
 			method: post ? "POST" : "GET",
 			headers: {
@@ -270,10 +306,11 @@ export class Live {
 			},
 			body: JSON.stringify(body),
 			cache: "no-store",
-			signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+			signal: AbortSignal.any(signals),
 		});
 		const data = res.status === 204 ? null : await res.json();
 		signal.throwIfAborted();
+		extraSignal?.throwIfAborted();
 		if (!res.ok) throw new Failure(res.status, data.error, data.retryMs, data);
 		return data;
 	}
@@ -315,6 +352,10 @@ export class Live {
 		this.directory = null;
 		this.directoryLoading = false;
 		this.directoryError = "";
+		this.closeThread(true);
+		this.threadList = [];
+		this.threadListCursor = null;
+		this.threadListError = "";
 		this.rooms = [];
 		this.drafts = { local: "", lobby: "" };
 		this.replies = {};
@@ -727,6 +768,12 @@ export class Live {
 		this.tasks[r.id] = [];
 		delete this.replies[r.id];
 		this.mentions[r.id] = [];
+		if (this.activeThread?.channel === r.id) this.closeThread(true);
+		if (this.selected === r.id) {
+			this.threadList = [];
+			this.threadListCursor = null;
+			this.threadListError = "";
+		}
 		this.clear(true);
 	}
 	private current(r: LiveRoom, v: number) {
@@ -850,6 +897,51 @@ export class Live {
 				r.ready = true;
 				break;
 			case "message": {
+				if (f.item.threadRoot) {
+					const rootId = f.item.threadRoot;
+					const converted = this.toModelMessage(f.item);
+					let fresh = true;
+					if (
+						this.activeThread?.channel === r.id &&
+						this.activeThread.rootId === rootId
+					) {
+						const idx = this.activeThread.items.findIndex(
+							(m) => m.id === f.item.id,
+						);
+						if (idx !== -1) {
+							fresh = false;
+							Object.assign(this.activeThread.items[idx], converted);
+						} else {
+							this.activeThread.items = [
+								...this.activeThread.items,
+								converted,
+							].sort((a, b) => a.time - b.time);
+						}
+					}
+					const rootInMain = r.items.find((m) => m.id === rootId);
+					if (rootInMain && fresh) {
+						const prevCount = rootInMain.thread?.count ?? 0;
+						rootInMain.thread = {
+							count: prevCount + 1,
+							latestId: f.item.id,
+							latestSender: f.item.sender,
+							latestName: f.item.name,
+							latestTime: f.item.time,
+							latestText:
+								f.item.type === "text"
+									? redactSpoilers(f.item.text ?? "").slice(0, 120)
+									: (f.item.media?.alt ?? "[媒体]"),
+						};
+					}
+					if (
+						fresh &&
+						f.item.sender !== this.user?.mxid &&
+						f.item.type !== "redacted"
+					) {
+						if (r.ready) void this.incoming(r, f.item);
+					}
+					break;
+				}
 				const fresh = !r.items.some((m) => m.id === f.item.id);
 				const { before, after } = r;
 				applyPage(
@@ -863,6 +955,15 @@ export class Live {
 					"newer",
 				);
 				if (
+					this.activeThread?.channel === r.id &&
+					this.activeThread.rootId === f.item.id
+				) {
+					this.activeThread.root = this.toModelMessage(f.item);
+				}
+				if (!fresh && f.item.editedAt && r.id === this.selected) {
+					void this.refreshPins();
+				}
+				if (
 					fresh &&
 					f.item.sender !== this.user?.mxid &&
 					f.item.type !== "redacted"
@@ -874,10 +975,32 @@ export class Live {
 			}
 			case "redaction":
 				redact(r, f.eventId);
+				if (this.activeThread?.channel === r.id) {
+					if (this.activeThread.rootId === f.eventId && this.activeThread.root) {
+						this.activeThread.root = {
+							...this.activeThread.root,
+							text: "",
+							formatted: undefined,
+							withdrawn: true,
+						};
+					}
+					const tIdx = this.activeThread.items.findIndex(
+						(m) => m.id === f.eventId,
+					);
+					if (tIdx !== -1) {
+						this.activeThread.items[tIdx] = {
+							...this.activeThread.items[tIdx],
+							text: "",
+							formatted: undefined,
+							withdrawn: true,
+						};
+					}
+				}
 				delete r.counts[f.eventId];
 				r.pinList = undefined;
 				if (r.id === this.selected) void this.refreshPins();
 				if (this.replies[r.id] === f.eventId) delete this.replies[r.id];
+				if (this.threadReplyTo === f.eventId) this.threadReplyTo = undefined;
 				r.unseen = r.unseen.filter((id) => id !== f.eventId);
 				this.clear();
 				break;
@@ -963,10 +1086,17 @@ export class Live {
 				}
 			}
 		}
+		if (!related && item.threadRoot) {
+			const root =
+				this.activeThread?.rootId === item.threadRoot
+					? this.activeThread.root
+					: r.items.find((m) => m.id === item.threadRoot);
+			if (root) related = !root.withdrawn && root.sender === mx;
+		}
 		if (
 			this.current(r, version) &&
 			r.ready &&
-			r.unseen.includes(item.id) &&
+			(item.threadRoot || r.unseen.includes(item.id)) &&
 			!r.items.some((m) => m.id === item.id && m.withdrawn)
 		)
 			this.notify(r.id, item.id, related, mentioned);
@@ -1073,32 +1203,440 @@ export class Live {
 			}
 		}
 	}
-	async locate(r: LiveRoom, id: string): Promise<void> {
-		if (!r.ready || !r.canRead || r.items.some((m) => m.id === id)) return;
+	async locate(r: LiveRoom, id: string): Promise<Message | undefined> {
+		const existing = r.items.find((m) => m.id === id);
+		if (existing) return existing;
+		if (!r.ready || !r.canRead) return undefined;
 		const v = r.version;
 		try {
 			const page = await this.api<Page>(
 				`${messages(r)}?eventId=${encodeURIComponent(id)}`,
 			);
-			if (this.current(r, v) && r.ready && page.items[0]?.id === id)
+			const found = page.items[0];
+			if (this.current(r, v) && r.ready && found?.id === id) {
+				if (found.threadRoot) {
+					return this.toModelMessage(found);
+				}
 				applyPage(r, { ...page, after: r.after ?? null }, "newer");
+				return r.items.find((m) => m.id === id);
+			}
 		} catch (e) {
 			if (this.current(r, v) && !(e instanceof Failure && e.status === 404))
 				this.fail(e, r);
 		}
+		return undefined;
+	}
+	private toModelMessage(item: Page["items"][number]): Message {
+		if (item.type === "redacted") {
+			return {
+				id: item.id,
+				sender: item.sender,
+				time: item.time,
+				text: "",
+				withdrawn: true,
+			};
+		}
+		const text =
+			item.type === "text"
+				? (item.text ?? "")
+				: item.media
+					? item.media.expires !== null && item.media.expires <= Date.now()
+						? "图片已过期"
+						: item.media.alt
+					: "[暂不支持的消息]";
+		return {
+			id: item.id,
+			sender: item.sender,
+			time: item.time,
+			text,
+			formatted: item.formatted,
+			hasSpoiler: item.hasSpoiler,
+			edited: Boolean(item.editedAt),
+			editedAt: item.editedAt,
+			editEventId: item.editEventId,
+			media: item.media,
+			sticker: item.type === "sticker",
+			reply: item.replyTo ?? undefined,
+			canRedact: item.canRedact,
+			canEdit: item.canEdit,
+			mentions: item.mentions,
+			replyable: item.type === "text",
+			threadRoot: item.threadRoot,
+			thread: item.thread,
+			previewUrls: item.previewUrls,
+		};
+	}
+	async editMessage(
+		channelId: Channel,
+		eventId: string,
+		txn: string,
+		text: string,
+		mentions: string[],
+		expectedEditId: string,
+	): Promise<{
+		ok: boolean;
+		error?: string;
+		conflict?: boolean;
+		latestText?: string;
+		latestEditId?: string;
+	}> {
+		const r = this.rooms.find((x) => x.id === channelId);
+		if (!r?.ready || !r.canSend || !this.user?.mxid)
+			return { ok: false, error: "当前不可编辑消息" };
+		const v = r.version;
+		try {
+			const res = await this.api<EditResponse>(`${path(r)}/edit`, true, {
+				eventId,
+				txn,
+				text,
+				mentions: mentions.length ? mentions : undefined,
+				expectedEditId,
+			});
+			if (!this.current(r, v)) return { ok: false, error: "频道状态已变更" };
+			const patch = {
+				text: res.text,
+				formatted: res.formatted,
+				hasSpoiler: res.hasSpoiler,
+				edited: true,
+				editedAt: res.editedAt,
+				editEventId: res.editEventId,
+				mentions: res.mentions,
+				previewUrls: res.previewUrls,
+			};
+			const mainTarget = r.items.find((m) => m.id === eventId);
+			if (mainTarget) Object.assign(mainTarget, patch);
+			if (this.activeThread?.channel === channelId) {
+				if (this.activeThread.root?.id === eventId)
+					Object.assign(this.activeThread.root, patch);
+				const tTarget = this.activeThread.items.find((m) => m.id === eventId);
+				if (tTarget) Object.assign(tTarget, patch);
+			}
+			if (r.id === this.selected) void this.refreshPins();
+			return { ok: true };
+		} catch (e) {
+			if (!this.current(r, v)) return { ok: false, error: "频道状态已变更" };
+			if (e instanceof Failure) {
+				if (e.status === 409 && e.message === "EDIT_CONFLICT") {
+					const latest = (e.data?.latest ?? {}) as {
+						text?: string;
+						formatted?: string;
+						editedAt?: number;
+						editEventId?: string;
+						mentions?: string[];
+					};
+					const mainTarget = r.items.find((m) => m.id === eventId);
+					if (mainTarget && typeof latest.text === "string") {
+						Object.assign(mainTarget, {
+							text: latest.text,
+							formatted: latest.formatted,
+							edited: Boolean(latest.editedAt),
+							editedAt: latest.editedAt,
+							editEventId: latest.editEventId,
+							mentions: latest.mentions,
+						});
+					}
+					return {
+						ok: false,
+						conflict: true,
+						latestText: latest.text,
+						latestEditId: latest.editEventId ?? "",
+						error: "其他设备已编辑此消息，你的输入已保留，可确认后覆盖或放弃",
+					};
+				}
+				if (e.message === "EDIT_WINDOW_EXPIRED")
+					return { ok: false, error: "已超过本站编辑时间窗口" };
+				if (e.status === 403)
+					return { ok: false, error: "当前无权编辑此消息" };
+				if (e.status === 404)
+					return { ok: false, error: "原消息已撤回或不可访问" };
+				if (e.status === 400)
+					return { ok: false, error: "消息格式不符合要求" };
+				if (e.status === 401 || e.message === "DEVICE_CHANGED") {
+					this.fail(e, r);
+					return { ok: false, error: "登录状态已失效" };
+				}
+			}
+			return { ok: false, error: "保存失败，可点击重试（不会丢失输入）" };
+		}
+	}
+	async search(
+		params: {
+			q: string;
+			channels: string;
+			sender: string;
+			from?: number;
+			to?: number;
+			kind: string;
+			cursor?: string;
+		},
+		signal: AbortSignal,
+	): Promise<SearchResponse> {
+		const qs = new URLSearchParams();
+		if (params.q) qs.set("q", params.q);
+		if (params.channels) qs.set("channels", params.channels);
+		if (params.sender) qs.set("sender", params.sender);
+		if (params.from !== undefined) qs.set("from", String(params.from));
+		if (params.to !== undefined) qs.set("to", String(params.to));
+		if (params.kind) qs.set("kind", params.kind);
+		if (params.cursor) qs.set("cursor", params.cursor);
+		return this.api<SearchResponse>(
+			`search?${qs.toString()}`,
+			false,
+			undefined,
+			false,
+			signal,
+		);
+	}
+	async loadThreads(append = false): Promise<void> {
+		const r = this.rooms.find((x) => x.id === this.selected);
+		if (!r?.ready || !r.canRead) return;
+		const v = r.version;
+		this.threadListLoading = true;
+		this.threadListError = "";
+		try {
+			const qs =
+				append && this.threadListCursor
+					? `?cursor=${encodeURIComponent(this.threadListCursor)}`
+					: "";
+			const data = await this.api<ThreadListResponse>(`${path(r)}/threads${qs}`);
+			if (!this.current(r, v)) return;
+			if (append) {
+				const seen = new Set(this.threadList.map((x) => x.root.id));
+				this.threadList = [
+					...this.threadList,
+					...data.items.filter((x) => !seen.has(x.root.id)),
+				];
+			} else {
+				this.threadList = data.items;
+			}
+			this.threadListCursor = data.nextCursor;
+		} catch (e) {
+			if (!this.current(r, v)) return;
+			this.threadListError =
+				e instanceof Failure && e.status === 403
+					? "当前无权查看线程"
+					: "加载频道线程失败，请重试";
+		} finally {
+			if (this.current(r, v)) this.threadListLoading = false;
+		}
+	}
+	syncThreadDraft(): void {
+		const t = this.activeThread;
+		const mx = this.user?.mxid;
+		if (!t || !mx || this.user?.membership !== "active" || this.needsLogin)
+			return;
+		try {
+			if (!this.threadSlot) {
+				this.threadSlot = new DraftSlot(mx, t.channel, t.rootId);
+			}
+			this.threadSlot.save(
+				{ text: this.threadDraft, reply: this.threadReplyTo, mentions: [] },
+				true,
+			);
+		} catch {}
+	}
+	closeThread(hard = false): void {
+		if (!hard) this.syncThreadDraft();
+		this.threadSeq++;
+		this.activeThread = null;
+		this.threadSlot = undefined;
+		this.threadDraft = "";
+		this.threadReplyTo = undefined;
+		this.threadSending = false;
+	}
+	async openThread(channelId: Channel, rootId: string): Promise<void> {
+		const r = this.rooms.find((x) => x.id === channelId);
+		if (!r?.ready || !r.canRead) return;
+		this.syncThreadDraft();
+		const seq = ++this.threadSeq;
+		const v = r.version;
+		const existingRoot = r.items.find((m) => m.id === rootId) ?? null;
+		this.activeThread = {
+			channel: channelId,
+			rootId,
+			root: existingRoot,
+			rootUnavailable: false,
+			items: [],
+			before: null,
+			hasMore: false,
+			loading: true,
+			error: "",
+		};
+		this.threadSlot = undefined;
+		this.threadDraft = "";
+		this.threadReplyTo = undefined;
+		if (this.user?.mxid && this.user.membership === "active") {
+			try {
+				this.threadSlot = new DraftSlot(this.user.mxid, channelId, rootId);
+				const saved = this.threadSlot.load();
+				if (saved) {
+					this.threadDraft = saved.text;
+					this.threadReplyTo = saved.reply;
+				}
+			} catch {}
+		}
+		try {
+			const page = await this.api<ThreadPage>(
+				`${path(r)}/threads/${encodeURIComponent(rootId)}?limit=30`,
+			);
+			if (!this.current(r, v) || seq !== this.threadSeq || !this.activeThread)
+				return;
+			this.activeThread.root = page.root
+				? this.toModelMessage(page.root)
+				: existingRoot;
+			this.activeThread.rootUnavailable = Boolean(page.rootUnavailable);
+			this.activeThread.items = page.items.map((m) => this.toModelMessage(m));
+			this.activeThread.before = page.before;
+			this.activeThread.hasMore = page.hasMore;
+			this.activeThread.error = "";
+		} catch (e) {
+			if (!this.current(r, v) || seq !== this.threadSeq || !this.activeThread)
+				return;
+			this.activeThread.error =
+				e instanceof Failure && e.status === 404
+					? "线程或根消息不可访问"
+					: "加载线程失败，请重试";
+		} finally {
+			if (this.current(r, v) && seq === this.threadSeq && this.activeThread)
+				this.activeThread.loading = false;
+		}
+	}
+	async loadOlderThreadReplies(): Promise<void> {
+		const t = this.activeThread;
+		if (!t?.before || t.loading) return;
+		const r = this.rooms.find((x) => x.id === t.channel);
+		if (!r?.ready || !r.canRead) return;
+		const seq = this.threadSeq;
+		const v = r.version;
+		t.loading = true;
+		t.error = "";
+		try {
+			const page = await this.api<ThreadPage>(
+				`${path(r)}/threads/${encodeURIComponent(t.rootId)}?limit=30&before=${encodeURIComponent(t.before)}`,
+			);
+			if (!this.current(r, v) || seq !== this.threadSeq || !this.activeThread)
+				return;
+			const older = page.items.map((m) => this.toModelMessage(m));
+			const seen = new Set(this.activeThread.items.map((m) => m.id));
+			this.activeThread.items = [
+				...older.filter((m) => !seen.has(m.id)),
+				...this.activeThread.items,
+			].sort((a, b) => a.time - b.time);
+			this.activeThread.before = page.before;
+			this.activeThread.hasMore = page.hasMore;
+		} catch {
+			if (this.current(r, v) && seq === this.threadSeq && this.activeThread)
+				this.activeThread.error = "加载更早回复失败";
+		} finally {
+			if (this.current(r, v) && seq === this.threadSeq && this.activeThread)
+				this.activeThread.loading = false;
+		}
+	}
+	async sendThreadReply(): Promise<void> {
+		const t = this.activeThread;
+		const text = this.threadDraft;
+		if (!t || this.threadSending || !validText(text)) return;
+		const r = this.rooms.find((x) => x.id === t.channel);
+		const sender = this.user?.mxid;
+		if (!r?.ready || !r.canSend || !sender) return;
+		const v = r.version;
+		const seq = this.threadSeq;
+		const replyTo = this.threadReplyTo;
+		const txn = crypto.randomUUID();
+		this.threadSending = true;
+		t.error = "";
+		try {
+			let lookup = false;
+			for (let i = 0; i < 10; i++) {
+				const tx = await this.api<Transaction>(
+					messages(r) + (lookup ? `/${txn}` : ""),
+					!lookup,
+					lookup
+						? undefined
+						: {
+								txn,
+								text,
+								threadRoot: t.rootId,
+								replyTo,
+							},
+				);
+				if (!this.current(r, v) || seq !== this.threadSeq) return;
+				if (tx.status === "sent" && tx.eventId) {
+					this.threadDraft = "";
+					this.threadReplyTo = undefined;
+					this.syncThreadDraft();
+					if (!t.items.some((m) => m.id === tx.eventId)) {
+						t.items = [
+							...t.items,
+							{
+								id: tx.eventId,
+								sender,
+								txn,
+								time: Date.now(),
+								text,
+								reply: replyTo,
+								threadRoot: t.rootId,
+								canRedact: true,
+								canEdit: true,
+								replyable: true,
+							},
+						].sort((a, b) => a.time - b.time);
+					}
+					const rootInMain = r.items.find((m) => m.id === t.rootId);
+					if (rootInMain) {
+						rootInMain.thread = {
+							count: Math.max(t.items.length, (rootInMain.thread?.count ?? 0) + 1),
+							latestId: tx.eventId,
+							latestSender: sender,
+							latestName: this.user?.name,
+							latestTime: Date.now(),
+							latestText: redactSpoilers(text).slice(0, 120),
+						};
+					}
+					return;
+				}
+				if (tx.status === "failed" || tx.status === "cancelled") {
+					t.error = "线程回复发送失败，草稿已保留";
+					return;
+				}
+				lookup = true;
+				await this.pause(Math.min(4000, 300 * 2 ** i));
+			}
+			t.error = "线程回复状态未确认，请稍后刷新";
+		} catch (e) {
+			if (this.current(r, v) && seq === this.threadSeq && this.activeThread) {
+				if (e instanceof Failure && e.status === 429) {
+					this.activeThread.error = "发送过于频繁，请稍后重试（草稿已保留）";
+				} else {
+					this.activeThread.error = "发送失败，草稿已保留";
+					this.fail(e, r);
+				}
+			}
+		} finally {
+			if (seq === this.threadSeq) this.threadSending = false;
+		}
 	}
 	async withdraw(id: string, txn?: string): Promise<void> {
 		const r = this.rooms.find((x) => x.id === this.selected);
-		if (
-			!r?.ready ||
-			!r.items.some(
-				(m) =>
-					m.id === id &&
-					(txn ? m.txn === txn : m.canRedact) &&
-					m.sender === this.user?.mxid,
-			)
-		)
-			return;
+		const inMain = r?.items.some(
+			(m) =>
+				m.id === id &&
+				(txn ? m.txn === txn : m.canRedact) &&
+				m.sender === this.user?.mxid,
+		);
+		const thread = this.activeThread;
+		const inThread = Boolean(
+			r &&
+				thread &&
+				thread.channel === r.id &&
+				thread.items.some(
+					(m) =>
+						m.id === id &&
+						(txn ? m.txn === txn : m.canRedact) &&
+						m.sender === this.user?.mxid,
+				),
+		);
+		if (!r?.ready || (!inMain && !inThread)) return;
 		const v = r.version;
 		try {
 			const result = await this.api<Redaction>(
@@ -1108,10 +1646,30 @@ export class Live {
 			);
 			if (this.current(r, v) && result.eventId === id) {
 				redact(r, id);
+				if (this.activeThread?.channel === r.id) {
+					if (this.activeThread.root?.id === id) {
+						this.activeThread.root = {
+							...this.activeThread.root,
+							text: "",
+							formatted: undefined,
+							withdrawn: true,
+						};
+					}
+					const ti = this.activeThread.items.findIndex((m) => m.id === id);
+					if (ti !== -1) {
+						this.activeThread.items[ti] = {
+							...this.activeThread.items[ti],
+							text: "",
+							formatted: undefined,
+							withdrawn: true,
+						};
+					}
+				}
 				delete r.counts[id];
 				r.pinList = undefined;
 				void this.refreshPins();
 				if (this.replies[r.id] === id) delete this.replies[r.id];
+				if (this.threadReplyTo === id) this.threadReplyTo = undefined;
 				this.clear();
 			}
 		} catch (e) {
@@ -1246,6 +1804,8 @@ export class Live {
 							text: t.text,
 							reply: t.replyTo,
 							mentions: t.mentions,
+							canRedact: true,
+							canEdit: true,
 							replyable: true,
 						});
 					this.tasks[r.id] = this.tasks[r.id].filter((x) => x !== t);

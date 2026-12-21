@@ -1,4 +1,4 @@
-// tea-room-server v0.1.0-dev.8 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+// tea-room-server v0.1.0-dev.9 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
 export type BadgeKind =
 	| "owner"
 	| "admin"
@@ -50,14 +50,57 @@ export interface BioResponse {
 	bio: string;
 	updatedAt: number;
 }
+export interface LinkPreviewConfig {
+	enabled: boolean;
+	allowLocalSite: boolean;
+	allowedSites: string[];
+	extraDomains: string[];
+}
+export interface LinkPreview {
+	url: string;
+	domain: string;
+	siteName: string;
+	title: string;
+	description: string;
+	hasImage: boolean;
+}
+export interface PreviewResponse {
+	preview: LinkPreview | null;
+}
+export interface ThreadSummary {
+	count: number;
+	latestId: string;
+	latestSender: string;
+	latestName?: string;
+	latestTime: number;
+	latestText: string;
+}
 export interface RulesRequest {
 	rulesVersion: string;
 }
 export interface TextRequest {
 	replyTo?: string;
+	threadRoot?: string;
 	mentions?: string[];
 	txn: string;
 	text: string;
+}
+export interface EditRequest {
+	eventId: string;
+	txn: string;
+	text: string;
+	mentions?: string[];
+	expectedEditId?: string;
+}
+export interface EditResponse {
+	eventId: string;
+	editEventId: string;
+	editedAt: number;
+	text: string;
+	formatted?: string;
+	mentions?: string[];
+	hasSpoiler?: boolean;
+	previewUrls?: string[];
 }
 export interface Problem {
 	error: string;
@@ -110,20 +153,71 @@ export interface Message {
 	id: string;
 	channelId: string;
 	canRedact?: boolean;
+	canEdit?: boolean;
 	mentions?: string[];
 	sender: string;
 	name?: string;
 	avatar?: string;
 	type: string;
 	text: string | null;
+	formatted?: string;
+	hasSpoiler?: boolean;
+	editedAt?: number;
+	editEventId?: string;
 	time: number;
 	replyTo: string | null;
+	threadRoot?: string;
+	thread?: ThreadSummary;
+	previewUrls?: string[];
 }
 export interface Page {
 	items: Message[];
 	before: string | null;
 	after: string | null;
 	hasMore: boolean;
+}
+export interface ThreadListItem {
+	root: Message & { name: string; avatar: string };
+	summary: ThreadSummary;
+}
+export interface ThreadListResponse {
+	items: ThreadListItem[];
+	nextCursor: string | null;
+	hasMore: boolean;
+}
+export interface ThreadPage {
+	root: (Message & { name: string; avatar: string }) | null;
+	rootUnavailable?: boolean;
+	items: (Message & { name: string; avatar: string })[];
+	before: string | null;
+	hasMore: boolean;
+}
+export interface SearchHit {
+	channelId: string;
+	id: string;
+	sender: string;
+	name: string;
+	avatar: string;
+	time: number;
+	editedAt?: number;
+	type: string;
+	snippet: string;
+	threadRoot?: string;
+}
+export interface SearchChannelStatus {
+	channelId: string;
+	scanned: number;
+	oldestTime: number | null;
+	complete: boolean;
+	error?: string;
+}
+export interface SearchResponse {
+	items: SearchHit[];
+	nextCursor: string | null;
+	complete: boolean;
+	channels: SearchChannelStatus[];
+	scannedEvents: number;
+	elapsedMs: number;
 }
 export type Mode = "online" | "away" | "dnd" | "invisible";
 export type Member = {
