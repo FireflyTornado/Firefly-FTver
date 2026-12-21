@@ -51,7 +51,8 @@ if (
 	inspect.Config.Image !==
 		(baseline
 			? "tea-dev1-gateway:0.1.0-dev.4"
-			: `tea-dev1-gateway:0.1.0-dev.7-${lab}`) ||
+			: `tea-dev1-gateway:0.1.0-dev.8`) &&
+	inspect.Config.Image !== `tea-dev1-gateway:0.1.0-dev.8-${lab}` ||
 	!inspect.NetworkSettings.Networks[`tea-restore-${lab}_default`]
 )
 	throw Error("Wrong laboratory");
@@ -61,7 +62,7 @@ const archive =
 	(process.platform === "win32" && existsSync("D:/Firefly-Desktop-Docs")
 		? "D:/Firefly-Desktop-Docs"
 		: join(homedir(), "Firefly-Desktop-Docs"));
-const dir = join(archive, "desktop-v0.3.0.dev5") + sep;
+const dir = join(archive, "desktop-v0.3.0.dev6") + sep;
 mkdirSync(dir, { recursive: true });
 const log = (event) => {
 	if (typeof event === "string" && event.startsWith("PASS"))
@@ -399,7 +400,7 @@ try {
 			await b.keyboard.press("Escape");
 			phase = "stickers";
 			for (let i = 0; i < 2; i++) {
-				await a.getByText("☺ 表情与贴纸").click();
+				await a.getByTitle("表情与贴纸").click();
 				await a.locator(".grid button").filter({ hasText: "好耶" }).click();
 				await b
 					.locator(".tea-media")
@@ -407,7 +408,7 @@ try {
 					.waitFor();
 				await wait(800);
 			}
-			await a.getByText("☺ 表情与贴纸").click();
+			await a.getByTitle("表情与贴纸").click();
 			await a.locator(".panel").getByText("行内").click();
 			await a.locator(".grid button").filter({ hasText: "谢谢" }).click();
 			await a.locator("#send").click();
@@ -499,7 +500,9 @@ try {
 				"观察端 m.room.message image/webp",
 				"观察端 m.sticker image/webp",
 			]) {
-				const t = b.locator(".tea-media").filter({ hasText: label }).last();
+				const t = label.includes("m.sticker")
+					? b.locator(`.tea-media[title="${label}"]`).last()
+					: b.locator(".tea-media").filter({ hasText: label }).last();
 				await t.scrollIntoViewIfNeeded();
 				await t.locator("img").waitFor();
 			}

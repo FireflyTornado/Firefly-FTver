@@ -1,8 +1,12 @@
 import type {
 	Admission,
+	Announcement,
+	BioResponse,
 	ChannelInfo,
 	ClientV1,
+	Directory,
 	Member,
+	MemberList,
 	Mode,
 	Page,
 	PinList,
@@ -19,6 +23,9 @@ import { applyPage, type Channel, type Room, redact, validText } from "./model";
 type Frame = Extract<ServerV1, { channel: string }>;
 type LiveRoom = Room & {
 	ready: boolean;
+	channelAnnouncement: Announcement | null;
+	rosterLoaded: boolean;
+	rosterError: string;
 	pinList?: PinList;
 	pinSeq: number;
 	reactSeq: number;
@@ -43,6 +50,9 @@ function create(id: Channel): LiveRoom {
 		name: "",
 		intro: "",
 		announcement: "",
+		channelAnnouncement: null,
+		rosterLoaded: false,
+		rosterError: "",
 		pins: [],
 		items: [],
 		members: [],
@@ -71,6 +81,7 @@ class Failure extends Error {
 		public status: number,
 		code: string,
 		public retry = 1000,
+		public data?: Record<string, unknown>,
 	) {
 		super(code);
 	}
@@ -119,6 +130,9 @@ export class Live {
 	}>({ local: [], lobby: [] });
 	busy: boolean = $state(false);
 	needsLogin: boolean = $state(false);
+	directory: Directory | null = $state(null);
+	directoryLoading: boolean = $state(false);
+	directoryError: string = $state("");
 	private epoch = 0;
 	private slots: Partial<Record<Channel, DraftSlot>> = {};
 	conflicts: Partial<Record<Channel, boolean>> = $state({});
@@ -217,7 +231,7 @@ export class Live {
 	private renewed = false;
 	private changed = new BroadcastChannel("tea-local-session");
 	constructor(
-		private clear: () => void,
+		private clear: (hard?: boolean) => void,
 		private notify: (
 			id: Channel,
 			event: string,
@@ -260,10 +274,10 @@ export class Live {
 		});
 		const data = res.status === 204 ? null : await res.json();
 		signal.throwIfAborted();
-		if (!res.ok) throw new Failure(res.status, data.error, data.retryMs);
+		if (!res.ok) throw new Failure(res.status, data.error, data.retryMs, data);
 		return data;
 	}
-	private disconnect() {
+	private disconnect(clearRoster = false) {
 		this.cycle++;
 		clearTimeout(this.reconnect);
 		clearTimeout(this.verify);
@@ -282,18 +296,25 @@ export class Live {
 			r.subscribed = false;
 			r.initial = undefined;
 			r.waiting = undefined;
-			r.roster = [];
+			if (clearRoster) {
+				r.roster = [];
+				r.rosterLoaded = false;
+				r.rosterError = "";
+			}
 		}
-		this.clear();
+		this.clear(clearRoster);
 	}
 	private reset() {
 		this.epoch++;
 		this.controller.abort();
 		this.controller = new AbortController();
-		this.disconnect();
+		this.disconnect(true);
 		this.slots = {};
 		this.conflicts = {};
 		this.user = undefined;
+		this.directory = null;
+		this.directoryLoading = false;
+		this.directoryError = "";
 		this.rooms = [];
 		this.drafts = { local: "", lobby: "" };
 		this.replies = {};
@@ -355,6 +376,9 @@ export class Live {
 		this.status = "连接中断，正在重试";
 		if (this.retry >= 8) {
 			this.status = "连接中断，请手动重连";
+			for (const r of this.rooms) {
+				if (!r.rosterLoaded) r.rosterError = "无法加载成员列表，请重试";
+			}
 			return;
 		}
 		this.reconnect = window.setTimeout(
@@ -523,8 +547,123 @@ export class Live {
 			if (cycle !== this.cycle) return;
 			if (this.error === "网络异常") this.error = "";
 			this.configure(list, target);
+			void this.loadDirectory();
 		} catch (e) {
 			if (cycle === this.cycle) this.fail(e);
+		}
+	}
+	async loadDirectory(): Promise<void> {
+		const gen = this.epoch;
+		this.directoryLoading = true;
+		this.directoryError = "";
+		try {
+			const dir = await this.api<Directory>("directory");
+			if (gen !== this.epoch) return;
+			this.directory = dir;
+		} catch (e) {
+			if (gen !== this.epoch) return;
+			if (e instanceof Failure && e.status === 401) {
+				this.fail(e);
+				return;
+			}
+			this.directoryError = "暂时无法加载互联友站";
+		} finally {
+			if (gen === this.epoch) this.directoryLoading = false;
+		}
+	}
+	async refreshMembers(r: LiveRoom): Promise<void> {
+		if (!r.canRead || r.membership !== "join" || !this.user?.mxid) return;
+		const v = r.version;
+		r.rosterError = "";
+		try {
+			const data = await this.api<MemberList>(`${path(r)}/members`);
+			if (!this.current(r, v)) return;
+			r.roster = data.members;
+			r.rosterLoaded = true;
+			r.rosterError = "";
+		} catch (e) {
+			if (!this.current(r, v)) return;
+			if (
+				e instanceof Failure &&
+				(e.status === 401 ||
+					e.status === 403 ||
+					["PAUSED", "DEVICE_CHANGED"].includes(e.message))
+			) {
+				this.fail(e, r);
+				return;
+			}
+			r.rosterError = "成员列表加载失败，请重试";
+		}
+	}
+	async saveBio(
+		bio: string,
+	): Promise<{ ok: boolean; error?: string; conflictBio?: string }> {
+		const user = this.user;
+		if (!user?.mxid || user.membership !== "active")
+			return { ok: false, error: "当前账号不可修改签名" };
+		const gen = this.epoch;
+		const mx = user.mxid;
+		try {
+			const result = await this.api<BioResponse>("profile/bio", true, {
+				bio,
+				expectedUpdated: user.bioUpdatedAt ?? 0,
+			});
+			if (gen !== this.epoch || this.user?.mxid !== mx)
+				return { ok: false, error: "账号已切换" };
+			this.user.bio = result.bio;
+			this.user.bioUpdatedAt = result.updatedAt;
+			for (const r of this.rooms) {
+				const target = r.roster.find((m) => m.mxid === mx);
+				if (target) {
+					target.bio = result.bio || undefined;
+					target.bioUpdatedAt = result.updatedAt;
+				}
+			}
+			return { ok: true };
+		} catch (e) {
+			if (gen !== this.epoch || this.user?.mxid !== mx)
+				return { ok: false, error: "账号已切换" };
+			if (e instanceof Failure) {
+				if (e.status === 409 && e.message === "BIO_CONFLICT") {
+					const latestBio =
+						typeof e.data?.bio === "string" ? e.data.bio : this.user.bio;
+					const latestAt =
+						typeof e.data?.updatedAt === "number"
+							? e.data.updatedAt
+							: this.user.bioUpdatedAt;
+					this.user.bio = latestBio;
+					this.user.bioUpdatedAt = latestAt;
+					for (const r of this.rooms) {
+						const target = r.roster.find((m) => m.mxid === mx);
+						if (target) {
+							target.bio = latestBio || undefined;
+							target.bioUpdatedAt = latestAt;
+						}
+					}
+					return {
+						ok: false,
+						error: "签名已在其他设备更新，已载入最新内容",
+						conflictBio: latestBio,
+					};
+				}
+				if (e.status === 429)
+					return { ok: false, error: "修改过于频繁，请稍后再试" };
+				if (e.status === 400)
+					return {
+						ok: false,
+						error: "签名格式不符合要求（单行纯文本，最多 80 字）",
+					};
+				if (
+					e.status === 401 ||
+					["DEVICE_CHANGED", "ACCOUNT_DISABLED", "UPSTREAM_DISABLED"].includes(
+						e.message,
+					)
+				) {
+					this.fail(e);
+					return { ok: false, error: "登录状态已失效" };
+				}
+			}
+			return { ok: false, error: "签名保存失败，请稍后重试" };
 		}
 	}
 	private configure(list: ChannelInfo[], target?: string | null) {
@@ -554,6 +693,8 @@ export class Live {
 		Object.assign(r, {
 			name: c.name,
 			intro: c.description,
+			channelAnnouncement: c.canRead ? c.announcement : null,
+			announcement: c.canRead && c.announcement ? c.announcement.body : "",
 			canSend: c.canSend,
 			canRead: c.canRead,
 			membership: c.membership,
@@ -586,7 +727,7 @@ export class Live {
 		this.tasks[r.id] = [];
 		delete this.replies[r.id];
 		this.mentions[r.id] = [];
-		this.clear();
+		this.clear(true);
 	}
 	private current(r: LiveRoom, v: number) {
 		return this.rooms.includes(r) && r.version === v;
@@ -695,6 +836,8 @@ export class Live {
 		switch (f.type) {
 			case "snapshot":
 				r.roster = f.members;
+				r.rosterLoaded = true;
+				r.rosterError = "";
 				r.progress = f.progress;
 				r.canSend = f.canSend;
 				if (!r.cursor) {
@@ -740,7 +883,18 @@ export class Live {
 				break;
 			case "member":
 				r.roster = r.roster.filter((p) => p.mxid !== f.mxid);
-				if (f.member) r.roster.push(f.member);
+				if (f.member) {
+					r.roster.push(f.member);
+					if (f.mxid === this.user?.mxid) {
+						this.user.bio = f.member.bio ?? "";
+						if (f.member.bioUpdatedAt !== undefined)
+							this.user.bioUpdatedAt = f.member.bioUpdatedAt;
+						if (f.member.homepage !== undefined)
+							this.user.homepage = f.member.homepage;
+						if (f.member.lastActiveAt !== undefined)
+							this.user.lastActiveAt = f.member.lastActiveAt;
+					}
+				}
 				return;
 			case "permission":
 				r.canSend = f.canSend;
@@ -996,13 +1150,14 @@ export class Live {
 					true,
 				);
 				if (gen !== this.epoch || cycle !== this.cycle) return;
-				this.disconnect();
+				this.disconnect(true);
 				this.user = admission;
 				this.verify = window.setTimeout(
 					() => void this.start(),
 					Math.max(1000, admission.verifyAt - Date.now()),
 				);
 				this.configure(admission.channels);
+				void this.loadDirectory();
 				const c = admission.channels.find((x) => x.id === id);
 				if (
 					!c?.canSend ||

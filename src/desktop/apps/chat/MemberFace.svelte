@@ -1,0 +1,48 @@
+<script lang="ts">
+import Avatar from "./Avatar.svelte";
+
+let {
+	mxid,
+	name,
+	avatar = "",
+	channel = "",
+}: {
+	mxid: string;
+	name: string;
+	avatar?: string;
+	channel?: string;
+} = $props();
+
+let broken = $state(false);
+$effect(() => {
+	void avatar;
+	void mxid;
+	void channel;
+	broken = false;
+});
+const art = $derived(
+	Array.from(mxid).reduce((v, c) => (v * 31 + c.charCodeAt(0)) % 8, 0),
+);
+const imgUrl = $derived(
+	!broken &&
+		channel &&
+		avatar &&
+		/^mxc:\/\/matrix\.test\/[\w-]+$/.test(avatar)
+		? `/api/v1/channels/${encodeURIComponent(channel)}/avatar?mxid=${encodeURIComponent(mxid)}`
+		: "",
+);
+</script>
+{#if imgUrl}
+<img class="face-img" src={imgUrl} alt="" loading="lazy" decoding="async" onerror={() => (broken = true)} />
+{:else}
+<Avatar p={{ id: mxid, name, site: "", art, status: 0 }} />
+{/if}
+<style>
+.face-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	border-radius: inherit;
+}
+</style>

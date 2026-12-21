@@ -158,6 +158,7 @@ export function applyPage(
 			time: item.time,
 			text,
 			media: item.media,
+			sticker: item.type === "sticker",
 			reply: item.replyTo ?? undefined,
 			canRedact: item.canRedact,
 			mentions: item.mentions,

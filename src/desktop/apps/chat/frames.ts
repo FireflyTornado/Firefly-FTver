@@ -1,9 +1,30 @@
-import type { ClientV1, Member, Message, Mode, ServerV1 } from "./contracts";
+import type {
+	Badge,
+	ClientV1,
+	Member,
+	Message,
+	Mode,
+	ServerV1,
+} from "./contracts";
 
 const str = (v: unknown): v is string => typeof v === "string";
 const bool = (v: unknown) => typeof v === "boolean";
+const num = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v);
 const mode = (v: unknown): v is Mode =>
 	str(v) && ["online", "away", "dnd", "invisible"].includes(v);
+const accents = ["teal", "amber", "indigo", "rose", "sage", "slate"];
+const badgeKinds = ["owner", "admin", "federated_owner", "bot", "custom"];
+function badge(b: Badge) {
+	return (
+		!!b &&
+		str(b.kind) &&
+		badgeKinds.includes(b.kind) &&
+		str(b.label) &&
+		b.label.length > 0 &&
+		b.label.length <= 24 &&
+		(b.scope === undefined || (str(b.scope) && b.scope.length <= 32))
+	);
+}
 function member(m: Member) {
 	return (
 		!!m &&
@@ -12,7 +33,23 @@ function member(m: Member) {
 		str(m.avatar) &&
 		["tea", "matrix"].includes(m.source) &&
 		["online", "away", "dnd", "offline", "unknown"].includes(m.status) &&
-		bool(m.typing)
+		bool(m.typing) &&
+		(m.bio === undefined || (str(m.bio) && m.bio.length <= 320)) &&
+		(m.bioUpdatedAt === undefined ||
+			(num(m.bioUpdatedAt) && m.bioUpdatedAt >= 0)) &&
+		(m.homepage === undefined || (str(m.homepage) && m.homepage.length <= 512)) &&
+		(m.siteKey === undefined || (str(m.siteKey) && m.siteKey.length <= 32)) &&
+		(m.siteName === undefined || (str(m.siteName) && m.siteName.length <= 64)) &&
+		(m.siteUrl === undefined || (str(m.siteUrl) && m.siteUrl.length <= 512)) &&
+		(m.siteAccent === undefined ||
+			(str(m.siteAccent) && accents.includes(m.siteAccent))) &&
+		(m.joinedAt === undefined || (num(m.joinedAt) && m.joinedAt > 0)) &&
+		(m.lastActiveAt === undefined ||
+			(num(m.lastActiveAt) && m.lastActiveAt > 0)) &&
+		(m.badges === undefined ||
+			(Array.isArray(m.badges) &&
+				m.badges.length <= 8 &&
+				m.badges.every(badge)))
 	);
 }
 function item(m: Message, c: string) {

@@ -172,6 +172,13 @@ export class Mock implements Source {
 			deviceTag: "mock",
 			name: this.actor.name,
 			avatar: "",
+			bio: this.actor.bio ?? "",
+			bioUpdatedAt: 0,
+			homepage: "",
+			lastActiveAt: now,
+			badges: this.actor.badge
+				? [{ kind: "owner", label: this.actor.badge }]
+				: [],
 			membership: "active",
 			confirmedAt: now,
 			joinedAt: now,
@@ -194,6 +201,10 @@ export class Mock implements Source {
 					membership: wait ? "waiting" : "join",
 					canRead: !wait,
 					canSend: !wait,
+					announcement:
+						!wait && r.announcement
+							? { title: "频道公告", body: r.announcement, updatedAt: now }
+							: null,
 				};
 			}),
 		};

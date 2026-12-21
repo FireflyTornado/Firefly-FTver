@@ -1,15 +1,24 @@
 <script lang="ts">
 import { onMount, tick, untrack } from "svelte";
 import { preferences } from "../../core/preferences";
-import MediaTray from "./MediaTray.svelte";
-import MediaTile from "./MediaTile.svelte";
-import InlineTea from "./InlineTea.svelte";
-import Avatar from "./Avatar.svelte";
 import Brand from "./Brand.svelte";
-import type { Mode } from "./contracts";
+import type { Member, Mode } from "./contracts";
+import {
+	badgeTone,
+	groupRoster,
+	relativeTime,
+	safeExternalUrl,
+	statusIndex,
+} from "./format-utils";
 import Garden from "./Garden.svelte";
+import InlineTea from "./InlineTea.svelte";
 import { Live } from "./live.svelte";
+import MediaTile from "./MediaTile.svelte";
+import MediaTray from "./MediaTray.svelte";
+import MemberCard from "./MemberCard.svelte";
+import MemberFace from "./MemberFace.svelte";
 import { type Channel, validText } from "./model";
+import SitesPanel from "./SitesPanel.svelte";
 import Sky from "./Sky.svelte";
 import Icon from "./Symbol.svelte";
 import { useTea } from "./session";
@@ -27,6 +36,24 @@ let sheet = $state("");
 let keyword = $state("");
 let drawer = $state(false);
 let panel = $state<boolean>();
+let panelView = $state<"members" | "sites">("members");
+let sitesFromTop = $state(false);
+let panelEl = $state<HTMLElement>();
+let memberScrollTop = 0;
+let groupOpen = $state<Record<number, boolean>>({
+	0: true,
+	1: true,
+	2: false,
+	3: false,
+});
+let profileMxid = $state("");
+let lastFocus: HTMLElement | null = null;
+let tray = $state<MediaTray>();
+let mediaPickerOpen = $state(false);
+let mediaBusy = $state(false);
+let mediaPending = $state(0);
+let emojiBtn = $state<HTMLButtonElement>();
+
 let width = $state(0);
 let email = $state("");
 let password = $state("");
@@ -51,23 +78,143 @@ let picker = $state(false);
 let query = $state("");
 let choice = $state(0);
 let range: { start: number; end: number } | undefined;
+
+function rememberFocus() {
+	if (document.activeElement instanceof HTMLElement)
+		lastFocus = document.activeElement;
+}
+function restoreFocus() {
+	const target = lastFocus;
+	lastFocus = null;
+	if (target?.isConnected) void tick().then(() => target.focus());
+}
 function closePicker() {
 	picker = false;
 	range = undefined;
 	query = "";
 	choice = 0;
 }
-function clear() {
+function clear(hard = false) {
 	closePicker();
 	forgetPosition();
-	sheet = keyword = lastRead = search = filter = "";
+	mediaPickerOpen = false;
+	sheet = keyword = lastRead = "";
 	typed = 0;
 	$notice = null;
 	$badge = 0;
 	typing = undefined;
+	if (hard) {
+		profileMxid = "";
+		search = filter = "";
+		panelView = "members";
+		sitesFromTop = false;
+	}
 }
 const live = new Live(clear, notify);
 const room = $derived(live.rooms.find((c) => c.id === live.selected));
+const grouped = $derived(groupRoster(room?.roster ?? [], search));
+const narrow = $derived(width > 0 && width < 1100);
+const members = $derived(panel ?? width >= 1100);
+const siteCount = $derived(live.directory?.sites.length ?? 0);
+let wasNarrow = false;
+$effect(() => {
+	if (narrow && !wasNarrow && panel === true) panel = undefined;
+	wasNarrow = narrow;
+});
+
+const profileMember = $derived.by((): Member | undefined => {
+	if (!profileMxid) return undefined;
+	const inRoom = room?.roster.find((m) => m.mxid === profileMxid);
+	if (inRoom) return inRoom;
+	if (live.user?.mxid && live.user.mxid === profileMxid) {
+		return {
+			mxid: live.user.mxid,
+			name: live.user.name,
+			avatar: live.user.avatar ?? "",
+			source: "tea",
+			status: live.mode === "invisible" ? "offline" : live.mode,
+			typing: false,
+			...(live.user.bio
+				? { bio: live.user.bio, bioUpdatedAt: live.user.bioUpdatedAt }
+				: {}),
+			...(live.user.homepage ? { homepage: live.user.homepage } : {}),
+			...(live.user.joinedAt ? { joinedAt: live.user.joinedAt } : {}),
+			...(live.user.lastActiveAt
+				? { lastActiveAt: live.user.lastActiveAt }
+				: {}),
+			...(live.user.badges.length ? { badges: live.user.badges } : {}),
+		};
+	}
+	return undefined;
+});
+
+$effect(() => {
+	if (profileMxid && !profileMember) profileMxid = "";
+});
+
+function openProfile(mxid: string) {
+	if (!mxid) return;
+	if (mxid !== live.user?.mxid && (!room?.ready || !room.canRead)) return;
+	rememberFocus();
+	profileMxid = mxid;
+}
+function closeProfile() {
+	profileMxid = "";
+	restoreFocus();
+}
+function openSheet(name: string) {
+	rememberFocus();
+	sheet = name;
+}
+function closeSheet() {
+	sheet = "";
+	keyword = "";
+	restoreFocus();
+}
+function openSites(fromTop = false) {
+	rememberFocus();
+	if (panelView === "members" && panelEl)
+		memberScrollTop = panelEl.scrollTop;
+	sitesFromTop = fromTop && narrow && !members;
+	panelView = "sites";
+	if (!members) panel = true;
+	if (!live.directory && !live.directoryLoading) void live.loadDirectory();
+}
+function leaveSites() {
+	if (sitesFromTop && narrow) {
+		panel = false;
+		panelView = "members";
+		sitesFromTop = false;
+		restoreFocus();
+		return;
+	}
+	panelView = "members";
+	sitesFromTop = false;
+	void tick().then(() => {
+		if (panelEl) panelEl.scrollTop = memberScrollTop;
+	});
+}
+function closePanel() {
+	panel = false;
+	panelView = "members";
+	sitesFromTop = false;
+	restoreFocus();
+}
+function mentionFromCard(mxid: string) {
+	if (!room?.canSend || mxid === live.user?.mxid) return;
+	const list = live.mentions[live.selected];
+	if (list.includes(mxid)) {
+		void tick().then(() => composer?.focus());
+		return;
+	}
+	if (list.length >= 8) {
+		live.error = "每条最多提及 8 人";
+		return;
+	}
+	list.push(mxid);
+	void tick().then(() => composer?.focus());
+}
+
 $effect(() => {
 	for (const r of live.rooms) {
 		if (!r.ready || live.needsLogin || !live.user?.mxid) continue;
@@ -143,8 +290,12 @@ const candidates = $derived(
 				(p.name + p.mxid).toLowerCase().includes(query.toLowerCase()),
 		)
 		.sort(
-			(a, b) => Number(b.status === "online") - Number(a.status === "online"),
-		),
+			(a, b) =>
+				Number(statusIndex(a.status) === 0) -
+					Number(statusIndex(b.status) === 0) ||
+				a.name.localeCompare(b.name, "zh-Hans-CN"),
+		)
+		.reverse(),
 );
 function quote(id: string) {
 	const target = room?.items.find((m) => m.id === id);
@@ -157,17 +308,18 @@ function person(mx: string) {
 }
 function openPicker() {
 	closePicker();
+	mediaPickerOpen = false;
 	picker = true;
 	composer?.focus();
 }
 function onInput(e: Event) {
 	typed = Date.now();
 	const field = e.currentTarget as HTMLTextAreaElement;
-	const end = field.selectionStart;
-	const found = field.value.slice(0, end).match(/(?:^|\s)@([^\s@]{0,48})$/u);
+	const endPos = field.selectionStart;
+	const found = field.value.slice(0, endPos).match(/(?:^|\s)@([^\s@]{0,48})$/u);
 	closePicker();
 	if (!found || !room?.canSend) return;
-	range = { start: end - found[1].length - 1, end };
+	range = { start: endPos - found[1].length - 1, end: endPos };
 	query = found[1];
 	picker = true;
 }
@@ -191,10 +343,11 @@ function pick(mx: string) {
 	});
 }
 function keydown(e: KeyboardEvent) {
-	if (e.isComposing) return;
+	if (e.isComposing || e.keyCode === 229) return;
 	if (picker) {
 		if (e.key === "Escape") {
 			e.preventDefault();
+			e.stopPropagation();
 			closePicker();
 			return;
 		}
@@ -226,7 +379,48 @@ function keydown(e: KeyboardEvent) {
 		void live.send();
 	}
 }
-const members = $derived(panel ?? width >= 1100);
+function handleGlobalKeydown(e: KeyboardEvent) {
+	activity();
+	if (e.key !== "Escape") return;
+	if (profileMxid) {
+		e.preventDefault();
+		closeProfile();
+		return;
+	}
+	if (sheet) {
+		e.preventDefault();
+		closeSheet();
+		return;
+	}
+	if (mediaPickerOpen) {
+		e.preventDefault();
+		mediaPickerOpen = false;
+		emojiBtn?.focus();
+		return;
+	}
+	if (picker) {
+		e.preventDefault();
+		closePicker();
+		composer?.focus();
+		return;
+	}
+	if (panelView === "sites" && members) {
+		e.preventDefault();
+		leaveSites();
+		return;
+	}
+	if (drawer) {
+		e.preventDefault();
+		drawer = false;
+		restoreFocus();
+		return;
+	}
+	if (narrow && members) {
+		e.preventDefault();
+		closePanel();
+	}
+}
+
 const modes: Mode[] = ["online", "away", "dnd", "invisible"];
 const active = () =>
 	!document.hidden &&
@@ -234,7 +428,8 @@ const active = () =>
 	shell.active() &&
 	!drawer &&
 	!sheet &&
-	!(members && width < 1100);
+	!profileMxid &&
+	!(members && narrow);
 let audio: AudioContext | undefined;
 function notify(
 	id: Channel,
@@ -287,11 +482,15 @@ function notify(
 }
 function change(id: Channel) {
 	closePicker();
+	mediaPickerOpen = false;
 	forgetPosition();
 	stopTyping();
 	live.selected = id;
 	drawer = false;
 	panel = undefined;
+	panelView = "members";
+	sitesFromTop = false;
+	profileMxid = "";
 	sheet = keyword = "";
 	bottom = true;
 	$notice = null;
@@ -344,9 +543,6 @@ function stopTyping() {
 	if (typing) live.write({ type: "typing", channel: typing, active: false });
 	typing = undefined;
 	typed = 0;
-}
-function art(mx: string) {
-	return Array.from(mx).reduce((v, c) => (v * 31 + c.charCodeAt(0)) % 8, 0);
 }
 function activity() {
 	if (
@@ -447,10 +643,10 @@ function resume() {
 }
 </script>
 <svelte:document onvisibilitychange={resume}/>
-<svelte:window onstorage={e=>live.storageChanged(e.key)} onpointerdown={activity} onkeydown={e=>{activity();if(e.key==="Escape"){drawer=false;sheet=""}}}/>
-<div id="app" class="c" class:n={night} class:d={!night} class:list={drawer} class:compact={$options.compact} class:plain={!$options.sky} bind:clientWidth={width} style:--msg={$options.font+"px"} style:--light={$options.light/100}>
+<svelte:window onstorage={e=>live.storageChanged(e.key)} onpointerdown={activity} onkeydown={handleGlobalKeydown}/>
+<div id="app" class="c" class:n={night} class:d={!night} class:list={drawer} class:compact={$options.compact} class:plain={!$options.sky} bind:clientWidth={width} style:--msg={`${$options.font}px`} style:--light={$options.light/100}>
 <div id="bodygrid">
-{#if drawer}<button class="scrim" aria-label="收起频道" onclick={()=>drawer=false}></button>{/if}
+{#if drawer}<button class="scrim" aria-label="收起频道" onclick={()=>{drawer=false;restoreFocus()}}></button>{/if}
 <nav aria-label="频道">
 <Brand/>
 <label class="search"><Icon name="Search"/><input type="search" placeholder="搜索频道" bind:value={filter}/></label>
@@ -463,24 +659,48 @@ function resume() {
 <span class="row"><span class="preview">{last?(last.withdrawn?"消息已撤回":last.text):c.intro}</span>{#if c.ready&&c.unseen.length}<span class="count">{c.unseen.length}</span>{/if}</span></span></button>
 {/each}
 <Garden/>
-<div class="identity"><div class="grow"><b>{live.user?.name??"游客"}</b><small>{live.status} · 本地联调</small></div>
-<button class="icon" title="茶室设置" onclick={shell.settings}><Icon name="Settings"/></button></div>
+<div class="identity">
+	{#if live.user?.mxid && live.user.membership === "active"}
+		<button class="self-entry grow" aria-label="查看我的名片" title="查看与编辑我的名片" onclick={() => openProfile(live.user?.mxid ?? "")}>
+			<span class={`portrait s${statusIndex(live.mode === "invisible" ? "offline" : live.mode)}`}>
+				<MemberFace mxid={live.user.mxid} name={live.user.name} avatar={live.user.avatar ?? ""} channel={room?.canRead ? room.id : ""} />
+			</span>
+			<span class="grow self-meta">
+				<b class="ellipsis">{live.user.name}</b>
+				<small class="ellipsis">{live.status} · 本地联调</small>
+			</span>
+		</button>
+	{:else}
+		<div class="grow"><b>{live.user?.name??"游客"}</b><small>{live.status} · 本地联调</small></div>
+	{/if}
+	<button class="icon" aria-label="茶室设置" title="茶室设置" onclick={shell.settings}><Icon name="Settings"/></button>
+</div>
 </nav>
 <main>
 <Sky/>
 <div class="room-head">
-<button id="back" class="icon" title="频道列表" onclick={()=>drawer=true}><Icon name="PanelLeft"/></button>
+<button id="back" class="icon" aria-label="频道列表" title="频道列表" onclick={()=>{rememberFocus();drawer=true}}><Icon name="PanelLeft"/></button>
 <div class="grow"><h1>{room?.name??"茶室"}</h1>
-{#if room?.ready}<button id="desc" onclick={()=>panel=true}>{room.roster.length?room.roster.length+" 位成员 · ":""}{live.status}</button>{/if}</div>
 {#if room?.ready}
-<button class="icon" title="搜索消息" onclick={()=>sheet="搜索消息"}><Icon name="Search"/></button>
-<button class="icon wide" title="切换排列" onclick={()=> $options.compact=!$options.compact}><Icon name="Rows3"/></button>
-{#if room.roster.length}<button class="icon" title="频道详情" onclick={()=>panel=!members}><Icon name="Users"/></button>{/if}
+	<button id="desc" onclick={()=>{rememberFocus();panelView="members";panel=true}}>
+		{#if room.membership === "join" && room.rosterLoaded}
+			{grouped.onlineCount} 人在线 · {grouped.totalCount} 位成员 · {live.status}
+		{:else}
+			{live.status}
+		{/if}
+	</button>
 {/if}
-<button class="icon" title="更多选项" disabled={live.busy} onclick={()=>sheet="茶室菜单"}><Icon name="MoreHorizontal"/></button>
+</div>
+{#if room?.ready && room.canRead}
+<button class="icon" class:active={members && panelView==="sites"} aria-label="互联友站" title="互联友站" onclick={()=>openSites(true)}><Icon name="Globe"/></button>
+<button class="icon" aria-label="搜索消息" title="搜索消息" onclick={()=>openSheet("搜索消息")}><Icon name="Search"/></button>
+<button class="icon wide" aria-label="切换排列" title="切换排列" onclick={()=> $options.compact=!$options.compact}><Icon name="Rows3"/></button>
+<button class="icon" class:active={members && panelView==="members"} aria-label="频道详情" title="频道详情" onclick={()=>{if(members&&panelView==="members")closePanel();else{rememberFocus();panelView="members";panel=true}}}><Icon name="Users"/></button>
+{/if}
+<button class="icon" aria-label="更多选项" title="更多选项" disabled={live.busy} onclick={()=>openSheet("茶室菜单")}><Icon name="MoreHorizontal"/></button>
 </div>
 {#if room?.ready&&pins.length}
-<div id="pin"><Icon name="Pin"/><b>置顶</b><button class="ellipsis grow" onclick={()=>locate(pins[0].id)}>{pinText(pins[0])}</button><button onclick={()=>sheet="置顶消息"}>共 {pins.length} 条 <Icon name="ChevronRight"/></button></div>
+<div id="pin"><Icon name="Pin"/><b>置顶</b><button class="ellipsis grow" onclick={()=>locate(pins[0].id)}>{pinText(pins[0])}</button><button onclick={()=>openSheet("置顶消息")}>共 {pins.length} 条 <Icon name="ChevronRight"/></button></div>
 {:else if room?.ready&&room.pinError}<small>{room.pinError}</small>{/if}
 {#if room?.ready&&room.reactError}<small>{room.reactError}</small>{/if}
 {#if live.error}<button id="net" onclick={()=>live.error=""}>{live.error} ×</button>{/if}
@@ -494,18 +714,45 @@ function resume() {
 {@const mine=m.sender===live.user?.mxid}
 {@const prev=room.items[i-1]}
 {@const chain=prev&&!prev.withdrawn&&prev.sender===m.sender&&m.time-prev.time<120000}
+{@const isStickerMedia=!!(m.sticker && m.media)}
 {#if !prev||new Date(prev.time).toDateString()!==new Date(m.time).toDateString()}<div class="day">{new Date(m.time).toLocaleDateString()}</div>{/if}
 {#if m.withdrawn}<div class="sys"><span>消息已撤回</span></div>
 {:else}
 <div class="msg" class:mine class:chain class:hit={highlighted===m.id} data-event={m.id}>
-{#if chain}<div class="spacer"></div>{:else}<span class="face"><Avatar p={{name:p?.name??m.sender,id:m.sender,site:"",art:art(m.sender),status:0}}/></span>{/if}
+{#if chain}<div class="spacer"></div>{:else}
+	{#if p || mine}
+		<button class="face" aria-label={`查看 ${p?.name ?? m.sender} 的名片`} title={p?.name ?? m.sender} onclick={()=>openProfile(m.sender)}>
+			<MemberFace mxid={m.sender} name={p?.name??m.sender} avatar={p?.avatar??""} channel={room.id} />
+		</button>
+	{:else}
+		<span class="face">
+			<MemberFace mxid={m.sender} name={m.sender} channel={room.id} />
+		</span>
+	{/if}
+{/if}
 <div class="content">
-{#if !chain}<div class="meta"><b>{p?.name??m.sender}</b><time>{new Date(m.time).toLocaleTimeString()}</time>{#if mine}<Icon name="Check"/>{/if}</div>{/if}
+{#if !chain}
+	<div class="meta">
+		{#if p || mine}
+			<button class="sender-name" onclick={()=>openProfile(m.sender)}><b>{p?.name??m.sender}</b></button>
+		{:else}
+			<b>{m.sender}</b>
+		{/if}
+		{#if p?.badges?.length}
+			{#each p.badges.slice(0, 2) as b}
+				<span class={`tea-badge ${badgeTone(b.kind)}`} title={b.scope ? `${b.label} · ${b.scope}` : b.label}>{b.label}</span>
+			{/each}
+		{/if}
+		{#if !mine && p?.siteName}<span class="tag">{p.siteName}</span>{/if}
+		<time>{new Date(m.time).toLocaleTimeString()}</time>
+		{#if mine}<Icon name="Check"/>{/if}
+	</div>
+{/if}
 <div class="message-line">
-<div class="bubble">{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{#if m.media&&room.canRead}{#key live.user?.deviceTag}<MediaTile meta={m.media} id={m.id} channel={room.id} device={live.user?.deviceTag}/>{/key}{:else}<InlineTea text={m.text}/>{/if}</div>
-{#if room.pinList?.canPin||room.canSend}<button class="more" title="消息操作" onclick={()=>{actionId=m.id;sheet="消息操作"}}><Icon name="MoreHorizontal"/></button>{/if}
-{#if room.canSend&&m.replyable}<button class="more" title="回复" onclick={()=>{live.replies[live.selected]=m.id;composer?.focus()}}>↩</button>{/if}
-{#if mine&&room.membership==="join"}{#if m.txn||m.canRedact}<button class="more" title="撤回" onclick={()=>live.withdraw(m.id,m.txn)}><Icon name="X"/></button>{:else}<small>缺少可核验的发送记录，只读</small>{/if}{/if}
+<div class="bubble" class:sticker-media={isStickerMedia}>{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{#if m.media&&room.canRead}{#key live.user?.deviceTag}<MediaTile meta={m.media} id={m.id} channel={room.id} device={live.user?.deviceTag} sticker={!!m.sticker}/>{/key}{:else}<InlineTea text={m.text}/>{/if}</div>
+{#if room.pinList?.canPin||room.canSend}<button class="more" aria-label="消息操作" title="消息操作" onclick={()=>{actionId=m.id;openSheet("消息操作")}}><Icon name="MoreHorizontal"/></button>{/if}
+{#if room.canSend&&m.replyable}<button class="more" aria-label="回复" title="回复" onclick={()=>{live.replies[live.selected]=m.id;composer?.focus()}}>↩</button>{/if}
+{#if mine&&room.membership==="join"}{#if m.txn||m.canRedact}<button class="more" aria-label="撤回" title="撤回" onclick={()=>live.withdraw(m.id,m.txn)}><Icon name="X"/></button>{:else}<small>缺少可核验的发送记录，只读</small>{/if}{/if}
 </div>
 {#if room.counts[m.id]?.length}<div class="react">{#each room.counts[m.id] as e}<button class:on={e.mine} disabled={room.reactBusy||!room.canSend||!room.reactAllowed} onclick={()=>live.reactions([m.id],e.key)}>{e.key} {e.count}</button>{/each}</div>{/if}
 {#if mine&&m.read?.length}<small class="receipt">{m.read.length} 人已读</small>{/if}
@@ -525,51 +772,213 @@ function resume() {
 {:else if room&&(joining||room.ready)}
 <footer>
 {#if live.conflicts[room.id]}<div class="row">另一标签已更新草稿<button onclick={()=>live.clearDraft(live.selected,true)}>载入新版</button><button onclick={()=>live.syncDraft(live.selected,true)}>保留本页</button></div>{/if}
-{#if joining}<div class="consent">仅限本地测试。昵称、头像、消息可能跨站展示及同步。加入即同意<button onclick={()=>sheet="茶室规则"}>茶室规则 v{live.user.rulesVersion}</button>与<button onclick={()=>sheet="隐私说明"}>隐私说明</button>。</div>
+{#if joining}<div class="consent">仅限本地测试。昵称、头像、消息可能跨站展示及同步。加入即同意<button onclick={()=>openSheet("茶室规则")}>茶室规则 v{live.user.rulesVersion}</button>与<button onclick={()=>openSheet("隐私说明")}>隐私说明</button>。</div>
 {:else if !room.canSend}<small>当前只读，草稿已保留</small>{/if}
 {#each live.tasks[room.id] as task}
 <div class="delivery">{task.state}{#if ["发送失败","已取消","结果未知"].includes(task.state)}<button onclick={()=>live.retryTask(live.selected,task)}>{task.state==="结果未知"?"查询":"恢复草稿"}</button>{/if}</div>
 {/each}
 {#if live.replies[room.id]}<div class="row"><span class="grow ellipsis">回复 · {quote(live.replies[room.id]??"")}</span><button onclick={()=>delete live.replies[live.selected]}>取消回复</button></div>{/if}
-{#each live.mentions[room.id] as mx}<button class="mention" title={mx} onclick={()=>live.mentions[live.selected]=live.mentions[live.selected].filter(id=>id!==mx)}>@{person(mx)} ×</button>{/each}
+{#if live.mentions[room.id].length}
+	<div class="mention-bar">
+		{#each live.mentions[room.id] as mx}<button class="mention mention-chip" title={mx} onclick={()=>live.mentions[live.selected]=live.mentions[live.selected].filter(id=>id!==mx)}>@{person(mx)} ×</button>{/each}
+	</div>
+{/if}
 {#if picker&&room.canSend}
 <div class="choices"><div class="row">选择要提及的成员 <button onclick={closePicker}>收起</button></div>
 {#each candidates as p,i (p.mxid)}<button class:chosen={choice===i} onclick={()=>pick(p.mxid)}>{p.name} <small>{p.mxid}</small></button>{:else}<small>没有匹配成员</small>{/each}</div>
 {/if}
-{#if room.canSend&&live.user&&composer}{#key room.id+live.user.deviceTag}<MediaTray {composer} channel={room.id} device={live.user.deviceTag}/>{/key}{/if}
-<textarea bind:this={composer} aria-label="消息" disabled={live.busy} placeholder={"发送到「"+room.name+"」"} bind:value={live.drafts[live.selected]} oninput={onInput} onblur={stopTyping} onkeydown={keydown}></textarea>
+{#if room.canSend&&live.user&&composer}{#key room.id+live.user.deviceTag}<MediaTray bind:this={tray} {composer} channel={room.id} device={live.user.deviceTag} bind:pickerOpen={mediaPickerOpen} bind:busy={mediaBusy} bind:pendingCount={mediaPending}/>{/key}{/if}
+<textarea bind:this={composer} aria-label="消息" disabled={live.busy} placeholder={`发送到「${room.name}」`} bind:value={live.drafts[live.selected]} oninput={onInput} onblur={stopTyping} onkeydown={keydown}></textarea>
 <div class="tool">
-<button class="icon" title="聊天外观" onclick={shell.settings}><Icon name="Sparkles"/></button>
-{#if room.canSend}<button class="icon" title="提及成员" onclick={openPicker}>@</button>{/if}
-<small>{room.roster.filter(p=>p.typing&&p.mxid!==live.user?.mxid).map(p=>p.name+" 正在输入").join("、")}</small>
-<span class="grow"></span><small>{Array.from(live.drafts[live.selected]).length}/2000</small>
+{#if room.canSend&&live.user}
+	<button
+		type="button"
+		class="icon tool-btn"
+		aria-label="发送图片"
+		title={mediaPending ? `待发送图片 (${mediaPending})` : "发送图片"}
+		disabled={mediaBusy || live.busy}
+		onclick={()=>{mediaPickerOpen=false;tray?.openFiles()}}
+	>
+		<Icon name="Image"/>
+	</button>
+	<button
+		type="button"
+		bind:this={emojiBtn}
+		class="icon tool-btn"
+		class:active={mediaPickerOpen}
+		aria-label="表情与贴纸"
+		title="表情与贴纸"
+		aria-expanded={mediaPickerOpen}
+		disabled={mediaBusy || live.busy}
+		onclick={()=>{closePicker();tray?.togglePicker()}}
+	>
+		<Icon name="Smile"/>
+	</button>
+	<button
+		type="button"
+		class="icon tool-btn"
+		class:active={picker}
+		aria-label="提及成员"
+		title="提及成员"
+		onclick={openPicker}
+	>
+		<Icon name="AtSign"/>
+	</button>
+{/if}
+<button type="button" class="icon tool-btn wide" aria-label="聊天外观" title="聊天外观" onclick={shell.settings}><Icon name="Sparkles"/></button>
+<small class="typing-hint ellipsis">{room.roster.filter(p=>p.typing&&p.mxid!==live.user?.mxid).map(p=>`${p.name} 正在输入`).join("、")}</small>
+<span class="grow"></span><small class:over={Array.from(live.drafts[live.selected]).length>2000}>{Array.from(live.drafts[live.selected]).length}/2000</small>
 <button id="send" disabled={live.busy||!validText(live.drafts[live.selected])||(!joining&&!room.canSend)} onclick={()=>{closePicker();void live.send(true)}}>{joining?"加入并发送":"发送"}<Icon name="Send"/></button>
 </div></footer>
 {/if}
 </main>
-{#if room?.ready&&members&&room.roster.length}
-<aside id="panel"><div class="row"><b>频道成员 · {room.roster.length}</b><button class="icon" title="收起成员" onclick={()=>panel=false}><Icon name="X"/></button></div>
-<label class="search"><Icon name="Search"/><input type="search" placeholder="搜索昵称或 ID" bind:value={search}/></label>
-{#each room.roster.filter(p=>(p.name+p.mxid).toLowerCase().includes(search.toLowerCase())) as p}<div class="roster" title={p.mxid}><span class="portrait"><Avatar p={{id:p.mxid,name:p.name,art:art(p.mxid),site:"",status:0}}/></span><span class="grow"><b>{p.name}</b><small>{({online:"在线",away:"暂离",dnd:"勿扰",offline:"离线",unknown:"状态未知"})[p.status]} · {p.mxid.split(":")[1]}</small></span></div>{/each}
+{#if room?.ready && room.canRead && members}
+{#if narrow}<button class="scrim" aria-label="收起侧栏" onclick={closePanel}></button>{/if}
+<aside id="panel" bind:this={panelEl} aria-label={panelView === "sites" ? "互联友站" : "频道成员"}>
+	{#if panelView === "sites"}
+		<SitesPanel
+			directory={live.directory}
+			loading={live.directoryLoading}
+			error={live.directoryError}
+			roster={room.roster}
+			{narrow}
+			onBack={leaveSites}
+			onClose={closePanel}
+			onRetry={() => void live.loadDirectory()}
+			onOpenOwner={(mx) => openProfile(mx)}
+		/>
+	{:else}
+		<div class="row panel-head">
+			<div class="grow">
+				<b>频道成员</b>
+				{#if room.membership === "join" && room.rosterLoaded}
+					<small class="countLabel">在线 {grouped.onlineCount} · 共 {grouped.totalCount}</small>
+				{/if}
+			</div>
+			<button class="icon" aria-label="收起成员" title="收起成员" onclick={closePanel}><Icon name="X"/></button>
+		</div>
+
+		<button class="federation" onclick={() => openSites(false)}>
+			<Icon name="Globe" />
+			<span class="grow">互联站点 · {siteCount}</span>
+			<Icon name="ChevronRight" />
+		</button>
+
+		{#if room.channelAnnouncement}
+			<button class="announcement-card" onclick={() => openSheet("频道公告")}>
+				<div class="announcement-head">
+					<Icon name="Megaphone" />
+					<b class="ellipsis grow">{room.channelAnnouncement.title}</b>
+					<small>{relativeTime(room.channelAnnouncement.updatedAt)}</small>
+				</div>
+				<p class="announcement-preview">{room.channelAnnouncement.body}</p>
+			</button>
+		{/if}
+
+		{#if room.membership !== "join"}
+			<p class="panel-state">加入频道后可查看当前频道成员与在线状态。</p>
+		{:else if !room.rosterLoaded && !room.rosterError}
+			<p class="panel-state">正在加载成员列表…</p>
+		{:else if room.rosterError && !room.roster.length}
+			<div class="panel-state">
+				<p>{room.rosterError}</p>
+				<button class="retry-btn" onclick={() => void live.refreshMembers(room)}>重新加载</button>
+			</div>
+		{:else}
+			<label class="search">
+				<Icon name="Search" />
+				<input type="search" aria-label="搜索成员" placeholder="搜索昵称、站点或完整 ID" bind:value={search} />
+			</label>
+			{#if grouped.totalCount === 0}
+				<p class="panel-state">当前频道暂无可见成员</p>
+			{:else if grouped.filteredCount === 0}
+				<div class="panel-state">
+					<p>未找到匹配的成员</p>
+					<button class="retry-btn" onclick={() => (search = "")}>清除搜索</button>
+				</div>
+			{:else}
+				{#each grouped.groups as group (group.index)}
+					{#if group.items.length}
+						<details
+							class="roster-group"
+							open={search.trim() ? true : !!groupOpen[group.index]}
+							ontoggle={(e) => {
+								if (!search.trim())
+									groupOpen = { ...groupOpen, [group.index]: e.currentTarget.open };
+							}}
+						>
+							<summary class={`s${group.index}`}>
+								<span class="dot" style:background="var(--state)"></span>
+								<span>{group.label}</span>
+								<small class="group-count">{group.items.length}</small>
+							</summary>
+							{#each group.items as p (p.mxid)}
+								<button class="roster" title={p.mxid} onclick={() => openProfile(p.mxid)}>
+									<span class={`portrait s${group.index}`}>
+										<MemberFace mxid={p.mxid} name={p.name} avatar={p.avatar} channel={room.id} />
+									</span>
+									<span class="grow roster-text">
+										<span class="roster-name-line">
+											<b class="ellipsis">{p.name}</b>
+											{#if p.mxid === live.user?.mxid}<em>我</em>{/if}
+											{#if p.badges?.[0]}
+												<span class={`tea-badge mini ${badgeTone(p.badges[0].kind)}`}>{p.badges[0].label}</span>
+											{/if}
+										</span>
+										<small class="ellipsis roster-sub">
+											{p.siteName ?? (p.source === "matrix" ? "未知站点" : p.mxid.split(":")[1])} · {p.mxid}
+										</small>
+									</span>
+								</button>
+							{/each}
+						</details>
+					{/if}
+				{/each}
+			{/if}
+		{/if}
+	{/if}
 </aside>
 {/if}
 </div>
 {#if sheet}
-<button class="scrim" aria-label="收起浮层" onclick={()=>sheet=""}></button>
-<section class="sheet" class:pinSheet={sheet==="置顶消息"}><div class="row"><h2>{sheet}</h2><button title="收起" class="icon" onclick={()=>sheet=""}><Icon name="X"/></button></div>
+<button class="scrim" aria-label="收起浮层" onclick={closeSheet}></button>
+<section class="sheet" class:pinSheet={sheet==="置顶消息"} role="dialog" aria-modal="true" aria-label={sheet}>
+<div class="row"><h2>{sheet}</h2><button aria-label="收起" title="收起" class="icon" onclick={closeSheet}><Icon name="X"/></button></div>
 {#if sheet==="茶室菜单"}
-<button onclick={()=>{sheet="";shell.settings()}}>茶室设置</button>
-<button disabled={live.busy} onclick={()=>{sheet="";void live.start()}}>重新连接</button>
+{#if room?.ready && room.canRead && room.channelAnnouncement}
+	<button onclick={()=>{sheet="频道公告"}}>频道公告</button>
+{/if}
+{#if room?.ready && room.canRead}
+	<button onclick={()=>{sheet="";openSites(true)}}>互联友站</button>
+{/if}
+<button onclick={()=>{closeSheet();shell.settings()}}>茶室设置</button>
+<button disabled={live.busy} onclick={()=>{closeSheet();void live.start()}}>重新连接</button>
 {#if live.user}
 {#if !joining&&room}
 <label>本频道通知 <select aria-label="本频道通知" value={live.notifications[live.selected]??""} onchange={e=>{live.notifications[live.selected]=e.currentTarget.value;$notice=null}}><option value="">跟随全局</option>{#each ["与我相关","仅提及","全部消息","关闭"] as level}<option value={level}>{level}</option>{/each}</select></label>
-<label>本地状态<select value={live.mode} onchange={e=>{stopTyping();live.write({type:"presence",mode:e.currentTarget.value as Mode})}}>{#each modes as mode,i}<option value={mode}>{["在线","暂离","勿扰","隐身"][i]}</option>{/each}</select></label>
-<button disabled={live.busy} onclick={()=>{sheet="";void live.membership(room?.membership!=="join")}}>{room.membership==="join"?"退出频道":"加入频道"}</button>
+<label>本地状态<select aria-label="本地状态" value={live.mode} onchange={e=>{stopTyping();live.write({type:"presence",mode:e.currentTarget.value as Mode})}}>{#each modes as mode,i}<option value={mode}>{["在线","暂离","勿扰","隐身"][i]}</option>{/each}</select></label>
+<button disabled={live.busy} onclick={()=>{closeSheet();void live.membership(room?.membership!=="join")}}>{room.membership==="join"?"退出频道":"加入频道"}</button>
 {/if}
-<button onclick={()=>{live.clearDraft(live.selected);sheet=""}}>清除本频道草稿</button>
+<button onclick={()=>{live.clearDraft(live.selected);closeSheet()}}>清除本频道草稿</button>
 <button onclick={()=>live.logout()}>退出账号</button>
 {/if}
 <button onclick={shell.exit}>退出应用</button>
+{:else if sheet==="频道公告" && room?.ready && room.canRead && room.channelAnnouncement}
+	{@const ann = room.channelAnnouncement}
+	{@const annUrl = safeExternalUrl(ann.link?.url)}
+	<article class="announcement-full">
+		<h3>{ann.title}</h3>
+		<small title={new Date(ann.updatedAt).toLocaleString("zh-CN")}>
+			更新于 {relativeTime(ann.updatedAt)}（{new Date(ann.updatedAt).toLocaleString("zh-CN")}）
+		</small>
+		<p class="announcement-body">{ann.body}</p>
+		{#if annUrl && ann.link}
+			<a class="guide-link" href={annUrl} target="_blank" rel="noopener noreferrer">
+				<span>{ann.link.label}</span>
+				<Icon name="ExternalLink" />
+			</a>
+		{/if}
+	</article>
 {:else if sheet==="置顶消息"&&room?.ready}
 {#each pins as entry (entry.id)}
 <article><small>{person(entry.sender)} · {room.name} · {new Date(entry.time).toLocaleString()}</small>
@@ -577,8 +986,8 @@ function resume() {
 {#if room.pinList?.canPin}<button disabled={room.pinBusy} onclick={()=>live.refreshPins(entry.id)}>取消置顶</button>{/if}</div></article>
 {:else}<p>{room.pinError||"暂无置顶消息"}</p>{/each}
 {:else if sheet==="消息操作"&&room?.ready&&currentMessage}
-{#if room.canSend&&room.reactAllowed}<div class="reactions">{#each ["👍","❤️","😂","🎉","😮","😢"] as emoji}<button disabled={room.reactBusy} onclick={()=>{sheet="";void live.reactions([actionId],emoji)}}>{emoji}</button>{/each}</div>{/if}
-{#if room.pinList?.canPin}<button disabled={room.pinBusy} onclick={()=>{sheet="";void live.refreshPins(actionId)}}>{pins.some(p=>p.id===actionId)?"取消置顶":"置顶"}</button>{/if}
+{#if room.canSend&&room.reactAllowed}<div class="reactions">{#each ["👍","❤️","😂","🎉","😮","😢"] as emoji}<button disabled={room.reactBusy} onclick={()=>{closeSheet();void live.reactions([actionId],emoji)}}>{emoji}</button>{/each}</div>{/if}
+{#if room.pinList?.canPin}<button disabled={room.pinBusy} onclick={()=>{closeSheet();void live.refreshPins(actionId)}}>{pins.some(p=>p.id===actionId)?"取消置顶":"置顶"}</button>{/if}
 {:else if sheet==="茶室规则"}<p>仅使用虚构数据，尊重他人，请勿发布个人信息。</p>
 {:else if sheet==="隐私说明"}<p>本轮消息及资料保存在本地隔离服务，频道成员可见，公开频道游客可读。输入与回执限本地。</p>
 {:else if room?.ready}<input class="search" type="search" placeholder="搜索已加载消息" bind:value={keyword}/>
@@ -586,20 +995,37 @@ function resume() {
 {/if}
 </section>
 {/if}
+{#if profileMember}
+	<MemberCard
+		member={profileMember}
+		channel={room?.canRead ? room.id : ""}
+		isSelf={profileMember.mxid === live.user?.mxid}
+		canMention={!!(room?.ready && room.canSend && profileMember.mxid !== live.user?.mxid && room.roster.some((m) => m.mxid === profileMember.mxid))}
+		onClose={closeProfile}
+		onMention={mentionFromCard}
+		onSaveBio={(bio) => live.saveBio(bio)}
+	/>
+{/if}
 </div>
 <style>
 #app #guestbar input{max-width:190px;margin:0;padding:8px;color:inherit}
 #app #guestbar{padding:10px}
 #app #panel .roster{display:flex;align-items:center}
-#app .face{display:block;overflow:hidden}
+#app .face{display:block;overflow:hidden;padding:0;border:none;background:none;cursor:pointer}
+#app .sender-name{padding:0;margin:0;border:none;background:none;color:inherit;cursor:pointer;font:inherit}
+#app .sender-name:hover{text-decoration:underline;background:none}
 #app .bubble{white-space:pre-wrap;overflow-wrap:anywhere}
+#app .bubble.sticker-media,#app .mine .bubble.sticker-media{background:transparent;box-shadow:none;padding:0;border-radius:0}
 #app textarea{resize:vertical}
 #app footer{position:relative}
-#app .choices{max-height:min(190px,24cqh);overflow:auto;background:var(--field);border:1px solid var(--line);padding:8px;border-radius:12px;z-index:4;backdrop-filter:blur(20px)}
+#app .choices{max-height:min(190px,24cqh);overflow:auto;background:var(--field);border:1px solid var(--line);padding:8px;border-radius:12px;z-index:4;backdrop-filter:blur(20px);margin-bottom:6px}
 #app .choices button{display:block;padding:6px 10px;text-align:left;border-radius:8px;overflow-wrap:anywhere}
 #app .choices .chosen,#app .choices button:hover{background:var(--hover)}
 #app .mention{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+#app .mention-bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+#app .mention-chip{width:auto;font-size:12px;color:var(--accent);background:var(--hover);border-radius:8px;padding:2px 8px}
 #app .pinSheet article{overflow-wrap:anywhere;padding:12px;border-bottom:1px solid var(--line)}
 #app .pinSheet p{white-space:pre-wrap}
+#app .typing-hint{max-width:140px}
 @container (max-width:600px){#app .sheet.pinSheet{position:absolute;inset:0;transform:none;width:100%;height:100%;max-height:none;max-width:none;border-radius:0}}
 </style>

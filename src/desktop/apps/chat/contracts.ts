@@ -1,4 +1,55 @@
-// tea-room-server 6d6d407 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+// tea-room-server v0.1.0-dev.8 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+export type BadgeKind =
+	| "owner"
+	| "admin"
+	| "federated_owner"
+	| "bot"
+	| "custom";
+export interface Badge {
+	kind: BadgeKind;
+	label: string;
+	scope?: string;
+}
+export type SiteAccent =
+	| "teal"
+	| "amber"
+	| "indigo"
+	| "rose"
+	| "sage"
+	| "slate";
+export type SiteStatus = "local" | "connected" | "configured";
+export interface FriendSite {
+	key: string;
+	name: string;
+	url: string;
+	bio: string;
+	avatar: string;
+	accent: SiteAccent;
+	ownerName: string;
+	ownerTitle: string;
+	ownerMxid: string | null;
+	local: boolean;
+	status: SiteStatus;
+	order: number;
+}
+export interface Directory {
+	sites: FriendSite[];
+	joinGuideUrl: string | null;
+}
+export interface Announcement {
+	title: string;
+	body: string;
+	updatedAt: number;
+	link?: { label: string; url: string };
+}
+export interface BioRequest {
+	bio: string;
+	expectedUpdated?: number;
+}
+export interface BioResponse {
+	bio: string;
+	updatedAt: number;
+}
 export interface RulesRequest {
 	rulesVersion: string;
 }
@@ -17,6 +68,11 @@ export interface Session extends RulesRequest {
 	mxid: string | null;
 	name: string;
 	avatar: string | null;
+	bio: string;
+	bioUpdatedAt: number;
+	homepage: string;
+	lastActiveAt: number | null;
+	badges: Badge[];
 	membership: string;
 	confirmedAt: number | null;
 	joinedAt: number | null;
@@ -39,6 +95,7 @@ export interface ChannelInfo {
 	membership: string;
 	canRead: boolean;
 	canSend: boolean;
+	announcement: Announcement | null;
 	joinError?: string;
 }
 export type Admission = Session & { channels: ChannelInfo[] };
@@ -76,7 +133,22 @@ export type Member = {
 	source: "tea" | "matrix";
 	status: Exclude<Mode, "invisible"> | "offline" | "unknown";
 	typing: boolean;
+	bio?: string;
+	bioUpdatedAt?: number;
+	homepage?: string;
+	siteKey?: string;
+	siteName?: string;
+	siteUrl?: string;
+	siteAccent?: SiteAccent;
+	joinedAt?: number;
+	lastActiveAt?: number;
+	badges?: Badge[];
 };
+export interface MemberList {
+	members: Member[];
+	onlineCount: number;
+	totalCount: number;
+}
 export type ClientV1 =
 	| { type: "subscribe"; channel: string; cursor?: string }
 	| { type: "unsubscribe" | "activity"; channel: string }
