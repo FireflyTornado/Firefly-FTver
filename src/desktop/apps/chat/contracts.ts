@@ -102,3 +102,21 @@ export type ServerV1 =
 			| { type: "resync_required"; code: string }
 	  ));
 export type Redaction = { eventId: string; redactionId: string };
+export interface PinList {
+	version: string;
+	canPin: boolean;
+	items: {
+		id: string;
+		sender: string;
+		time: number;
+		type: string;
+		text: string | null;
+	}[];
+}
+export interface Reactions {
+	canReact: boolean;
+	items: {
+		id: string;
+		counts: { key: string; count: number; mine: boolean }[];
+	}[];
+}

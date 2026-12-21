@@ -5,17 +5,29 @@ import type {
 	Member,
 	Mode,
 	Page,
+	PinList,
+	Reactions,
 	Redaction,
 	ServerV1,
 	Session,
 	Transaction,
 } from "./contracts";
+import { DraftSlot, forgetDrafts } from "./drafts";
 import { clientFrame, serverFrame } from "./frames";
 import { applyPage, type Channel, type Room, redact, validText } from "./model";
 
 type Frame = Extract<ServerV1, { channel: string }>;
 type LiveRoom = Room & {
 	ready: boolean;
+	pinList?: PinList;
+	pinSeq: number;
+	reactSeq: number;
+	reactBusy: boolean;
+	reactError: string;
+	reactAllowed: boolean;
+	counts: Record<string, Reactions["items"][number]["counts"]>;
+	pinBusy: boolean;
+	pinError: string;
 	cursor?: string;
 	roster: Member[];
 	progress?: string | null;
@@ -39,6 +51,15 @@ function create(id: Channel): LiveRoom {
 		canPin: false,
 		unread: 0,
 		ready: false,
+		pinList: undefined,
+		pinSeq: 0,
+		reactBusy: false,
+		reactError: "",
+		reactAllowed: true,
+		reactSeq: 0,
+		counts: {},
+		pinBusy: false,
+		pinError: "",
 		roster: [],
 		unseen: [],
 		version: 0,
@@ -58,6 +79,18 @@ class Failure extends Error {
 let credential = "";
 let credentialDevice = "";
 const logoutFlag = "firefly.tea.explicit-logout";
+let loggedOut = false;
+function explicitLogout(value?: boolean) {
+	try {
+		if (value === undefined) return !!localStorage.getItem(logoutFlag);
+		loggedOut = value;
+		if (value) localStorage.setItem(logoutFlag, "1");
+		else localStorage.removeItem(logoutFlag);
+	} catch {
+		/* With blocked storage keep the intent in this page only. */
+	}
+	return loggedOut;
+}
 const path = (r: Room) => `channels/${r.id}`;
 const messages = (r: Room) => `${path(r)}/messages`;
 
@@ -87,6 +120,79 @@ export class Live {
 	busy: boolean = $state(false);
 	needsLogin: boolean = $state(false);
 	private epoch = 0;
+	private slots: Partial<Record<Channel, DraftSlot>> = {};
+	conflicts: Partial<Record<Channel, boolean>> = $state({});
+	syncDraft(id: Channel, force = false): void {
+		const r = this.rooms.find((x) => x.id === id);
+		const mx = this.user?.mxid;
+		if (
+			!mx ||
+			this.user?.membership !== "active" ||
+			!r?.ready ||
+			!r.canRead ||
+			r.membership !== "join" ||
+			this.needsLogin
+		)
+			return;
+		try {
+			let slot = this.slots[id];
+			if (!slot) {
+				slot = this.slots[id] = new DraftSlot(mx, id);
+				const d = slot.load();
+				if (d && !this.drafts[id] && !force) {
+					this.drafts[id] = d.text;
+					this.mentions[id] = d.mentions.filter((m) =>
+						r.roster.some((p) => p.mxid === m),
+					);
+					if (d.reply) {
+						const target = d.reply;
+						if (
+							r.items.some(
+								(m) => m.id === target && !m.withdrawn && m.replyable,
+							)
+						)
+							this.replies[id] = target;
+						else {
+							const v = r.version;
+							void this.locate(r, target).then(() => {
+								if (
+									this.current(r, v) &&
+									this.slots[id] === slot &&
+									!this.replies[id] &&
+									this.drafts[id] === d.text &&
+									r.items.some(
+										(m) => m.id === target && !m.withdrawn && m.replyable,
+									)
+								)
+									this.replies[id] = target;
+							});
+						}
+					}
+				}
+			}
+			this.conflicts[id] = !slot.save(
+				{
+					text: this.drafts[id],
+					reply: this.replies[id],
+					mentions: [...this.mentions[id]],
+				},
+				force,
+			);
+		} catch {
+			this.error = "草稿存储不可用，本次仅保留在内存";
+		}
+	}
+	clearDraft(id: Channel, reload = false): void {
+		this.drafts[id] = "";
+		this.mentions[id] = [];
+		delete this.replies[id];
+		if (reload) delete this.slots[id];
+		this.syncDraft(id, !reload);
+	}
+	storageChanged(key: string | null): void {
+		for (const id of ["local", "lobby"] as const)
+			if (this.slots[id]?.key === key) this.syncDraft(id);
+	}
 	private pause(ms: number) {
 		const signal = this.controller.signal;
 		return new Promise<void>((resolve) => {
@@ -168,6 +274,10 @@ export class Live {
 		for (const r of this.rooms) {
 			r.version++;
 			r.ready = false;
+			r.counts = {};
+			r.reactBusy = false;
+			r.pinList = undefined;
+			r.pinBusy = false;
 			r.canSend = false;
 			r.subscribed = false;
 			r.initial = undefined;
@@ -181,6 +291,8 @@ export class Live {
 		this.controller.abort();
 		this.controller = new AbortController();
 		this.disconnect();
+		this.slots = {};
+		this.conflicts = {};
 		this.user = undefined;
 		this.rooms = [];
 		this.drafts = { local: "", lobby: "" };
@@ -287,7 +399,7 @@ export class Live {
 				);
 				if (gen !== this.epoch) return;
 				credentialDevice = user.deviceTag;
-				localStorage.removeItem(logoutFlag);
+				explicitLogout(false);
 				this.needsLogin = false;
 				this.user = user;
 				await this.start();
@@ -300,7 +412,8 @@ export class Live {
 		}
 	}
 	async logout(): Promise<void> {
-		localStorage.setItem(logoutFlag, "1");
+		if (this.user?.mxid) forgetDrafts(this.user.mxid);
+		explicitLogout(true);
 		credential = "";
 		this.reset();
 		this.busy = true;
@@ -339,7 +452,7 @@ export class Live {
 		this.status = "正在核验";
 		try {
 			let restored: Session | undefined;
-			if (localStorage.getItem(logoutFlag)) {
+			if (explicitLogout()) {
 				const tea = await this.api<{ membership: string }>("tea");
 				if (tea.membership !== "guest") {
 					this.status = "已退出，请重新登录";
@@ -465,6 +578,11 @@ export class Live {
 			waiting: undefined,
 			version: r.version + 1,
 		});
+		if (this.slots[r.id]) {
+			delete this.slots[r.id];
+			this.drafts[r.id] = "";
+			delete this.conflicts[r.id];
+		}
 		this.tasks[r.id] = [];
 		delete this.replies[r.id];
 		this.mentions[r.id] = [];
@@ -613,6 +731,9 @@ export class Live {
 			}
 			case "redaction":
 				redact(r, f.eventId);
+				delete r.counts[f.eventId];
+				r.pinList = undefined;
+				if (r.id === this.selected) void this.refreshPins();
 				if (this.replies[r.id] === f.eventId) delete this.replies[r.id];
 				r.unseen = r.unseen.filter((id) => id !== f.eventId);
 				this.clear();
@@ -696,6 +817,108 @@ export class Live {
 		)
 			this.notify(r.id, item.id, related, mentioned);
 	}
+	async reactions(ids: string[], key = ""): Promise<void> {
+		const r = this.rooms.find((x) => x.id === this.selected);
+		if (
+			!ids.length ||
+			!r?.ready ||
+			r.membership !== "join" ||
+			r.reactBusy ||
+			!this.user?.mxid
+		)
+			return;
+		const v = r.version;
+		const seq = ++r.reactSeq;
+		const valid = () => this.current(r, v) && seq === r.reactSeq;
+		const action = key
+			? r.counts[ids[0]]?.some((e) => e.key === key && e.mine)
+				? "remove"
+				: "add"
+			: "list";
+		if (key) r.reactBusy = true;
+		try {
+			for (let i = 0; i < ids.length; i += 16) {
+				const subset = ids.slice(i, i + 16);
+				const data = await this.api<Reactions>(`${path(r)}/reactions`, true, {
+					ids: subset.join(","),
+					action,
+					key,
+				});
+				if (!valid()) return;
+				r.reactAllowed = data.canReact;
+				for (const id of subset) delete r.counts[id];
+				for (const item of data.items)
+					if (r.items.some((m) => m.id === item.id && !m.withdrawn))
+						r.counts[item.id] = item.counts;
+			}
+			r.reactError = "";
+		} catch (e) {
+			if (!valid()) return;
+			for (const id of ids) delete r.counts[id];
+			if (
+				e instanceof Failure &&
+				(e.status === 401 ||
+					["HISTORY_FORBIDDEN", "PAUSED", "DEVICE_CHANGED"].includes(e.message))
+			)
+				this.fail(e, r);
+			else r.reactError = "回应暂不可用，正在重新核对";
+		} finally {
+			if (valid()) r.reactBusy = false;
+		}
+	}
+	async refreshPins(id?: string): Promise<void> {
+		const r = this.rooms.find((x) => x.id === this.selected);
+		if (!r?.ready || r.membership !== "join" || r.pinBusy || !this.user?.mxid)
+			return;
+		const v = r.version;
+		const seq = ++r.pinSeq;
+		const valid = () => this.current(r, v) && seq === r.pinSeq;
+		if (id) r.pinBusy = true;
+		try {
+			const list = await this.api<PinList>(
+				`${path(r)}/pins`,
+				!!id,
+				id
+					? {
+							eventId: id,
+							version: r.pinList?.version,
+							action: r.pinList?.items.some((m) => m.id === id)
+								? "remove"
+								: "add",
+						}
+					: undefined,
+			);
+			if (!valid()) return;
+			for (const m of list.items)
+				if (r.items.some((x) => x.id === m.id && x.withdrawn)) {
+					m.type = "redacted";
+					m.text = null;
+				}
+			r.pinList = list;
+			r.pinError = "";
+		} catch (e) {
+			if (!valid()) return;
+			r.pinList = undefined;
+			if (
+				e instanceof Failure &&
+				(e.status === 401 ||
+					e.message === "HISTORY_FORBIDDEN" ||
+					e.message === "PAUSED" ||
+					e.message === "DEVICE_CHANGED")
+			)
+				this.fail(e, r);
+			else
+				r.pinError =
+					e instanceof Failure && e.status === 409
+						? "置顶已变化，正在重新核对"
+						: "暂时无法读取置顶，正在重试";
+		} finally {
+			if (valid()) {
+				r.pinBusy = false;
+				if (id && !r.pinList) void this.refreshPins();
+			}
+		}
+	}
 	async locate(r: LiveRoom, id: string): Promise<void> {
 		if (!r.ready || !r.canRead || r.items.some((m) => m.id === id)) return;
 		const v = r.version;
@@ -731,6 +954,9 @@ export class Live {
 			);
 			if (this.current(r, v) && result.eventId === id) {
 				redact(r, id);
+				delete r.counts[id];
+				r.pinList = undefined;
+				void this.refreshPins();
 				if (this.replies[r.id] === id) delete this.replies[r.id];
 				this.clear();
 			}
@@ -802,6 +1028,7 @@ export class Live {
 		this.drafts[id] = "";
 		delete this.replies[id];
 		this.mentions[id] = [];
+		this.syncDraft(id);
 		this.tasks[id].push(task);
 		const pending = this.tasks[id].at(-1);
 		if (pending) void this.deliver(r, pending);

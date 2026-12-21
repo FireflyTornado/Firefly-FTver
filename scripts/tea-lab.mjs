@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomUUID, X509Certificate } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
+
 import { join, sep } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { chromium } from "@playwright/test";
@@ -50,16 +51,17 @@ if (
 	inspect.Config.Image !==
 		(baseline
 			? "tea-dev1-gateway:0.1.0-dev.4"
-			: "tea-dev1-gateway:0.1.0-dev.5") ||
+			: "tea-dev1-gateway:0.1.0-dev.6") ||
 	!inspect.NetworkSettings.Networks[`tea-restore-${lab}_default`]
 )
 	throw Error("Wrong laboratory");
+
 const archive =
 	process.env.FIREFLY_DESKTOP_DOCS ||
 	(process.platform === "win32" && existsSync("D:/Firefly-Desktop-Docs")
 		? "D:/Firefly-Desktop-Docs"
 		: join(homedir(), "Firefly-Desktop-Docs"));
-const dir = join(archive, "desktop-v0.3.0.dev3") + sep;
+const dir = join(archive, "desktop-v0.3.0.dev4") + sep;
 mkdirSync(dir, { recursive: true });
 const log = (event) => {
 	if (typeof event === "string" && event.startsWith("PASS"))
@@ -121,6 +123,8 @@ async function visitor(i) {
 		retry: 0,
 		resync: 0,
 		joins: 0,
+		pins: 0,
+		reactions: 0,
 	};
 	stats.push(s);
 	pages.push(p);
@@ -129,6 +133,8 @@ async function visitor(i) {
 	p.on("response", async (r) => {
 		const path = new URL(r.url()).pathname;
 		if (!path.startsWith("/api/")) return;
+		if (path.endsWith("/pins")) s.pins++;
+		if (path.endsWith("/reactions")) s.reactions++;
 		if (path.endsWith("/tea/join")) {
 			s.joins++;
 			if (r.ok()) who[i] = (await r.json()).mxid;
@@ -372,7 +378,7 @@ try {
 					),
 					stats,
 				});
-				writeFileSync(dir + "soak.json", JSON.stringify(readings, null, 2));
+				writeFileSync(`${dir}soak.json`, JSON.stringify(readings, null, 2));
 			};
 			for (let minute = 0; minute <= 30; minute++) {
 				await wait(Math.max(0, 60000 * minute - now()));
@@ -512,7 +518,26 @@ try {
 				await msg(p, t).locator("..").getByTitle("撤回").click();
 				await msg(p, t).waitFor({ state: "detached" });
 			};
-			if (process.argv.includes("--p0")) {
+			if (process.argv.includes("--extras")) {
+				await (await import("./tea-extras.mjs")).exercise({
+					a,
+					b,
+					admin,
+					who,
+					stats,
+					until,
+					choose,
+					submit,
+					menu,
+					sockets,
+					dir,
+					msg,
+					mark: (v) => {
+						phase = v;
+						log("PASS");
+					},
+				});
+			} else if (process.argv.includes("--p0")) {
 				phase = "reload";
 				const initial = { ...stats[0] };
 				const reload = async () => {
@@ -539,10 +564,15 @@ try {
 					);
 				const kept = randomUUID();
 				await a.locator("textarea").fill(kept);
+				await wait(200);
 				expire();
+				await a.reload({ waitUntil: "domcontentloaded" });
 				await a.getByText(/请使用原账号/).waitFor();
+				insist(!(await a.locator("textarea").count()));
 				await login(a, users[0]);
-				insist((await a.locator("textarea").inputValue()) === kept);
+				await until(
+					async () => (await a.locator("textarea").inputValue()) === kept,
+				);
 				phase = "tabs";
 				const tab = await a.context().newPage();
 				await tab.route("**/*", (r) =>

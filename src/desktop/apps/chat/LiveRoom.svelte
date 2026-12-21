@@ -1,5 +1,5 @@
 <script lang="ts">
-import { onMount, tick } from "svelte";
+import { onMount, tick, untrack } from "svelte";
 import { preferences } from "../../core/preferences";
 import Avatar from "./Avatar.svelte";
 import Brand from "./Brand.svelte";
@@ -65,6 +65,57 @@ function clear() {
 }
 const live = new Live(clear, notify);
 const room = $derived(live.rooms.find((c) => c.id === live.selected));
+$effect(() => {
+	for (const r of live.rooms) {
+		if (!r.ready || live.needsLogin || !live.user?.mxid) continue;
+		const id = r.id;
+		void live.drafts[id];
+		void live.replies[id];
+		void [...live.mentions[id]];
+		untrack(() => live.syncDraft(id));
+	}
+});
+const pins = $derived(room?.ready ? (room.pinList?.items ?? []) : []);
+let reactionTimer = 0;
+function scheduleReactions() {
+	clearTimeout(reactionTimer);
+	reactionTimer = window.setTimeout(() => {
+		if (!stream || !room?.ready || document.hidden) return;
+		const box = stream.getBoundingClientRect();
+		const ids = Array.from(stream.querySelectorAll<HTMLElement>("[data-event]"))
+			.filter((el) => {
+				const b = el.getBoundingClientRect();
+				return b.bottom > box.top && b.top < box.bottom;
+			})
+			.map((el) => el.dataset.event ?? "");
+		void live.reactions(ids);
+	}, 250);
+}
+$effect(() => {
+	if (!room?.ready || room.membership !== "join") return;
+	void room.items.length;
+	scheduleReactions();
+	const poll = setInterval(scheduleReactions, 5000);
+	return () => {
+		clearInterval(poll);
+		clearTimeout(reactionTimer);
+	};
+});
+let actionId = $state("");
+const currentMessage = $derived(
+	room?.items.find((x) => x.id === actionId && !x.withdrawn),
+);
+function pinText(m: { text: string | null; type: string }) {
+	return m.type === "redacted" ? "原消息已撤回" : (m.text ?? "暂不支持的媒体");
+}
+$effect(() => {
+	if (!room?.ready || room.membership !== "join") return;
+	untrack(() => void live.refreshPins());
+	const poll = setInterval(() => {
+		if (!document.hidden) void live.refreshPins();
+	}, 5000);
+	return () => clearInterval(poll);
+});
 const joining = $derived(live.user?.membership !== "active");
 const candidates = $derived(
 	(room?.roster ?? [])
@@ -379,7 +430,7 @@ function resume() {
 }
 </script>
 <svelte:document onvisibilitychange={resume}/>
-<svelte:window onpointerdown={activity} onkeydown={e=>{activity();if(e.key==="Escape"){drawer=false;sheet=""}}}/>
+<svelte:window onstorage={e=>live.storageChanged(e.key)} onpointerdown={activity} onkeydown={e=>{activity();if(e.key==="Escape"){drawer=false;sheet=""}}}/>
 <div id="app" class="c" class:n={night} class:d={!night} class:list={drawer} class:compact={$options.compact} class:plain={!$options.sky} bind:clientWidth={width} style:--msg={$options.font+"px"} style:--light={$options.light/100}>
 <div id="bodygrid">
 {#if drawer}<button class="scrim" aria-label="收起频道" onclick={()=>drawer=false}></button>{/if}
@@ -411,11 +462,15 @@ function resume() {
 {/if}
 <button class="icon" title="更多选项" disabled={live.busy} onclick={()=>sheet="茶室菜单"}><Icon name="MoreHorizontal"/></button>
 </div>
+{#if room?.ready&&pins.length}
+<div id="pin"><Icon name="Pin"/><b>置顶</b><button class="ellipsis grow" onclick={()=>locate(pins[0].id)}>{pinText(pins[0])}</button><button onclick={()=>sheet="置顶消息"}>共 {pins.length} 条 <Icon name="ChevronRight"/></button></div>
+{:else if room?.ready&&room.pinError}<small>{room.pinError}</small>{/if}
+{#if room?.ready&&room.reactError}<small>{room.reactError}</small>{/if}
 {#if live.error}<button id="net" onclick={()=>live.error=""}>{live.error} ×</button>{/if}
 {#if !room?.ready}
 <div class="empty"><h2>{room?.name}</h2><p>{room?.intro}</p><p>{live.busy?"正在更新频道":room?.paused?"频道暂停":room?.membership==="left"?"已退出频道":room&&!room.canRead?room.membership==="waiting"?"等待邀请":"当前无访问权限":live.status}</p></div>
 {:else}
-<div id="stream" role="log" bind:this={stream} onscroll={()=>{if(stream)bottom=stream.scrollHeight-stream.scrollTop-stream.clientHeight<36;activity()}}>
+<div id="stream" role="log" bind:this={stream} onscroll={()=>{scheduleReactions();if(stream)bottom=stream.scrollHeight-stream.scrollTop-stream.clientHeight<36;activity()}}>
 {#if room.before}<button onclick={()=>{if(room){bottom=false;void live.page(room,true)}}}>加载更早消息</button>{/if}
 {#each room.items as m,i (m.id)}
 {@const p=room.roster.find(p=>p.mxid===m.sender)}
@@ -431,9 +486,11 @@ function resume() {
 {#if !chain}<div class="meta"><b>{p?.name??m.sender}</b><time>{new Date(m.time).toLocaleTimeString()}</time>{#if mine}<Icon name="Check"/>{/if}</div>{/if}
 <div class="message-line">
 <div class="bubble">{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{m.text}</div>
+{#if room.pinList?.canPin||room.canSend}<button class="more" title="消息操作" onclick={()=>{actionId=m.id;sheet="消息操作"}}><Icon name="MoreHorizontal"/></button>{/if}
 {#if room.canSend&&m.replyable}<button class="more" title="回复" onclick={()=>{live.replies[live.selected]=m.id;composer?.focus()}}>↩</button>{/if}
 {#if mine&&room.membership==="join"}{#if m.txn||m.canRedact}<button class="more" title="撤回" onclick={()=>live.withdraw(m.id,m.txn)}><Icon name="X"/></button>{:else}<small>缺少可核验的发送记录，只读</small>{/if}{/if}
 </div>
+{#if room.counts[m.id]?.length}<div class="react">{#each room.counts[m.id] as e}<button class:on={e.mine} disabled={room.reactBusy||!room.canSend||!room.reactAllowed} onclick={()=>live.reactions([m.id],e.key)}>{e.key} {e.count}</button>{/each}</div>{/if}
 {#if mine&&m.read?.length}<small class="receipt">{m.read.length} 人已读</small>{/if}
 </div></div>
 {/if}
@@ -450,6 +507,7 @@ function resume() {
 </form>
 {:else if room&&(joining||room.ready)}
 <footer>
+{#if live.conflicts[room.id]}<div class="row">另一标签已更新草稿<button onclick={()=>live.clearDraft(live.selected,true)}>载入新版</button><button onclick={()=>live.syncDraft(live.selected,true)}>保留本页</button></div>{/if}
 {#if joining}<div class="consent">仅限本地测试。昵称、头像、消息可能跨站展示及同步。加入即同意<button onclick={()=>sheet="茶室规则"}>茶室规则 v{live.user.rulesVersion}</button>与<button onclick={()=>sheet="隐私说明"}>隐私说明</button>。</div>
 {:else if !room.canSend}<small>当前只读，草稿已保留</small>{/if}
 {#each live.tasks[room.id] as task}
@@ -480,7 +538,7 @@ function resume() {
 </div>
 {#if sheet}
 <button class="scrim" aria-label="收起浮层" onclick={()=>sheet=""}></button>
-<section class="sheet"><div class="row"><h2>{sheet}</h2><button title="收起" class="icon" onclick={()=>sheet=""}><Icon name="X"/></button></div>
+<section class="sheet" class:pinSheet={sheet==="置顶消息"}><div class="row"><h2>{sheet}</h2><button title="收起" class="icon" onclick={()=>sheet=""}><Icon name="X"/></button></div>
 {#if sheet==="茶室菜单"}
 <button onclick={()=>{sheet="";shell.settings()}}>茶室设置</button>
 <button disabled={live.busy} onclick={()=>{sheet="";void live.start()}}>重新连接</button>
@@ -490,9 +548,19 @@ function resume() {
 <label>本地状态<select value={live.mode} onchange={e=>{stopTyping();live.write({type:"presence",mode:e.currentTarget.value as Mode})}}>{#each modes as mode,i}<option value={mode}>{["在线","暂离","勿扰","隐身"][i]}</option>{/each}</select></label>
 <button disabled={live.busy} onclick={()=>{sheet="";void live.membership(room?.membership!=="join")}}>{room.membership==="join"?"退出频道":"加入频道"}</button>
 {/if}
+<button onclick={()=>{live.clearDraft(live.selected);sheet=""}}>清除本频道草稿</button>
 <button onclick={()=>live.logout()}>退出账号</button>
 {/if}
 <button onclick={shell.exit}>退出应用</button>
+{:else if sheet==="置顶消息"&&room?.ready}
+{#each pins as entry (entry.id)}
+<article><small>{person(entry.sender)} · {room.name} · {new Date(entry.time).toLocaleString()}</small>
+<p>{pinText(entry)}</p><div class="row"><button disabled={entry.type==="redacted"} onclick={()=>locate(entry.id)}>定位消息</button>
+{#if room.pinList?.canPin}<button disabled={room.pinBusy} onclick={()=>live.refreshPins(entry.id)}>取消置顶</button>{/if}</div></article>
+{:else}<p>{room.pinError||"暂无置顶消息"}</p>{/each}
+{:else if sheet==="消息操作"&&room?.ready&&currentMessage}
+{#if room.canSend&&room.reactAllowed}<div class="reactions">{#each ["👍","❤️","😂","🎉","😮","😢"] as emoji}<button disabled={room.reactBusy} onclick={()=>{sheet="";void live.reactions([actionId],emoji)}}>{emoji}</button>{/each}</div>{/if}
+{#if room.pinList?.canPin}<button disabled={room.pinBusy} onclick={()=>{sheet="";void live.refreshPins(actionId)}}>{pins.some(p=>p.id===actionId)?"取消置顶":"置顶"}</button>{/if}
 {:else if sheet==="茶室规则"}<p>仅使用虚构数据，尊重他人，请勿发布个人信息。</p>
 {:else if sheet==="隐私说明"}<p>本轮消息及资料保存在本地隔离服务，频道成员可见，公开频道游客可读。输入与回执限本地。</p>
 {:else if room?.ready}<input class="search" type="search" placeholder="搜索已加载消息" bind:value={keyword}/>
@@ -513,4 +581,7 @@ function resume() {
 #app .choices button{display:block;padding:6px 10px;text-align:left;border-radius:8px;overflow-wrap:anywhere}
 #app .choices .chosen,#app .choices button:hover{background:var(--hover)}
 #app .mention{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+#app .pinSheet article{overflow-wrap:anywhere;padding:12px;border-bottom:1px solid var(--line)}
+#app .pinSheet p{white-space:pre-wrap}
+@container (max-width:600px){#app .sheet.pinSheet{position:absolute;inset:0;transform:none;width:100%;height:100%;max-height:none;max-width:none;border-radius:0}}
 </style>
