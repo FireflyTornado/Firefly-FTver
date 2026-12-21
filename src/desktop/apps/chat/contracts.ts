@@ -3,6 +3,8 @@ export interface RulesRequest {
 	rulesVersion: string;
 }
 export interface TextRequest {
+	replyTo?: string;
+	mentions?: string[];
 	txn: string;
 	text: string;
 }
@@ -11,6 +13,7 @@ export interface Problem {
 	retryMs?: number;
 }
 export interface Session extends RulesRequest {
+	deviceTag: string;
 	mxid: string | null;
 	name: string;
 	avatar: string | null;
@@ -48,6 +51,8 @@ export interface Transaction {
 export interface Message {
 	id: string;
 	channelId: string;
+	canRedact?: boolean;
+	mentions?: string[];
 	sender: string;
 	name?: string;
 	avatar?: string;

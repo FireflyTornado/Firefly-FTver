@@ -169,6 +169,7 @@ export class Mock implements Source {
 		return {
 			rulesVersion,
 			mxid: this.actor.id,
+			deviceTag: "mock",
 			name: this.actor.name,
 			avatar: "",
 			membership: "active",

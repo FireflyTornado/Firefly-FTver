@@ -30,6 +30,9 @@ export type Message = {
 	reactions?: Record<string, string[]>;
 	read?: string[];
 	txn?: string;
+	canRedact?: boolean;
+	mentions?: string[];
+	replyable?: boolean;
 	state?:
 		| "pending"
 		| "failed"
@@ -150,6 +153,9 @@ export function applyPage(
 			time: item.time,
 			text,
 			reply: item.replyTo ?? undefined,
+			canRedact: item.canRedact,
+			mentions: item.mentions,
+			replyable: item.type === "text",
 		});
 	}
 	room.items.sort((a, b) => a.time - b.time);

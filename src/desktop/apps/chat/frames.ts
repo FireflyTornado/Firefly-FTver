@@ -25,6 +25,12 @@ function item(m: Message, c: string) {
 		str(m.type) &&
 		(str(m.text) || m.text === null) &&
 		(str(m.replyTo) || m.replyTo === null) &&
+		(m.canRedact === undefined || bool(m.canRedact)) &&
+		(m.mentions === undefined ||
+			(Array.isArray(m.mentions) &&
+				m.mentions.length <= 8 &&
+				new Set(m.mentions).size === m.mentions.length &&
+				m.mentions.every((mx) => str(mx) && /^@[^\s:]+:[^\s]+$/.test(mx)))) &&
 		(m.name === undefined || str(m.name)) &&
 		(m.avatar === undefined || str(m.avatar))
 	);

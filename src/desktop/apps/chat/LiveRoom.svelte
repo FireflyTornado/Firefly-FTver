@@ -29,13 +29,34 @@ let email = $state("");
 let password = $state("");
 let stream = $state<HTMLDivElement>();
 let bottom = $state(true);
+let back = $state<{ id?: string; top: number; offset: number }>();
+let highlighted = $state("");
+let navigation = 0;
+function forgetPosition() {
+	back = undefined;
+	highlighted = "";
+	navigation++;
+}
 let readAt = 0;
 let activityAt = 0;
 let typingAt = 0;
 let typed = 0;
 let lastRead = "";
 let typing: Channel | undefined;
+let composer = $state<HTMLTextAreaElement>();
+let picker = $state(false);
+let query = $state("");
+let choice = $state(0);
+let range: { start: number; end: number } | undefined;
+function closePicker() {
+	picker = false;
+	range = undefined;
+	query = "";
+	choice = 0;
+}
 function clear() {
+	closePicker();
+	forgetPosition();
 	sheet = keyword = lastRead = search = filter = "";
 	typed = 0;
 	$notice = null;
@@ -45,6 +66,98 @@ function clear() {
 const live = new Live(clear, notify);
 const room = $derived(live.rooms.find((c) => c.id === live.selected));
 const joining = $derived(live.user?.membership !== "active");
+const candidates = $derived(
+	(room?.roster ?? [])
+		.filter(
+			(p) =>
+				p.mxid !== live.user?.mxid &&
+				!live.mentions[live.selected].includes(p.mxid) &&
+				(p.name + p.mxid).toLowerCase().includes(query.toLowerCase()),
+		)
+		.sort(
+			(a, b) => Number(b.status === "online") - Number(a.status === "online"),
+		),
+);
+function quote(id: string) {
+	const target = room?.items.find((m) => m.id === id);
+	if (!target) return "查看原消息";
+	if (target.withdrawn) return "原消息已撤回";
+	return target.text.slice(0, 90);
+}
+function person(mx: string) {
+	return room?.roster.find((p) => p.mxid === mx)?.name ?? mx;
+}
+function openPicker() {
+	closePicker();
+	picker = true;
+	composer?.focus();
+}
+function onInput(e: Event) {
+	typed = Date.now();
+	const field = e.currentTarget as HTMLTextAreaElement;
+	const end = field.selectionStart;
+	const found = field.value.slice(0, end).match(/(?:^|\s)@([^\s@]{0,48})$/u);
+	closePicker();
+	if (!found || !room?.canSend) return;
+	range = { start: end - found[1].length - 1, end };
+	query = found[1];
+	picker = true;
+}
+function pick(mx: string) {
+	const list = live.mentions[live.selected];
+	if (list.length >= 8) {
+		live.error = "每条最多提及 8 人";
+		return;
+	}
+	if (!candidates.some((p) => p.mxid === mx)) return;
+	list.push(mx);
+	const draft = live.drafts[live.selected];
+	const cursor = range?.start ?? draft.length;
+	if (range)
+		live.drafts[live.selected] =
+			draft.slice(0, range.start) + draft.slice(range.end);
+	closePicker();
+	void tick().then(() => {
+		composer?.focus();
+		composer?.setSelectionRange(cursor, cursor);
+	});
+}
+function keydown(e: KeyboardEvent) {
+	if (e.isComposing) return;
+	if (picker) {
+		if (e.key === "Escape") {
+			e.preventDefault();
+			closePicker();
+			return;
+		}
+		if (candidates.length && ["ArrowUp", "ArrowDown"].includes(e.key)) {
+			e.preventDefault();
+			choice =
+				(choice + (e.key === "ArrowDown" ? 1 : -1) + candidates.length) %
+				candidates.length;
+			void tick().then(() =>
+				stream?.parentElement
+					?.querySelector(".choices .chosen")
+					?.scrollIntoView({ block: "nearest" }),
+			);
+			return;
+		}
+		if (e.key === "Enter" && !e.shiftKey) {
+			e.preventDefault();
+			if (candidates[choice]) pick(candidates[choice].mxid);
+			return;
+		}
+	}
+	if (
+		e.key === "Enter" &&
+		!e.shiftKey &&
+		(!$options.ctrl || e.ctrlKey || e.metaKey)
+	) {
+		e.preventDefault();
+		closePicker();
+		void live.send();
+	}
+}
 const members = $derived(panel ?? width >= 1100);
 const modes: Mode[] = ["online", "away", "dnd", "invisible"];
 const active = () =>
@@ -55,14 +168,21 @@ const active = () =>
 	!sheet &&
 	!(members && width < 1100);
 let audio: AudioContext | undefined;
-function notify(id: Channel, event: string, related: boolean) {
+function notify(
+	id: Channel,
+	event: string,
+	related: boolean,
+	mentioned: boolean,
+) {
+	const level = live.notifications[id] || $options.notify;
 	if (active() && live.selected === id && bottom) return;
 	if (
 		$options.quiet ||
 		live.mode === "dnd" ||
 		!(
-			$options.notify === "全部消息" ||
-			($options.notify === "与我相关" && related)
+			level === "全部消息" ||
+			(level === "与我相关" && (related || mentioned)) ||
+			(level === "仅提及" && mentioned)
 		)
 	)
 		return;
@@ -76,7 +196,11 @@ function notify(id: Channel, event: string, related: boolean) {
 		tone.stop(audio.currentTime + 0.13);
 	}
 	$notice = {
-		text: "茶室收到新消息",
+		text: mentioned
+			? "茶室有人提及你"
+			: related
+				? "茶室有人回复你"
+				: "茶室收到新消息",
 		jump: () => {
 			if (
 				!live.rooms.some(
@@ -94,6 +218,8 @@ function notify(id: Channel, event: string, related: boolean) {
 	};
 }
 function change(id: Channel) {
+	closePicker();
+	forgetPosition();
 	stopTyping();
 	live.selected = id;
 	drawer = false;
@@ -104,14 +230,45 @@ function change(id: Channel) {
 }
 async function locate(id: string) {
 	sheet = "";
+	const target = room;
+	if (!target?.ready) return;
+	bottom = false;
+	const run = ++navigation;
+	const box = stream?.getBoundingClientRect().top ?? 0;
+	const anchor = Array.from(
+		stream?.querySelectorAll<HTMLElement>("[data-event]") ?? [],
+	).find((x) => x.getBoundingClientRect().bottom > box);
+	const position = {
+		id: anchor?.dataset.event,
+		top: stream?.scrollTop ?? 0,
+		offset: (anchor?.getBoundingClientRect().top ?? 0) - box,
+	};
+	await live.locate(target, id);
 	await tick();
+	if (run !== navigation || room !== target || !room.ready) return;
 	const el = stream?.querySelector(`[data-event="${CSS.escape(id)}"]`);
 	if (el) {
+		back ??= position;
+		highlighted = id;
 		bottom = false;
 		el.scrollIntoView({ block: "center" });
-	} else live.error = "当前可见记录中没有这条消息";
+	} else live.error = "消息已撤回或不可访问";
+}
+function goBack() {
+	if (!back || !stream) return;
+	const node = back.id
+		? stream.querySelector(`[data-event="${CSS.escape(back.id)}"]`)
+		: null;
+	stream.scrollTop = node
+		? stream.scrollTop +
+			node.getBoundingClientRect().top -
+			stream.getBoundingClientRect().top -
+			back.offset
+		: back.top;
+	forgetPosition();
 }
 function end() {
+	forgetPosition();
 	if (stream) stream.scrollTop = stream.scrollHeight;
 	bottom = true;
 }
@@ -200,10 +357,13 @@ $effect(() => {
 		link = null;
 		bottom = false;
 		void locate(target);
-	} else if (bottom && id && count) void tick().then(end);
+	} else if (bottom && id && count)
+		void tick().then(() => {
+			if (bottom && !back) end();
+		});
 });
 onMount(() => {
-	void live.start(true, new URLSearchParams(location.search).get("channel"));
+	void live.start(new URLSearchParams(location.search).get("channel"));
 	const timer = setInterval(signals, 300);
 	return () => {
 		clearInterval(timer);
@@ -214,7 +374,7 @@ onMount(() => {
 function resume() {
 	if (document.hidden || !live.user || live.busy) return;
 	if (live.user.refreshRequired || live.user.verifyAt <= Date.now())
-		void live.start(true);
+		void live.start();
 	else void live.checkSession();
 }
 </script>
@@ -265,23 +425,25 @@ function resume() {
 {#if !prev||new Date(prev.time).toDateString()!==new Date(m.time).toDateString()}<div class="day">{new Date(m.time).toLocaleDateString()}</div>{/if}
 {#if m.withdrawn}<div class="sys"><span>消息已撤回</span></div>
 {:else}
-<div class="msg" class:mine class:chain data-event={m.id}>
+<div class="msg" class:mine class:chain class:hit={highlighted===m.id} data-event={m.id}>
 {#if chain}<div class="spacer"></div>{:else}<span class="face"><Avatar p={{name:p?.name??m.sender,id:m.sender,site:"",art:art(m.sender),status:0}}/></span>{/if}
 <div class="content">
 {#if !chain}<div class="meta"><b>{p?.name??m.sender}</b><time>{new Date(m.time).toLocaleTimeString()}</time>{#if mine}<Icon name="Check"/>{/if}</div>{/if}
 <div class="message-line">
-<div class="bubble">{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}>↳ 查看引用</button>{/if}{m.text}</div>
-{#if mine&&m.txn&&room.membership==="join"}<button class="more" title="撤回" onclick={()=>live.withdraw(m.id,m.txn!)}><Icon name="X"/></button>{/if}
+<div class="bubble">{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{m.text}</div>
+{#if room.canSend&&m.replyable}<button class="more" title="回复" onclick={()=>{live.replies[live.selected]=m.id;composer?.focus()}}>↩</button>{/if}
+{#if mine&&room.membership==="join"}{#if m.txn||m.canRedact}<button class="more" title="撤回" onclick={()=>live.withdraw(m.id,m.txn)}><Icon name="X"/></button>{:else}<small>缺少可核验的发送记录，只读</small>{/if}{/if}
 </div>
 {#if mine&&m.read?.length}<small class="receipt">{m.read.length} 人已读</small>{/if}
 </div></div>
 {/if}
 {/each}
 </div>
-{#if !bottom}<div id="jumpZone"><button onclick={end}>↓ 最新消息</button></div>{/if}
+{#if back||!bottom}<div id="jumpZone">{#if back}<button onclick={goBack}>返回原位置</button>{/if}<button onclick={end}>↓ 最新消息</button></div>{/if}
 {/if}
-{#if !live.user}
+{#if !live.user||live.needsLogin}
 <form id="guestbar" onsubmit={e=>{e.preventDefault();void live.login(email,password);password=email=""}}>
+{#if live.needsLogin}<small>{live.status} · 请使用原账号</small>{/if}
 <input class="search" type="email" aria-label="本地邮箱" placeholder="本地 Waline 邮箱" required bind:value={email}/>
 <input class="search" type="password" aria-label="密码" autocomplete="off" placeholder="测试密码" required bind:value={password}/>
 <button disabled={live.busy}>本地 Waline 登录</button>
@@ -293,12 +455,19 @@ function resume() {
 {#each live.tasks[room.id] as task}
 <div class="delivery">{task.state}{#if ["发送失败","已取消","结果未知"].includes(task.state)}<button onclick={()=>live.retryTask(live.selected,task)}>{task.state==="结果未知"?"查询":"恢复草稿"}</button>{/if}</div>
 {/each}
-<textarea aria-label="消息" disabled={live.busy} placeholder={"发送到「"+room.name+"」"} bind:value={live.drafts[live.selected]} oninput={()=>typed=Date.now()} onblur={stopTyping} onkeydown={e=>{if(!e.isComposing&&e.key==="Enter"&&!e.shiftKey&&(!$options.ctrl||e.ctrlKey||e.metaKey)){e.preventDefault();void live.send()}}}></textarea>
+{#if live.replies[room.id]}<div class="row"><span class="grow ellipsis">回复 · {quote(live.replies[room.id]??"")}</span><button onclick={()=>delete live.replies[live.selected]}>取消回复</button></div>{/if}
+{#each live.mentions[room.id] as mx}<button class="mention" title={mx} onclick={()=>live.mentions[live.selected]=live.mentions[live.selected].filter(id=>id!==mx)}>@{person(mx)} ×</button>{/each}
+{#if picker&&room.canSend}
+<div class="choices"><div class="row">选择要提及的成员 <button onclick={closePicker}>收起</button></div>
+{#each candidates as p,i (p.mxid)}<button class:chosen={choice===i} onclick={()=>pick(p.mxid)}>{p.name} <small>{p.mxid}</small></button>{:else}<small>没有匹配成员</small>{/each}</div>
+{/if}
+<textarea bind:this={composer} aria-label="消息" disabled={live.busy} placeholder={"发送到「"+room.name+"」"} bind:value={live.drafts[live.selected]} oninput={onInput} onblur={stopTyping} onkeydown={keydown}></textarea>
 <div class="tool">
 <button class="icon" title="聊天外观" onclick={shell.settings}><Icon name="Sparkles"/></button>
+{#if room.canSend}<button class="icon" title="提及成员" onclick={openPicker}>@</button>{/if}
 <small>{room.roster.filter(p=>p.typing&&p.mxid!==live.user?.mxid).map(p=>p.name+" 正在输入").join("、")}</small>
 <span class="grow"></span><small>{Array.from(live.drafts[live.selected]).length}/2000</small>
-<button id="send" disabled={live.busy||!validText(live.drafts[live.selected])||(!joining&&!room.canSend)} onclick={()=>live.send(true)}>{joining?"加入并发送":"发送"}<Icon name="Send"/></button>
+<button id="send" disabled={live.busy||!validText(live.drafts[live.selected])||(!joining&&!room.canSend)} onclick={()=>{closePicker();void live.send(true)}}>{joining?"加入并发送":"发送"}<Icon name="Send"/></button>
 </div></footer>
 {/if}
 </main>
@@ -317,6 +486,7 @@ function resume() {
 <button disabled={live.busy} onclick={()=>{sheet="";void live.start()}}>重新连接</button>
 {#if live.user}
 {#if !joining&&room}
+<label>本频道通知 <select aria-label="本频道通知" value={live.notifications[live.selected]??""} onchange={e=>{live.notifications[live.selected]=e.currentTarget.value;$notice=null}}><option value="">跟随全局</option>{#each ["与我相关","仅提及","全部消息","关闭"] as level}<option value={level}>{level}</option>{/each}</select></label>
 <label>本地状态<select value={live.mode} onchange={e=>{stopTyping();live.write({type:"presence",mode:e.currentTarget.value as Mode})}}>{#each modes as mode,i}<option value={mode}>{["在线","暂离","勿扰","隐身"][i]}</option>{/each}</select></label>
 <button disabled={live.busy} onclick={()=>{sheet="";void live.membership(room?.membership!=="join")}}>{room.membership==="join"?"退出频道":"加入频道"}</button>
 {/if}
@@ -338,4 +508,9 @@ function resume() {
 #app .face{display:block;overflow:hidden}
 #app .bubble{white-space:pre-wrap;overflow-wrap:anywhere}
 #app textarea{resize:vertical}
+#app footer{position:relative}
+#app .choices{max-height:min(190px,24cqh);overflow:auto;background:var(--field);border:1px solid var(--line);padding:8px;border-radius:12px;z-index:4;backdrop-filter:blur(20px)}
+#app .choices button{display:block;padding:6px 10px;text-align:left;border-radius:8px;overflow-wrap:anywhere}
+#app .choices .chosen,#app .choices button:hover{background:var(--hover)}
+#app .mention{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
 </style>

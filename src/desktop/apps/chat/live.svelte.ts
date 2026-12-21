@@ -56,11 +56,19 @@ class Failure extends Error {
 }
 // Kept only for the lifetime of this local Waline page, including app reopen.
 let credential = "";
+let credentialDevice = "";
+const logoutFlag = "firefly.tea.explicit-logout";
 const path = (r: Room) => `channels/${r.id}`;
 const messages = (r: Room) => `${path(r)}/messages`;
 
 const jitter = (ms: number) => ms + Math.ceil(Math.random() * 250);
-type Task = { txn: string; text: string; state: string };
+type Task = {
+	txn: string;
+	text: string;
+	state: string;
+	replyTo?: string;
+	mentions: string[];
+};
 export class Live {
 	rooms: LiveRoom[] = $state<LiveRoom[]>([]);
 	selected: Channel = $state<Channel>("local");
@@ -69,11 +77,15 @@ export class Live {
 	error: string = $state("");
 	mode: Mode = $state<Mode>("online");
 	drafts: Record<Channel, string> = $state({ local: "", lobby: "" });
+	replies: Partial<Record<Channel, string>> = $state({});
+	mentions: Record<Channel, string[]> = $state({ local: [], lobby: [] });
+	notifications: Partial<Record<Channel, string>> = $state({});
 	tasks: { local: Task[]; lobby: Task[] } = $state<{
 		local: Task[];
 		lobby: Task[];
 	}>({ local: [], lobby: [] });
 	busy: boolean = $state(false);
+	needsLogin: boolean = $state(false);
 	private epoch = 0;
 	private pause(ms: number) {
 		const signal = this.controller.signal;
@@ -100,9 +112,23 @@ export class Live {
 	private changed = new BroadcastChannel("tea-local-session");
 	constructor(
 		private clear: () => void,
-		private notify: (id: Channel, event: string, related: boolean) => void,
+		private notify: (
+			id: Channel,
+			event: string,
+			related: boolean,
+			mentioned: boolean,
+		) => void,
 	) {
-		this.changed.onmessage = () => {
+		this.changed.onmessage = ({ data }) => {
+			// Only the tab holding an in-memory credential may renew it.
+			if (data === "verify") {
+				if (credential && this.user && !this.busy) void this.checkSession();
+				return;
+			}
+			if (data === "verified") {
+				if (this.needsLogin && !this.busy) void this.start();
+				return;
+			}
 			credential = "";
 			this.reset();
 			this.error = "其他标签页已切换账号，请重新登录";
@@ -118,6 +144,7 @@ export class Live {
 		const res = await fetch(`/api/v1/${url}`, {
 			method: post ? "POST" : "GET",
 			headers: {
+				...(this.user ? { "X-Tea-Device": this.user.deviceTag } : {}),
 				...(body ? { "Content-Type": "application/json" } : {}),
 				...(auth ? { Authorization: `Bearer ${credential}` } : {}),
 			},
@@ -157,8 +184,12 @@ export class Live {
 		this.user = undefined;
 		this.rooms = [];
 		this.drafts = { local: "", lobby: "" };
+		this.replies = {};
+		this.mentions = { local: [], lobby: [] };
+		this.notifications = {};
 		this.tasks = { local: [], lobby: [] };
 		this.busy = false;
+		this.needsLogin = false;
 		this.retry = 0;
 		this.error = "";
 		this.status = "未登录";
@@ -171,16 +202,19 @@ export class Live {
 	private fail(e: unknown, r?: LiveRoom) {
 		if (this.destroyed) return;
 		const f = e instanceof Failure ? e : new Failure(0, "网络异常");
-		if (f.message === "REVERIFY_REQUIRED" && credential && !this.renewed) {
+		if (f.message === "REVERIFY_REQUIRED" && !this.renewed) {
 			this.renewed = true;
-			void this.start(true);
+			void this.start();
 			return;
 		}
 		if (
 			f.status === 401 ||
-			["ACCOUNT_CHANGED", "ACCOUNT_DISABLED", "UPSTREAM_DISABLED"].includes(
-				f.message,
-			)
+			[
+				"DEVICE_CHANGED",
+				"ACCOUNT_CHANGED",
+				"ACCOUNT_DISABLED",
+				"UPSTREAM_DISABLED",
+			].includes(f.message)
 		) {
 			credential = "";
 			this.reset();
@@ -188,6 +222,7 @@ export class Live {
 			return;
 		}
 		this.error = f.message;
+		if (f.message === "MENTION_FORBIDDEN") return;
 		if (f.status === 403 || f.message === "PAUSED") {
 			if (r && f.message === "HISTORY_FORBIDDEN") {
 				this.purge(r);
@@ -217,8 +252,9 @@ export class Live {
 	}
 	async login(email: string, password: string): Promise<void> {
 		if (this.busy) return;
+		const resume = this.needsLogin && this.user;
 		credential = "";
-		this.reset();
+		if (!resume) this.reset();
 		this.busy = true;
 		const gen = this.epoch;
 		try {
@@ -235,20 +271,27 @@ export class Live {
 				});
 				const token = (await response.json()).data?.token;
 				if (gen !== this.epoch) return;
-				if (!response.ok || !token) throw new Failure(401, "Waline 登录失败");
-				await this.api("auth/logout", true);
+				if (!response.ok || !token) {
+					this.error = "Waline 登录失败，请重试";
+					return;
+				}
+				if (!resume) await this.api("auth/logout", true);
 				if (gen !== this.epoch) return;
-				this.changed.postMessage("logout");
+				if (!resume) this.changed.postMessage("logout");
 				credential = token;
 				const user = await this.api<Session>(
-					"auth/waline",
+					resume ? "auth/refresh" : "auth/waline",
 					true,
 					undefined,
 					true,
 				);
 				if (gen !== this.epoch) return;
+				credentialDevice = user.deviceTag;
+				localStorage.removeItem(logoutFlag);
+				this.needsLogin = false;
 				this.user = user;
 				await this.start();
+				this.changed.postMessage("verified");
 			});
 		} catch (e) {
 			if (gen === this.epoch) this.fail(e);
@@ -257,6 +300,7 @@ export class Live {
 		}
 	}
 	async logout(): Promise<void> {
+		localStorage.setItem(logoutFlag, "1");
 		credential = "";
 		this.reset();
 		this.busy = true;
@@ -264,7 +308,7 @@ export class Live {
 		const gen = this.epoch;
 		try {
 			await navigator.locks.request("tea-account", () =>
-				this.api("auth/logout", true),
+				gen === this.epoch ? this.api("auth/logout", true) : undefined,
 			);
 			if (gen === this.epoch) await this.start();
 		} catch {
@@ -283,32 +327,68 @@ export class Live {
 				user.mxid !== this.user?.mxid ||
 				user.rulesVersion !== this.user?.rulesVersion
 			)
-				await this.start(user.refreshRequired);
+				await this.start();
 		} catch (e) {
 			if (cycle === this.cycle) this.fail(e);
 		}
 	}
-	async start(refresh = false, target?: string | null): Promise<void> {
+	async start(target?: string | null): Promise<void> {
 		if (this.destroyed) return;
 		this.disconnect();
 		const cycle = this.cycle;
 		this.status = "正在核验";
 		try {
-			if (credential) {
-				let session = await this.api<Session>("auth/me");
+			let restored: Session | undefined;
+			if (localStorage.getItem(logoutFlag)) {
+				const tea = await this.api<{ membership: string }>("tea");
+				if (tea.membership !== "guest") {
+					this.status = "已退出，请重新登录";
+					return;
+				}
+			} else {
+				try {
+					restored = await this.api<Session>("auth/me");
+				} catch (e) {
+					if (
+						!(
+							e instanceof Failure &&
+							e.message === "SESSION_REQUIRED" &&
+							!this.user
+						)
+					)
+						throw e;
+				}
+			}
+			if (cycle !== this.cycle) return;
+			if (restored) {
+				let session = restored;
+				if (credentialDevice !== session.deviceTag) credential = "";
 				if (cycle !== this.cycle) return;
-				if (
-					refresh ||
-					session.refreshRequired ||
-					session.verifyAt <= Date.now()
-				) {
-					session = await this.api<Session>(
-						"auth/refresh",
-						true,
-						undefined,
-						true,
+				if (session.refreshRequired || session.verifyAt <= Date.now()) {
+					const checked = await navigator.locks.request(
+						"tea-account",
+						async () => {
+							if (cycle !== this.cycle) return;
+							const latest = await this.api<Session>("auth/me");
+							if (cycle !== this.cycle) return;
+							if (latest.deviceTag !== session.deviceTag)
+								throw new Failure(409, "DEVICE_CHANGED");
+							if (!latest.refreshRequired && latest.verifyAt > Date.now())
+								return latest;
+							if (!credential) return;
+							return this.api<Session>("auth/refresh", true, undefined, true);
+						},
 					);
 					if (cycle !== this.cycle) return;
+					if (!checked) {
+						this.user = session;
+						this.needsLogin = true;
+						this.status = "请重新验证 Waline";
+						this.changed.postMessage("verify");
+						return;
+					}
+					session = checked;
+					this.changed.postMessage("verified");
 				}
 				if (this.user?.mxid && this.user.mxid !== session.mxid) {
 					if (session.membership !== "rules_changed") {
@@ -319,19 +399,12 @@ export class Live {
 					for (const r of this.rooms) this.purge(r);
 				}
 				this.user = session;
+				this.needsLogin = false;
 				this.renewed = false;
 				this.verify = window.setTimeout(
-					() => void this.start(true),
+					() => void this.start(),
 					Math.max(1000, session.verifyAt - Date.now()),
 				);
-			} else {
-				// A cookie alone cannot identify the owner of a Waline draft.
-				const tea = await this.api<{ membership: string }>("tea");
-				if (cycle !== this.cycle) return;
-				if (tea.membership !== "guest") {
-					this.status = "请使用本地 Waline 登录";
-					return;
-				}
 			}
 			const list = await this.api<ChannelInfo[]>("channels");
 			if (cycle !== this.cycle) return;
@@ -393,6 +466,8 @@ export class Live {
 			version: r.version + 1,
 		});
 		this.tasks[r.id] = [];
+		delete this.replies[r.id];
+		this.mentions[r.id] = [];
 		this.clear();
 	}
 	private current(r: LiveRoom, v: number) {
@@ -532,22 +607,13 @@ export class Live {
 					f.item.type !== "redacted"
 				) {
 					r.unseen.push(f.item.id);
-					if (r.ready)
-						this.notify(
-							r.id,
-							f.item.id,
-							r.items.some(
-								(m) =>
-									!m.withdrawn &&
-									m.id === f.item.replyTo &&
-									m.sender === this.user?.mxid,
-							),
-						);
+					if (r.ready) void this.incoming(r, f.item);
 				}
 				break;
 			}
 			case "redaction":
 				redact(r, f.eventId);
+				if (this.replies[r.id] === f.eventId) delete this.replies[r.id];
 				r.unseen = r.unseen.filter((id) => id !== f.eventId);
 				this.clear();
 				break;
@@ -599,23 +665,73 @@ export class Live {
 			if (gen === this.epoch) this.busy = false;
 		}
 	}
-	async withdraw(id: string, txn: string): Promise<void> {
+	private async incoming(r: LiveRoom, item: Page["items"][number]) {
+		const mx = this.user?.mxid;
+		if (!mx) return;
+		const version = r.version;
+		const mentioned = item.mentions?.includes(mx) ?? false;
+		let related = false;
+		if (item.replyTo) {
+			const target = r.items.find((m) => m.id === item.replyTo);
+			if (target) related = !target.withdrawn && target.sender === mx;
+			else if (!mentioned) {
+				try {
+					const page = await this.api<Page>(
+						`${messages(r)}?eventId=${encodeURIComponent(item.replyTo)}`,
+					);
+					related = page.items.some(
+						(m) =>
+							m.id === item.replyTo && m.type === "text" && m.sender === mx,
+					);
+				} catch {
+					related = false;
+				}
+			}
+		}
+		if (
+			this.current(r, version) &&
+			r.ready &&
+			r.unseen.includes(item.id) &&
+			!r.items.some((m) => m.id === item.id && m.withdrawn)
+		)
+			this.notify(r.id, item.id, related, mentioned);
+	}
+	async locate(r: LiveRoom, id: string): Promise<void> {
+		if (!r.ready || !r.canRead || r.items.some((m) => m.id === id)) return;
+		const v = r.version;
+		try {
+			const page = await this.api<Page>(
+				`${messages(r)}?eventId=${encodeURIComponent(id)}`,
+			);
+			if (this.current(r, v) && r.ready && page.items[0]?.id === id)
+				applyPage(r, { ...page, after: r.after ?? null }, "newer");
+		} catch (e) {
+			if (this.current(r, v) && !(e instanceof Failure && e.status === 404))
+				this.fail(e, r);
+		}
+	}
+	async withdraw(id: string, txn?: string): Promise<void> {
 		const r = this.rooms.find((x) => x.id === this.selected);
 		if (
 			!r?.ready ||
 			!r.items.some(
-				(m) => m.id === id && m.txn === txn && m.sender === this.user?.mxid,
+				(m) =>
+					m.id === id &&
+					(txn ? m.txn === txn : m.canRedact) &&
+					m.sender === this.user?.mxid,
 			)
 		)
 			return;
 		const v = r.version;
 		try {
 			const result = await this.api<Redaction>(
-				`${messages(r)}/${txn}/redact`,
+				txn ? `${messages(r)}/${txn}/redact` : `${path(r)}/withdraw`,
 				true,
+				txn ? undefined : { eventId: id },
 			);
 			if (this.current(r, v) && result.eventId === id) {
 				redact(r, id);
+				if (this.replies[r.id] === id) delete this.replies[r.id];
 				this.clear();
 			}
 		} catch (e) {
@@ -630,9 +746,20 @@ export class Live {
 		const gen = this.epoch;
 		if (this.busy || !user || !r || !validText(text)) return;
 		this.error = "";
-		const task = { text, txn: crypto.randomUUID(), state: "确认中" };
+		const task = {
+			text,
+			txn: crypto.randomUUID(),
+			state: "确认中",
+			replyTo: this.replies[id],
+			mentions: [...this.mentions[id]],
+		};
 		if (user.membership !== "active") {
 			if (!confirm) return;
+			if (!credential) {
+				this.needsLogin = true;
+				this.status = "首次加入需验证 Waline，草稿已保留";
+				return;
+			}
 			this.busy = true;
 			const cycle = this.cycle;
 			try {
@@ -646,7 +773,7 @@ export class Live {
 				this.disconnect();
 				this.user = admission;
 				this.verify = window.setTimeout(
-					() => void this.start(true),
+					() => void this.start(),
 					Math.max(1000, admission.verifyAt - Date.now()),
 				);
 				this.configure(admission.channels);
@@ -673,6 +800,8 @@ export class Live {
 			}
 		} else if (!r.canSend || !r.ready) return;
 		this.drafts[id] = "";
+		delete this.replies[id];
+		this.mentions[id] = [];
 		this.tasks[id].push(task);
 		const pending = this.tasks[id].at(-1);
 		if (pending) void this.deliver(r, pending);
@@ -684,11 +813,14 @@ export class Live {
 			void this.deliver(r, t, true);
 			return;
 		}
-		if (this.drafts[id]) {
+		if (this.drafts[id] || this.replies[id] || this.mentions[id].length) {
 			this.error = "请先处理当前草稿";
 			return;
 		}
 		this.drafts[id] = t.text;
+		if (t.replyTo && !r.items.some((m) => m.id === t.replyTo && m.withdrawn))
+			this.replies[id] = t.replyTo;
+		this.mentions[id] = [...t.mentions];
 		this.tasks[id] = this.tasks[id].filter((x) => x !== t);
 	}
 	private async deliver(r: LiveRoom, t: Task, queryFirst = false) {
@@ -706,7 +838,14 @@ export class Live {
 				const tx = await this.api<Transaction>(
 					messages(r) + (lookup ? `/${t.txn}` : ""),
 					!lookup,
-					lookup ? undefined : { txn: t.txn, text: t.text },
+					lookup
+						? undefined
+						: {
+								txn: t.txn,
+								text: t.text,
+								replyTo: t.replyTo,
+								mentions: t.mentions.length ? t.mentions : undefined,
+							},
 				);
 				if (!valid()) return;
 				if (tx.txn !== t.txn) {
@@ -723,6 +862,9 @@ export class Live {
 							txn: t.txn,
 							time: Date.now(),
 							text: t.text,
+							reply: t.replyTo,
+							mentions: t.mentions,
+							replyable: true,
 						});
 					this.tasks[r.id] = this.tasks[r.id].filter((x) => x !== t);
 					return;

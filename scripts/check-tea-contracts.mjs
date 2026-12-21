@@ -18,6 +18,14 @@ const examples = JSON.parse(
 		"utf8",
 	),
 );
+examples.push(
+	...JSON.parse(
+		readFileSync(
+			resolve(process.argv[2], "docs/v0.1.0.dev5/examples.json"),
+			"utf8",
+		),
+	),
+);
 const fixture = resolve("src/desktop/apps/chat/examples.check.ts");
 const options = {
 	target: ts.ScriptTarget.ESNext,
@@ -95,4 +103,12 @@ assert(!serverFrame({ type: "hello", mode: "online", version: 2 }));
 const m = examples.find((f) => f.type === "message");
 assert(!serverFrame({ ...m, item: { ...m.item, channelId: "another" } }));
 assert(!serverFrame(null) && !clientFrame(null));
+for (const invalid of [
+	{ mentions: ["@room"] },
+	{ mentions: [false] },
+	{ mentions: Array(9).fill("@x:matrix.test") },
+	{ canRedact: "yes" },
+	{ replyTo: 1 },
+])
+	assert(!serverFrame({ ...m, item: { ...m.item, ...invalid } }));
 console.log("实时样例通过", examples.length, "条，双向分支", seen.size, "组");
