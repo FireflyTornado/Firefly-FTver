@@ -17,6 +17,7 @@ export type Member = {
 	art: number;
 };
 export type Message = {
+	media?: import("./contracts").Message["media"];
 	id: string;
 	sender: string;
 	time: number;
@@ -146,12 +147,17 @@ export function applyPage(
 		const text =
 			item.type === "text"
 				? (item.text ?? "")
-				: (placeholders[item.type] ?? "[暂不支持的消息]");
+				: item.media
+					? item.media.expires !== null && item.media.expires <= Date.now()
+						? "图片已过期"
+						: item.media.alt
+					: (placeholders[item.type] ?? "[暂不支持的消息]");
 		merge(room, {
 			id: item.id,
 			sender: item.sender,
 			time: item.time,
 			text,
+			media: item.media,
 			reply: item.replyTo ?? undefined,
 			canRedact: item.canRedact,
 			mentions: item.mentions,

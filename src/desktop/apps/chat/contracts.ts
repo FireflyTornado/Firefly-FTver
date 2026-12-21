@@ -49,6 +49,7 @@ export interface Transaction {
 	error: number | null;
 }
 export interface Message {
+	media?: { w: number; h: number; alt: string; expires: number | null };
 	id: string;
 	channelId: string;
 	canRedact?: boolean;

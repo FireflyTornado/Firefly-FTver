@@ -1253,6 +1253,17 @@
 	border-radius: 9px;
 	cursor: zoom-in;
 }
+#app .bubble img.tea-inline {
+	display: inline-block;
+	width: 1.8em;
+	height: 1.8em;
+	vertical-align: middle;
+	cursor: inherit;
+}
+#app .bubble .tea-media img {
+	width: min(180px, 38vw);
+	height: auto;
+}
 #app .bubble .sticker {
 	font-size: 65px;
 	line-height: 1.3;

@@ -51,7 +51,7 @@ if (
 	inspect.Config.Image !==
 		(baseline
 			? "tea-dev1-gateway:0.1.0-dev.4"
-			: "tea-dev1-gateway:0.1.0-dev.6") ||
+			: `tea-dev1-gateway:0.1.0-dev.7-${lab}`) ||
 	!inspect.NetworkSettings.Networks[`tea-restore-${lab}_default`]
 )
 	throw Error("Wrong laboratory");
@@ -61,7 +61,7 @@ const archive =
 	(process.platform === "win32" && existsSync("D:/Firefly-Desktop-Docs")
 		? "D:/Firefly-Desktop-Docs"
 		: join(homedir(), "Firefly-Desktop-Docs"));
-const dir = join(archive, "desktop-v0.3.0.dev4") + sep;
+const dir = join(archive, "desktop-v0.3.0.dev5") + sep;
 mkdirSync(dir, { recursive: true });
 const log = (event) => {
 	if (typeof event === "string" && event.startsWith("PASS"))
@@ -342,7 +342,197 @@ try {
 			),
 		);
 
-		if (process.argv.includes("--soak")) {
+		if (process.argv.includes("--media")) {
+			phase = "media";
+			const samples = [];
+			for (const page of [a, b]) {
+				page.on("response", async (r) => {
+					if (/\/(media\?|upload\/|publish\/)/.test(r.url())) {
+						const op = r.url().includes("full=1")
+							? "full"
+							: r.url().split("/")[7]?.split("?")[0];
+						console.log(op, r.status());
+						try {
+							samples.push({
+								op,
+								status: r.status(),
+								size: (await r.body()).length,
+								ms: r.request().timing().responseEnd,
+							});
+						} catch {}
+					}
+				});
+			}
+			const file = a.locator("input[type=file]").last();
+			const n = await b.locator(".tea-media").count();
+			const caption = "下午茶 " + trace.slice(0, 4);
+			let uploads = 0;
+			await a.route("**/upload/*", async (route) => {
+				uploads++;
+				await route.continue();
+			});
+			await a.route(
+				"**/publish/*",
+				async (route) => {
+					await route.continue({
+						headers: {
+							...route.request().headers(),
+							"x-tea-lab-fault": "response-lost",
+						},
+					});
+				},
+				{ times: 1 },
+			);
+			await file.setInputFiles("public/tea/v1/2.webp");
+			await a.getByPlaceholder("附文").fill(caption);
+			await a.getByText("发送图片 (1)").click();
+			phase = "retry-media";
+			await a.locator(".queue").getByText("重试").click();
+			await a.locator(".queue img").waitFor({ state: "detached" });
+			insist(uploads === 1);
+			const tile = b.locator(".tea-media").filter({ hasText: caption });
+			phase = "tile";
+			await tile.scrollIntoViewIfNeeded();
+			await tile.locator("img").waitFor();
+			await tile.click();
+			await b.locator(".fancybox__container").waitFor({ timeout: 5000 });
+			await b.keyboard.press("Escape");
+			phase = "stickers";
+			for (let i = 0; i < 2; i++) {
+				await a.getByText("☺ 表情与贴纸").click();
+				await a.locator(".grid button").filter({ hasText: "好耶" }).click();
+				await b
+					.locator(".tea-media")
+					.nth(n + 1 + i)
+					.waitFor();
+				await wait(800);
+			}
+			await a.getByText("☺ 表情与贴纸").click();
+			await a.locator(".panel").getByText("行内").click();
+			await a.locator(".grid button").filter({ hasText: "谢谢" }).click();
+			await a.locator("#send").click();
+			await b.locator('img[alt="[茶友_谢谢]"]').last().waitFor();
+			await wait(800);
+			for (const [page, name] of [
+				[a, "morning"],
+				[b, "night"],
+				[b, "mobile"],
+			]) {
+				if (name === "mobile")
+					await page.setViewportSize({ width: 390, height: 844 });
+				await wait(500);
+				await page
+					.locator("#stream")
+					.evaluate((el) => (el.scrollTop = el.scrollHeight));
+				await wait(350);
+				await page.locator("#app").screenshot({
+					path: dir + name + ".png",
+					mask: [page.locator(".meta b,.face,.preview,.receipt")],
+				});
+			}
+			phase = "animations";
+			await b.setViewportSize({ width: 1440, height: 900 });
+			await wait(700);
+			for (const page of [a, b]) await page.locator(".rooms").nth(1).click();
+			await wait(1000);
+			const sharp = (await import("sharp")).default;
+			const frames = Buffer.alloc(80 * 80 * 3 * 2);
+			for (let i = 0; i < frames.length; i += 3) {
+				frames[i] = i < frames.length / 2 ? 255 : 30;
+				frames[i + 1] = 150;
+				frames[i + 2] = 160;
+			}
+			const batch = [];
+			for (const fmt of ["gif", "webp"]) {
+				const buffer = await sharp(frames, {
+					raw: { width: 80, height: 160, channels: 3, pageHeight: 80 },
+				})
+					[fmt]({ delay: [250, 250], loop: 0 })
+					.toBuffer();
+				insist((await sharp(buffer).metadata()).pages === 2);
+				batch.push({ name: "tea." + fmt, mimeType: "image/" + fmt, buffer });
+			}
+			await file.setInputFiles(batch);
+			const tag = trace.slice(0, 6);
+			for (const [i, name] of ["gif", "webp"].entries())
+				await a
+					.getByPlaceholder("附文")
+					.nth(i)
+					.fill(tag + name);
+			await a.getByText("发送图片 (2)").click();
+			for (const name of ["gif", "webp"]) {
+				phase = "animation-" + name;
+				const target = b.locator(".tea-media").filter({ hasText: tag + name });
+				await target.locator("img").waitFor();
+				await target.scrollIntoViewIfNeeded();
+				await wait(900);
+				await b.bringToFront();
+				const framesSeen = new Set();
+				for (let k = 0; k < 8; k++) {
+					framesSeen.add(
+						createHash("sha256")
+							.update(await target.locator("img").screenshot())
+							.digest("hex"),
+					);
+					await wait(100);
+				}
+				console.log(name, framesSeen.size);
+				insist(framesSeen.size > 1);
+				await target.click();
+				await b.locator(".fancybox__container").waitFor();
+				await b.keyboard.press("Escape");
+				await wait(500);
+			}
+			phase = "matrix-return";
+			docker("exec", gateway, "node", "tests/integration/dev7.mjs");
+			for (const label of [
+				"观察端 m.room.message image/gif",
+				"观察端 m.room.message image/webp",
+			]) {
+				const t = b.locator(".tea-media").filter({ hasText: label }).last();
+				await t.scrollIntoViewIfNeeded();
+				await t.locator("img").waitFor();
+			}
+			for (const page of [a, b]) await page.locator(".rooms").nth(0).click();
+			await wait(1200);
+			for (const label of [
+				"观察端 m.room.message image/webp",
+				"观察端 m.sticker image/webp",
+			]) {
+				const t = b.locator(".tea-media").filter({ hasText: label }).last();
+				await t.scrollIntoViewIfNeeded();
+				await t.locator("img").waitFor();
+			}
+			phase = "withdraw-media";
+			const row = a.locator("[data-event]").filter({ hasText: caption }).last();
+			const eventId = await row.getAttribute("data-event");
+			await row.hover();
+			await row.getByTitle("撤回", { exact: true }).click();
+			await tile.waitFor({ state: "detached" });
+			insist(
+				await b.evaluate(
+					async (id) =>
+						(
+							await fetch(
+								"/api/v1/channels/local/media?eventId=" +
+									encodeURIComponent(id),
+							)
+						).status === 404,
+					eventId,
+				),
+			);
+
+			phase = "media-reload";
+			await b.reload({ waitUntil: "domcontentloaded" });
+			await b.locator(".rooms").nth(1).click();
+			for (const name of ["gif", "webp"]) {
+				const t = b.locator(".tea-media").filter({ hasText: tag + name });
+				await t.scrollIntoViewIfNeeded();
+				await t.locator("img").waitFor();
+			}
+			writeFileSync(dir + "media.json", JSON.stringify(samples, null, 2));
+			log("PASS media");
+		} else if (process.argv.includes("--soak")) {
 			const clock = performance.now();
 			const now = () => Math.round(performance.now() - clock);
 			const say = async (p, q) => {
@@ -1082,12 +1272,15 @@ try {
 				log("PASS switch", stats);
 				phase = "revoked";
 				const revoked = b.waitForResponse(
-					(r) => r.url().endsWith("/auth/me") && r.status() === 401,
+					(r) =>
+						new URL(r.url()).pathname.startsWith("/api/v1/") &&
+						r.status() === 401,
 				);
 				admin(
 					`db.prepare("UPDATE devices SET reason='SESSION_REVOKED' WHERE subject=(SELECT subject FROM accounts WHERE mxid=?)").run(${JSON.stringify(who[1])})`,
 				);
 				await revoked;
+				phase = "revoked-ui";
 				await b.getByLabel("本地邮箱").waitFor();
 				const before = stats[1].ws;
 				await wait(2200);

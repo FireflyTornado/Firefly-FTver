@@ -1,6 +1,9 @@
 <script lang="ts">
 import { onMount, tick, untrack } from "svelte";
 import { preferences } from "../../core/preferences";
+import MediaTray from "./MediaTray.svelte";
+import MediaTile from "./MediaTile.svelte";
+import InlineTea from "./InlineTea.svelte";
 import Avatar from "./Avatar.svelte";
 import Brand from "./Brand.svelte";
 import type { Mode } from "./contracts";
@@ -100,6 +103,20 @@ $effect(() => {
 		clearInterval(poll);
 		clearTimeout(reactionTimer);
 	};
+});
+onMount(() => {
+	function expire() {
+		for (const channel of live.rooms) {
+			for (const item of channel.items) {
+				if (item.media?.expires != null && item.media.expires <= Date.now()) {
+					item.text = "图片已过期";
+					item.media = undefined;
+				}
+			}
+		}
+	}
+	const timer = setInterval(expire, 1000);
+	return () => clearInterval(timer);
 });
 let actionId = $state("");
 const currentMessage = $derived(
@@ -485,7 +502,7 @@ function resume() {
 <div class="content">
 {#if !chain}<div class="meta"><b>{p?.name??m.sender}</b><time>{new Date(m.time).toLocaleTimeString()}</time>{#if mine}<Icon name="Check"/>{/if}</div>{/if}
 <div class="message-line">
-<div class="bubble">{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{m.text}</div>
+<div class="bubble">{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{#if m.media&&room.canRead}{#key live.user?.deviceTag}<MediaTile meta={m.media} id={m.id} channel={room.id} device={live.user?.deviceTag}/>{/key}{:else}<InlineTea text={m.text}/>{/if}</div>
 {#if room.pinList?.canPin||room.canSend}<button class="more" title="消息操作" onclick={()=>{actionId=m.id;sheet="消息操作"}}><Icon name="MoreHorizontal"/></button>{/if}
 {#if room.canSend&&m.replyable}<button class="more" title="回复" onclick={()=>{live.replies[live.selected]=m.id;composer?.focus()}}>↩</button>{/if}
 {#if mine&&room.membership==="join"}{#if m.txn||m.canRedact}<button class="more" title="撤回" onclick={()=>live.withdraw(m.id,m.txn)}><Icon name="X"/></button>{:else}<small>缺少可核验的发送记录，只读</small>{/if}{/if}
@@ -519,6 +536,7 @@ function resume() {
 <div class="choices"><div class="row">选择要提及的成员 <button onclick={closePicker}>收起</button></div>
 {#each candidates as p,i (p.mxid)}<button class:chosen={choice===i} onclick={()=>pick(p.mxid)}>{p.name} <small>{p.mxid}</small></button>{:else}<small>没有匹配成员</small>{/each}</div>
 {/if}
+{#if room.canSend&&live.user&&composer}{#key room.id+live.user.deviceTag}<MediaTray {composer} channel={room.id} device={live.user.deviceTag}/>{/key}{/if}
 <textarea bind:this={composer} aria-label="消息" disabled={live.busy} placeholder={"发送到「"+room.name+"」"} bind:value={live.drafts[live.selected]} oninput={onInput} onblur={stopTyping} onkeydown={keydown}></textarea>
 <div class="tool">
 <button class="icon" title="聊天外观" onclick={shell.settings}><Icon name="Sparkles"/></button>

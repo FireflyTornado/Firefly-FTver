@@ -24,6 +24,15 @@ function item(m: Message, c: string) {
 		Number.isFinite(m.time) &&
 		str(m.type) &&
 		(str(m.text) || m.text === null) &&
+		(m.media === undefined ||
+			(!!m.media &&
+				["image", "sticker"].includes(m.type) &&
+				str(m.media.alt) &&
+				m.media.alt.length <= 120 &&
+				[m.media.w, m.media.h].every(
+					(n) => Number.isInteger(n) && n > 0 && n <= 8192,
+				) &&
+				(m.media.expires === null || Number.isSafeInteger(m.media.expires)))) &&
 		(str(m.replyTo) || m.replyTo === null) &&
 		(m.canRedact === undefined || bool(m.canRedact)) &&
 		(m.mentions === undefined ||
