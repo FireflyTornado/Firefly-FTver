@@ -4,7 +4,6 @@ import { teaRoomConfig } from "@/config/teaRoomConfig";
 import { teaConfig, teaFields } from "../../config/teaConfig";
 
 export type Options = {
-	theme: string;
 	compact: boolean;
 	font: number;
 	light: number;

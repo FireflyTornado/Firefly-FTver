@@ -51,9 +51,7 @@ const { dark } = preferences();
 const localLab = import.meta.env.DEV && isLocalTeaLab();
 const betaBadge = localLab ? "" : teaRoomConfig.betaBadge;
 const SELF_PENDING_ID = "__self_pending__";
-const night = $derived(
-	$options.theme === "流萤" || ($options.theme === "跟随桌面" && $dark),
-);
+const night = $derived($dark);
 let appEl = $state<HTMLDivElement>();
 let filter = $state("");
 let search = $state("");

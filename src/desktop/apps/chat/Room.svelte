@@ -29,9 +29,7 @@ import "./tea.css";
 const shell = useTea();
 const { options, account, badge, notice } = shell;
 const { dark } = preferences();
-const night = $derived(
-	$options.theme === "流萤" || ($options.theme === "跟随桌面" && $dark),
-);
+const night = $derived($dark);
 const mock = new Mock();
 const source: Source = mock;
 let rooms = $state(source.rooms);

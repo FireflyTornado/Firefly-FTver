@@ -10,12 +10,6 @@ type Field<T> = {
 		? { min: number; max: number }
 		: unknown);
 export const teaFields: { [K in keyof Options]: Field<Options[K]> } = {
-	theme: {
-		label: "主题",
-		default: "跟随桌面",
-		choices: ["跟随桌面", "晨露", "流萤"],
-		allowUserChange: true,
-	},
 	compact: { label: "单侧紧凑排列", default: false, allowUserChange: true },
 	font: {
 		label: "消息字号",

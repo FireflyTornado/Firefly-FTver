@@ -1,4 +1,18 @@
 ---
+import { siteConfig } from "@/config";
+
 const target = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}os/chat/`;
+const defaultMode = siteConfig.themeColor?.defaultMode ?? "light";
 ---
-<html lang="zh-CN"><head><meta charset="utf-8"/><title>茶室 · 夜萤幻想系统</title></head><body><a href={target}>前往茶室</a><script is:inline define:vars={{target}}>location.replace(target+location.search+location.hash)</script></body></html>
+<html lang="zh-CN" data-default-mode={defaultMode}><head><meta charset="utf-8"/><title>茶室 · 夜萤幻想系统</title><script is:inline define:vars={{target}}>
+(() => {
+	const root = document.documentElement;
+	let mode = root.dataset.defaultMode;
+	try {
+		const value = localStorage.getItem("theme");
+		if (value === "dark" || value === "light" || value === "system") mode = value;
+	} catch {}
+	root.style.colorScheme = mode === "dark" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+	location.replace(target + location.search + location.hash);
+})();
+</script></head><body><a href={target}>前往茶室</a></body></html>

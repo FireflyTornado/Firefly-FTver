@@ -51,19 +51,26 @@ test("production routes, startup priority, no mock or blog imports", async ({
 	await page.getByTitle("茶室设置", { exact: true }).click();
 	const settings = page.getByRole("dialog", { name: "茶室设置" });
 	await expect(settings.getByText("聊天与外观")).toBeVisible();
-	await settings.getByLabel("主题").selectOption("流萤");
-	await expect(page.locator("#app.n")).toBeVisible();
-	await settings.getByLabel("主题").selectOption("晨露");
+	await expect(settings.getByLabel("主题")).toHaveCount(0);
 	await expect(page.locator("#app.d")).toBeVisible();
 	const blog = await (await request.get("/")).text();
 	expect(blog).not.toMatch(
 		/Desktop\.|Room\.svelte|LiveRoom\.svelte|茶室暂未开放/,
 	);
 });
-test("themes, settings persistence and profile", async ({ page: p }) => {
-	await p.addInitScript(() => localStorage.setItem("theme", "light"));
+test("themes follow main site, ignore legacy tea theme, preserve other settings and profile", async ({
+	page: p,
+}) => {
+	await p.addInitScript(() => {
+		localStorage.setItem("theme", "light");
+		localStorage.setItem(
+			"firefly.tea.options.v1",
+			JSON.stringify({ theme: "流萤", compact: true, font: 18 }),
+		);
+	});
 	await start(p);
-	await expect(p.locator("#app.d")).toBeVisible();
+	await expect(p.locator(".desktop")).not.toHaveClass(/dark/);
+	await expect(p.locator("#app.d.compact")).toBeVisible();
 	await shot(p, "morning");
 	await p.locator(".roster").nth(1).click();
 	await expect(p.getByText(/@man:bell/)).not.toBeVisible();
@@ -73,14 +80,19 @@ test("themes, settings persistence and profile", async ({ page: p }) => {
 	await p.keyboard.press("Escape");
 	await p.getByTitle("茶室设置", { exact: true }).click();
 	const settings = p.getByRole("dialog", { name: "茶室设置" });
-	await settings.getByLabel("主题").selectOption("流萤");
-	await settings.getByLabel("单侧紧凑排列").check();
-	await expect(p.locator("#app.n.compact")).toBeVisible();
+	await expect(settings.getByLabel("主题")).toHaveCount(0);
+	await expect(settings.getByLabel("单侧紧凑排列")).toBeChecked();
 	await settings.getByLabel("最小化").click();
 	await p.getByTitle("茶室设置", { exact: true }).click();
 	await expect(settings).toHaveCount(1);
 	await settings.getByLabel("单侧紧凑排列").uncheck();
 	await shot(p, "settings");
+	await p.evaluate(() => {
+		localStorage.setItem("theme", "dark");
+		window.dispatchEvent(new Event("theme-change"));
+	});
+	await expect(p.locator(".desktop")).toHaveClass(/dark/);
+	await expect(p.locator("#app.n")).toBeVisible();
 	await p.reload();
 	await expect(p.locator("#app.n")).toBeVisible();
 	await shot(p, "night");
