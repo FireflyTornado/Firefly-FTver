@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onMount, tick } from "svelte";
-import type { Member } from "./contracts";
+import type { Member, MemberSanctionSummary } from "./contracts";
 import {
 	accentVar,
 	badgeTone,
@@ -18,19 +18,38 @@ let {
 	channel,
 	isSelf,
 	canMention,
+	canModerate = false,
+	channelName = "",
+	sanctionStatus = null,
+	sanctionLoading = false,
 	onClose,
 	onMention,
 	onSaveBio,
+	onModerate,
 }: {
 	member: Member;
 	channel: string;
 	isSelf: boolean;
 	canMention: boolean;
+	canModerate?: boolean;
+	channelName?: string;
+	sanctionStatus?: MemberSanctionSummary | null;
+	sanctionLoading?: boolean;
 	onClose: () => void;
 	onMention: (mxid: string) => void;
 	onSaveBio: (
 		bio: string,
 	) => Promise<{ ok: boolean; error?: string; conflictBio?: string }>;
+	onModerate?: (
+		action:
+			| "mute"
+			| "unmute"
+			| "ban"
+			| "unban"
+			| "force_logout"
+			| "remote_block"
+			| "remote_unblock",
+	) => void;
 } = $props();
 
 let dialog = $state<HTMLDivElement>();
@@ -250,6 +269,49 @@ onMount(() => {
 			<button class="act" onclick={() => { onMention(member.mxid); onClose(); }}>
 				@ 提及 {member.name}
 			</button>
+		{/if}
+
+		{#if canModerate && !isSelf && onModerate}
+			<div class="owner-mod-box" role="region" aria-label="站长成员管理">
+				<div class="owner-mod-head">
+					<Icon name="Shield" />
+					<b>站长管理</b>
+					{#if sanctionLoading}<small>加载中…</small>{/if}
+				</div>
+				{#if sanctionStatus}
+					<div class="owner-mod-tags">
+						{#if sanctionStatus.siteMuted}<span class="mod-pill warn">全站禁言中</span>{/if}
+						{#if sanctionStatus.channelMuted}<span class="mod-pill warn">{channelName || channel}禁言中</span>{/if}
+						{#if sanctionStatus.siteBanned}<span class="mod-pill danger">全站封禁中</span>{/if}
+						{#if sanctionStatus.channelBanned}<span class="mod-pill danger">{channelName || channel}封禁中</span>{/if}
+						{#if sanctionStatus.isRemoteBlocked}<span class="mod-pill danger">远端已屏蔽</span>{/if}
+						{#if !sanctionStatus.effectiveMuted && !sanctionStatus.effectiveBanned && !sanctionStatus.isRemoteBlocked}
+							<small>当前无生效限制</small>
+						{/if}
+					</div>
+				{/if}
+				{#if member.source === "tea"}
+					<div class="owner-mod-actions">
+						<button type="button" class="mod-btn" onclick={() => onModerate("mute")}>禁言</button>
+						{#if sanctionStatus?.siteMuted || sanctionStatus?.channelMuted}
+							<button type="button" class="mod-btn" onclick={() => onModerate("unmute")}>解除禁言</button>
+						{/if}
+						<button type="button" class="mod-btn danger" onclick={() => onModerate("ban")}>封禁</button>
+						{#if sanctionStatus?.siteBanned || sanctionStatus?.channelBanned}
+							<button type="button" class="mod-btn" onclick={() => onModerate("unban")}>解除封禁</button>
+						{/if}
+						<button type="button" class="mod-btn danger" onclick={() => onModerate("force_logout")}>强制注销全部会话</button>
+					</div>
+				{:else}
+					<div class="owner-mod-actions">
+						{#if sanctionStatus?.isRemoteBlocked}
+							<button type="button" class="mod-btn" onclick={() => onModerate("remote_unblock")}>解除远端屏蔽</button>
+						{:else}
+							<button type="button" class="mod-btn danger" onclick={() => onModerate("remote_block")}>按完整 MXID 屏蔽</button>
+						{/if}
+					</div>
+				{/if}
+			</div>
 		{/if}
 	</div>
 </div>

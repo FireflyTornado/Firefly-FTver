@@ -1,4 +1,134 @@
-// tea-room-server v0.1.0-dev.11 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+// tea-room-server v0.1.0-dev.12 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+export interface Capabilities {
+	owner: boolean;
+	moderate: boolean;
+	reports: boolean;
+	reverifiedUntil: number | null;
+}
+export type SanctionKind = "mute" | "ban";
+export type SanctionScope = "site" | "channel";
+export interface SanctionRecord {
+	id: number;
+	targetMxid: string;
+	kind: SanctionKind;
+	scope: SanctionScope;
+	channel: string;
+	reason: string;
+	actorMxid: string;
+	createdAt: number;
+	expiresAt: number | null;
+	revokedAt: number | null;
+}
+export interface MemberSanctionSummary {
+	mxid: string;
+	isLocal: boolean;
+	isRemoteBlocked: boolean;
+	siteMuted: boolean;
+	siteMuteExpiresAt: number | null;
+	channelMuted: boolean;
+	channelMuteExpiresAt: number | null;
+	effectiveMuted: boolean;
+	siteBanned: boolean;
+	siteBanExpiresAt: number | null;
+	channelBanned: boolean;
+	channelBanExpiresAt: number | null;
+	effectiveBanned: boolean;
+	activeSanctions: SanctionRecord[];
+}
+export interface EmergencySwitchesView {
+	pauseNewJoins: boolean;
+	pauseUploads: boolean;
+	siteReadonly: boolean;
+	pauseInterconnect: boolean;
+	pausedChannels: Record<string, boolean>;
+	updatedAt: number;
+}
+export interface AuditLogEntry {
+	id: number;
+	actor: string;
+	actorKind: string;
+	action: string;
+	target: string;
+	scope: string;
+	channel: string | null;
+	reason: string;
+	result: string;
+	detail: string | null;
+	createdAt: number;
+}
+export interface MailStatusView {
+	configured: boolean;
+	unavailableReason: string | null;
+	pendingEvents: number;
+	failedEvents: number;
+	overflowCount: number;
+	lastSentAt: number;
+	dayKey: string;
+	dayCount: number;
+	dailyLimit: number;
+	windowSeconds: number;
+}
+export type ReportCategory =
+	| "spam"
+	| "harassment"
+	| "illegal"
+	| "privacy"
+	| "other";
+export type ReportStatus = "pending" | "resolved" | "dismissed";
+export interface ReportRecord {
+	id: number;
+	channel: string;
+	eventId: string;
+	targetMxid: string;
+	reporterMxid: string;
+	category: ReportCategory;
+	note: string;
+	status: ReportStatus;
+	createdAt: number;
+	updatedAt: number;
+	handledAt: number | null;
+	handledBy: string | null;
+	resolutionNote: string | null;
+	expiresAt: number;
+}
+export interface ReportSubmitResult {
+	id: number;
+	status: ReportStatus;
+	deduplicated: boolean;
+	createdAt: number;
+	expiresAt: number;
+}
+export interface OwnerReportSummary {
+	pendingCount: number;
+	mailConfigured: boolean;
+	latest?: {
+		id: number;
+		channel: string;
+		eventId: string;
+		category: ReportCategory;
+		createdAt: number;
+	};
+}
+export interface ReportRequest {
+	eventId: string;
+	category: ReportCategory;
+	note?: string;
+}
+export interface SanctionRequest {
+	targetMxid: string;
+	action: "mute" | "unmute" | "ban" | "unban";
+	scope: "site" | "channel";
+	channel?: string;
+	durationSec?: number | null;
+	reason: string;
+}
+export interface AdminStatusView {
+	ownerValid: boolean;
+	switches: EmergencySwitchesView;
+	mail: MailStatusView;
+	pendingReports: number;
+	reverifiedUntil: number | null;
+}
 export interface MediaConfig {
 	filesEnabled: boolean;
 	fileMaxBytes: number;
@@ -139,6 +269,7 @@ export interface Session extends RulesRequest {
 	homepage: string;
 	lastActiveAt: number | null;
 	badges: Badge[];
+	capabilities: Capabilities;
 	membership: string;
 	confirmedAt: number | null;
 	joinedAt: number | null;
@@ -161,6 +292,7 @@ export interface ChannelInfo {
 	membership: string;
 	canRead: boolean;
 	canSend: boolean;
+	canMatrixRedact?: boolean;
 	announcement: Announcement | null;
 	interconnectNotice?: InterconnectNotice;
 	joinError?: string;
@@ -194,6 +326,7 @@ export interface Message {
 	};
 	id: string;
 	channelId: string;
+	localHidden?: boolean;
 	canRedact?: boolean;
 	canEdit?: boolean;
 	mentions?: string[];
@@ -294,6 +427,19 @@ export type ClientV1 =
 export type ServerV1 =
 	| { type: "hello"; version: 1; mode: Mode }
 	| { type: "error"; code: string }
+	| { type: "capabilities"; capabilities: Capabilities }
+	| {
+			type: "owner_reports";
+			pendingCount: number;
+			mailConfigured: boolean;
+			latest?: {
+				id: number;
+				channel: string;
+				eventId: string;
+				category: ReportCategory;
+				createdAt: number;
+			};
+	  }
 	| ({ channel: string } & (
 			| {
 					type: "snapshot";

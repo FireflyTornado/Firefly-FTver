@@ -49,6 +49,12 @@ examples.push(
 			"utf8",
 		),
 	),
+	...JSON.parse(
+		readFileSync(
+			resolve(process.argv[2], "docs/v0.1.0.dev12/examples.json"),
+			"utf8",
+		),
+	),
 );
 const fixture = resolve("src/desktop/apps/chat/examples.check.ts");
 const options = {
@@ -122,7 +128,7 @@ for (const f of examples) {
 		assert.equal((up ? clientFrame : serverFrame)(bad), false, key);
 	}
 }
-assert.equal(seen.size, 17);
+assert.equal(seen.size, 19);
 assert(!serverFrame({ type: "hello", mode: "online", version: 2 }));
 const m = examples.find((f) => f.type === "message");
 assert(!serverFrame({ ...m, item: { ...m.item, channelId: "another" } }));

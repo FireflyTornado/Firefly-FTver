@@ -30,6 +30,7 @@ export type Message = {
 	reply?: string;
 	system?: boolean;
 	withdrawn?: boolean;
+	localHidden?: boolean;
 	edited?: boolean;
 	editedAt?: number;
 	editEventId?: string;
@@ -104,13 +105,16 @@ export function merge(room: Room, m: Message): void {
 	}
 	const target = old || local;
 	if (target) {
-		const preserveTxn = m.txn ?? target.txn;
-		const preserveRead = m.read ?? target.read;
-		const preserveThread = m.thread ?? target.thread;
+		const preserveTxn = m.localHidden ? undefined : (m.txn ?? target.txn);
+		const preserveRead = m.localHidden ? undefined : (m.read ?? target.read);
+		const preserveThread = m.localHidden
+			? undefined
+			: (m.thread ?? target.thread);
 		Object.assign(target, m, {
 			txn: preserveTxn,
 			read: preserveRead,
 			thread: preserveThread,
+			localHidden: m.localHidden,
 			state: m.state,
 		});
 	} else room.items.push(m);
@@ -167,6 +171,30 @@ export function applyPage(
 			}
 			continue;
 		}
+		if (item.type === "hidden") {
+			merge(room, {
+				id: item.id,
+				sender: item.sender,
+				time: item.time,
+				text: "",
+				formatted: undefined,
+				hasSpoiler: undefined,
+				media: undefined,
+				file: undefined,
+				voice: undefined,
+				sticker: false,
+				reply: undefined,
+				canRedact: false,
+				canEdit: false,
+				mentions: undefined,
+				replyable: false,
+				threadRoot: undefined,
+				thread: undefined,
+				previewUrls: undefined,
+				localHidden: true,
+			});
+			continue;
+		}
 		const text =
 			item.type === "text"
 				? (item.text ?? "")
@@ -188,6 +216,7 @@ export function applyPage(
 			sender: item.sender,
 			time: item.time,
 			text,
+			localHidden: false,
 			formatted: item.formatted,
 			hasSpoiler: item.hasSpoiler,
 			edited: Boolean(item.editedAt),

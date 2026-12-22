@@ -14,6 +14,7 @@ const mode = (v: unknown): v is Mode =>
 	str(v) && ["online", "away", "dnd", "invisible"].includes(v);
 const accents = ["teal", "amber", "indigo", "rose", "sage", "slate"];
 const badgeKinds = ["owner", "admin", "federated_owner", "bot", "custom"];
+const reportCategories = ["spam", "harassment", "illegal", "privacy", "other"];
 function badge(b: Badge) {
 	return (
 		!!b &&
@@ -37,9 +38,11 @@ function member(m: Member) {
 		(m.bio === undefined || (str(m.bio) && m.bio.length <= 320)) &&
 		(m.bioUpdatedAt === undefined ||
 			(num(m.bioUpdatedAt) && m.bioUpdatedAt >= 0)) &&
-		(m.homepage === undefined || (str(m.homepage) && m.homepage.length <= 512)) &&
+		(m.homepage === undefined ||
+			(str(m.homepage) && m.homepage.length <= 512)) &&
 		(m.siteKey === undefined || (str(m.siteKey) && m.siteKey.length <= 32)) &&
-		(m.siteName === undefined || (str(m.siteName) && m.siteName.length <= 64)) &&
+		(m.siteName === undefined ||
+			(str(m.siteName) && m.siteName.length <= 64)) &&
 		(m.siteUrl === undefined || (str(m.siteUrl) && m.siteUrl.length <= 512)) &&
 		(m.siteAccent === undefined ||
 			(str(m.siteAccent) && accents.includes(m.siteAccent))) &&
@@ -101,6 +104,7 @@ function item(m: Message, c: string) {
 				bool(m.voice.remote) &&
 				(m.voice.expires === null || Number.isSafeInteger(m.voice.expires)))) &&
 		(str(m.replyTo) || m.replyTo === null) &&
+		(m.localHidden === undefined || bool(m.localHidden)) &&
 		(m.canRedact === undefined || bool(m.canRedact)) &&
 		(m.canEdit === undefined || bool(m.canEdit)) &&
 		(m.formatted === undefined || str(m.formatted)) &&
@@ -135,6 +139,34 @@ export function serverFrame(raw: unknown): raw is ServerV1 {
 	if (!v) return false;
 	if (v.type === "hello") return v.version === 1 && mode(v.mode);
 	if (v.type === "error") return str(v.code);
+	if (v.type === "capabilities") {
+		const c = v.capabilities;
+		return (
+			!!c &&
+			bool(c.owner) &&
+			bool(c.moderate) &&
+			bool(c.reports) &&
+			(c.reverifiedUntil === null ||
+				(num(c.reverifiedUntil) && c.reverifiedUntil > 0))
+		);
+	}
+	if (v.type === "owner_reports") {
+		return (
+			num(v.pendingCount) &&
+			v.pendingCount >= 0 &&
+			bool(v.mailConfigured) &&
+			(v.latest === undefined ||
+				(!!v.latest &&
+					num(v.latest.id) &&
+					v.latest.id > 0 &&
+					str(v.latest.channel) &&
+					str(v.latest.eventId) &&
+					str(v.latest.category) &&
+					reportCategories.includes(v.latest.category) &&
+					num(v.latest.createdAt) &&
+					v.latest.createdAt > 0))
+		);
+	}
 	if (!str(v.channel)) return false;
 	switch (v.type) {
 		case "snapshot":
@@ -165,7 +197,9 @@ export function serverFrame(raw: unknown): raw is ServerV1 {
 				Array.isArray(v.eventIds) &&
 				v.eventIds.length > 0 &&
 				v.eventIds.length <= 32 &&
-				v.eventIds.every((id) => str(id) && id.startsWith("$") && id.length <= 512)
+				v.eventIds.every(
+					(id) => str(id) && id.startsWith("$") && id.length <= 512,
+				)
 			);
 		case "resync_required":
 			return str(v.code);

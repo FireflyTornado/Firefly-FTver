@@ -179,6 +179,12 @@ export class Mock implements Source {
 			badges: this.actor.badge
 				? [{ kind: "owner", label: this.actor.badge }]
 				: [],
+			capabilities: {
+				owner: false,
+				moderate: false,
+				reports: false,
+				reverifiedUntil: null,
+			},
 			membership: "active",
 			confirmedAt: now,
 			joinedAt: now,

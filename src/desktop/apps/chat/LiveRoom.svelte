@@ -2,7 +2,13 @@
 import { onMount, tick, untrack } from "svelte";
 import { preferences } from "../../core/preferences";
 import Brand from "./Brand.svelte";
-import type { Member, Mode, SearchHit } from "./contracts";
+import type {
+	Member,
+	MemberSanctionSummary,
+	Mode,
+	ReportCategory,
+	SearchHit,
+} from "./contracts";
 import {
 	badgeTone,
 	groupRoster,
@@ -80,6 +86,66 @@ let msgMenu = $state<{
 	inThread: boolean;
 } | null>(null);
 let detailsMsg = $state<Message | null>(null);
+
+let memberSanctionStatus = $state<MemberSanctionSummary | null>(null);
+let memberSanctionLoading = $state(false);
+
+let reportDraft = $state<{
+	channel: Channel;
+	eventId: string;
+	targetMxid: string;
+	category: ReportCategory;
+	note: string;
+	busy: boolean;
+	error: string;
+} | null>(null);
+
+type ModActionType =
+	| "mute"
+	| "unmute"
+	| "ban"
+	| "unban"
+	| "force_logout"
+	| "matrix_redact"
+	| "local_hide"
+	| "local_restore"
+	| "remote_block"
+	| "remote_unblock"
+	| "switch";
+
+let modDialog = $state<{
+	action: ModActionType;
+	targetLabel: string;
+	targetMxid?: string;
+	channel?: Channel;
+	channelName?: string;
+	eventId?: string;
+	switchKey?: string;
+	switchEnabled?: boolean;
+	scope: "site" | "channel";
+	durationSec: string; // "" = permanent, otherwise integer seconds
+	reason: string;
+	busy: boolean;
+	error: string;
+} | null>(null);
+
+let reverifyEmail = $state("");
+let reverifyPassword = $state("");
+let reverifyBusy = $state(false);
+let reverifyError = $state("");
+let pendingAfterReverify = $state<(() => Promise<void>) | null>(null);
+let pendingReportsDeepLink = $state(false);
+let reportsLoading = $state(false);
+let reportsError = $state("");
+let reportsFilter = $state<"pending" | "resolved" | "dismissed" | "all">("pending");
+
+const reportCategoryLabels: Record<ReportCategory, string> = {
+	spam: "垃圾广告 / 刷屏",
+	harassment: "骚扰 / 辱骂",
+	illegal: "违法违规 / 危险内容",
+	privacy: "隐私泄露",
+	other: "其他",
+};
 
 let editing = $state<{
 	channel: Channel;
@@ -183,6 +249,11 @@ function clear(hard = false) {
 	editing = null;
 	sheet = lastRead = "";
 	detailsMsg = null;
+	reportDraft = null;
+	modDialog = null;
+	pendingAfterReverify = null;
+	reverifyError = "";
+	reverifyPassword = "";
 	typed = 0;
 	$notice = null;
 	$badge = 0;
@@ -206,6 +277,15 @@ function clear(hard = false) {
 	}
 }
 const live = new Live(clear, notify);
+live.onOwnerReportNotice = (summary) => {
+	$notice = {
+		text: `茶室收到新的消息举报（待处理 ${summary.pendingCount} 条）`,
+		jump: () => {
+			shell.open();
+			void openReportsSheet();
+		},
+	};
+};
 const room = $derived(live.rooms.find((c) => c.id === live.selected));
 const channelNames = $derived(
 	Object.fromEntries(live.rooms.map((c) => [c.id, c.name])),
@@ -249,6 +329,267 @@ const profileMember = $derived.by((): Member | undefined => {
 $effect(() => {
 	if (profileMxid && !profileMember) profileMxid = "";
 });
+
+$effect(() => {
+	const target = profileMember;
+	const ch = room?.id;
+	if (!target || !live.isOwner || target.mxid === live.user?.mxid) {
+		memberSanctionStatus = null;
+		memberSanctionLoading = false;
+		return;
+	}
+	const mx = target.mxid;
+	memberSanctionLoading = true;
+	void live.loadAdminMemberStatus(mx, ch).then((st) => {
+		if (profileMxid === mx) {
+			memberSanctionStatus = st;
+			memberSanctionLoading = false;
+		}
+	});
+});
+
+$effect(() => {
+	if (!live.isOwner && (sheet === "待处理举报" || sheet === "管理确认" || sheet === "站长身份复核")) {
+		sheet = "";
+		modDialog = null;
+		pendingAfterReverify = null;
+	}
+});
+
+$effect(() => {
+	if (pendingReportsDeepLink && live.isOwner && live.rooms.length) {
+		pendingReportsDeepLink = false;
+		void openReportsSheet();
+	}
+});
+
+async function openReportsSheet(filter: "pending" | "resolved" | "dismissed" | "all" = "pending") {
+	if (!live.isOwner) return;
+	reportsFilter = filter;
+	reportsLoading = true;
+	reportsError = "";
+	openSheet("待处理举报");
+	const [res] = await Promise.all([
+		live.loadAdminReports(filter),
+		live.loadAdminStatus(),
+	]);
+	reportsLoading = false;
+	if (!res.ok) reportsError = res.error ?? "加载举报失败";
+}
+
+function openReportDialog(m: Message) {
+	if (!room) return;
+	reportDraft = {
+		channel: room.id,
+		eventId: m.id,
+		targetMxid: m.sender,
+		category: "spam",
+		note: "",
+		busy: false,
+		error: "",
+	};
+	openSheet("举报消息");
+}
+
+async function submitReportForm() {
+	const d = reportDraft;
+	if (!d || d.busy) return;
+	d.busy = true;
+	d.error = "";
+	const res = await live.reportMessage(d.channel, d.eventId, d.category, d.note);
+	if (reportDraft !== d) return;
+	d.busy = false;
+	if (res.ok) {
+		reportDraft = null;
+		closeSheet();
+		showToast(res.deduplicated ? "已提交过该消息的举报，无需重复提交" : "举报已提交，站长将尽快核对");
+		return;
+	}
+	d.error = res.error ?? "举报提交失败";
+}
+
+function openModDialog(opts: {
+	action: ModActionType;
+	targetLabel: string;
+	targetMxid?: string;
+	channel?: Channel;
+	channelName?: string;
+	eventId?: string;
+	switchKey?: string;
+	switchEnabled?: boolean;
+}) {
+	if (!live.isOwner) return;
+	profileMxid = "";
+	modDialog = {
+		action: opts.action,
+		targetLabel: opts.targetLabel,
+		targetMxid: opts.targetMxid,
+		channel: opts.channel ?? room?.id,
+		channelName: opts.channelName ?? room?.name,
+		eventId: opts.eventId,
+		switchKey: opts.switchKey,
+		switchEnabled: opts.switchEnabled,
+		scope: "site",
+		durationSec: opts.action === "mute" ? "3600" : "",
+		reason: "",
+		busy: false,
+		error: "",
+	};
+	openSheet("管理确认");
+}
+
+function modActionTitle(action: ModActionType): string {
+	switch (action) {
+		case "mute":
+			return "禁言本站成员";
+		case "unmute":
+			return "解除成员禁言";
+		case "ban":
+			return "封禁本站成员";
+		case "unban":
+			return "解除成员封禁";
+		case "force_logout":
+			return "强制注销全部茶室会话";
+		case "matrix_redact":
+			return "Matrix 撤回消息";
+		case "local_hide":
+			return "本站隐藏消息";
+		case "local_restore":
+			return "恢复本站显示";
+		case "remote_block":
+			return "按完整 MXID 屏蔽远端用户";
+		case "remote_unblock":
+			return "解除远端用户屏蔽";
+		case "switch":
+			return "切换紧急开关";
+	}
+}
+
+async function executeModDialog() {
+	const d = modDialog;
+	if (!d || d.busy) return;
+	const reason = d.reason.trim();
+	if (!reason) {
+		d.error = "请填写操作原因";
+		return;
+	}
+	d.busy = true;
+	d.error = "";
+	let res: { ok: boolean; needsReverify?: boolean; error?: string };
+	try {
+		if (d.action === "mute" || d.action === "unmute" || d.action === "ban" || d.action === "unban") {
+			res = await live.applyAdminSanction({
+				targetMxid: d.targetMxid ?? "",
+				action: d.action,
+				scope: d.scope,
+				channel: d.scope === "channel" ? d.channel : undefined,
+				durationSec:
+					(d.action === "mute" || d.action === "ban") && d.durationSec
+						? Number(d.durationSec)
+						: null,
+				reason,
+			});
+		} else if (d.action === "force_logout") {
+			res = await live.forceLogoutMember(d.targetMxid ?? "", reason);
+		} else if (d.action === "matrix_redact") {
+			res = await live.adminRedactMessage(
+				d.channel ?? live.selected,
+				d.eventId ?? "",
+				reason,
+			);
+		} else if (d.action === "local_hide") {
+			res = await live.adminHideMessage(
+				d.channel ?? live.selected,
+				d.eventId ?? "",
+				reason,
+			);
+		} else if (d.action === "local_restore") {
+			res = await live.adminRestoreMessage(
+				d.channel ?? live.selected,
+				d.eventId ?? "",
+				reason,
+			);
+		} else if (d.action === "remote_block") {
+			res = await live.adminBlockRemote(d.targetMxid ?? "", reason);
+		} else if (d.action === "remote_unblock") {
+			res = await live.adminUnblockRemote(d.targetMxid ?? "", reason);
+		} else if (d.action === "switch") {
+			res = await live.adminSetSwitch(
+				d.switchKey ?? "",
+				Boolean(d.switchEnabled),
+				reason,
+			);
+		} else {
+			res = { ok: false, error: "未知操作" };
+		}
+	} finally {
+		if (modDialog === d) d.busy = false;
+	}
+	if (res.needsReverify) {
+		pendingAfterReverify = async () => {
+			sheet = "管理确认";
+			await executeModDialog();
+		};
+		reverifyError = "";
+		reverifyPassword = "";
+		sheet = "站长身份复核";
+		return;
+	}
+	if (!res.ok) {
+		if (modDialog === d) d.error = res.error ?? "操作失败";
+		return;
+	}
+	const finishedAction = d.action;
+	modDialog = null;
+	if (finishedAction === "switch") {
+		await openReportsSheet(reportsFilter);
+	} else {
+		closeSheet();
+	}
+	showToast(`${modActionTitle(finishedAction)}已生效`);
+}
+
+async function handleReportAction(reportId: number, status: "resolved" | "dismissed") {
+	const run = async () => {
+		const res = await live.handleAdminReport(reportId, status, "");
+		if (res.needsReverify) {
+			pendingAfterReverify = run;
+			reverifyError = "";
+			reverifyPassword = "";
+			sheet = "站长身份复核";
+			return;
+		}
+		if (!res.ok) {
+			reportsError = res.error ?? "标记失败";
+			return;
+		}
+		showToast(status === "resolved" ? "已标记为已处理" : "已忽略该举报");
+		await openReportsSheet(reportsFilter);
+	};
+	await run();
+}
+
+async function submitOwnerReverify(e: Event) {
+	e.preventDefault();
+	if (reverifyBusy) return;
+	reverifyBusy = true;
+	reverifyError = "";
+	const res = await live.reverifyOwner(reverifyEmail, reverifyPassword);
+	reverifyBusy = false;
+	reverifyPassword = "";
+	if (!res.ok) {
+		reverifyError = res.error ?? "身份复核失败（不影响正常聊天）";
+		return;
+	}
+	const next = pendingAfterReverify;
+	pendingAfterReverify = null;
+	if (next) {
+		await next();
+	} else {
+		closeSheet();
+		showToast("站长身份复核成功");
+	}
+}
 
 function openProfile(mxid: string) {
 	if (!mxid) return;
@@ -516,6 +857,7 @@ function quote(id: string) {
 	const target = room?.items.find((m) => m.id === id);
 	if (!target) return "查看原消息";
 	if (target.withdrawn) return "原消息已撤回";
+	if (target.localHidden) return "原消息已在本站隐藏";
 	return safePlainText(target.text, 90);
 }
 function person(mx: string) {
@@ -1058,6 +1400,9 @@ onMount(() => {
 	const qsChannel = qs.get("channel");
 	const qsMessage = qs.get("message");
 	const qsThread = qs.get("thread");
+	if (qs.get("reports") === "1") {
+		pendingReportsDeepLink = true;
+	}
 	if (qsMessage || qsThread) {
 		pendingJump = {
 			channel: qsChannel === "lobby" ? "lobby" : "local",
@@ -1104,7 +1449,7 @@ function resume() {
 <button class="rooms" class:on={c===room} disabled={live.busy} onclick={()=>change(c.id)}>
 <span class="roomicon" class:sky={c.id==="lobby"}><Icon name={c.id==="lobby"?"Globe":"Coffee"}/></span>
 <span class="grow"><span class="row"><b>{c.name}</b></span>
-<span class="row"><span class="preview">{last?(last.withdrawn?"消息已撤回":safePlainText(last.text, 90)):c.intro}</span>{#if c.ready&&c.unseen.length}<span class="count">{c.unseen.length}</span>{/if}</span></span></button>
+<span class="row"><span class="preview">{last?(last.withdrawn?"消息已撤回":last.localHidden?"该消息已在本站隐藏":safePlainText(last.text, 90)):c.intro}</span>{#if c.ready&&c.unseen.length}<span class="count">{c.unseen.length}</span>{/if}</span></span></button>
 {/each}
 <Garden/>
 <div class="identity">
@@ -1145,6 +1490,12 @@ function resume() {
 <button class="icon" aria-label="搜索消息" title="搜索消息" onclick={()=>openSheet("搜索消息")}><Icon name="Search"/></button>
 <button class="icon wide" aria-label="切换排列" title="切换排列" onclick={()=> $options.compact=!$options.compact}><Icon name="Rows3"/></button>
 <button class="icon" class:active={members && panelView==="members"} aria-label="频道详情" title="频道详情" onclick={()=>{if(members&&panelView==="members")closePanel();else{rememberFocus();if(panelView==="thread")live.closeThread();panelView="members";panel=true}}}><Icon name="Users"/></button>
+{/if}
+{#if live.isOwner}
+<button class="icon owner-report-btn" class:active={sheet==="待处理举报"} aria-label="举报与应急管理" title="举报与应急管理" onclick={()=>void openReportsSheet("pending")}>
+	<Icon name="Shield"/>
+	{#if (live.ownerReports?.pendingCount ?? 0) > 0}<span class="owner-badge">{live.ownerReports?.pendingCount}</span>{/if}
+</button>
 {/if}
 <button class="icon" aria-label="更多选项" title="更多选项" disabled={live.busy} onclick={()=>openSheet("茶室菜单")}><Icon name="MoreHorizontal"/></button>
 </div>
@@ -1197,6 +1548,13 @@ function resume() {
 {@const isStickerMedia=!!(m.sticker && m.media)}
 {#if !prev||new Date(prev.time).toDateString()!==new Date(m.time).toDateString()}<div class="day">{new Date(m.time).toLocaleDateString()}</div>{/if}
 {#if m.withdrawn}<div class="sys"><span>消息已撤回</span></div>
+{:else if m.localHidden}
+<div class="sys hidden-msg" data-event={m.id}>
+	<span>该消息已在本站隐藏（仅本站过滤，未全网撤回）</span>
+	{#if live.isOwner}
+		<button type="button" class="restore-inline-btn" onclick={() => openModDialog({ action: "local_restore", targetLabel: m.id, channel: room.id, channelName: room.name, eventId: m.id })}>恢复显示</button>
+	{/if}
+</div>
 {:else}
 <div class="msg" class:mine class:chain class:hit={highlighted===m.id} data-event={m.id}>
 {#if chain}<div class="spacer"></div>{:else}
@@ -1319,7 +1677,7 @@ function resume() {
 	</div>
 {/if}
 {#if live.conflicts[room.id]}<div class="row">另一标签已更新草稿<button onclick={()=>live.clearDraft(live.selected,true)}>载入新版</button><button onclick={()=>live.syncDraft(live.selected,true)}>保留本页</button></div>{/if}
-{#if joining}<div class="consent">仅限本地测试。昵称、头像、消息可能跨站展示及同步。加入即同意<button onclick={()=>openSheet("茶室规则")}>茶室规则 v{live.user.rulesVersion}</button>与<button onclick={()=>openSheet("隐私说明")}>隐私说明</button>。</div>
+{#if joining}<div class="consent"><span>仅限本地测试。昵称、头像、消息可能跨站展示及同步。加入即同意<button type="button" onclick={()=>openSheet("茶室规则")}>茶室规则 v{live.user.rulesVersion}</button>与<button type="button" onclick={()=>openSheet("隐私说明")}>隐私说明</button>。</span><button type="button" class="join-now-btn" disabled={live.busy} onclick={()=>void live.joinTea()}>同意规则并加入茶室</button></div>
 {:else if !room.canSend}<small>当前只读，草稿已保留</small>{/if}
 {#each live.tasks[room.id] as task}
 <div class="delivery">{task.state}{#if ["发送失败","已取消","结果未知"].includes(task.state)}<button onclick={()=>live.retryTask(live.selected,task)}>{task.state==="结果未知"?"查询":"恢复草稿"}</button>{/if}</div>
@@ -1612,6 +1970,10 @@ function resume() {
 		reactBusy={Boolean(room.reactBusy)}
 		pinBusy={Boolean(room.pinBusy)}
 		inThread={msgMenu.inThread}
+		canReport={Boolean(live.user?.membership === "active" && room.membership === "join" && room.canRead)}
+		canModerate={live.isOwner}
+		canMatrixRedact={Boolean(live.isOwner && room.canMatrixRedact)}
+		isRemoteSender={Boolean(room.roster.find((p) => p.mxid === m.sender)?.source === "matrix" || (m.sender && !m.sender.startsWith("@_chat_")))}
 		onClose={closeMenu}
 		onReply={() => {
 			if (msgMenu?.inThread) {
@@ -1632,6 +1994,11 @@ function resume() {
 			openSheet("消息详情");
 		}}
 		onRedact={() => void live.withdraw(m.id, m.txn)}
+		onReport={() => openReportDialog(m)}
+		onAdminRedact={() => openModDialog({ action: "matrix_redact", targetLabel: `${person(m.sender)} 的消息`, targetMxid: m.sender, channel: room.id, channelName: room.name, eventId: m.id })}
+		onAdminHide={() => openModDialog({ action: "local_hide", targetLabel: `${person(m.sender)} 的消息`, targetMxid: m.sender, channel: room.id, channelName: room.name, eventId: m.id })}
+		onAdminRestore={() => openModDialog({ action: "local_restore", targetLabel: m.id, targetMxid: m.sender, channel: room.id, channelName: room.name, eventId: m.id })}
+		onAdminBlockRemote={() => openModDialog({ action: "remote_block", targetLabel: `${person(m.sender)}（${m.sender}）`, targetMxid: m.sender, channel: room.id, channelName: room.name })}
 	/>
 {/if}
 
@@ -1646,6 +2013,9 @@ function resume() {
 {#if room?.ready && room.canRead}
 	<button onclick={()=>{sheet="";openThreads(true)}}>频道线程</button>
 	<button onclick={()=>{sheet="";openSites(true)}}>互联友站</button>
+{/if}
+{#if live.isOwner}
+	<button onclick={()=>{void openReportsSheet("pending")}}>举报与应急管理{#if (live.ownerReports?.pendingCount ?? 0) > 0} ({live.ownerReports?.pendingCount}){/if}</button>
 {/if}
 <button onclick={()=>{closeSheet();shell.settings()}}>茶室设置</button>
 <button disabled={live.busy} onclick={()=>{closeSheet();void live.start()}}>重新连接</button>
@@ -1709,6 +2079,184 @@ function resume() {
 		onJump={jumpFromSearch}
 		onClose={closeSheet}
 	/>
+{:else if sheet==="举报消息" && reportDraft}
+	<form class="gov-form" onsubmit={(e) => { e.preventDefault(); void submitReportForm(); }}>
+		<p class="gov-hint">举报将持久化提交给站长核对。举报不会自动处罚成员，也不会向被举报者披露你的身份。</p>
+		<label>
+			<span>举报分类</span>
+			<select bind:value={reportDraft.category} disabled={reportDraft.busy}>
+				{#each Object.entries(reportCategoryLabels) as [k, label]}
+					<option value={k}>{label}</option>
+				{/each}
+			</select>
+		</label>
+		<label>
+			<span>简短补充（可选，最多 200 字）</span>
+			<textarea rows="3" maxlength="200" bind:value={reportDraft.note} disabled={reportDraft.busy} placeholder="简要说明违规情况…"></textarea>
+		</label>
+		{#if reportDraft.error}<p class="gov-err" role="alert">{reportDraft.error}</p>{/if}
+		<div class="row gov-actions">
+			<button type="button" onclick={closeSheet} disabled={reportDraft.busy}>取消</button>
+			<button type="submit" class="primary" disabled={reportDraft.busy}>{reportDraft.busy ? "提交中…" : "提交举报"}</button>
+		</div>
+	</form>
+{:else if sheet==="管理确认" && modDialog}
+	<form class="gov-form" onsubmit={(e) => { e.preventDefault(); void executeModDialog(); }}>
+		<h3>{modActionTitle(modDialog.action)}</h3>
+		<dl class="details-list">
+			<dt>操作对象</dt>
+			<dd>{modDialog.targetLabel}{#if modDialog.targetMxid && !modDialog.targetLabel.includes(modDialog.targetMxid)}（<code>{modDialog.targetMxid}</code>）{/if}</dd>
+			{#if modDialog.eventId}
+				<dt>事件标识</dt>
+				<dd><code>{modDialog.eventId}</code></dd>
+			{/if}
+		</dl>
+		{#if ["mute", "unmute", "ban", "unban"].includes(modDialog.action)}
+			<fieldset class="gov-scope">
+				<legend>作用范围（必选，默认整个本站茶室）</legend>
+				<label class="radio-row">
+					<input type="radio" name="modScope" value="site" bind:group={modDialog.scope} disabled={modDialog.busy} />
+					<span>整个本站茶室（全站优先生效）</span>
+				</label>
+				{#if modDialog.channel}
+					<label class="radio-row">
+						<input type="radio" name="modScope" value="channel" bind:group={modDialog.scope} disabled={modDialog.busy} />
+						<span>仅当前频道（{modDialog.channelName || modDialog.channel}，不影响另一频道）</span>
+					</label>
+				{/if}
+			</fieldset>
+		{/if}
+		{#if modDialog.action === "mute" || modDialog.action === "ban"}
+			<label>
+				<span>生效期限</span>
+				<select bind:value={modDialog.durationSec} disabled={modDialog.busy}>
+					<option value="600">10 分钟</option>
+					<option value="3600">1 小时</option>
+					<option value="86400">24 小时</option>
+					<option value="604800">7 天</option>
+					<option value="">永久（直至手动解除）</option>
+				</select>
+			</label>
+		{/if}
+		<div class="gov-impact" role="note">
+			{#if modDialog.action === "mute"}
+				禁言允许继续阅读，但禁止发言、编辑、线程、上传与回应；频道与全站独立生效，解除一层不会清除另一层。
+			{:else if modDialog.action === "ban"}
+				封禁禁止对应范围成员访问及重新加入；全站封禁立即撤销全部茶室会话且禁止重新交换，不影响主站 Waline 账号。公开游客频道内容仍可能被匿名访客读取。
+			{:else if modDialog.action === "unmute" || modDialog.action === "unban"}
+				仅解除所选范围（{modDialog.scope === "site" ? "整个本站茶室" : `仅频道 ${modDialog.channelName || modDialog.channel}`}）的限制，另一层的生效限制不会被清除。
+			{:else if modDialog.action === "force_logout"}
+				将立即注销该成员在茶室的全部活跃设备会话（含 WebSocket），不影响主站 Waline 账号，可重新登录。
+			{:else if modDialog.action === "matrix_redact"}
+				将调用 Matrix 房间撤回权限撤回原消息（同步至房间内客户端）；若房间权限不足将被服务端拒绝。
+			{:else if modDialog.action === "local_hide"}
+				仅在本站茶室隐藏该消息（覆盖时间线、搜索、引用、置顶、线程、摘要与媒体读取），不会从 Matrix 或外站撤回，也不删除共享媒体，可随时恢复。
+			{:else if modDialog.action === "local_restore"}
+				将恢复该消息及其媒体在本站茶室的展示。
+			{:else if modDialog.action === "remote_block"}
+				按完整 MXID 在本站过滤该远端用户的消息、搜索、引用、置顶、线程、头像与媒体，不影响外站服务器，可随时解除。
+			{:else if modDialog.action === "remote_unblock"}
+				解除本站对该远端 MXID 的过滤。
+			{:else if modDialog.action === "switch"}
+				即将{modDialog.switchEnabled ? "开启" : "关闭"}紧急开关 <code>{modDialog.switchKey}</code>。注意：暂停互联仅作用于网关业务流，不等同于关闭 Homeserver 联邦传输，亦无法撤回已送达 Homeserver 的请求。
+			{/if}
+		</div>
+		<label>
+			<span>操作原因（必填，记入审计日志，最多 200 字）</span>
+			<input type="text" maxlength="200" required bind:value={modDialog.reason} disabled={modDialog.busy} placeholder="简述原因…" />
+		</label>
+		{#if modDialog.error}<p class="gov-err" role="alert">{modDialog.error}</p>{/if}
+		<div class="row gov-actions">
+			<button type="button" onclick={closeSheet} disabled={modDialog.busy}>取消</button>
+			<button type="submit" class="danger-btn" disabled={modDialog.busy}>{modDialog.busy ? "执行中…" : "确认执行"}</button>
+		</div>
+	</form>
+{:else if sheet==="站长身份复核"}
+	<form class="gov-form" onsubmit={submitOwnerReverify}>
+		<p class="gov-hint">执行敏感管理操作前需核验当前站长 Waline 身份。复核失败将被拒绝，但不会打断当前聊天会话。</p>
+		<label>
+			<span>站长 Waline 邮箱</span>
+			<input type="email" required bind:value={reverifyEmail} disabled={reverifyBusy} placeholder="输入站长账号邮箱" />
+		</label>
+		<label>
+			<span>Waline 密码</span>
+			<input type="password" autocomplete="off" required bind:value={reverifyPassword} disabled={reverifyBusy} placeholder="输入密码以复核身份" />
+		</label>
+		{#if reverifyError}<p class="gov-err" role="alert">{reverifyError}</p>{/if}
+		<div class="row gov-actions">
+			<button type="button" onclick={() => { pendingAfterReverify = null; closeSheet(); }} disabled={reverifyBusy}>取消</button>
+			<button type="submit" class="primary" disabled={reverifyBusy}>{reverifyBusy ? "核验中…" : "确认复核"}</button>
+		</div>
+	</form>
+{:else if sheet==="待处理举报" && live.isOwner}
+	<div class="gov-reports">
+		{#if live.reportMailStatus && !live.reportMailStatus.configured}
+			<p class="gov-warn" role="status">邮件提醒未配置（当前仅启用站内通知）：{live.reportMailStatus.unavailableReason}</p>
+		{:else if live.reportMailStatus}
+			<p class="gov-hint">邮件提醒已启用（每 {Math.round(live.reportMailStatus.windowSeconds / 60)} 分钟最多 1 封，今日已发 {live.reportMailStatus.dayCount}/{live.reportMailStatus.dailyLimit} 封）。</p>
+		{/if}
+		<div class="row gov-tabs">
+			{#each [["pending", "待处理"], ["resolved", "已处理"], ["dismissed", "已忽略"], ["all", "全部"]] as [st, label]}
+				<button type="button" class:on={reportsFilter === st} onclick={() => void openReportsSheet(st as "pending" | "resolved" | "dismissed" | "all")}>{label}</button>
+			{/each}
+		</div>
+		{#if reportsError}<p class="gov-err" role="alert">{reportsError}</p>{/if}
+		{#if reportsLoading}
+			<p class="gov-hint">正在加载举报记录…</p>
+		{:else if !live.reportList.length}
+			<p class="gov-hint">当前分类暂无举报记录。</p>
+		{:else}
+			{#each live.reportList as rep (rep.id)}
+				<article class="report-item">
+					<div class="row">
+						<b>#{rep.id} · {reportCategoryLabels[rep.category] ?? rep.category}</b>
+						<small>{channelNames[rep.channel] ?? rep.channel} · {new Date(rep.createdAt).toLocaleString("zh-CN")}</small>
+					</div>
+					<small class="ellipsis">被举报者：<code>{rep.targetMxid}</code> · 举报人：<code>{rep.reporterMxid}</code></small>
+					<small class="ellipsis">事件：<code>{rep.eventId}</code></small>
+					{#if rep.note}<p class="report-note">补充：{rep.note}</p>{/if}
+					<div class="row report-actions">
+						<button type="button" onclick={() => {
+							const ch = rep.channel as Channel;
+							closeSheet();
+							if (live.selected !== ch) change(ch);
+							pendingJump = { channel: ch, messageId: rep.eventId, fromSearch: false };
+						}}>定位消息</button>
+						{#if rep.status === "pending"}
+							<button type="button" class="primary" onclick={() => void handleReportAction(rep.id, "resolved")}>标记已处理</button>
+							<button type="button" onclick={() => void handleReportAction(rep.id, "dismissed")}>忽略</button>
+						{:else}
+							<small>状态：{rep.status === "resolved" ? "已处理" : "已忽略"}</small>
+						{/if}
+					</div>
+				</article>
+			{/each}
+		{/if}
+		{#if live.adminStatus}
+			<details class="gov-switches">
+				<summary>紧急开关（独立生效与分别恢复）</summary>
+				<p class="gov-hint">说明：暂停互联仅暂停网关互联业务流，不等同于关闭 Homeserver 联邦传输，无法撤回已送达请求。</p>
+				{#each [
+					{ key: "pause_new_joins", label: "暂停新成员加入", on: live.adminStatus.switches.pauseNewJoins },
+					{ key: "pause_uploads", label: "暂停媒体与文件上传", on: live.adminStatus.switches.pauseUploads },
+					{ key: "site_readonly", label: "全站只读", on: live.adminStatus.switches.siteReadonly },
+					{ key: "pause_interconnect", label: "暂停互联业务", on: live.adminStatus.switches.pauseInterconnect },
+					...live.rooms.map((ch) => ({
+						key: `pause_channel:${ch.id}`,
+						label: `暂停频道「${ch.name}」`,
+						on: Boolean(live.adminStatus?.switches.pausedChannels[ch.id]),
+					})),
+				] as sw (sw.key)}
+					<div class="row switch-row">
+						<span>{sw.label}：<b>{sw.on ? "已开启" : "正常"}</b></span>
+						<button type="button" class:danger-btn={!sw.on} onclick={() => openModDialog({ action: "switch", targetLabel: sw.label, switchKey: sw.key, switchEnabled: !sw.on })}>
+							{sw.on ? "恢复正常" : "紧急开启"}
+						</button>
+					</div>
+				{/each}
+			</details>
+		{/if}
+	</div>
 {/if}
 </section>
 {/if}
@@ -1716,11 +2264,22 @@ function resume() {
 	<MemberCard
 		member={profileMember}
 		channel={room?.canRead ? room.id : ""}
+		channelName={room?.name ?? ""}
 		isSelf={profileMember.mxid === live.user?.mxid}
 		canMention={!!(room?.ready && room.canSend && profileMember.mxid !== live.user?.mxid && room.roster.some((m) => m.mxid === profileMember.mxid))}
+		canModerate={live.isOwner && profileMember.mxid !== live.user?.mxid}
+		sanctionStatus={memberSanctionStatus}
+		sanctionLoading={memberSanctionLoading}
 		onClose={closeProfile}
 		onMention={mentionFromCard}
 		onSaveBio={(bio) => live.saveBio(bio)}
+		onModerate={(action) => openModDialog({
+			action,
+			targetLabel: profileMember.name,
+			targetMxid: profileMember.mxid,
+			channel: room?.id,
+			channelName: room?.name,
+		})}
 	/>
 {/if}
 </div>

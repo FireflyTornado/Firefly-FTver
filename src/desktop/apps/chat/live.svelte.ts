@@ -1,20 +1,31 @@
 import type {
+	AdminStatusView,
 	Admission,
 	Announcement,
 	BioResponse,
+	Capabilities,
 	ChannelInfo,
 	ClientV1,
 	Directory,
 	EditResponse,
+	EmergencySwitchesView,
 	InterconnectNotice,
+	MailStatusView,
 	MediaConfig,
 	Member,
 	MemberList,
+	MemberSanctionSummary,
 	Mode,
+	OwnerReportSummary,
 	Page,
 	PinList,
 	Reactions,
 	Redaction,
+	ReportCategory,
+	ReportRecord,
+	ReportStatus,
+	ReportSubmitResult,
+	SanctionRequest,
 	SearchResponse,
 	ServerV1,
 	Session,
@@ -38,6 +49,7 @@ import {
 type Frame = Extract<ServerV1, { channel: string }>;
 type LiveRoom = Room & {
 	ready: boolean;
+	canMatrixRedact: boolean;
 	channelAnnouncement: Announcement | null;
 	interconnectNotice: InterconnectNotice | null;
 	rosterLoaded: boolean;
@@ -81,6 +93,7 @@ function create(id: Channel): LiveRoom {
 		canRead: false,
 		canSend: false,
 		canPin: false,
+		canMatrixRedact: false,
 		unread: 0,
 		ready: false,
 		pinList: undefined,
@@ -161,6 +174,16 @@ export class Live {
 	directoryLoading: boolean = $state(false);
 	directoryError: string = $state("");
 	mediaConfig: MediaConfig | null = $state(null);
+	ownerReports: OwnerReportSummary | null = $state(null);
+	reportList: ReportRecord[] = $state([]);
+	reportMailStatus: MailStatusView | null = $state(null);
+	adminStatus: AdminStatusView | null = $state(null);
+	onOwnerReportNotice?: (summary: OwnerReportSummary) => void;
+	get isOwner(): boolean {
+		return Boolean(
+			this.user?.membership === "active" && this.user.capabilities?.owner,
+		);
+	}
 	threadList: ThreadListItem[] = $state([]);
 	threadListCursor: string | null = $state(null);
 	threadListLoading: boolean = $state(false);
@@ -371,6 +394,10 @@ export class Live {
 		this.directory = null;
 		this.directoryLoading = false;
 		this.directoryError = "";
+		this.ownerReports = null;
+		this.reportList = [];
+		this.reportMailStatus = null;
+		this.adminStatus = null;
 		this.closeThread(true);
 		this.threadList = [];
 		this.threadListCursor = null;
@@ -407,11 +434,18 @@ export class Live {
 				"ACCOUNT_CHANGED",
 				"ACCOUNT_DISABLED",
 				"UPSTREAM_DISABLED",
+				"SITE_BANNED",
+				"FORCE_LOGOUT",
 			].includes(f.message)
 		) {
 			credential = "";
 			this.reset();
-			this.error = `请重新登录 · ${f.message}`;
+			this.error =
+				f.message === "SITE_BANNED"
+					? "当前账号已被站长全站封禁，无法访问茶室"
+					: f.message === "FORCE_LOGOUT"
+						? "当前茶室会话已被站长注销，请重新登录"
+						: `请重新登录 · ${f.message}`;
 			return;
 		}
 		this.error = f.message;
@@ -769,6 +803,7 @@ export class Live {
 			announcement: c.canRead && c.announcement ? c.announcement.body : "",
 			canSend: c.canSend,
 			canRead: c.canRead,
+			canMatrixRedact: Boolean(c.canMatrixRedact),
 			membership: c.membership,
 			paused: c.status === "paused",
 		});
@@ -885,6 +920,29 @@ export class Live {
 						if (r.canRead && r.membership === "join") this.subscribe(r);
 				} else if (f.type === "error") {
 					if (f.code !== "READ_REJECTED") this.error = f.code;
+				} else if (f.type === "capabilities") {
+					if (this.user) {
+						this.user = { ...this.user, capabilities: f.capabilities };
+					}
+					if (!f.capabilities.owner) {
+						this.ownerReports = null;
+						this.reportList = [];
+						this.reportMailStatus = null;
+						this.adminStatus = null;
+					}
+				} else if (f.type === "owner_reports") {
+					if (this.isOwner) {
+						const prev = this.ownerReports?.pendingCount ?? 0;
+						const next: OwnerReportSummary = {
+							pendingCount: f.pendingCount,
+							mailConfigured: f.mailConfigured,
+							...(f.latest ? { latest: f.latest } : {}),
+						};
+						this.ownerReports = next;
+						if (f.pendingCount > prev) {
+							this.onOwnerReportNotice?.(next);
+						}
+					}
 				} else {
 					const r = this.rooms.find((x) => x.id === f.channel);
 					if (r?.subscribed) this.frame(r, f);
@@ -999,17 +1057,30 @@ export class Live {
 				if (
 					fresh &&
 					f.item.sender !== this.user?.mxid &&
-					f.item.type !== "redacted"
+					f.item.type !== "redacted" &&
+					f.item.type !== "hidden"
 				) {
 					r.unseen.push(f.item.id);
 					if (r.ready) void this.incoming(r, f.item);
+				}
+				if (f.item.type === "hidden") {
+					delete r.counts[f.item.id];
+					r.reactLoaded.delete(f.item.id);
+					r.reactDirty.delete(f.item.id);
+					if (this.replies[r.id] === f.item.id) delete this.replies[r.id];
+					if (this.threadReplyTo === f.item.id) this.threadReplyTo = undefined;
+					r.unseen = r.unseen.filter((id) => id !== f.item.id);
+					if (r.id === this.selected) void this.refreshPins();
 				}
 				break;
 			}
 			case "redaction":
 				redact(r, f.eventId);
 				if (this.activeThread?.channel === r.id) {
-					if (this.activeThread.rootId === f.eventId && this.activeThread.root) {
+					if (
+						this.activeThread.rootId === f.eventId &&
+						this.activeThread.root
+					) {
 						this.activeThread.root = {
 							...this.activeThread.root,
 							text: "",
@@ -1308,6 +1379,15 @@ export class Live {
 				withdrawn: true,
 			};
 		}
+		if (item.type === "hidden") {
+			return {
+				id: item.id,
+				sender: item.sender,
+				time: item.time,
+				text: "",
+				localHidden: true,
+			};
+		}
 		const text =
 			item.type === "text"
 				? (item.text ?? "")
@@ -1417,12 +1497,10 @@ export class Live {
 				}
 				if (e.message === "EDIT_WINDOW_EXPIRED")
 					return { ok: false, error: "已超过本站编辑时间窗口" };
-				if (e.status === 403)
-					return { ok: false, error: "当前无权编辑此消息" };
+				if (e.status === 403) return { ok: false, error: "当前无权编辑此消息" };
 				if (e.status === 404)
 					return { ok: false, error: "原消息已撤回或不可访问" };
-				if (e.status === 400)
-					return { ok: false, error: "消息格式不符合要求" };
+				if (e.status === 400) return { ok: false, error: "消息格式不符合要求" };
 				if (e.status === 401 || e.message === "DEVICE_CHANGED") {
 					this.fail(e, r);
 					return { ok: false, error: "登录状态已失效" };
@@ -1470,7 +1548,9 @@ export class Live {
 				append && this.threadListCursor
 					? `?cursor=${encodeURIComponent(this.threadListCursor)}`
 					: "";
-			const data = await this.api<ThreadListResponse>(`${path(r)}/threads${qs}`);
+			const data = await this.api<ThreadListResponse>(
+				`${path(r)}/threads${qs}`,
+			);
 			if (!this.current(r, v)) return;
 			if (append) {
 				const seen = new Set(this.threadList.map((x) => x.root.id));
@@ -1657,7 +1737,10 @@ export class Live {
 					const rootInMain = r.items.find((m) => m.id === t.rootId);
 					if (rootInMain) {
 						rootInMain.thread = {
-							count: Math.max(t.items.length, (rootInMain.thread?.count ?? 0) + 1),
+							count: Math.max(
+								t.items.length,
+								(rootInMain.thread?.count ?? 0) + 1,
+							),
 							latestId: tx.eventId,
 							latestSender: sender,
 							latestName: this.user?.name,
@@ -1747,6 +1830,317 @@ export class Live {
 		} catch (e) {
 			if (this.current(r, v)) this.fail(e, r);
 		}
+	}
+	async joinTea(): Promise<{ ok: boolean; error?: string }> {
+		const user = this.user;
+		if (!user || this.busy) return { ok: false, error: "当前不可加入" };
+		if (user.membership === "active") return { ok: true };
+		if (!credential) {
+			this.needsLogin = true;
+			this.status = "首次加入需验证 Waline";
+			return { ok: false, error: "请先验证 Waline 登录" };
+		}
+		const gen = this.epoch;
+		const cycle = this.cycle;
+		this.busy = true;
+		this.error = "";
+		try {
+			const admission = await this.api<Admission>(
+				"tea/join",
+				true,
+				{ rulesVersion: user.rulesVersion },
+				true,
+			);
+			if (gen !== this.epoch || cycle !== this.cycle)
+				return { ok: false, error: "状态已变化" };
+			this.disconnect(true);
+			this.user = admission;
+			this.verify = window.setTimeout(
+				() => void this.start(),
+				Math.max(1000, admission.verifyAt - Date.now()),
+			);
+			this.configure(admission.channels);
+			void this.loadDirectory();
+			void this.loadMediaConfig();
+			return { ok: true };
+		} catch (e) {
+			if (gen === this.epoch) {
+				if (e instanceof Failure && e.message === "JOIN_PAUSED") {
+					this.error = "茶室已暂停新成员加入，请稍后再试";
+					return { ok: false, error: this.error };
+				}
+				this.fail(e);
+			}
+			return {
+				ok: false,
+				error: e instanceof Failure ? e.message : "加入茶室失败",
+			};
+		} finally {
+			if (gen === this.epoch) this.busy = false;
+		}
+	}
+	async reportMessage(
+		channel: Channel,
+		eventId: string,
+		category: ReportCategory,
+		note: string,
+	): Promise<{ ok: boolean; deduplicated?: boolean; error?: string }> {
+		if (!this.user?.mxid || this.user.membership !== "active")
+			return { ok: false, error: "请先加入茶室后再举报" };
+		try {
+			const res = await this.api<ReportSubmitResult>(
+				`channels/${channel}/reports`,
+				true,
+				{ eventId, category, note },
+			);
+			return { ok: true, deduplicated: res.deduplicated };
+		} catch (e) {
+			if (e instanceof Failure) {
+				if (e.status === 429)
+					return { ok: false, error: "举报提交过于频繁，请稍后再试" };
+				if (e.status === 404)
+					return { ok: false, error: "该消息已撤回、隐藏或不可访问" };
+				if (e.status === 403)
+					return { ok: false, error: "当前无权举报该频道消息" };
+				if (e.status === 400)
+					return { ok: false, error: "举报分类或补充说明格式无效" };
+			}
+			return { ok: false, error: "举报提交失败，请稍后重试" };
+		}
+	}
+	async reverifyOwner(
+		email: string,
+		password: string,
+	): Promise<{ ok: boolean; error?: string }> {
+		if (!this.isOwner) return { ok: false, error: "当前账号无站长权限" };
+		try {
+			const response = await fetch("/api/token", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email, password }),
+				signal: AbortSignal.any([
+					this.controller.signal,
+					AbortSignal.timeout(15000),
+				]),
+			});
+			const token = (await response.json()).data?.token;
+			if (!response.ok || !token) {
+				return {
+					ok: false,
+					error: "Waline 身份复核失败，请检查账号密码（不影响正常聊天）",
+				};
+			}
+			const res = await fetch("/api/v1/admin/reverify", {
+				method: "POST",
+				headers: {
+					...(this.user ? { "X-Tea-Device": this.user.deviceTag } : {}),
+					Authorization: `Bearer ${token}`,
+				},
+				cache: "no-store",
+				signal: AbortSignal.any([
+					this.controller.signal,
+					AbortSignal.timeout(15000),
+				]),
+			});
+			const data = (await res.json()) as {
+				error?: string;
+				reverifiedUntil?: number;
+				capabilities?: Capabilities;
+			};
+			if (!res.ok) {
+				return {
+					ok: false,
+					error:
+						data.error === "REVERIFY_SUBJECT_MISMATCH"
+							? "复核账号与当前站长账号不一致（不影响正常聊天）"
+							: `身份复核被拒绝（${data.error ?? res.status}），不影响正常聊天`,
+				};
+			}
+			if (this.user && data.capabilities) {
+				this.user = { ...this.user, capabilities: data.capabilities };
+			}
+			return { ok: true };
+		} catch {
+			return { ok: false, error: "身份复核请求失败，不影响正常聊天" };
+		}
+	}
+	async loadAdminStatus(): Promise<AdminStatusView | null> {
+		if (!this.isOwner) return null;
+		try {
+			const st = await this.api<AdminStatusView>("admin/status");
+			this.adminStatus = st;
+			this.reportMailStatus = st.mail;
+			return st;
+		} catch {
+			return null;
+		}
+	}
+	async loadAdminMemberStatus(
+		mxid: string,
+		channel?: string,
+	): Promise<MemberSanctionSummary | null> {
+		if (!this.isOwner) return null;
+		try {
+			const qs = new URLSearchParams({ mxid });
+			if (channel) qs.set("channel", channel);
+			return await this.api<MemberSanctionSummary>(
+				`admin/member-status?${qs.toString()}`,
+			);
+		} catch {
+			return null;
+		}
+	}
+	async loadAdminReports(
+		status: ReportStatus | "all" = "pending",
+	): Promise<{ ok: boolean; error?: string }> {
+		if (!this.isOwner) return { ok: false, error: "无站长权限" };
+		try {
+			const data = await this.api<{
+				items: ReportRecord[];
+				mail: MailStatusView;
+			}>(`admin/reports?status=${encodeURIComponent(status)}&limit=50`);
+			this.reportList = data.items;
+			this.reportMailStatus = data.mail;
+			if (status === "pending") {
+				this.ownerReports = {
+					pendingCount: data.items.length,
+					mailConfigured: data.mail.configured,
+					...(data.items[0]
+						? {
+								latest: {
+									id: data.items[0].id,
+									channel: data.items[0].channel,
+									eventId: data.items[0].eventId,
+									category: data.items[0].category,
+									createdAt: data.items[0].createdAt,
+								},
+							}
+						: {}),
+				};
+			}
+			return { ok: true };
+		} catch (e) {
+			return {
+				ok: false,
+				error: e instanceof Failure ? e.message : "加载举报列表失败",
+			};
+		}
+	}
+	private async runAdminPost<T>(
+		endpoint: string,
+		payload: Record<string, unknown>,
+	): Promise<{
+		ok: boolean;
+		data?: T;
+		needsReverify?: boolean;
+		error?: string;
+	}> {
+		if (!this.isOwner) return { ok: false, error: "无站长权限" };
+		try {
+			const data = await this.api<T>(endpoint, true, payload);
+			return { ok: true, data };
+		} catch (e) {
+			if (e instanceof Failure) {
+				if (e.status === 403 && e.message === "OWNER_REVERIFY_REQUIRED") {
+					return {
+						ok: false,
+						needsReverify: true,
+						error: "敏感管理操作前需要复核站长身份",
+					};
+				}
+				if (e.status === 403 && e.message === "OWNER_REQUIRED") {
+					if (this.user) {
+						this.user = {
+							...this.user,
+							capabilities: {
+								owner: false,
+								moderate: false,
+								reports: false,
+								reverifiedUntil: null,
+							},
+						};
+					}
+					this.ownerReports = null;
+					this.reportList = [];
+					this.adminStatus = null;
+					return { ok: false, error: "站长权限已失效" };
+				}
+				if (e.message === "MATRIX_REDACT_FORBIDDEN") {
+					return {
+						ok: false,
+						error:
+							"本频道 Matrix 权限不足以全网撤回此消息，请改用「本站隐藏消息」",
+					};
+				}
+				return { ok: false, error: e.message };
+			}
+			return { ok: false, error: "管理请求失败，请稍后重试" };
+		}
+	}
+	handleAdminReport(
+		reportId: number,
+		status: "resolved" | "dismissed",
+		note = "",
+	) {
+		return this.runAdminPost<{ ok: true; report: ReportRecord }>(
+			"admin/reports/handle",
+			{ reportId, status, note },
+		);
+	}
+	applyAdminSanction(req: SanctionRequest) {
+		return this.runAdminPost<{ ok: true; summary: MemberSanctionSummary }>(
+			"admin/sanctions",
+			{ ...req },
+		);
+	}
+	forceLogoutMember(targetMxid: string, reason: string) {
+		return this.runAdminPost<{ ok: true; revokedDevices: number }>(
+			"admin/sessions/revoke",
+			{ targetMxid, reason },
+		);
+	}
+	adminRedactMessage(channel: Channel, eventId: string, reason: string) {
+		return this.runAdminPost<{
+			eventId: string;
+			redactionId: string;
+			scope: string;
+		}>("admin/messages/redact", { channel, eventId, reason });
+	}
+	adminHideMessage(channel: Channel, eventId: string, reason: string) {
+		return this.runAdminPost<{
+			channel: string;
+			eventId: string;
+			hidden: true;
+		}>("admin/messages/hide", { channel, eventId, reason });
+	}
+	adminRestoreMessage(channel: Channel, eventId: string, reason: string) {
+		return this.runAdminPost<{
+			channel: string;
+			eventId: string;
+			hidden: false;
+		}>("admin/messages/restore", { channel, eventId, reason });
+	}
+	adminBlockRemote(targetMxid: string, reason: string) {
+		return this.runAdminPost<{ mxid: string; blocked: true }>(
+			"admin/remote/block",
+			{ targetMxid, reason },
+		);
+	}
+	adminUnblockRemote(targetMxid: string, reason: string) {
+		return this.runAdminPost<{ mxid: string; blocked: false }>(
+			"admin/remote/unblock",
+			{ targetMxid, reason },
+		);
+	}
+	async adminSetSwitch(key: string, enabled: boolean, reason: string) {
+		const res = await this.runAdminPost<EmergencySwitchesView>(
+			"admin/switches",
+			{ key, enabled, reason },
+		);
+		if (res.ok && res.data && this.adminStatus) {
+			this.adminStatus = { ...this.adminStatus, switches: res.data };
+		}
+		return res;
 	}
 	async send(confirm = false): Promise<void> {
 		const id = this.selected;

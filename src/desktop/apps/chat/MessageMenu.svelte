@@ -16,6 +16,10 @@ let {
 	reactBusy,
 	pinBusy,
 	inThread = false,
+	canReport = false,
+	canModerate = false,
+	canMatrixRedact = false,
+	isRemoteSender = false,
 	onClose,
 	onReply,
 	onThread,
@@ -26,6 +30,11 @@ let {
 	onPin,
 	onDetails,
 	onRedact,
+	onReport,
+	onAdminRedact,
+	onAdminHide,
+	onAdminRestore,
+	onAdminBlockRemote,
 }: {
 	message: Message;
 	x: number;
@@ -39,6 +48,10 @@ let {
 	reactBusy: boolean;
 	pinBusy: boolean;
 	inThread?: boolean;
+	canReport?: boolean;
+	canModerate?: boolean;
+	canMatrixRedact?: boolean;
+	isRemoteSender?: boolean;
 	onClose: () => void;
 	onReply: () => void;
 	onThread: () => void;
@@ -49,6 +62,11 @@ let {
 	onPin: () => void;
 	onDetails: () => void;
 	onRedact: () => void;
+	onReport?: () => void;
+	onAdminRedact?: () => void;
+	onAdminHide?: () => void;
+	onAdminRestore?: () => void;
+	onAdminBlockRemote?: () => void;
 } = $props();
 
 let menuEl = $state<HTMLDivElement>();
@@ -144,7 +162,38 @@ onMount(() => {
 		<Icon name="Info" /><span>消息详情</span>
 	</button>
 
-	{#if mine && (message.canRedact || message.txn) && !message.withdrawn}
+	{#if canReport && !message.withdrawn && !message.localHidden && onReport}
+		<button type="button" role="menuitem" onclick={() => { onReport(); onClose(); }}>
+			<Icon name="Flag" /><span>举报消息</span>
+		</button>
+	{/if}
+
+	{#if canModerate && !message.withdrawn}
+		<div class="msg-menu-sep"></div>
+		{#if message.localHidden && onAdminRestore}
+			<button type="button" role="menuitem" onclick={() => { onAdminRestore(); onClose(); }}>
+				<Icon name="Eye" /><span>恢复本站显示</span>
+			</button>
+		{:else if !message.localHidden}
+			{#if canMatrixRedact && onAdminRedact}
+				<button type="button" role="menuitem" class="danger" onclick={() => { onAdminRedact(); onClose(); }}>
+					<Icon name="X" /><span>Matrix 撤回消息</span>
+				</button>
+			{/if}
+			{#if onAdminHide}
+				<button type="button" role="menuitem" class="danger" onclick={() => { onAdminHide(); onClose(); }}>
+					<Icon name="EyeOff" /><span>本站隐藏消息</span>
+				</button>
+			{/if}
+			{#if isRemoteSender && onAdminBlockRemote}
+				<button type="button" role="menuitem" class="danger" onclick={() => { onAdminBlockRemote(); onClose(); }}>
+					<Icon name="Shield" /><span>屏蔽远端用户</span>
+				</button>
+			{/if}
+		{/if}
+	{/if}
+
+	{#if mine && (message.canRedact || message.txn) && !message.withdrawn && !message.localHidden}
 		<div class="msg-menu-sep"></div>
 		{#if !confirmRedact}
 			<button
