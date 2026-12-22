@@ -35,7 +35,14 @@ import type {
 	Transaction,
 } from "./contracts";
 import { DraftSlot, forgetDrafts } from "./drafts";
-import { teaApiUrl, teaFetchInit, teaWsUrl, walineTokenUrl } from "./endpoints";
+import {
+	teaApiUrl,
+	teaFetchInit,
+	teaWalineOrigin,
+	teaWsUrl,
+	walineLoginUrl,
+	walineTokenUrl,
+} from "./endpoints";
 import { clientFrame, serverFrame } from "./frames";
 import { redactSpoilers } from "./markdown";
 import {
@@ -46,6 +53,7 @@ import {
 	redact,
 	validText,
 } from "./model";
+import { extractWalinePopupToken, walinePopupFeatures } from "./waline-popup";
 
 type AdminPostResult<T> = {
 	ok: boolean;
@@ -178,6 +186,8 @@ export class Live {
 	}>({ local: [], lobby: [] });
 	busy: boolean = $state(false);
 	needsLogin: boolean = $state(false);
+	loginPending: boolean = $state(false);
+	loginHint: string = $state("");
 	directory: Directory | null = $state(null);
 	directoryLoading: boolean = $state(false);
 	directoryError: string = $state("");
@@ -308,6 +318,9 @@ export class Live {
 	private hello = false;
 	private destroyed = false;
 	private renewed = false;
+	private popupFlowId = 0;
+	private activePopup: Window | null = null;
+	private popupCleanup?: () => void;
 	private changed = new BroadcastChannel("tea-local-session");
 	constructor(
 		private clear: (hard?: boolean) => void,
@@ -319,18 +332,49 @@ export class Live {
 		) => void,
 	) {
 		this.changed.onmessage = ({ data }) => {
+			if (this.destroyed) return;
+			const msg =
+				typeof data === "string"
+					? { type: data, deviceTag: "" }
+					: data && typeof data === "object"
+						? (data as { type?: string; deviceTag?: string })
+						: null;
+			if (!msg?.type) return;
 			// Only the tab holding an in-memory credential may renew it.
-			if (data === "verify") {
+			if (msg.type === "verify") {
 				if (credential && this.user && !this.busy) void this.checkSession();
 				return;
 			}
-			if (data === "verified") {
-				if (this.needsLogin && !this.busy) void this.start();
+			if (msg.type === "verified") {
+				if (this.needsLogin && !this.busy) void this.start(this.selected);
 				return;
 			}
-			credential = "";
-			this.reset();
-			this.error = "其他标签页已切换账号，请重新登录";
+			if (msg.type === "logout") {
+				if (!this.user) return;
+				if (
+					msg.deviceTag &&
+					this.user.deviceTag &&
+					msg.deviceTag !== this.user.deviceTag
+				)
+					return;
+				const targetChannel = this.selected;
+				if (this.user.mxid) forgetDrafts(this.user.mxid);
+				this.cancelPopupLogin(true);
+				credential = "";
+				credentialDevice = "";
+				this.reset();
+				void this.start(targetChannel);
+				return;
+			}
+			if (msg.type === "account_changed") {
+				const targetChannel = this.selected;
+				this.cancelPopupLogin(true);
+				credential = "";
+				credentialDevice = "";
+				this.reset();
+				this.error = "其他标签页已切换账号，请重新登录";
+				void this.start(targetChannel);
+			}
 		};
 	}
 	private async api<T>(
@@ -415,7 +459,22 @@ export class Live {
 		}
 		this.clear(clearRoster);
 	}
+	cancelPopupLogin(closeWindow = false): void {
+		this.popupFlowId++;
+		const cleanup = this.popupCleanup;
+		this.popupCleanup = undefined;
+		cleanup?.();
+		const popup = this.activePopup;
+		this.activePopup = null;
+		if (closeWindow && popup) {
+			try {
+				if (!popup.closed) popup.close();
+			} catch {}
+		}
+		this.loginPending = false;
+	}
 	private reset() {
+		this.cancelPopupLogin(true);
 		this.epoch++;
 		this.controller.abort();
 		this.controller = new AbortController();
@@ -442,6 +501,8 @@ export class Live {
 		this.tasks = { local: [], lobby: [] };
 		this.busy = false;
 		this.needsLogin = false;
+		this.loginPending = false;
+		this.loginHint = "";
 		this.retry = 0;
 		this.connectionFailed = false;
 		this.error = "";
@@ -471,14 +532,24 @@ export class Live {
 				"FORCE_LOGOUT",
 			].includes(f.message)
 		) {
+			const hadUser = Boolean(this.user);
+			const targetChannel = this.selected;
 			credential = "";
+			credentialDevice = "";
 			this.reset();
-			this.error =
+			const notice =
 				f.message === "SITE_BANNED"
 					? "当前账号已被站长全站封禁，无法访问茶室"
 					: f.message === "FORCE_LOGOUT"
 						? "当前茶室会话已被站长注销，请重新登录"
-						: `请重新登录 · ${f.message}`;
+						: `登录状态已失效，请重新登录 · ${f.message}`;
+			this.error = notice;
+			if (hadUser) {
+				explicitLogout(true);
+				void this.start(targetChannel).then(() => {
+					if (!this.destroyed && !this.user && !this.error) this.error = notice;
+				});
+			}
 			return;
 		}
 		this.error = f.message;
@@ -526,46 +597,122 @@ export class Live {
 			min + Math.random() * Math.min(30000, 1000 * 2 ** this.retry++),
 		);
 	}
-	async login(email: string, password: string): Promise<void> {
-		if (this.busy) return;
-		const resume = this.needsLogin && this.user;
+	startWalinePopupLogin(): void {
+		if (this.destroyed || this.busy) return;
+		if (this.loginPending && this.activePopup && !this.activePopup.closed) {
+			try {
+				this.activePopup.focus();
+			} catch {}
+			this.loginHint = "请在已打开的 Waline 弹窗中完成登录";
+			return;
+		}
+		this.cancelPopupLogin(true);
+		const expectedOrigin = teaWalineOrigin();
+		const popup = window.open(
+			walineLoginUrl("zh-CN"),
+			"firefly-tea-waline-login",
+			walinePopupFeatures(window),
+		);
+		if (!popup) {
+			this.error = "浏览器拦截了 Waline 登录弹窗，请允许本页弹窗后重试";
+			this.loginHint = "";
+			this.loginPending = false;
+			return;
+		}
+		const flowId = ++this.popupFlowId;
+		this.activePopup = popup;
+		this.loginPending = true;
+		this.error = "";
+		this.loginHint = "请在弹出的 Waline 窗口中完成登录";
+		let settled = false;
+		let timeoutTimer = 0;
+		let closePollTimer = 0;
+		const cleanup = () => {
+			window.removeEventListener("message", onMessage);
+			clearTimeout(timeoutTimer);
+			clearInterval(closePollTimer);
+			if (this.popupCleanup === cleanup) this.popupCleanup = undefined;
+		};
+		const onMessage = (event: MessageEvent) => {
+			if (settled || this.destroyed || flowId !== this.popupFlowId) return;
+			const token = extractWalinePopupToken(event, expectedOrigin, popup);
+			if (!token) return;
+			settled = true;
+			cleanup();
+			this.activePopup = null;
+			try {
+				if (!popup.closed) popup.close();
+			} catch {}
+			this.loginPending = false;
+			this.loginHint = "";
+			void this.exchangeWalineToken(token, flowId);
+		};
+		closePollTimer = window.setInterval(() => {
+			if (settled || this.destroyed || flowId !== this.popupFlowId) {
+				cleanup();
+				return;
+			}
+			let isClosed = false;
+			try {
+				isClosed = popup.closed;
+			} catch {
+				isClosed = true;
+			}
+			if (isClosed) {
+				settled = true;
+				cleanup();
+				this.activePopup = null;
+				this.loginPending = false;
+				this.loginHint = "已取消 Waline 登录，可随时重试";
+			}
+		}, 300);
+		timeoutTimer = window.setTimeout(() => {
+			if (settled || this.destroyed || flowId !== this.popupFlowId) return;
+			settled = true;
+			cleanup();
+			this.activePopup = null;
+			try {
+				if (!popup.closed) popup.close();
+			} catch {}
+			this.loginPending = false;
+			this.loginHint = "";
+			this.error = "Waline 登录已超时，请重新点击登录";
+		}, 300_000);
+		this.popupCleanup = cleanup;
+		window.addEventListener("message", onMessage);
+	}
+	private async exchangeWalineToken(
+		token: string,
+		flowId: number,
+	): Promise<void> {
+		if (this.destroyed || this.busy || flowId !== this.popupFlowId) return;
+		const resume = Boolean(this.needsLogin && this.user);
+		const targetChannel = this.selected;
+		const prevMxid = this.user?.mxid ?? null;
+		const prevDeviceTag = this.user?.deviceTag ?? "";
 		credential = "";
-		if (!resume) this.reset();
 		this.busy = true;
+		this.error = "";
 		const gen = this.epoch;
 		try {
 			await navigator.locks.request("tea-account", async () => {
-				if (gen !== this.epoch) return;
-				const response = await fetch(walineTokenUrl(), {
-					method: "POST",
-					credentials: "omit",
-					cache: "no-store",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ email, password }),
-					signal: AbortSignal.any([
-						this.controller.signal,
-						AbortSignal.timeout(15000),
-					]),
-				});
-				let token: unknown;
-				try {
-					token = (await response.json())?.data?.token;
-				} catch {
-					if (gen !== this.epoch) return;
-					this.error = "Waline 登录服务暂不可用，请稍后重试";
+				if (this.destroyed || gen !== this.epoch || flowId !== this.popupFlowId)
 					return;
+				if (!resume && this.user) {
+					try {
+						await this.api("auth/logout", true);
+					} catch {}
+					if (
+						this.destroyed ||
+						gen !== this.epoch ||
+						flowId !== this.popupFlowId
+					)
+						return;
+					this.changed.postMessage({
+						type: "logout",
+						deviceTag: prevDeviceTag,
+					});
 				}
-				if (gen !== this.epoch) return;
-				if (!response.ok || typeof token !== "string" || !token) {
-					this.error =
-						response.status >= 500
-							? "Waline 登录服务暂不可用，请稍后重试"
-							: "Waline 登录失败，请检查账号和密码后重试";
-					return;
-				}
-				if (!resume) await this.api("auth/logout", true);
-				if (gen !== this.epoch) return;
-				if (!resume) this.changed.postMessage("logout");
 				credential = token;
 				const user = await this.api<Session>(
 					resume ? "auth/refresh" : "auth/waline",
@@ -573,35 +720,114 @@ export class Live {
 					undefined,
 					true,
 				);
-				if (gen !== this.epoch) return;
+				if (
+					this.destroyed ||
+					gen !== this.epoch ||
+					flowId !== this.popupFlowId
+				) {
+					credential = "";
+					return;
+				}
+				if (prevMxid && user.mxid && prevMxid !== user.mxid) {
+					forgetDrafts(prevMxid);
+				}
 				credentialDevice = user.deviceTag;
 				explicitLogout(false);
 				this.needsLogin = false;
+				this.loginHint = "";
 				this.user = user;
-				await this.start();
-				this.changed.postMessage("verified");
+				await this.start(targetChannel);
+				this.changed.postMessage({
+					type:
+						prevDeviceTag && prevDeviceTag !== user.deviceTag
+							? "account_changed"
+							: "verified",
+					deviceTag: user.deviceTag,
+				});
 			});
 		} catch (e) {
-			if (gen === this.epoch) this.fail(e);
+			credential = "";
+			if (this.destroyed || gen !== this.epoch) return;
+			if (e instanceof Failure) {
+				if (e.message === "ACCOUNT_CHANGED") {
+					this.reset();
+					this.error = "检测到切换了 Waline 账号，原会话已退出，请重新点击登录";
+					await this.start(targetChannel);
+					return;
+				}
+				if (e.message === "INVALID_CREDENTIAL") {
+					this.error = "Waline 登录凭据无效或已过期，请重新点击登录";
+					return;
+				}
+				if (e.message === "WALINE_UNAVAILABLE") {
+					this.error = "Waline 身份服务暂不可用，请稍后重试";
+					return;
+				}
+				if (e.message === "SITE_BANNED") {
+					this.reset();
+					this.error = "当前账号已被站长全站封禁，无法访问茶室";
+					await this.start(targetChannel);
+					return;
+				}
+				if (
+					e.message === "ACCOUNT_DISABLED" ||
+					e.message === "UPSTREAM_DISABLED"
+				) {
+					this.reset();
+					this.error = "当前账号状态受限，无法登录茶室";
+					await this.start(targetChannel);
+					return;
+				}
+				if (e.status === 429) {
+					this.error = "登录请求过于频繁，请稍后再试";
+					return;
+				}
+			}
+			this.fail(e);
 		} finally {
 			if (gen === this.epoch) this.busy = false;
 		}
 	}
-	async logout(): Promise<void> {
-		if (this.user?.mxid) forgetDrafts(this.user.mxid);
-		explicitLogout(true);
-		credential = "";
-		this.reset();
+	async logout(): Promise<{ ok: boolean; error?: string }> {
+		if (this.destroyed || this.busy)
+			return { ok: false, error: "当前正在处理请求" };
+		this.cancelPopupLogin(true);
+		const mxid = this.user?.mxid ?? null;
+		const deviceTag = this.user?.deviceTag ?? "";
+		const targetChannel = this.selected;
 		this.busy = true;
-		this.changed.postMessage("logout");
+		this.error = "";
 		const gen = this.epoch;
 		try {
-			await navigator.locks.request("tea-account", () =>
-				gen === this.epoch ? this.api("auth/logout", true) : undefined,
-			);
-			if (gen === this.epoch) await this.start();
+			await navigator.locks.request("tea-account", async () => {
+				if (this.destroyed || gen !== this.epoch) return;
+				try {
+					await this.api("auth/logout", true);
+				} catch (e) {
+					if (
+						!(
+							e instanceof Failure &&
+							e.status === 409 &&
+							e.message === "DEVICE_CHANGED"
+						)
+					)
+						throw e;
+				}
+			});
+			if (this.destroyed || gen !== this.epoch)
+				return { ok: false, error: "页面状态已变化" };
+			if (mxid) forgetDrafts(mxid);
+			explicitLogout(true);
+			credential = "";
+			credentialDevice = "";
+			this.reset();
+			this.changed.postMessage({ type: "logout", deviceTag });
+			await this.start(targetChannel);
+			return { ok: true };
 		} catch {
-			if (gen === this.epoch) this.error = "本地已清理，设备注销未确认";
+			const msg = "退出茶室失败，无法确认服务端注销，请检查网络后重试";
+			if (gen === this.epoch) this.error = msg;
+			return { ok: false, error: msg };
 		} finally {
 			if (gen === this.epoch) this.busy = false;
 		}
@@ -641,8 +867,15 @@ export class Live {
 					if (
 						!(
 							e instanceof Failure &&
-							e.message === "SESSION_REQUIRED" &&
-							!this.user
+							!this.user &&
+							[
+								"SESSION_REQUIRED",
+								"SESSION_UNKNOWN",
+								"SESSION_EXPIRED",
+								"IDLE_EXPIRED",
+								"SESSION_REVOKED",
+								"LOGGED_OUT",
+							].includes(e.message)
 						)
 					)
 						throw e;
@@ -672,12 +905,15 @@ export class Live {
 					if (!checked) {
 						this.user = session;
 						this.needsLogin = true;
-						this.status = "请重新验证 Waline";
-						this.changed.postMessage("verify");
+						this.status = "会话复核已到期，请重新验证 Waline";
+						this.changed.postMessage({ type: "verify" });
 						return;
 					}
 					session = checked;
-					this.changed.postMessage("verified");
+					this.changed.postMessage({
+						type: "verified",
+						deviceTag: session.deviceTag,
+					});
 				}
 				if (this.user?.mxid && this.user.mxid !== session.mxid) {
 					if (session.membership !== "rules_changed") {
@@ -1034,18 +1270,31 @@ export class Live {
 			return;
 		}
 		switch (f.type) {
-			case "snapshot":
+			case "snapshot": {
 				r.roster = f.members;
 				r.rosterLoaded = true;
 				r.rosterError = "";
 				r.progress = f.progress;
 				r.canSend = f.canSend;
+				const selfMember = f.members.find((m) => m.mxid === this.user?.mxid);
+				if (selfMember && this.user) {
+					this.user.name = selfMember.name;
+					this.user.avatar = selfMember.avatar;
+					this.user.bio = selfMember.bio ?? "";
+					if (selfMember.bioUpdatedAt !== undefined)
+						this.user.bioUpdatedAt = selfMember.bioUpdatedAt;
+					if (selfMember.homepage !== undefined)
+						this.user.homepage = selfMember.homepage;
+					if (selfMember.lastActiveAt !== undefined)
+						this.user.lastActiveAt = selfMember.lastActiveAt;
+				}
 				if (!r.cursor) {
 					r.initial = f.cursor;
 					r.waiting = [];
 					void this.page(r);
 				}
 				return;
+			}
 			case "caught_up":
 				r.ready = true;
 				r.reactLoaded.clear();
@@ -1179,6 +1428,8 @@ export class Live {
 				if (f.member) {
 					r.roster.push(f.member);
 					if (f.mxid === this.user?.mxid) {
+						this.user.name = f.member.name;
+						this.user.avatar = f.member.avatar;
 						this.user.bio = f.member.bio ?? "";
 						if (f.member.bioUpdatedAt !== undefined)
 							this.user.bioUpdatedAt = f.member.bioUpdatedAt;

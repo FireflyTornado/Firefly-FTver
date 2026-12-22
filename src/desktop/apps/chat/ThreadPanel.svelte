@@ -4,9 +4,13 @@ import type { Member, ThreadListItem } from "./contracts";
 import FileCard from "./FileCard.svelte";
 import { relativeTime } from "./format-utils";
 import LinkPreviewCard from "./LinkPreviewCard.svelte";
-import { applyFormatToolbar, type FormatAction, safePlainText } from "./markdown";
 import MediaTile from "./MediaTile.svelte";
 import MemberFace from "./MemberFace.svelte";
+import {
+	applyFormatToolbar,
+	type FormatAction,
+	safePlainText,
+} from "./markdown";
 import { type Channel, type Message, validText } from "./model";
 import RichText from "./RichText.svelte";
 import Icon from "./Symbol.svelte";
@@ -18,6 +22,7 @@ let {
 	channelName,
 	roster,
 	myMxid,
+	myAvatar = "",
 	deviceTag,
 	canSend,
 	narrow,
@@ -53,6 +58,7 @@ let {
 	channelName: string;
 	roster: Member[];
 	myMxid?: string | null;
+	myAvatar?: string;
 	deviceTag?: string;
 	canSend: boolean;
 	narrow: boolean;
@@ -94,9 +100,7 @@ function memberOf(mx: string) {
 }
 function quoteSnippet(id: string) {
 	const t =
-		id === rootMessage?.id
-			? rootMessage
-			: items.find((m) => m.id === id);
+		id === rootMessage?.id ? rootMessage : items.find((m) => m.id === id);
 	if (!t) return "查看原消息";
 	if (t.withdrawn) return "原消息已撤回";
 	return safePlainText(t.text, 72);
@@ -297,7 +301,7 @@ $effect(() => {
 									<MemberFace
 										mxid={m.sender}
 										name={mp?.name ?? m.sender}
-										avatar={mp?.avatar ?? ""}
+										avatar={mp?.avatar || (m.sender === myMxid ? myAvatar : "")}
 										{channel}
 									/>
 								</button>

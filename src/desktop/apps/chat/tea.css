@@ -3713,3 +3713,114 @@
 	border-color: var(--accent);
 	color: var(--accent);
 }
+/* v0.3.0.beta2: Waline 弹窗登录栏与本人资料卡底部账户操作 */
+#app #guestbar {
+	margin: 0 20px 18px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: var(--field);
+	backdrop-filter: blur(18px);
+	justify-content: space-between;
+	gap: 12px;
+}
+#app #guestbar .guestbar-note {
+	color: var(--dim);
+	font-size: 13px;
+	line-height: 1.5;
+	flex: 1 1 200px;
+}
+#app #guestbar .waline-login-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 8px 16px;
+	border-radius: 10px;
+	background: var(--own);
+	color: var(--ownText);
+	font-size: 13px;
+	font-weight: 600;
+	border: 1px solid transparent;
+	white-space: nowrap;
+}
+#app.d #guestbar .waline-login-btn {
+	background: #197668;
+	color: #fff;
+}
+#app #guestbar .waline-login-btn:hover:not(:disabled) {
+	filter: brightness(1.04);
+}
+#app #guestbar .waline-login-btn:disabled {
+	opacity: 0.65;
+	cursor: default;
+}
+#app #guestbar .waline-login-btn svg {
+	width: 15px;
+	height: 15px;
+}
+#app #guestbar .guestbar-cancel {
+	padding: 7px 12px;
+	border-radius: 9px;
+	border: 1px solid var(--line);
+	background: var(--hover);
+	color: var(--dim);
+	font-size: 12px;
+}
+#app #guestbar .guestbar-cancel:hover {
+	color: var(--ink);
+	border-color: var(--accent);
+}
+@container (max-width:650px) {
+	#app #guestbar {
+		margin: 0 10px 10px;
+		padding: 10px 12px;
+	}
+}
+#app #profile .self-account-actions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid var(--line);
+}
+#app #profile .self-act-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 8px 10px;
+	border-radius: 10px;
+	border: 1px solid var(--line);
+	background: var(--hover);
+	color: var(--ink);
+	font-size: 13px;
+	font-weight: 550;
+	text-decoration: none;
+	cursor: pointer;
+}
+#app #profile .self-act-btn:hover:not(:disabled) {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+#app #profile .self-act-btn.danger {
+	color: #b42318;
+	border-color: #d9464648;
+	background: #d9464614;
+}
+#app.n #profile .self-act-btn.danger {
+	color: #ff9c9c;
+	border-color: #ff8a8a44;
+	background: #d9464628;
+}
+#app #profile .self-act-btn.danger:hover:not(:disabled) {
+	border-color: #d94646;
+}
+#app #profile .self-act-btn:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+#app #profile .self-act-btn svg {
+	width: 15px;
+	height: 15px;
+	flex: none;
+}

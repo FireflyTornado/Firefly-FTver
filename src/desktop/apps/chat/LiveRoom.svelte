@@ -10,7 +10,8 @@ import type {
 	ReportCategory,
 	SearchHit,
 } from "./contracts";
-import { isLocalTeaLab } from "./endpoints";
+import { isLocalTeaLab, walineProfileUrl } from "./endpoints";
+import FileCard from "./FileCard.svelte";
 import {
 	badgeTone,
 	groupRoster,
@@ -18,20 +19,19 @@ import {
 	safeExternalUrl,
 	statusIndex,
 } from "./format-utils";
-import FileCard from "./FileCard.svelte";
 import Garden from "./Garden.svelte";
 import LinkPreviewCard from "./LinkPreviewCard.svelte";
 import { Live } from "./live.svelte";
-import {
-	applyFormatToolbar,
-	type FormatAction,
-	safePlainText,
-} from "./markdown";
 import MediaTile from "./MediaTile.svelte";
 import MediaTray from "./MediaTray.svelte";
 import MemberCard from "./MemberCard.svelte";
 import MemberFace from "./MemberFace.svelte";
 import MessageMenu from "./MessageMenu.svelte";
+import {
+	applyFormatToolbar,
+	type FormatAction,
+	safePlainText,
+} from "./markdown";
 import { type Channel, type Message, validText } from "./model";
 import RichText from "./RichText.svelte";
 import SearchModal, { type SearchFilterState } from "./SearchModal.svelte";
@@ -50,7 +50,7 @@ const { options, badge, notice } = shell;
 const { dark } = preferences();
 const localLab = import.meta.env.DEV && isLocalTeaLab();
 const betaBadge = localLab ? "" : teaRoomConfig.betaBadge;
-const modeTag = localLab ? "本地联调" : teaRoomConfig.betaBadge;
+const SELF_PENDING_ID = "__self_pending__";
 const night = $derived(
 	$options.theme === "流萤" || ($options.theme === "跟随桌面" && $dark),
 );
@@ -142,7 +142,9 @@ let pendingAfterReverify = $state<(() => Promise<void>) | null>(null);
 let pendingReportsDeepLink = $state(false);
 let reportsLoading = $state(false);
 let reportsError = $state("");
-let reportsFilter = $state<"pending" | "resolved" | "dismissed" | "all">("pending");
+let reportsFilter = $state<"pending" | "resolved" | "dismissed" | "all">(
+	"pending",
+);
 
 const reportCategoryLabels: Record<ReportCategory, string> = {
 	spam: "垃圾广告 / 刷屏",
@@ -186,8 +188,6 @@ let pendingJump = $state<{
 } | null>(null);
 
 let width = $state(0);
-let email = $state("");
-let password = $state("");
 let stream = $state<HTMLDivElement>();
 let bottom = $state(true);
 let back = $state<{ id?: string; top: number; offset: number }>();
@@ -297,8 +297,18 @@ const channelNames = $derived(
 );
 const grouped = $derived(groupRoster(room?.roster ?? [], search));
 const narrow = $derived(width > 0 && width < 1100);
+const compactBar = $derived(width > 0 && width <= 650);
 const members = $derived(panel ?? width >= 1100);
-const siteCount = $derived(live.directory?.sites.length ?? 0);
+const avatarChannel = $derived(
+	room?.canRead ? room.id : (live.rooms.find((r) => r.canRead)?.id ?? ""),
+);
+const selfAvatar = $derived(
+	(live.user?.mxid
+		? room?.roster.find((m) => m.mxid === live.user?.mxid)?.avatar
+		: undefined) ??
+		live.user?.avatar ??
+		"",
+);
 let wasNarrow = false;
 $effect(() => {
 	if (narrow && !wasNarrow && panel === true) panel = undefined;
@@ -309,11 +319,16 @@ const profileMember = $derived.by((): Member | undefined => {
 	if (!profileMxid) return undefined;
 	const inRoom = room?.roster.find((m) => m.mxid === profileMxid);
 	if (inRoom) return inRoom;
-	if (live.user?.mxid && live.user.mxid === profileMxid) {
+	if (
+		live.user &&
+		(profileMxid === SELF_PENDING_ID ||
+			(live.user.mxid && live.user.mxid === profileMxid))
+	) {
+		const localSite = live.directory?.sites.find((s) => s.local);
 		return {
-			mxid: live.user.mxid,
+			mxid: live.user.mxid ?? "",
 			name: live.user.name,
-			avatar: live.user.avatar ?? "",
+			avatar: selfAvatar,
 			source: "tea",
 			status: live.mode === "invisible" ? "offline" : live.mode,
 			typing: false,
@@ -321,6 +336,14 @@ const profileMember = $derived.by((): Member | undefined => {
 				? { bio: live.user.bio, bioUpdatedAt: live.user.bioUpdatedAt }
 				: {}),
 			...(live.user.homepage ? { homepage: live.user.homepage } : {}),
+			...(localSite
+				? {
+						siteKey: localSite.key,
+						siteName: localSite.name,
+						siteUrl: localSite.url,
+						siteAccent: localSite.accent,
+					}
+				: {}),
 			...(live.user.joinedAt ? { joinedAt: live.user.joinedAt } : {}),
 			...(live.user.lastActiveAt
 				? { lastActiveAt: live.user.lastActiveAt }
@@ -330,6 +353,14 @@ const profileMember = $derived.by((): Member | undefined => {
 	}
 	return undefined;
 });
+const profileIsSelf = $derived(
+	Boolean(
+		live.user &&
+			profileMember &&
+			(profileMxid === SELF_PENDING_ID ||
+				(live.user.mxid && profileMember.mxid === live.user.mxid)),
+	),
+);
 
 $effect(() => {
 	if (profileMxid && !profileMember) profileMxid = "";
@@ -354,7 +385,10 @@ $effect(() => {
 });
 
 $effect(() => {
-	if (!live.isOwner && (sheet === "待处理举报" || sheet === "管理确认" || sheet === "站长身份复核")) {
+	if (
+		!live.isOwner &&
+		(sheet === "待处理举报" || sheet === "管理确认" || sheet === "站长身份复核")
+	) {
 		sheet = "";
 		modDialog = null;
 		pendingAfterReverify = null;
@@ -368,7 +402,9 @@ $effect(() => {
 	}
 });
 
-async function openReportsSheet(filter: "pending" | "resolved" | "dismissed" | "all" = "pending") {
+async function openReportsSheet(
+	filter: "pending" | "resolved" | "dismissed" | "all" = "pending",
+) {
 	if (!live.isOwner) return;
 	reportsFilter = filter;
 	reportsLoading = true;
@@ -401,13 +437,22 @@ async function submitReportForm() {
 	if (!d || d.busy) return;
 	d.busy = true;
 	d.error = "";
-	const res = await live.reportMessage(d.channel, d.eventId, d.category, d.note);
+	const res = await live.reportMessage(
+		d.channel,
+		d.eventId,
+		d.category,
+		d.note,
+	);
 	if (reportDraft !== d) return;
 	d.busy = false;
 	if (res.ok) {
 		reportDraft = null;
 		closeSheet();
-		showToast(res.deduplicated ? "已提交过该消息的举报，无需重复提交" : "举报已提交，站长将尽快核对");
+		showToast(
+			res.deduplicated
+				? "已提交过该消息的举报，无需重复提交"
+				: "举报已提交，站长将尽快核对",
+		);
 		return;
 	}
 	d.error = res.error ?? "举报提交失败";
@@ -482,7 +527,12 @@ async function executeModDialog() {
 	d.error = "";
 	let res: { ok: boolean; needsReverify?: boolean; error?: string };
 	try {
-		if (d.action === "mute" || d.action === "unmute" || d.action === "ban" || d.action === "unban") {
+		if (
+			d.action === "mute" ||
+			d.action === "unmute" ||
+			d.action === "ban" ||
+			d.action === "unban"
+		) {
 			res = await live.applyAdminSanction({
 				targetMxid: d.targetMxid ?? "",
 				action: d.action,
@@ -554,7 +604,10 @@ async function executeModDialog() {
 	showToast(`${modActionTitle(finishedAction)}已生效`);
 }
 
-async function handleReportAction(reportId: number, status: "resolved" | "dismissed") {
+async function handleReportAction(
+	reportId: number,
+	status: "resolved" | "dismissed",
+) {
 	const run = async () => {
 		const res = await live.handleAdminReport(reportId, status, "");
 		if (res.needsReverify) {
@@ -598,7 +651,10 @@ async function submitOwnerReverify(e: Event) {
 
 function openProfile(mxid: string) {
 	if (!mxid) return;
-	if (mxid !== live.user?.mxid && (!room?.ready || !room.canRead)) return;
+	const isSelfTarget =
+		Boolean(live.user) &&
+		(mxid === SELF_PENDING_ID || mxid === live.user?.mxid);
+	if (!isSelfTarget && (!room?.ready || !room.canRead)) return;
 	rememberFocus();
 	profileMxid = mxid;
 }
@@ -617,8 +673,7 @@ function closeSheet() {
 }
 function openSites(fromTop = false) {
 	rememberFocus();
-	if (panelView === "members" && panelEl)
-		memberScrollTop = panelEl.scrollTop;
+	if (panelView === "members" && panelEl) memberScrollTop = panelEl.scrollTop;
 	if (panelView === "thread") live.closeThread();
 	panelFromTop = fromTop && narrow && !members;
 	panelView = "sites";
@@ -628,8 +683,7 @@ function openSites(fromTop = false) {
 function openThreads(fromTop = false) {
 	if (!room?.ready || !room.canRead) return;
 	rememberFocus();
-	if (panelView === "members" && panelEl)
-		memberScrollTop = panelEl.scrollTop;
+	if (panelView === "members" && panelEl) memberScrollTop = panelEl.scrollTop;
 	if (panelView === "thread") live.closeThread();
 	panelFromTop = fromTop && narrow && !members;
 	panelView = "threads";
@@ -643,8 +697,7 @@ async function openThreadView(
 	origin: "timeline" | "threads" = "timeline",
 ) {
 	rememberFocus();
-	if (panelView === "members" && panelEl)
-		memberScrollTop = panelEl.scrollTop;
+	if (panelView === "members" && panelEl) memberScrollTop = panelEl.scrollTop;
 	threadOrigin = origin;
 	panelFromTop = narrow && !members;
 	panelView = "thread";
@@ -776,7 +829,12 @@ function visibleEventIds(): string[] {
 function scheduleReactions(force = false, delay = 250) {
 	clearTimeout(reactionTimer);
 	reactionTimer = window.setTimeout(() => {
-		if (!stream || !room?.ready || room.membership !== "join" || document.hidden)
+		if (
+			!stream ||
+			!room?.ready ||
+			room.membership !== "join" ||
+			document.hidden
+		)
 			return;
 		const ids = visibleEventIds();
 		if (ids.length) void live.reactions(ids, "", force);
@@ -931,9 +989,7 @@ function startLongPress(e: PointerEvent, m: Message) {
 }
 function moveLongPress(e: PointerEvent) {
 	if (!lpOrigin) return;
-	if (
-		Math.hypot(e.clientX - lpOrigin.x, e.clientY - lpOrigin.y) > 10
-	) {
+	if (Math.hypot(e.clientX - lpOrigin.x, e.clientY - lpOrigin.y) > 10) {
 		clearTimeout(lpTimer);
 		lpOrigin = null;
 	}
@@ -1370,7 +1426,10 @@ $effect(() => {
 	if (!jump) return;
 	if (!room || room.id !== jump.channel) return;
 	if (!room.ready) {
-		if (!live.busy && (!room.canRead || room.paused || room.membership === "left")) {
+		if (
+			!live.busy &&
+			(!room.canRead || room.paused || room.membership === "left")
+		) {
 			pendingJump = null;
 			live.error = "消息已撤回或不可访问";
 		}
@@ -1458,18 +1517,18 @@ function resume() {
 {/each}
 <Garden/>
 <div class="identity">
-	{#if live.user?.mxid && live.user.membership === "active"}
-		<button class="self-entry grow" aria-label="查看我的名片" title="查看与编辑我的名片" onclick={() => openProfile(live.user?.mxid ?? "")}>
+	{#if live.user}
+		<button class="self-entry grow" aria-label="查看我的名片" title="查看我的资料卡与账户操作" onclick={() => openProfile(live.user?.mxid || SELF_PENDING_ID)}>
 			<span class={`portrait s${statusIndex(live.mode === "invisible" ? "offline" : live.mode)}`}>
-				<MemberFace mxid={live.user.mxid} name={live.user.name} avatar={live.user.avatar ?? ""} channel={room?.canRead ? room.id : ""} />
+				<MemberFace mxid={live.user.mxid || live.user.deviceTag} name={live.user.name} avatar={selfAvatar} channel={avatarChannel} />
 			</span>
 			<span class="grow self-meta">
 				<b class="ellipsis">{live.user.name}</b>
-				<small class="ellipsis">{live.status}{modeTag ? ` · ${modeTag}` : ""}</small>
+				<small class="ellipsis">{live.status}</small>
 			</span>
 		</button>
 	{:else}
-		<div class="grow"><b>{live.user?.name??"游客"}</b><small>{live.status}{modeTag ? ` · ${modeTag}` : ""}</small></div>
+		<div class="grow"><b>游客</b><small>{live.status}</small></div>
 	{/if}
 	<button class="icon" aria-label="茶室设置" title="茶室设置" onclick={shell.settings}><Icon name="Settings"/></button>
 </div>
@@ -1490,8 +1549,8 @@ function resume() {
 {/if}
 </div>
 {#if room?.ready && room.canRead}
-<button class="icon" class:active={members && (panelView==="threads" || panelView==="thread")} aria-label="频道线程" title="频道线程" onclick={()=>openThreads(true)}><Icon name="MessageSquare"/></button>
-<button class="icon" class:active={members && panelView==="sites"} aria-label="互联友站" title="互联友站" onclick={()=>openSites(true)}><Icon name="Globe"/></button>
+<button class="icon wide" class:active={members && (panelView==="threads" || panelView==="thread")} aria-label="频道线程" title="频道线程" onclick={()=>openThreads(true)}><Icon name="MessageSquare"/></button>
+<button class="icon wide" class:active={members && panelView==="sites"} aria-label="互联友站" title="互联友站" onclick={()=>openSites(true)}><Icon name="Globe"/></button>
 <button class="icon" aria-label="搜索消息" title="搜索消息" onclick={()=>openSheet("搜索消息")}><Icon name="Search"/></button>
 <button class="icon wide" aria-label="切换排列" title="切换排列" onclick={()=> $options.compact=!$options.compact}><Icon name="Rows3"/></button>
 <button class="icon" class:active={members && panelView==="members"} aria-label="频道详情" title="频道详情" onclick={()=>{if(members&&panelView==="members")closePanel();else{rememberFocus();if(panelView==="thread")live.closeThread();panelView="members";panel=true}}}><Icon name="Users"/></button>
@@ -1578,8 +1637,8 @@ function resume() {
 <div class="msg" class:mine class:chain class:hit={highlighted===m.id} data-event={m.id}>
 {#if chain}<div class="spacer"></div>{:else}
 	{#if p || mine}
-		<button class="face" aria-label={`查看 ${p?.name ?? m.sender} 的名片`} title={p?.name ?? m.sender} onclick={()=>openProfile(m.sender)}>
-			<MemberFace mxid={m.sender} name={p?.name??m.sender} avatar={p?.avatar??""} channel={room.id} />
+		<button class="face" aria-label={`查看 ${p?.name ?? (mine ? live.user?.name : undefined) ?? m.sender} 的名片`} title={p?.name ?? (mine ? live.user?.name : undefined) ?? m.sender} onclick={()=>openProfile(m.sender)}>
+			<MemberFace mxid={m.sender} name={p?.name ?? (mine ? live.user?.name : undefined) ?? m.sender} avatar={p?.avatar || (mine ? selfAvatar : "")} channel={room.id} />
 		</button>
 	{:else}
 		<span class="face">
@@ -1644,12 +1703,48 @@ function resume() {
 {#if back||!bottom||fromSearch}<div id="jumpZone">{#if fromSearch}<button onclick={()=>openSheet("搜索消息")}>返回搜索</button>{/if}{#if back}<button onclick={goBack}>返回原位置</button>{/if}{#if back||!bottom}<button onclick={end}>↓ 最新消息</button>{/if}</div>{/if}
 {/if}
 {#if (!live.user||live.needsLogin) && !(live.connectionFailed && !live.rooms.length && !live.user)}
-<form id="guestbar" onsubmit={e=>{e.preventDefault();void live.login(email,password);password=email=""}}>
-{#if live.needsLogin}<small>{live.status} · 请使用原账号</small>{/if}
-<input class="search" type="email" aria-label="Waline 邮箱" placeholder="Waline 账号邮箱" required bind:value={email}/>
-<input class="search" type="password" aria-label="密码" autocomplete="current-password" placeholder="Waline 密码" required bind:value={password}/>
-<button disabled={live.busy}>Waline 登录</button>
-</form>
+<div id="guestbar" role="region" aria-label="Waline 登录">
+	<span class="guestbar-note">
+		{#if live.needsLogin}
+			{live.status}（草稿已保留）
+		{:else if live.loginHint}
+			{live.loginHint}
+		{:else}
+			游客可浏览频道，登录后可参与发言
+		{/if}
+	</span>
+	<button
+		type="button"
+		class="waline-login-btn"
+		disabled={live.busy}
+		onclick={() => live.startWalinePopupLogin()}
+	>
+		<Icon name="LogIn" />
+		<span>
+			{#if live.busy}
+				正在登录…
+			{:else if live.loginPending}
+				继续在 Waline 窗口登录
+			{:else if live.needsLogin}
+				重新验证 Waline
+			{:else}
+				使用 Waline 登录
+			{/if}
+		</span>
+	</button>
+	{#if live.loginPending}
+		<button
+			type="button"
+			class="guestbar-cancel"
+			onclick={() => {
+				live.cancelPopupLogin(true);
+				live.loginHint = "已取消 Waline 登录，可随时重试";
+			}}
+		>
+			取消
+		</button>
+	{/if}
+</div>
 {:else if room&&(joining||room.ready)}
 <footer>
 {#if editing && editing.channel === room.id}
@@ -1808,7 +1903,6 @@ function resume() {
 		<Icon name="Type"/>
 	</button>
 {/if}
-<button type="button" class="icon tool-btn wide" aria-label="聊天外观" title="聊天外观" onclick={shell.settings}><Icon name="Sparkles"/></button>
 <small class="typing-hint ellipsis">{room.roster.filter(p=>p.typing&&p.mxid!==live.user?.mxid).map(p=>`${p.name} 正在输入`).join("、")}</small>
 <span class="grow"></span><small class:over={Array.from(live.drafts[live.selected]).length>2000}>{Array.from(live.drafts[live.selected]).length}/2000</small>
 <button id="send" disabled={live.busy||!validText(live.drafts[live.selected])||(!joining&&!room.canSend)} onclick={()=>{closePicker();void live.send(true)}}>{joining?"加入并发送":"发送"}<Icon name="Send"/></button>
@@ -1842,6 +1936,7 @@ function resume() {
 			channelName={room.name}
 			roster={room.roster}
 			myMxid={live.user?.mxid}
+			myAvatar={selfAvatar}
 			deviceTag={live.user?.deviceTag}
 			canSend={room.canSend && live.user?.membership === "active"}
 			{narrow}
@@ -1880,18 +1975,6 @@ function resume() {
 			</div>
 			<button class="icon" aria-label="收起成员" title="收起成员" onclick={closePanel}><Icon name="X"/></button>
 		</div>
-
-		<button class="federation" onclick={() => openSites(false)}>
-			<Icon name="Globe" />
-			<span class="grow">互联站点 · {siteCount}</span>
-			<Icon name="ChevronRight" />
-		</button>
-
-		<button class="federation" onclick={() => openThreads(false)}>
-			<Icon name="MessageSquare" />
-			<span class="grow">频道线程</span>
-			<Icon name="ChevronRight" />
-		</button>
 
 		{#if room.channelAnnouncement}
 			<button class="announcement-card" onclick={() => openSheet("频道公告")}>
@@ -2026,17 +2109,17 @@ function resume() {
 <section class="sheet" class:pinSheet={sheet==="置顶消息"} class:searchSheet={sheet==="搜索消息"} role="dialog" aria-modal="true" aria-label={sheet}>
 <div class="row"><h2>{sheet}</h2><button aria-label="收起" title="收起" class="icon" onclick={closeSheet}><Icon name="X"/></button></div>
 {#if sheet==="茶室菜单"}
-{#if room?.ready && room.canRead && room.channelAnnouncement}
+{#if room?.ready && room.canRead && room.channelAnnouncement && !members}
 	<button onclick={()=>{sheet="频道公告"}}>频道公告</button>
 {/if}
-{#if room?.ready && room.canRead}
+{#if compactBar && room?.ready && room.canRead}
 	<button onclick={()=>{sheet="";openThreads(true)}}>频道线程</button>
 	<button onclick={()=>{sheet="";openSites(true)}}>互联友站</button>
+	<button onclick={()=>{closeSheet();$options.compact=!$options.compact}}>{$options.compact?"双侧气泡排列":"单侧紧凑排列"}</button>
 {/if}
-{#if live.isOwner}
-	<button onclick={()=>{void openReportsSheet("pending")}}>举报与应急管理{#if (live.ownerReports?.pendingCount ?? 0) > 0} ({live.ownerReports?.pendingCount}){/if}</button>
+{#if compactBar}
+	<button onclick={()=>{closeSheet();shell.settings()}}>茶室设置</button>
 {/if}
-<button onclick={()=>{closeSheet();shell.settings()}}>茶室设置</button>
 <button disabled={live.busy} onclick={()=>{closeSheet();live.retryNow()}}>重新连接</button>
 {#if live.user}
 {#if !joining&&room}
@@ -2045,7 +2128,6 @@ function resume() {
 <button disabled={live.busy} onclick={()=>{closeSheet();void live.membership(room?.membership!=="join")}}>{room.membership==="join"?"退出频道":"加入频道"}</button>
 {/if}
 <button onclick={()=>{live.clearDraft(live.selected);closeSheet()}}>清除本频道草稿</button>
-<button onclick={()=>live.logout()}>退出账号</button>
 {/if}
 <button onclick={shell.exit}>退出应用</button>
 {:else if sheet==="频道公告" && room?.ready && room.canRead && room.channelAnnouncement}
@@ -2285,16 +2367,19 @@ function resume() {
 {#if profileMember}
 	<MemberCard
 		member={profileMember}
-		channel={room?.canRead ? room.id : ""}
+		channel={avatarChannel}
 		channelName={room?.name ?? ""}
-		isSelf={profileMember.mxid === live.user?.mxid}
-		canMention={!!(room?.ready && room.canSend && profileMember.mxid !== live.user?.mxid && room.roster.some((m) => m.mxid === profileMember.mxid))}
-		canModerate={live.isOwner && profileMember.mxid !== live.user?.mxid}
+		isSelf={profileIsSelf}
+		canEditBio={profileIsSelf && live.user?.membership === "active"}
+		canMention={!!(room?.ready && room.canSend && !profileIsSelf && room.roster.some((m) => m.mxid === profileMember.mxid))}
+		canModerate={live.isOwner && !profileIsSelf}
 		sanctionStatus={memberSanctionStatus}
 		sanctionLoading={memberSanctionLoading}
+		accountSettingsUrl={profileIsSelf ? walineProfileUrl("zh-CN") : ""}
 		onClose={closeProfile}
 		onMention={mentionFromCard}
 		onSaveBio={(bio) => live.saveBio(bio)}
+		onLogout={profileIsSelf ? () => live.logout() : undefined}
 		onModerate={(action) => openModDialog({
 			action,
 			targetLabel: profileMember.name,
@@ -2306,8 +2391,7 @@ function resume() {
 {/if}
 </div>
 <style>
-#app #guestbar input{max-width:190px;margin:0;padding:8px;color:inherit}
-#app #guestbar{padding:10px}
+#app #guestbar{padding:12px 16px}
 #app #panel .roster{display:flex;align-items:center}
 #app .face{display:block;overflow:hidden;padding:0;border:none;background:none;cursor:pointer}
 #app .sender-name{padding:0;margin:0;border:none;background:none;color:inherit;cursor:pointer;font:inherit}

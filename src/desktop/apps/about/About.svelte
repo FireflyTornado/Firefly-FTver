@@ -4,7 +4,7 @@ import Icon from "../../components/Icon.svelte";
 <div class="about">
 	<Icon name="butterfly-fill" size={58} />
 	<h2>夜萤幻想系统</h2>
-	<p>v0.3.0.beta1</p>
+	<p>v0.3.0.beta2</p>
 	<p>Astro · Svelte 5 · wmkit</p>
 	<a href="/">返回主站</a>
 </div>

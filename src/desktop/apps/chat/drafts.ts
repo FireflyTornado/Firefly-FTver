@@ -20,7 +20,8 @@ function read(key: string) {
 			d.mentions.length <= 8 &&
 			d.mentions.every(
 				(m: unknown) =>
-					typeof m === "string" && /^@[a-z0-9._=+/-]+:matrix\.test$/.test(m),
+					typeof m === "string" &&
+					/^@[a-z0-9._=+/-]+:[a-z0-9.-]{1,128}(?::\d{1,5})?$/i.test(m),
 			)
 		)
 			return raw;

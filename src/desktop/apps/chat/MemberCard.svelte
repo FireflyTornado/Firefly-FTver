@@ -17,29 +17,35 @@ let {
 	member,
 	channel,
 	isSelf,
+	canEditBio = true,
 	canMention,
 	canModerate = false,
 	channelName = "",
 	sanctionStatus = null,
 	sanctionLoading = false,
+	accountSettingsUrl = "",
 	onClose,
 	onMention,
 	onSaveBio,
+	onLogout,
 	onModerate,
 }: {
 	member: Member;
 	channel: string;
 	isSelf: boolean;
+	canEditBio?: boolean;
 	canMention: boolean;
 	canModerate?: boolean;
 	channelName?: string;
 	sanctionStatus?: MemberSanctionSummary | null;
 	sanctionLoading?: boolean;
+	accountSettingsUrl?: string;
 	onClose: () => void;
 	onMention: (mxid: string) => void;
 	onSaveBio: (
 		bio: string,
 	) => Promise<{ ok: boolean; error?: string; conflictBio?: string }>;
+	onLogout?: () => Promise<{ ok: boolean; error?: string }>;
 	onModerate?: (
 		action:
 			| "mute"
@@ -60,18 +66,46 @@ let bioDraft = $state("");
 let bioBusy = $state(false);
 let bioError = $state("");
 let copied = $state(false);
+let logoutBusy = $state(false);
+let logoutError = $state("");
 
 const sIdx = $derived(statusIndex(member.status));
 const personalUrl = $derived(safeExternalUrl(member.homepage));
 const siteUrl = $derived(safeExternalUrl(member.siteUrl));
 const bioCheck = $derived(validateBioInput(bioDraft));
+const hasMoreInfo = $derived(
+	Boolean(
+		member.mxid ||
+			member.joinedAt ||
+			member.lastActiveAt ||
+			member.source === "matrix",
+	),
+);
 
 $effect(() => {
 	void member.mxid;
 	editingBio = false;
 	bioError = "";
 	copied = false;
+	logoutBusy = false;
+	logoutError = "";
 });
+
+async function handleLogout() {
+	if (!isSelf || !onLogout || logoutBusy) return;
+	logoutBusy = true;
+	logoutError = "";
+	try {
+		const res = await onLogout();
+		if (res.ok) {
+			onClose();
+		} else {
+			logoutError = res.error ?? "退出茶室失败，请稍后重试";
+		}
+	} finally {
+		logoutBusy = false;
+	}
+}
 
 function startEdit() {
 	bioDraft = member.bio ?? "";
@@ -200,13 +234,13 @@ onMount(() => {
 			{#if member.bio}
 				<div class="profile-bio">
 					<p class="bio-text">{member.bio}</p>
-					{#if isSelf}
+					{#if isSelf && canEditBio}
 						<button class="bio-edit-trigger" aria-label="编辑签名" title="编辑签名" onclick={startEdit}>
 							<Icon name="Pencil" /> 编辑签名
 						</button>
 					{/if}
 				</div>
-			{:else if isSelf}
+			{:else if isSelf && canEditBio}
 				<div class="bio-add-row">
 					<button class="bio-edit-trigger" onclick={startEdit}>
 						<Icon name="Pencil" /> 添加个性签名
@@ -235,35 +269,69 @@ onMount(() => {
 			</a>
 		{/if}
 
-		<details class="more-info">
-			<summary>更多资料</summary>
-			<div class="row">
-				<span class="info-label">完整 MXID</span>
-				<div class="mxid-row">
-					<code class="ellipsis" title={member.mxid}>{member.mxid}</code>
-					<button type="button" class="copy-btn" aria-label="复制完整 MXID" onclick={copyMxid}>
-						<Icon name="Copy" /> {copied ? "已复制" : "复制"}
+		{#if hasMoreInfo}
+			<details class="more-info">
+				<summary>更多资料</summary>
+				{#if member.mxid}
+					<div class="row">
+						<span class="info-label">完整 MXID</span>
+						<div class="mxid-row">
+							<code class="ellipsis" title={member.mxid}>{member.mxid}</code>
+							<button type="button" class="copy-btn" aria-label="复制完整 MXID" onclick={copyMxid}>
+								<Icon name="Copy" /> {copied ? "已复制" : "复制"}
+							</button>
+						</div>
+					</div>
+				{/if}
+				{#if member.joinedAt}
+					<div class="row">
+						<span class="info-label">加入茶室</span>
+						<span title={new Date(member.joinedAt).toLocaleString("zh-CN")}>{relativeTime(member.joinedAt)}</span>
+					</div>
+				{/if}
+				{#if member.lastActiveAt}
+					<div class="row">
+						<span class="info-label">最近活跃</span>
+						<span title={new Date(member.lastActiveAt).toLocaleString("zh-CN")}>{relativeTime(member.lastActiveAt)}</span>
+					</div>
+				{:else if member.source === "matrix"}
+					<div class="row">
+						<span class="info-label">最近活跃</span>
+						<span>未知</span>
+					</div>
+				{/if}
+			</details>
+		{/if}
+
+		{#if isSelf}
+			<div class="self-account-actions" role="region" aria-label="本人账户操作">
+				{#if accountSettingsUrl}
+					<a
+						class="self-act-btn"
+						href={accountSettingsUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<Icon name="ExternalLink" />
+						<span>账号设置</span>
+					</a>
+				{/if}
+				{#if onLogout}
+					<button
+						type="button"
+						class="self-act-btn danger"
+						disabled={logoutBusy}
+						onclick={() => void handleLogout()}
+					>
+						<Icon name="LogOut" />
+						<span>{logoutBusy ? "正在退出…" : "退出茶室"}</span>
 					</button>
-				</div>
+				{/if}
 			</div>
-			{#if member.joinedAt}
-				<div class="row">
-					<span class="info-label">加入茶室</span>
-					<span title={new Date(member.joinedAt).toLocaleString("zh-CN")}>{relativeTime(member.joinedAt)}</span>
-				</div>
+			{#if logoutError}
+				<p class="bio-err" role="alert">{logoutError}</p>
 			{/if}
-			{#if member.lastActiveAt}
-				<div class="row">
-					<span class="info-label">最近活跃</span>
-					<span title={new Date(member.lastActiveAt).toLocaleString("zh-CN")}>{relativeTime(member.lastActiveAt)}</span>
-				</div>
-			{:else if member.source === "matrix"}
-				<div class="row">
-					<span class="info-label">最近活跃</span>
-					<span>未知</span>
-				</div>
-			{/if}
-		</details>
+		{/if}
 
 		{#if canMention}
 			<button class="act" onclick={() => { onMention(member.mxid); onClose(); }}>

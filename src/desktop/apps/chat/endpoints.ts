@@ -75,6 +75,14 @@ export function walineTokenUrl(): string {
 	return `${teaWalineOrigin()}/api/token`;
 }
 
+export function walineLoginUrl(lang = "zh-CN"): string {
+	return `${teaWalineOrigin()}/ui/login?lng=${encodeURIComponent(lang)}`;
+}
+
+export function walineProfileUrl(lang = "zh-CN"): string {
+	return `${teaWalineOrigin()}/ui/profile?lng=${encodeURIComponent(lang)}`;
+}
+
 export function teaFetchInit(init: RequestInit = {}): RequestInit {
 	return {
 		...init,

@@ -92,7 +92,7 @@ $effect(() => {
     </fieldset>
     <p>{reduced?"系统已启用减少动态效果，当前动画已停用。":"控制窗口、菜单及任务栏动效。系统的减少动态效果设置优先。"}</p>
    {:else}
-    <p>夜萤幻想系统 · v0.3.0.beta1</p>
+    <p>夜萤幻想系统 · v0.3.0.beta2</p>
     <fieldset>
      <p>恢复站点默认外观、图标布局和固定应用，保留打开的窗口和茶室消息。</p>
      <button class="primary" onclick={()=>confirm.showModal()}>恢复默认设置</button>

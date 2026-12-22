@@ -24,13 +24,13 @@ $effect(() => {
 const art = $derived(
 	Array.from(mxid).reduce((v, c) => (v * 31 + c.charCodeAt(0)) % 8, 0),
 );
+const avatarMatch = $derived(
+	avatar.match(/^mxc:\/\/([a-z0-9.-]{1,128}(?::\d{1,5})?)\/([\w-]{1,200})$/i),
+);
 const imgUrl = $derived(
-	!broken &&
-		channel &&
-		avatar &&
-		/^mxc:\/\/[a-z0-9.-]{1,128}(?::\d{1,5})?\/[\w-]{1,200}$/i.test(avatar)
+	!broken && channel && avatarMatch
 		? teaApiUrl(
-				`channels/${encodeURIComponent(channel)}/avatar?mxid=${encodeURIComponent(mxid)}`,
+				`channels/${encodeURIComponent(channel)}/avatar?mxid=${encodeURIComponent(mxid)}&v=${encodeURIComponent(avatarMatch[2])}`,
 			)
 		: "",
 );
