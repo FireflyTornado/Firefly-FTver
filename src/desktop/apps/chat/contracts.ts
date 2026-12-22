@@ -1,4 +1,21 @@
-// tea-room-server v0.1.0-dev.10 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+// tea-room-server v0.1.0-dev.11 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+export interface MediaConfig {
+	filesEnabled: boolean;
+	fileMaxBytes: number;
+	fileAllowedExts: string[];
+	fileAllowedMimes: string[];
+	voiceEnabled: boolean;
+	voiceMaxBytes: number;
+	voiceMaxDurationMs: number;
+	imageMaxBytes: number;
+	retentionDays: {
+		image: number;
+		voice: number;
+		file: number;
+		tempHours: number;
+		remoteIdleDays: number;
+	};
+}
 export type BadgeKind =
 	| "owner"
 	| "admin"
@@ -157,6 +174,24 @@ export interface Transaction {
 }
 export interface Message {
 	media?: { w: number; h: number; alt: string; expires: number | null };
+	file?: {
+		name: string;
+		ext: string;
+		mimetype: string;
+		size: number;
+		isAudio: boolean;
+		remote: boolean;
+		expires: number | null;
+	};
+	voice?: {
+		name: string;
+		mimetype: string;
+		size: number;
+		durationMs: number;
+		waveform: number[];
+		remote: boolean;
+		expires: number | null;
+	};
 	id: string;
 	channelId: string;
 	canRedact?: boolean;

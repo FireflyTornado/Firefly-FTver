@@ -43,6 +43,12 @@ examples.push(
 			"utf8",
 		),
 	),
+	...JSON.parse(
+		readFileSync(
+			resolve(process.argv[2], "docs/v0.1.0.dev11/examples.json"),
+			"utf8",
+		),
+	),
 );
 const fixture = resolve("src/desktop/apps/chat/examples.check.ts");
 const options = {

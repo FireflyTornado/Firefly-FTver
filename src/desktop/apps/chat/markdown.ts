@@ -326,6 +326,40 @@ export function redactSpoilers(text: string): string {
 	return masked.replace(/\uE000S(\d+)\uE001/g, (_m, i) => saved[Number(i)]);
 }
 
+/**
+ * Safe single-line plain text for pins, quotes, search snippets, thread summaries,
+ * and channel sidebar previews — strips Markdown formatting while keeping spoiler masking.
+ */
+export function safePlainText(text: string, maxLen = 140): string {
+	if (!text) return "";
+	let out = redactSpoilers(text).replace(/\r\n?/g, "\n");
+	out = out.replace(
+		/```[a-zA-Z0-9_+-]{0,24}\s*\n([\s\S]*?)```/g,
+		(_m, body: string) => {
+			const compact = body.replace(/\s+/g, " ").trim();
+			return compact ? `[代码] ${compact.slice(0, 60)}` : "[代码块]";
+		},
+	);
+	out = out.replace(/`([^`\n]+)`/g, "$1");
+	out = out
+		.split("\n")
+		.map((line) =>
+			line.replace(/^\s*>\s?/, "").replace(/^\s*(?:[-*]|\d+\.)\s+/, ""),
+		)
+		.join(" ");
+	out = out.replace(
+		/\[([^\]\n]{1,120})\]\((https?:\/\/[^\s)<>]{1,1024})\)/g,
+		"$1",
+	);
+	for (let i = 0; i < 2; i++) {
+		out = out
+			.replace(/\*\*([^\n*](?:[^\n]*?[^\n*])?)\*\*/g, "$1")
+			.replace(/~~([^\n~](?:[^\n]*?[^\n~])?)~~/g, "$1")
+			.replace(/(?<!\*)\*([^\n*\s](?:[^\n*]*?[^\n*\s])?)\*(?!\*)/g, "$1");
+	}
+	return out.replace(/\s+/g, " ").trim().slice(0, maxLen);
+}
+
 export function applyFormatToolbar(
 	value: string,
 	start: number,

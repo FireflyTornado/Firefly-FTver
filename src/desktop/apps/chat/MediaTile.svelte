@@ -36,7 +36,7 @@ function release() {
 	src = full = "";
 }
 async function load(big = false, auto = false, attempt = 0) {
-	if (busy || expired) return;
+	if ((busy && attempt === 0) || expired) return;
 	busy = true;
 	error = "";
 	const signal = controller.signal;
@@ -45,11 +45,19 @@ async function load(big = false, auto = false, attempt = 0) {
 			`/api/v1/channels/${channel}/media?eventId=${encodeURIComponent(id)}${big ? "&full=1" : ""}`,
 			{ headers: device ? { "X-Tea-Device": device } : {}, signal },
 		);
-		if (r.status === 429 && attempt < 2 && !signal.aborted) {
-			busy = false;
+		if (
+			(r.status === 429 || r.status >= 500) &&
+			attempt < 4 &&
+			!signal.aborted
+		) {
+			const retryAfter = Number(r.headers.get("Retry-After") || 0) * 1000;
+			const delay = Math.max(
+				retryAfter,
+				350 * 2 ** attempt + Math.floor(Math.random() * 300),
+			);
 			setTimeout(() => {
 				if (!signal.aborted) void load(big, auto, attempt + 1);
-			}, 450 + Math.floor(Math.random() * 400));
+			}, delay);
 			return;
 		}
 		if (!r.ok) {
@@ -59,7 +67,10 @@ async function load(big = false, auto = false, attempt = 0) {
 		}
 		const blob = await r.blob();
 		if (auto) {
-			if (!signal.aborted) animation = URL.createObjectURL(blob);
+			if (!signal.aborted) {
+				if (animation) URL.revokeObjectURL(animation);
+				animation = URL.createObjectURL(blob);
+			}
 			return;
 		}
 		if (big) {
@@ -72,6 +83,7 @@ async function load(big = false, auto = false, attempt = 0) {
 			full = URL.createObjectURL(blob);
 			viewer = showGalleryLightbox(Fancybox, [full]);
 		} else if (!signal.aborted) {
+			if (src) URL.revokeObjectURL(src);
 			src = URL.createObjectURL(blob);
 			if (
 				r.headers.get("X-Tea-Animated") === "1" &&
@@ -82,7 +94,7 @@ async function load(big = false, auto = false, attempt = 0) {
 				}, 0);
 		}
 	} catch {
-		if (!expired) error = "图片不可用 · 重试";
+		if (!expired && !signal.aborted) error = "图片不可用 · 重试";
 	} finally {
 		busy = false;
 	}
@@ -147,7 +159,20 @@ onMount(() => {
 	<span class="expired">图片已过期</span>
 {:else}
 	{#if src}
-		<img src={playing && animation ? animation : src} alt={meta.alt} width={meta.w} height={meta.h} />
+		<img
+			src={playing && animation ? animation : src}
+			alt={meta.alt}
+			width={meta.w}
+			height={meta.h}
+			decoding="async"
+			onerror={() => {
+				if (src) {
+					URL.revokeObjectURL(src);
+					src = "";
+				}
+				if (!expired) error = "图片不可用 · 重试";
+			}}
+		/>
 	{:else}
 		<span class="placeholder" style:aspect-ratio={`${meta.w}/${meta.h}`}></span>
 	{/if}

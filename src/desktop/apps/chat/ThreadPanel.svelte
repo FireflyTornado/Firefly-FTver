@@ -1,14 +1,16 @@
 <script lang="ts">
 import { tick } from "svelte";
 import type { Member, ThreadListItem } from "./contracts";
+import FileCard from "./FileCard.svelte";
 import { relativeTime } from "./format-utils";
 import LinkPreviewCard from "./LinkPreviewCard.svelte";
-import { applyFormatToolbar, type FormatAction, redactSpoilers } from "./markdown";
+import { applyFormatToolbar, type FormatAction, safePlainText } from "./markdown";
 import MediaTile from "./MediaTile.svelte";
 import MemberFace from "./MemberFace.svelte";
 import { type Channel, type Message, validText } from "./model";
 import RichText from "./RichText.svelte";
 import Icon from "./Symbol.svelte";
+import VoiceBubble from "./VoiceBubble.svelte";
 
 let {
 	mode,
@@ -97,7 +99,7 @@ function quoteSnippet(id: string) {
 			: items.find((m) => m.id === id);
 	if (!t) return "查看原消息";
 	if (t.withdrawn) return "原消息已撤回";
-	return redactSpoilers(t.text).slice(0, 72);
+	return safePlainText(t.text, 72);
 }
 
 function applyFmt(action: FormatAction) {
@@ -187,7 +189,7 @@ $effect(() => {
 						<p class="thread-card-root">
 							{entry.root.type === "redacted"
 								? "原消息已撤回"
-								: redactSpoilers(entry.root.text ?? entry.root.media?.alt ?? "[媒体]")}
+								: safePlainText(entry.root.text ?? entry.root.media?.alt ?? entry.root.file?.name ?? "[媒体]", 96)}
 						</p>
 						<small class="thread-card-latest ellipsis">
 							最新 · {entry.summary.latestName ?? entry.summary.latestSender}：{entry.summary.latestText} · {relativeTime(entry.summary.latestTime)}
@@ -238,8 +240,12 @@ $effect(() => {
 									device={deviceTag}
 									sticker={!!rootMessage.sticker}
 								/>
+							{:else if rootMessage.file}
+								<FileCard meta={rootMessage.file} id={rootMessage.id} {channel} device={deviceTag} />
+							{:else if rootMessage.voice}
+								<VoiceBubble meta={rootMessage.voice} id={rootMessage.id} {channel} device={deviceTag} mine={rootMessage.sender === myMxid} />
 							{:else}
-								<RichText text={rootMessage.text} formatted={rootMessage.formatted} {channel} eventId={rootMessage.id} />
+								<RichText text={rootMessage.text} formatted={rootMessage.formatted} {channel} eventId={rootMessage.id} device={deviceTag} />
 							{/if}
 						</div>
 					{/if}
@@ -328,8 +334,12 @@ $effect(() => {
 									device={deviceTag}
 									sticker={!!m.sticker}
 								/>
+							{:else if m.file}
+								<FileCard meta={m.file} id={m.id} {channel} device={deviceTag} />
+							{:else if m.voice}
+								<VoiceBubble meta={m.voice} id={m.id} {channel} device={deviceTag} mine={m.sender === myMxid} />
 							{:else}
-								<RichText text={m.text} formatted={m.formatted} {channel} eventId={m.id} />
+								<RichText text={m.text} formatted={m.formatted} {channel} eventId={m.id} device={deviceTag} />
 								{#if m.previewUrls?.length}
 									<LinkPreviewCard
 										{channel}

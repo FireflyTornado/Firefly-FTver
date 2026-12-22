@@ -1,4 +1,5 @@
 <script lang="ts">
+import InlineEmoticon from "./InlineEmoticon.svelte";
 import { type MdInline, parseMessageBlocks } from "./markdown";
 
 let {
@@ -6,17 +7,18 @@ let {
 	formatted,
 	channel = "",
 	eventId = "",
+	device = "",
 }: {
 	text: string;
 	formatted?: string;
 	channel?: string;
 	eventId?: string;
+	device?: string;
 } = $props();
 
 const blocks = $derived(parseMessageBlocks(text, formatted));
 let copiedIdx = $state(-1);
 let revealed = $state<Record<string, boolean>>({});
-let brokenEmo = $state<Record<string, boolean>>({});
 
 function copyCode(idx: number, code: string) {
 	void navigator.clipboard?.writeText(code).then(() => {
@@ -43,17 +45,8 @@ function toggleSpoiler(key: string) {
 		{:else if node.kind === "link"}<a class="tea-link" href={node.href} target="_blank" rel="noopener noreferrer" onclick={(e) => e.stopPropagation()}>{node.label}</a>
 		{:else if node.kind === "sticker"}<img class="tea-inline" loading="lazy" src={node.url} alt={node.code} title={node.code} />
 		{:else if node.kind === "emoticon"}
-			{#if channel && eventId && !brokenEmo[node.mxc]}
-				<img
-					class="tea-inline"
-					loading="lazy"
-					src={`/api/v1/channels/${encodeURIComponent(channel)}/media?eventId=${encodeURIComponent(eventId)}&emoticon=${encodeURIComponent(node.mxc)}`}
-					alt={node.alt}
-					title={node.alt}
-					onerror={() => {
-						brokenEmo = { ...brokenEmo, [node.mxc]: true };
-					}}
-				/>
+			{#if channel && eventId}
+				<InlineEmoticon {channel} {eventId} mxc={node.mxc} alt={node.alt} {device} />
 			{:else}
 				<span class="tea-emo-fallback">{node.alt}</span>
 			{/if}

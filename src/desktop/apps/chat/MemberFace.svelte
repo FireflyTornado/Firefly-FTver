@@ -43,6 +43,6 @@ const imgUrl = $derived(
 	height: 100%;
 	object-fit: cover;
 	display: block;
-	border-radius: inherit;
+	border-radius: 50%;
 }
 </style>

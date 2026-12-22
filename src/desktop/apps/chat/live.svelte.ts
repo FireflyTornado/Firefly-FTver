@@ -7,6 +7,7 @@ import type {
 	Directory,
 	EditResponse,
 	InterconnectNotice,
+	MediaConfig,
 	Member,
 	MemberList,
 	Mode,
@@ -159,6 +160,7 @@ export class Live {
 	directory: Directory | null = $state(null);
 	directoryLoading: boolean = $state(false);
 	directoryError: string = $state("");
+	mediaConfig: MediaConfig | null = $state(null);
 	threadList: ThreadListItem[] = $state([]);
 	threadListCursor: string | null = $state(null);
 	threadListLoading: boolean = $state(false);
@@ -606,8 +608,19 @@ export class Live {
 			if (this.error === "网络异常") this.error = "";
 			this.configure(list, target);
 			void this.loadDirectory();
+			void this.loadMediaConfig();
 		} catch (e) {
 			if (cycle === this.cycle) this.fail(e);
+		}
+	}
+	async loadMediaConfig(): Promise<void> {
+		const gen = this.epoch;
+		try {
+			const cfg = await this.api<MediaConfig>("media/config");
+			if (gen !== this.epoch) return;
+			this.mediaConfig = cfg;
+		} catch {
+			// Fall back to safe defaults if server omits media/config
 		}
 	}
 	async loadDirectory(): Promise<void> {

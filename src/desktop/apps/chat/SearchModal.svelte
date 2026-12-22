@@ -9,7 +9,7 @@ export interface SearchFilterState {
 	sender: string;
 	fromDate: string;
 	toDate: string;
-	kind: "all" | "text" | "media" | "thread";
+	kind: "all" | "text" | "media" | "file" | "voice" | "thread";
 	response: SearchResponse | null;
 	items: SearchHit[];
 }
@@ -184,7 +184,9 @@ function highlightParts(text: string, q: string): { text: string; hit: boolean }
 				<select aria-label="消息类型" bind:value={searchState.kind}>
 					<option value="all">全部类型</option>
 					<option value="text">文字消息</option>
-					<option value="media">图片/贴纸</option>
+					<option value="media">图片/贴纸/附件</option>
+					<option value="file">文件附件</option>
+					<option value="voice">短语音</option>
 					<option value="thread">线程回复</option>
 				</select>
 			</label>

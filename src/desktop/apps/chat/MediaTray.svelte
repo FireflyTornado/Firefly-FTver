@@ -1,12 +1,16 @@
 <script lang="ts">
 import { onMount } from "svelte";
+import type { MediaConfig } from "./contracts";
 import { prepare } from "./media-file";
+import Icon from "./Symbol.svelte";
 import { packs, stickers, walineSources } from "./tea-packs";
+import { formatFileSize } from "./voice-player";
 
 let {
 	composer,
 	channel,
 	device,
+	mediaConfig = null,
 	pickerOpen = $bindable(false),
 	busy = $bindable(false),
 	pendingCount = $bindable(0),
@@ -14,43 +18,90 @@ let {
 	composer: HTMLTextAreaElement;
 	channel: string;
 	device: string;
+	mediaConfig?: MediaConfig | null;
 	pickerOpen?: boolean;
 	busy?: boolean;
 	pendingCount?: number;
 } = $props();
 
 type Item = {
+	mode: "image" | "file" | "sticker";
 	file: File;
 	txn: string;
 	url: string;
 	original: boolean;
 	caption: string;
 	status: string;
+	progress: number;
 	blob?: Blob;
 	kind?: string;
+	filename?: string;
+	ext?: string;
 	uploaded?: boolean;
 	locked?: boolean;
 	done?: boolean;
+	cancelled?: boolean;
 };
 
 let items = $state<Item[]>([]);
-let input = $state<HTMLInputElement>();
+let imgInput = $state<HTMLInputElement>();
+let fileInput = $state<HTMLInputElement>();
 let tab = $state("贴纸");
 let notice = $state("");
 let recent = $state<string[]>([]);
 const abort = new AbortController();
 const signal = abort.signal;
 let batch = new AbortController();
+let activeXhrs = new Set<XMLHttpRequest>();
 let query = $state("");
 const base = $derived(`/api/v1/channels/${channel}/`);
 const key = $derived(`tea.recent.${device}`);
+
+const fileAllowedExts = $derived(
+	mediaConfig?.fileAllowedExts ?? [
+		"pdf",
+		"docx",
+		"xlsx",
+		"pptx",
+		"odt",
+		"ods",
+		"odp",
+		"rtf",
+		"csv",
+		"txt",
+		"md",
+		"zip",
+		"7z",
+		"mp3",
+		"wav",
+		"ogg",
+		"m4a",
+		"flac",
+		"aac",
+		"webm",
+	],
+);
+const fileMaxBytes = $derived(mediaConfig?.fileMaxBytes ?? 10485760);
+const filesEnabled = $derived(mediaConfig ? mediaConfig.filesEnabled : true);
+const fileAcceptAttr = $derived(
+	fileAllowedExts.map((ext) => `.${ext}`).join(","),
+);
 
 $effect(() => {
 	pendingCount = items.length;
 });
 
 export function openFiles(): void {
-	if (!busy) input?.click();
+	if (!busy) imgInput?.click();
+}
+
+export function openAttachments(): void {
+	if (busy) return;
+	if (!filesEnabled) {
+		notice = "站长已关闭文件附件发送";
+		return;
+	}
+	fileInput?.click();
 }
 
 export function togglePicker(): void {
@@ -68,6 +119,11 @@ function remember(value: string) {
 	} catch {}
 }
 
+function extOf(name: string): string {
+	const i = name.lastIndexOf(".");
+	return i > 0 ? name.slice(i + 1).toLowerCase() : "";
+}
+
 async function convert(item: Item) {
 	item.status = "处理中";
 	item.blob = undefined;
@@ -81,31 +137,62 @@ async function convert(item: Item) {
 	}
 }
 
-function add(files: FileList) {
+function add(files: FileList, preferAttachment = false) {
 	if (busy) return;
-	notice = files.length + items.length > 5 ? "最多 5 张，超出部分未加入" : "";
+	notice = files.length + items.length > 5 ? "最多 5 个待发项，超出部分未加入" : "";
 	for (const file of Array.from(files).slice(0, 5 - items.length)) {
-		if (
-			!/^image\/(png|jpeg|webp|gif)$/.test(file.type) ||
-			file.size > 10485760
-		) {
-			notice = "已跳过格式不支持或大于 10 MiB 的图片";
+		const isImage =
+			!preferAttachment && /^image\/(png|jpeg|webp|gif)$/.test(file.type);
+		if (isImage) {
+			if (file.size > (mediaConfig?.imageMaxBytes ?? 10485760)) {
+				notice = "已跳过大于 10 MiB 的图片";
+				continue;
+			}
+			items.push({
+				mode: "image",
+				file,
+				txn: crypto.randomUUID(),
+				url: URL.createObjectURL(file),
+				original: false,
+				caption: "",
+				status: "",
+				progress: 0,
+			});
+			void convert(items[items.length - 1]);
+			continue;
+		}
+		if (!filesEnabled) {
+			notice = "当前站点未开启文件发送";
+			continue;
+		}
+		const ext = extOf(file.name);
+		if (!ext || !fileAllowedExts.includes(ext)) {
+			notice = `不支持的文件类型（.${ext || "未知"}）`;
+			continue;
+		}
+		if (file.size <= 0 || file.size > fileMaxBytes) {
+			notice = `文件大小超出上限（最大 ${formatFileSize(fileMaxBytes)}）`;
 			continue;
 		}
 		items.push({
+			mode: "file",
 			file,
 			txn: crypto.randomUUID(),
-			url: URL.createObjectURL(file),
-			original: false,
-			caption: "",
-			status: "",
+			url: "",
+			original: true,
+			caption: file.name,
+			filename: file.name,
+			ext,
+			blob: file,
+			kind: "file",
+			status: "待发送",
+			progress: 0,
 		});
-		void convert(items[items.length - 1]);
 	}
 }
 
 function remove(item: Item) {
-	URL.revokeObjectURL(item.url);
+	if (item.url) URL.revokeObjectURL(item.url);
 	items = items.filter((x) => x.txn !== item.txn);
 }
 
@@ -122,7 +209,7 @@ onMount(() => {
 		(e) => {
 			e.preventDefault();
 			const files = (e as DragEvent).dataTransfer?.files;
-			if (files) add(files);
+			if (files) add(files, false);
 		},
 		{ signal },
 	);
@@ -131,16 +218,75 @@ onMount(() => {
 		(e) => {
 			if (e.clipboardData?.files.length) {
 				e.preventDefault();
-				add(e.clipboardData.files);
+				add(e.clipboardData.files, false);
 			}
 		},
 		{ signal },
 	);
 	return () => {
 		abort.abort();
-		for (const item of items) URL.revokeObjectURL(item.url);
+		for (const x of activeXhrs) {
+			try {
+				x.abort();
+			} catch {}
+		}
+		activeXhrs.clear();
+		for (const item of items) if (item.url) URL.revokeObjectURL(item.url);
 	};
 });
+
+function uploadWithProgress(item: Item): Promise<unknown> {
+	return new Promise((resolve, reject) => {
+		const xhr = new XMLHttpRequest();
+		activeXhrs.add(xhr);
+		xhr.open("POST", `${base}upload/${item.txn}`);
+		xhr.withCredentials = true;
+		xhr.timeout = 35000;
+		xhr.setRequestHeader("X-Tea-Device", device);
+		if (item.kind) xhr.setRequestHeader("X-Tea-Kind", item.kind);
+		if (item.filename)
+			xhr.setRequestHeader("X-Tea-Filename", encodeURIComponent(item.filename));
+		if (item.blob?.type) xhr.setRequestHeader("Content-Type", item.blob.type);
+
+		const onAbort = () => xhr.abort();
+		signal.addEventListener("abort", onAbort, { once: true });
+		batch.signal.addEventListener("abort", onAbort, { once: true });
+
+		xhr.upload.onprogress = (ev) => {
+			if (ev.lengthComputable && ev.total > 0) {
+				item.progress = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+			}
+		};
+		xhr.onload = () => {
+			activeXhrs.delete(xhr);
+			signal.removeEventListener("abort", onAbort);
+			batch.signal.removeEventListener("abort", onAbort);
+			let data: Record<string, unknown> = {};
+			try {
+				data = JSON.parse(xhr.responseText || "{}");
+			} catch {}
+			if (xhr.status >= 200 && xhr.status < 300) {
+				item.progress = 100;
+				resolve(data);
+			} else {
+				reject(Error(String(data.error || `上传失败 (${xhr.status})`)));
+			}
+		};
+		xhr.onerror = () => {
+			activeXhrs.delete(xhr);
+			reject(Error("网络中断，可点击重试"));
+		};
+		xhr.ontimeout = () => {
+			activeXhrs.delete(xhr);
+			reject(Error("上传超时，可点击重试"));
+		};
+		xhr.onabort = () => {
+			activeXhrs.delete(xhr);
+			reject(Error("已取消"));
+		};
+		xhr.send(item.blob);
+	});
+}
 
 async function call(path: string, body?: Blob | string, kind?: string) {
 	const r = await fetch(base + path, {
@@ -161,6 +307,16 @@ async function call(path: string, body?: Blob | string, kind?: string) {
 	return data;
 }
 
+function stopBatch() {
+	batch.abort();
+	for (const x of activeXhrs) {
+		try {
+			x.abort();
+		} catch {}
+	}
+	activeXhrs.clear();
+}
+
 async function send(list: Item[]) {
 	if (busy) return;
 	batch = new AbortController();
@@ -174,9 +330,11 @@ async function send(list: Item[]) {
 					if (!item.blob || item.done || item.uploaded) return;
 					item.locked = true;
 					item.status = "上传中";
+					item.progress = 5;
 					try {
-						await call(`upload/${item.txn}`, item.blob, item.kind);
+						await uploadWithProgress(item);
 						item.uploaded = true;
+						item.progress = 100;
 						item.status = "已上传";
 					} catch (e) {
 						item.status = (e as Error).message;
@@ -190,7 +348,7 @@ async function send(list: Item[]) {
 				try {
 					let result = await call(
 						`publish/${item.txn}`,
-						JSON.stringify({ caption: item.caption }),
+						JSON.stringify({ caption: item.caption.slice(0, 120) }),
 					);
 					for (let n = 0; n < 25 && result.status === "pending"; n++) {
 						await new Promise((resolve) => setTimeout(resolve, 450));
@@ -208,10 +366,10 @@ async function send(list: Item[]) {
 	} finally {
 		if (batch.signal.aborted)
 			for (const item of list)
-				if (!item.done) item.status = "已停止，已提交的事件可能送达";
+				if (!item.done) item.status = "已停止，可按原事务幂等重试";
 		busy = false;
 		items = items.filter((item) => {
-			if (item.done) URL.revokeObjectURL(item.url);
+			if (item.done && item.url) URL.revokeObjectURL(item.url);
 			return !item.done;
 		});
 	}
@@ -244,7 +402,7 @@ async function pick(value: string) {
 		return;
 	}
 	if (items.length >= 5 || busy) {
-		notice = "请先处理当前图片";
+		notice = "请先处理当前待发送队列";
 		return;
 	}
 	try {
@@ -253,12 +411,14 @@ async function pick(value: string) {
 		const blob = await r.blob();
 		if (items.length >= 5 || busy || signal.aborted) return;
 		items.push({
+			mode: "sticker",
 			txn: crypto.randomUUID(),
 			file: new File([blob], "sticker.webp"),
 			blob,
 			url: art.url,
 			caption: art.label,
 			status: "",
+			progress: 0,
 			original: true,
 			kind: "sticker",
 		});
@@ -272,26 +432,42 @@ async function pick(value: string) {
 <div class="tray" class:has-content={pickerOpen || items.length > 0 || !!notice}>
 	<input
 		hidden
-		bind:this={input}
+		bind:this={imgInput}
 		type="file"
 		multiple
+		aria-label="选择图片"
 		accept="image/png,image/jpeg,image/webp,image/gif"
 		onchange={() => {
-			if (input?.files) add(input.files);
-			if (input) input.value = "";
+			if (imgInput?.files) add(imgInput.files, false);
+			if (imgInput) imgInput.value = "";
+		}}
+	/>
+	<input
+		hidden
+		bind:this={fileInput}
+		type="file"
+		multiple
+		aria-label="选择文件附件"
+		accept={fileAcceptAttr}
+		onchange={() => {
+			if (fileInput?.files) add(fileInput.files, true);
+			if (fileInput) fileInput.value = "";
 		}}
 	/>
 	{#if items.length || busy || notice}
 		<div class="tray-actions">
 			{#if items.length}
 				<button type="button" class="tray-send" disabled={busy || items.some((i) => !i.blob)} onclick={() => send(items)}>
-					发送图片 ({items.length})
+					发送附件 ({items.length})
 				</button>
 			{/if}
 			{#if busy}
-				<button type="button" onclick={() => batch.abort()}>停止发送</button>
+				<button type="button" onclick={stopBatch}>取消传输</button>
 			{/if}
-			{#if notice}<span class="tray-notice">{notice}</span>{/if}
+			{#if notice}
+				<span class="tray-notice">{notice}</span>
+				<button type="button" class="tray-dismiss" aria-label="关闭提示" onclick={() => (notice = "")}>×</button>
+			{/if}
 		</div>
 	{/if}
 	{#if pickerOpen}
@@ -326,28 +502,38 @@ async function pick(value: string) {
 		</div>
 	{/if}
 	{#if items.length}
-		<div class="queue" aria-label="待发送图片">
+		<div class="queue" aria-label="待发送媒体与文件">
 			{#each items as item (item.txn)}
-				<div class="queue-item">
-					<img src={item.url} alt="待发送预览" />
-					{#if item.kind !== "sticker"}
-						<label>
+				<div class="queue-item" class:is-file={item.mode === "file"}>
+					{#if item.mode === "file"}
+						<span class="queue-file-icon"><Icon name="FileText" /></span>
+						<span class="queue-file-name" title={item.filename}>{item.filename}</span>
+						<span class="queue-file-ext">{(item.ext ?? "file").toUpperCase()}</span>
+					{:else}
+						<img src={item.url} alt="待发送预览" />
+						{#if item.kind !== "sticker"}
+							<label>
+								<input
+									type="checkbox"
+									disabled={item.locked || item.status === "处理中"}
+									bind:checked={item.original}
+									onchange={() => void convert(item)}
+								/>原图
+							</label>
 							<input
-								type="checkbox"
-								disabled={item.locked || item.status === "处理中"}
-								bind:checked={item.original}
-								onchange={() => void convert(item)}
-							/>原图
-						</label>
-						<input
-							placeholder="附文"
-							aria-label="图片附文"
-							maxlength="120"
-							disabled={item.locked}
-							bind:value={item.caption}
-						/>
+								placeholder="附文"
+								aria-label="图片附文"
+								maxlength="120"
+								disabled={item.locked}
+								bind:value={item.caption}
+							/>
+						{/if}
 					{/if}
-					<span class="item-meta">{item.blob ? `${Math.ceil(item.blob.size / 1024)} KiB` : ""} {item.status}</span>
+					<span class="item-meta">
+						{item.blob ? formatFileSize(item.blob.size) : ""}
+						{#if item.progress > 0 && item.progress < 100} {item.progress}%{/if}
+						{item.status}
+					</span>
 					{#if item.locked && !busy}
 						<button type="button" onclick={() => send([item])}>重试</button>
 					{/if}
@@ -390,6 +576,10 @@ async function pick(value: string) {
 .tray-notice {
 	color: var(--dim);
 }
+.tray-dismiss {
+	padding: 2px 6px;
+	font-size: 11px;
+}
 .panel {
 	position: relative;
 	z-index: 6;
@@ -427,7 +617,7 @@ async function pick(value: string) {
 .queue {
 	display: flex;
 	flex-wrap: wrap;
-	max-height: 135px;
+	max-height: 148px;
 	overflow: auto;
 	gap: 5px;
 }
@@ -450,9 +640,28 @@ async function pick(value: string) {
 	align-items: center;
 	gap: 6px;
 	flex-wrap: wrap;
-	padding: 4px 6px;
+	padding: 4px 8px;
 	background: var(--hover);
 	border-radius: 9px;
+	max-width: 100%;
+}
+.queue-file-icon {
+	display: inline-flex;
+	color: var(--accent);
+}
+.queue-file-name {
+	max-width: 180px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+}
+.queue-file-ext {
+	font-size: 10px;
+	padding: 1px 5px;
+	border-radius: 5px;
+	background: var(--field);
+	color: var(--accent);
 }
 .queue input[placeholder] {
 	width: 90px;

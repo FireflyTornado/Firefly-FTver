@@ -70,6 +70,36 @@ function item(m: Message, c: string) {
 					(n) => Number.isInteger(n) && n > 0 && n <= 8192,
 				) &&
 				(m.media.expires === null || Number.isSafeInteger(m.media.expires)))) &&
+		(m.file === undefined ||
+			(!!m.file &&
+				m.type === "file" &&
+				str(m.file.name) &&
+				m.file.name.length <= 128 &&
+				str(m.file.ext) &&
+				m.file.ext.length <= 16 &&
+				str(m.file.mimetype) &&
+				m.file.mimetype.length <= 128 &&
+				num(m.file.size) &&
+				m.file.size >= 0 &&
+				bool(m.file.isAudio) &&
+				bool(m.file.remote) &&
+				(m.file.expires === null || Number.isSafeInteger(m.file.expires)))) &&
+		(m.voice === undefined ||
+			(!!m.voice &&
+				m.type === "voice" &&
+				str(m.voice.name) &&
+				m.voice.name.length <= 128 &&
+				str(m.voice.mimetype) &&
+				m.voice.mimetype.length <= 128 &&
+				num(m.voice.size) &&
+				m.voice.size >= 0 &&
+				num(m.voice.durationMs) &&
+				m.voice.durationMs >= 0 &&
+				Array.isArray(m.voice.waveform) &&
+				m.voice.waveform.length <= 64 &&
+				m.voice.waveform.every((w) => num(w) && w >= 0 && w <= 1024) &&
+				bool(m.voice.remote) &&
+				(m.voice.expires === null || Number.isSafeInteger(m.voice.expires)))) &&
 		(str(m.replyTo) || m.replyTo === null) &&
 		(m.canRedact === undefined || bool(m.canRedact)) &&
 		(m.canEdit === undefined || bool(m.canEdit)) &&

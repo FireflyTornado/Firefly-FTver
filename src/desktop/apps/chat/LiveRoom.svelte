@@ -10,13 +10,14 @@ import {
 	safeExternalUrl,
 	statusIndex,
 } from "./format-utils";
+import FileCard from "./FileCard.svelte";
 import Garden from "./Garden.svelte";
 import LinkPreviewCard from "./LinkPreviewCard.svelte";
 import { Live } from "./live.svelte";
 import {
 	applyFormatToolbar,
 	type FormatAction,
-	redactSpoilers,
+	safePlainText,
 } from "./markdown";
 import MediaTile from "./MediaTile.svelte";
 import MediaTray from "./MediaTray.svelte";
@@ -31,6 +32,9 @@ import Sky from "./Sky.svelte";
 import Icon from "./Symbol.svelte";
 import { useTea } from "./session";
 import ThreadPanel from "./ThreadPanel.svelte";
+import VoiceBubble from "./VoiceBubble.svelte";
+import VoiceRecorder from "./VoiceRecorder.svelte";
+import { stopAllVoices } from "./voice-player";
 import "./tea.css";
 
 const shell = useTea();
@@ -59,6 +63,8 @@ let groupOpen = $state<Record<number, boolean>>({
 let profileMxid = $state("");
 let lastFocus: HTMLElement | null = null;
 let tray = $state<MediaTray>();
+let voiceRec = $state<VoiceRecorder>();
+let voiceActive = $state(false);
 let mediaPickerOpen = $state(false);
 let mediaBusy = $state(false);
 let mediaPending = $state(0);
@@ -168,6 +174,8 @@ function cancelEdit() {
 	restoreFocus();
 }
 function clear(hard = false) {
+	voiceRec?.abortAndRelease();
+	stopAllVoices();
 	closePicker();
 	forgetPosition();
 	mediaPickerOpen = false;
@@ -379,6 +387,7 @@ $effect(() => {
 const pins = $derived(room?.ready ? (room.pinList?.items ?? []) : []);
 const NOTICE_DISMISS_KEY = "firefly.tea.interconnect-notice.v1";
 let dismissedNoticeVersion = $state("");
+let noticeExpanded = $state(false);
 function readDismissedNotice(): string {
 	try {
 		return localStorage.getItem(NOTICE_DISMISS_KEY) ?? "";
@@ -388,6 +397,7 @@ function readDismissedNotice(): string {
 }
 function dismissInterconnectNotice(version: string) {
 	dismissedNoticeVersion = version;
+	noticeExpanded = false;
 	try {
 		localStorage.setItem(NOTICE_DISMISS_KEY, version);
 	} catch {}
@@ -395,7 +405,13 @@ function dismissInterconnectNotice(version: string) {
 const activeNotice = $derived.by(() => {
 	const n = room?.interconnectNotice;
 	if (!n) return null;
-	if (dismissedNoticeVersion === n.version) return null;
+	if (dismissedNoticeVersion === n.version && !noticeExpanded) return null;
+	return n;
+});
+const compactNotice = $derived.by(() => {
+	const n = room?.interconnectNotice;
+	if (!n) return null;
+	if (dismissedNoticeVersion !== n.version || noticeExpanded) return null;
 	return n;
 });
 
@@ -449,6 +465,14 @@ onMount(() => {
 					item.text = "图片已过期";
 					item.media = undefined;
 				}
+				if (item.file?.expires != null && item.file.expires <= Date.now()) {
+					item.text = "文件已过期";
+					item.file = undefined;
+				}
+				if (item.voice?.expires != null && item.voice.expires <= Date.now()) {
+					item.text = "语音已过期";
+					item.voice = undefined;
+				}
 			}
 		}
 	}
@@ -461,7 +485,7 @@ onMount(() => {
 });
 function pinText(m: { text: string | null; type: string }) {
 	if (m.type === "redacted") return "原消息已撤回";
-	return m.text ? redactSpoilers(m.text) : "暂不支持的媒体";
+	return m.text ? safePlainText(m.text, 120) : "暂不支持的媒体";
 }
 $effect(() => {
 	if (!room?.ready || room.membership !== "join") return;
@@ -492,7 +516,7 @@ function quote(id: string) {
 	const target = room?.items.find((m) => m.id === id);
 	if (!target) return "查看原消息";
 	if (target.withdrawn) return "原消息已撤回";
-	return redactSpoilers(target.text).slice(0, 90);
+	return safePlainText(target.text, 90);
 }
 function person(mx: string) {
 	return room?.roster.find((p) => p.mxid === mx)?.name ?? mx;
@@ -836,6 +860,9 @@ function notify(
 	};
 }
 function change(id: Channel) {
+	voiceRec?.abortAndRelease();
+	stopAllVoices();
+	noticeExpanded = false;
 	closePicker();
 	mediaPickerOpen = false;
 	msgMenu = null;
@@ -1077,7 +1104,7 @@ function resume() {
 <button class="rooms" class:on={c===room} disabled={live.busy} onclick={()=>change(c.id)}>
 <span class="roomicon" class:sky={c.id==="lobby"}><Icon name={c.id==="lobby"?"Globe":"Coffee"}/></span>
 <span class="grow"><span class="row"><b>{c.name}</b></span>
-<span class="row"><span class="preview">{last?(last.withdrawn?"消息已撤回":redactSpoilers(last.text)):c.intro}</span>{#if c.ready&&c.unseen.length}<span class="count">{c.unseen.length}</span>{/if}</span></span></button>
+<span class="row"><span class="preview">{last?(last.withdrawn?"消息已撤回":safePlainText(last.text, 90)):c.intro}</span>{#if c.ready&&c.unseen.length}<span class="count">{c.unseen.length}</span>{/if}</span></span></button>
 {/each}
 <Garden/>
 <div class="identity">
@@ -1134,6 +1161,21 @@ function resume() {
 		</div>
 		<button type="button" class="icon" aria-label="收起互联提示" title="收起互联提示" onclick={() => dismissInterconnectNotice(activeNotice.version)}>
 			<Icon name="X" />
+		</button>
+	</div>
+{:else if compactNotice}
+	<div class="interconnect-compact">
+		<button
+			type="button"
+			class="interconnect-compact-btn"
+			aria-label="重新查看互联提示"
+			onclick={() => {
+				noticeExpanded = true;
+			}}
+		>
+			<Icon name="Globe" />
+			<span class="ellipsis">{compactNotice.title}</span>
+			<small>查看互联提示</small>
 		</button>
 	</div>
 {/if}
@@ -1196,7 +1238,7 @@ function resume() {
 	onpointerup={cancelLongPress}
 	onpointercancel={cancelLongPress}
 >
-<div class="bubble" class:sticker-media={isStickerMedia}>{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{#if m.media&&room.canRead}{#key live.user?.deviceTag}<MediaTile meta={m.media} id={m.id} channel={room.id} device={live.user?.deviceTag} sticker={!!m.sticker}/>{/key}{:else}<RichText text={m.text} formatted={m.formatted} channel={room.id} eventId={m.id}/>{#if chain && m.editedAt}<small class="edited-tag inline">已编辑</small>{/if}{/if}</div>
+<div class="bubble" class:sticker-media={isStickerMedia}>{#if m.reply}<button class="quote" onclick={()=>locate(m.reply??"")}><span>↳ {quote(m.reply)}</span></button>{/if}{#each m.mentions??[] as mx}<span class="mention" title={mx}>@{person(mx)} </span>{/each}{#if m.media&&room.canRead}{#key live.user?.deviceTag}<MediaTile meta={m.media} id={m.id} channel={room.id} device={live.user?.deviceTag} sticker={!!m.sticker}/>{/key}{:else if m.file&&room.canRead}{#key live.user?.deviceTag}<FileCard meta={m.file} id={m.id} channel={room.id} device={live.user?.deviceTag}/>{/key}{:else if m.voice&&room.canRead}{#key live.user?.deviceTag}<VoiceBubble meta={m.voice} id={m.id} channel={room.id} device={live.user?.deviceTag} {mine}/>{/key}{:else}<RichText text={m.text} formatted={m.formatted} channel={room.id} eventId={m.id} device={live.user?.deviceTag}/>{#if chain && m.editedAt}<small class="edited-tag inline">已编辑</small>{/if}{/if}</div>
 <button class="more" aria-label="消息操作" title="消息操作" onclick={(e)=>openMenuAt(e,m,false)}><Icon name="MoreHorizontal"/></button>
 {#if room.canSend&&m.replyable}<button class="more desktop-quick" aria-label="回复" title="回复" onclick={()=>{live.replies[live.selected]=m.id;composer?.focus()}}>↩</button>{/if}
 {#if mine&&room.membership==="join"}{#if m.txn||m.canRedact}<button class="more desktop-quick" aria-label="撤回" title="撤回" onclick={()=>live.withdraw(m.id,m.txn)}><Icon name="X"/></button>{:else}<small class="desktop-quick">只读</small>{/if}{/if}
@@ -1243,7 +1285,7 @@ function resume() {
 			<div class="edit-error">
 				<span>{editing.error}</span>
 				{#if editing.conflictText !== undefined}
-					<small class="edit-conflict-latest">最新内容：{redactSpoilers(editing.conflictText).slice(0, 120)}</small>
+					<small class="edit-conflict-latest">最新内容：{safePlainText(editing.conflictText, 120)}</small>
 					<div class="row edit-conflict-actions">
 						<button type="button" class="primary" disabled={editing.saving} onclick={() => void submitEdit(true)}>确认覆盖</button>
 						<button type="button" onclick={cancelEdit}>放弃编辑</button>
@@ -1306,7 +1348,8 @@ function resume() {
 		<button type="button" title="提及成员" onclick={()=>applyComposerFmt("mention")}><Icon name="AtSign"/></button>
 	</div>
 {/if}
-{#if room.canSend&&live.user&&composer}{#key room.id+live.user.deviceTag}<MediaTray bind:this={tray} {composer} channel={room.id} device={live.user.deviceTag} bind:pickerOpen={mediaPickerOpen} bind:busy={mediaBusy} bind:pendingCount={mediaPending}/>{/key}{/if}
+{#if room.canSend&&live.user&&composer}{#key room.id+live.user.deviceTag}<MediaTray bind:this={tray} {composer} channel={room.id} device={live.user.deviceTag} mediaConfig={live.mediaConfig} bind:pickerOpen={mediaPickerOpen} bind:busy={mediaBusy} bind:pendingCount={mediaPending}/>{/key}{/if}
+{#if room.canSend&&live.user}{#key room.id+live.user.deviceTag}<VoiceRecorder bind:this={voiceRec} channel={room.id} device={live.user.deviceTag} config={live.mediaConfig} disabled={live.busy || mediaBusy} bind:active={voiceActive}/>{/key}{/if}
 <textarea bind:this={composer} aria-label="消息" disabled={live.busy} placeholder={`发送到「${room.name}」（支持 Markdown、代码块与 ||剧透||）`} bind:value={live.drafts[live.selected]} oninput={onInput} onblur={stopTyping} onkeydown={keydown}></textarea>
 <div class="tool">
 {#if room.canSend&&live.user}
@@ -1314,12 +1357,45 @@ function resume() {
 		type="button"
 		class="icon tool-btn"
 		aria-label="发送图片"
-		title={mediaPending ? `待发送图片 (${mediaPending})` : "发送图片"}
+		title={mediaPending ? `待发送附件 (${mediaPending})` : "发送图片"}
 		disabled={mediaBusy || live.busy}
 		onclick={()=>{mediaPickerOpen=false;tray?.openFiles()}}
 	>
 		<Icon name="Image"/>
 	</button>
+	{#if live.mediaConfig?.filesEnabled !== false}
+		<button
+			type="button"
+			class="icon tool-btn"
+			aria-label="发送文件"
+			title="发送文件附件"
+			disabled={mediaBusy || live.busy}
+			onclick={()=>{mediaPickerOpen=false;tray?.openAttachments()}}
+		>
+			<Icon name="Paperclip"/>
+		</button>
+	{/if}
+	{#if live.mediaConfig?.voiceEnabled !== false}
+		<button
+			type="button"
+			class="icon tool-btn"
+			class:active={voiceActive}
+			aria-label="录制语音"
+			title="点击录音（移动端可按住说话）"
+			disabled={mediaBusy || live.busy}
+			onclick={()=>{
+				mediaPickerOpen=false;
+				if (!voiceActive) void voiceRec?.startRecording(false);
+				else voiceRec?.stopRecording(false);
+			}}
+			onpointerdown={(e)=>voiceRec?.onHoldPointerDown(e)}
+			onpointermove={(e)=>voiceRec?.onHoldPointerMove(e)}
+			onpointerup={()=>voiceRec?.onHoldPointerUp()}
+			onpointercancel={()=>voiceRec?.abortAndRelease()}
+		>
+			<Icon name="Mic"/>
+		</button>
+	{/if}
 	<button
 		type="button"
 		bind:this={emojiBtn}

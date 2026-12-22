@@ -19,6 +19,8 @@ export type Member = {
 };
 export type Message = {
 	media?: import("./contracts").Message["media"];
+	file?: import("./contracts").Message["file"];
+	voice?: import("./contracts").Message["voice"];
 	id: string;
 	sender: string;
 	time: number;
@@ -150,6 +152,8 @@ export function applyPage(
 	const placeholders: Record<string, string> = {
 		image: "[图片]",
 		sticker: "[贴纸]",
+		file: "[文件]",
+		voice: "[语音]",
 		edit: "[编辑事件]",
 	};
 	for (const item of page.items) {
@@ -170,7 +174,15 @@ export function applyPage(
 					? item.media.expires !== null && item.media.expires <= Date.now()
 						? "图片已过期"
 						: item.media.alt
-					: (placeholders[item.type] ?? "[暂不支持的消息]");
+					: item.file
+						? item.file.expires !== null && item.file.expires <= Date.now()
+							? "文件已过期"
+							: `${item.file.isAudio ? "[音频附件]" : "[文件]"} ${item.file.name}`
+						: item.voice
+							? item.voice.expires !== null && item.voice.expires <= Date.now()
+								? "语音已过期"
+								: `[语音] ${Math.max(1, Math.round(item.voice.durationMs / 1000))}″`
+							: (placeholders[item.type] ?? "[暂不支持的消息]");
 		merge(room, {
 			id: item.id,
 			sender: item.sender,
@@ -182,6 +194,8 @@ export function applyPage(
 			editedAt: item.editedAt,
 			editEventId: item.editEventId,
 			media: item.media,
+			file: item.file,
+			voice: item.voice,
 			sticker: item.type === "sticker",
 			reply: item.replyTo ?? undefined,
 			canRedact: item.canRedact,
