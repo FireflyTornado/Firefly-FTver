@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onMount } from "svelte";
 import type { Message } from "./contracts";
+import { teaApiUrl, teaFetchInit } from "./endpoints";
 import Icon from "./Symbol.svelte";
 import { formatFileSize } from "./voice-player";
 
@@ -73,11 +74,16 @@ async function downloadFile(e: MouseEvent) {
 	const ctrl = new AbortController();
 	controller = ctrl;
 	try {
-		const url = `/api/v1/channels/${encodeURIComponent(channel)}/media?eventId=${encodeURIComponent(id)}`;
-		const r = await fetch(url, {
-			headers: device ? { "X-Tea-Device": device } : {},
-			signal: ctrl.signal,
-		});
+		const url = teaApiUrl(
+			`channels/${encodeURIComponent(channel)}/media?eventId=${encodeURIComponent(id)}`,
+		);
+		const r = await fetch(
+			url,
+			teaFetchInit({
+				headers: device ? { "X-Tea-Device": device } : {},
+				signal: ctrl.signal,
+			}),
+		);
 		if (!r.ok) {
 			if (r.status === 410) {
 				expired = true;

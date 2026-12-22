@@ -1,7 +1,9 @@
 <script lang="ts">
+import { isAllowedLocalTeaOrigin } from "./endpoints";
+
 const room = import.meta.env.DEV
 	? import.meta.env.PUBLIC_TEA_LOCAL === "1"
-		? location.origin === "https://tea.test:19443"
+		? isAllowedLocalTeaOrigin()
 			? import("./LiveRoom.svelte")
 			: null
 		: import("./Room.svelte")

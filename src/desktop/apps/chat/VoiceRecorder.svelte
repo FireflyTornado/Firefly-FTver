@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onMount, untrack } from "svelte";
 import type { MediaConfig } from "./contracts";
+import { teaApiUrl, teaFetchInit } from "./endpoints";
 import Icon from "./Symbol.svelte";
 import {
 	encodeMonoWav,
@@ -381,45 +382,54 @@ async function sendVoice() {
 	error = "";
 	sendCtrl = new AbortController();
 	const signal = sendCtrl.signal;
-	const base = `/api/v1/channels/${encodeURIComponent(channel)}/`;
+	const base = teaApiUrl(`channels/${encodeURIComponent(channel)}/`);
 	try {
 		if (!uploaded) {
 			sendStatus = "上传语音…";
-			const upRes = await fetch(`${base}upload/${pendingTxn}`, {
-				method: "POST",
-				headers: {
-					"X-Tea-Device": device,
-					"X-Tea-Kind": "voice",
-					"X-Tea-Duration": String(recordedDurationMs),
-					"X-Tea-Waveform": recordedWaveform.join(","),
-					"Content-Type": recordedBlob.type || "audio/ogg",
-				},
-				body: recordedBlob,
-				signal: AbortSignal.any([signal, AbortSignal.timeout(35000)]),
-			});
+			const upRes = await fetch(
+				`${base}upload/${pendingTxn}`,
+				teaFetchInit({
+					method: "POST",
+					headers: {
+						"X-Tea-Device": device,
+						"X-Tea-Kind": "voice",
+						"X-Tea-Duration": String(recordedDurationMs),
+						"X-Tea-Waveform": recordedWaveform.join(","),
+						"Content-Type": recordedBlob.type || "audio/ogg",
+					},
+					body: recordedBlob,
+					signal: AbortSignal.any([signal, AbortSignal.timeout(35000)]),
+				}),
+			);
 			const upJson = await upRes.json();
 			if (!upRes.ok) throw Error(upJson.error || "语音上传失败");
 			uploaded = true;
 		}
 		sendStatus = "等待发送确认…";
-		const pubRes = await fetch(`${base}publish/${pendingTxn}`, {
-			method: "POST",
-			headers: {
-				"X-Tea-Device": device,
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({ caption: "语音消息" }),
-			signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
-		});
+		const pubRes = await fetch(
+			`${base}publish/${pendingTxn}`,
+			teaFetchInit({
+				method: "POST",
+				headers: {
+					"X-Tea-Device": device,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ caption: "语音消息" }),
+				signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
+			}),
+		);
 		let result = await pubRes.json();
 		if (!pubRes.ok) throw Error(result.error || "语音发布失败");
 		for (let i = 0; i < 25 && result.status === "pending"; i++) {
 			await new Promise((r) => setTimeout(r, 400));
 			if (signal.aborted) break;
-			const poll = await fetch(`${base}messages/${pendingTxn}`, {
-				headers: { "X-Tea-Device": device },
-				signal,
-			});
+			const poll = await fetch(
+				`${base}messages/${pendingTxn}`,
+				teaFetchInit({
+					headers: { "X-Tea-Device": device },
+					signal,
+				}),
+			);
 			result = await poll.json();
 		}
 		if (result.status !== "sent")

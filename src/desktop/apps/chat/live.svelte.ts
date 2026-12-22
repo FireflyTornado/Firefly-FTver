@@ -35,6 +35,7 @@ import type {
 	Transaction,
 } from "./contracts";
 import { DraftSlot, forgetDrafts } from "./drafts";
+import { teaApiUrl, teaFetchInit, teaWsUrl, walineTokenUrl } from "./endpoints";
 import { clientFrame, serverFrame } from "./frames";
 import { redactSpoilers } from "./markdown";
 import {
@@ -335,17 +336,19 @@ export class Live {
 		const signal = this.controller.signal;
 		const signals = [signal, AbortSignal.timeout(15000)];
 		if (extraSignal) signals.push(extraSignal);
-		const res = await fetch(`/api/v1/${url}`, {
-			method: post ? "POST" : "GET",
-			headers: {
-				...(this.user ? { "X-Tea-Device": this.user.deviceTag } : {}),
-				...(body ? { "Content-Type": "application/json" } : {}),
-				...(auth ? { Authorization: `Bearer ${credential}` } : {}),
-			},
-			body: JSON.stringify(body),
-			cache: "no-store",
-			signal: AbortSignal.any(signals),
-		});
+		const res = await fetch(
+			teaApiUrl(url),
+			teaFetchInit({
+				method: post ? "POST" : "GET",
+				headers: {
+					...(this.user ? { "X-Tea-Device": this.user.deviceTag } : {}),
+					...(body ? { "Content-Type": "application/json" } : {}),
+					...(auth ? { Authorization: `Bearer ${credential}` } : {}),
+				},
+				body: JSON.stringify(body),
+				signal: AbortSignal.any(signals),
+			}),
+		);
 		const data = res.status === 204 ? null : await res.json();
 		signal.throwIfAborted();
 		extraSignal?.throwIfAborted();
@@ -490,8 +493,10 @@ export class Live {
 		try {
 			await navigator.locks.request("tea-account", async () => {
 				if (gen !== this.epoch) return;
-				const response = await fetch("/api/token", {
+				const response = await fetch(walineTokenUrl(), {
 					method: "POST",
+					credentials: "omit",
+					cache: "no-store",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({ email, password }),
 					signal: AbortSignal.any([
@@ -890,7 +895,7 @@ export class Live {
 		this.write({ type: "subscribe", channel: r.id, cursor: r.cursor });
 	}
 	private connect() {
-		const socket = new WebSocket(`wss://${location.host}/api/v1/realtime`);
+		const socket = new WebSocket(teaWsUrl());
 		this.ws = socket;
 		this.stable = window.setTimeout(() => {
 			if (!this.hello) socket.close();
@@ -1914,8 +1919,10 @@ export class Live {
 	): Promise<{ ok: boolean; error?: string }> {
 		if (!this.isOwner) return { ok: false, error: "当前账号无站长权限" };
 		try {
-			const response = await fetch("/api/token", {
+			const response = await fetch(walineTokenUrl(), {
 				method: "POST",
+				credentials: "omit",
+				cache: "no-store",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ email, password }),
 				signal: AbortSignal.any([
@@ -1927,21 +1934,36 @@ export class Live {
 			if (!response.ok || !token) {
 				return {
 					ok: false,
-					error: "Waline 身份复核失败，请检查账号密码（不影响正常聊天）",
+					error: "Waline 凭据核验失败，请检查账号密码（不影响正常聊天）",
 				};
 			}
-			const res = await fetch("/api/v1/admin/reverify", {
-				method: "POST",
-				headers: {
-					...(this.user ? { "X-Tea-Device": this.user.deviceTag } : {}),
-					Authorization: `Bearer ${token}`,
-				},
-				cache: "no-store",
-				signal: AbortSignal.any([
-					this.controller.signal,
-					AbortSignal.timeout(15000),
-				]),
-			});
+			return this.submitOwnerReverifyToken(token);
+		} catch {
+			return { ok: false, error: "凭据核验请求失败，不影响正常聊天" };
+		}
+	}
+	async submitOwnerReverifyToken(
+		token: string,
+	): Promise<{ ok: boolean; error?: string }> {
+		if (!this.isOwner) return { ok: false, error: "当前账号无站长权限" };
+		const clean = token.trim();
+		if (!clean)
+			return { ok: false, error: "缺少有效 Waline 凭据（不影响正常聊天）" };
+		try {
+			const res = await fetch(
+				teaApiUrl("admin/reverify"),
+				teaFetchInit({
+					method: "POST",
+					headers: {
+						...(this.user ? { "X-Tea-Device": this.user.deviceTag } : {}),
+						Authorization: `Bearer ${clean}`,
+					},
+					signal: AbortSignal.any([
+						this.controller.signal,
+						AbortSignal.timeout(15000),
+					]),
+				}),
+			);
 			const data = (await res.json()) as {
 				error?: string;
 				reverifiedUntil?: number;
@@ -1952,8 +1974,8 @@ export class Live {
 					ok: false,
 					error:
 						data.error === "REVERIFY_SUBJECT_MISMATCH"
-							? "复核账号与当前站长账号不一致（不影响正常聊天）"
-							: `身份复核被拒绝（${data.error ?? res.status}），不影响正常聊天`,
+							? "核验账号与当前站长账号不一致（不影响正常聊天）"
+							: `凭据核验被拒绝（${data.error ?? res.status}），不影响正常聊天`,
 				};
 			}
 			if (this.user && data.capabilities) {
@@ -1961,7 +1983,7 @@ export class Live {
 			}
 			return { ok: true };
 		} catch {
-			return { ok: false, error: "身份复核请求失败，不影响正常聊天" };
+			return { ok: false, error: "凭据核验请求失败，不影响正常聊天" };
 		}
 	}
 	async loadAdminStatus(): Promise<AdminStatusView | null> {
@@ -2064,6 +2086,13 @@ export class Live {
 					this.reportList = [];
 					this.adminStatus = null;
 					return { ok: false, error: "站长权限已失效" };
+				}
+				if (e.status === 403 && e.message === "WEB_HIGH_RISK_DISABLED") {
+					return {
+						ok: false,
+						error:
+							"该高危全站操作在网页端默认关闭，请登录新机使用离线 CLI（node dist/admin-cli.js）执行",
+					};
 				}
 				if (e.message === "MATRIX_REDACT_FORBIDDEN") {
 					return {

@@ -1,5 +1,6 @@
 <script lang="ts">
 import Avatar from "./Avatar.svelte";
+import { teaApiUrl } from "./endpoints";
 
 let {
 	mxid,
@@ -28,12 +29,14 @@ const imgUrl = $derived(
 		channel &&
 		avatar &&
 		/^mxc:\/\/[a-z0-9.-]{1,128}(?::\d{1,5})?\/[\w-]{1,200}$/i.test(avatar)
-		? `/api/v1/channels/${encodeURIComponent(channel)}/avatar?mxid=${encodeURIComponent(mxid)}`
+		? teaApiUrl(
+				`channels/${encodeURIComponent(channel)}/avatar?mxid=${encodeURIComponent(mxid)}`,
+			)
 		: "",
 );
 </script>
 {#if imgUrl}
-<img class="face-img" src={imgUrl} alt="" loading="lazy" decoding="async" onerror={() => (broken = true)} />
+<img class="face-img" src={imgUrl} alt="" crossorigin="use-credentials" loading="lazy" decoding="async" onerror={() => (broken = true)} />
 {:else}
 <Avatar p={{ id: mxid, name, site: "", art, status: 0 }} />
 {/if}

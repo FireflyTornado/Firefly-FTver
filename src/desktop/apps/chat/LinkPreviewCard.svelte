@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { LinkPreview, PreviewResponse } from "./contracts";
+import { teaApiUrl, teaFetchInit } from "./endpoints";
 import { safeExternalUrl } from "./format-utils";
 import Icon from "./Symbol.svelte";
 
@@ -30,15 +31,16 @@ $effect(() => {
 	void (async () => {
 		try {
 			const res = await fetch(
-				`/api/v1/channels/${encodeURIComponent(ch)}/preview?eventId=${encodeURIComponent(id)}`,
-				{
+				teaApiUrl(
+					`channels/${encodeURIComponent(ch)}/preview?eventId=${encodeURIComponent(id)}`,
+				),
+				teaFetchInit({
 					headers: dev ? { "X-Tea-Device": dev } : {},
-					cache: "no-store",
 					signal: AbortSignal.any([
 						controller.signal,
 						AbortSignal.timeout(8000),
 					]),
-				},
+				}),
 			);
 			if (!res.ok) return;
 			const data = (await res.json()) as PreviewResponse;
@@ -53,7 +55,9 @@ $effect(() => {
 const href = $derived(safeExternalUrl(card?.url));
 const imageSrc = $derived(
 	card?.hasImage && !imgError
-		? `/api/v1/channels/${encodeURIComponent(channel)}/preview-image?eventId=${encodeURIComponent(eventId)}${revision ? `&r=${encodeURIComponent(revision)}` : ""}`
+		? teaApiUrl(
+				`channels/${encodeURIComponent(channel)}/preview-image?eventId=${encodeURIComponent(eventId)}${revision ? `&r=${encodeURIComponent(revision)}` : ""}`,
+			)
 		: "",
 );
 </script>
@@ -97,6 +101,7 @@ const imageSrc = $derived(
 						class="tea-preview-cover"
 						src={imageSrc}
 						alt={card.title}
+						crossorigin="use-credentials"
 						loading="lazy"
 						onerror={() => (imgError = true)}
 					/>

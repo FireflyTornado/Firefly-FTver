@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onMount } from "svelte";
 import type { MediaConfig } from "./contracts";
+import { teaApiUrl, teaFetchInit } from "./endpoints";
 import { prepare } from "./media-file";
 import Icon from "./Symbol.svelte";
 import { packs, stickers, walineSources } from "./tea-packs";
@@ -54,7 +55,7 @@ const signal = abort.signal;
 let batch = new AbortController();
 let activeXhrs = new Set<XMLHttpRequest>();
 let query = $state("");
-const base = $derived(`/api/v1/channels/${channel}/`);
+const base = $derived(teaApiUrl(`channels/${encodeURIComponent(channel)}/`));
 const key = $derived(`tea.recent.${device}`);
 
 const fileAllowedExts = $derived(
@@ -289,19 +290,26 @@ function uploadWithProgress(item: Item): Promise<unknown> {
 }
 
 async function call(path: string, body?: Blob | string, kind?: string) {
-	const r = await fetch(base + path, {
-		method: body ? "POST" : "GET",
-		body,
-		headers: {
-			"X-Tea-Device": device,
-			...(kind
-				? { "X-Tea-Kind": kind }
-				: body
-					? { "Content-Type": "application/json" }
-					: {}),
-		},
-		signal: AbortSignal.any([signal, batch.signal, AbortSignal.timeout(35000)]),
-	});
+	const r = await fetch(
+		base + path,
+		teaFetchInit({
+			method: body ? "POST" : "GET",
+			body,
+			headers: {
+				"X-Tea-Device": device,
+				...(kind
+					? { "X-Tea-Kind": kind }
+					: body
+						? { "Content-Type": "application/json" }
+						: {}),
+			},
+			signal: AbortSignal.any([
+				signal,
+				batch.signal,
+				AbortSignal.timeout(35000),
+			]),
+		}),
+	);
 	const data = await r.json();
 	if (!r.ok) throw Error(data.error || "请求失败");
 	return data;

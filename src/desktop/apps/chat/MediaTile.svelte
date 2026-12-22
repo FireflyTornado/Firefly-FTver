@@ -2,6 +2,7 @@
 import { onMount } from "svelte";
 import { showGalleryLightbox } from "@/utils/gallery-lightbox";
 import type { Message } from "./contracts";
+import { teaApiUrl, teaFetchInit } from "./endpoints";
 let {
 	meta,
 	id,
@@ -42,8 +43,13 @@ async function load(big = false, auto = false, attempt = 0) {
 	const signal = controller.signal;
 	try {
 		const r = await fetch(
-			`/api/v1/channels/${channel}/media?eventId=${encodeURIComponent(id)}${big ? "&full=1" : ""}`,
-			{ headers: device ? { "X-Tea-Device": device } : {}, signal },
+			teaApiUrl(
+				`channels/${encodeURIComponent(channel)}/media?eventId=${encodeURIComponent(id)}${big ? "&full=1" : ""}`,
+			),
+			teaFetchInit({
+				headers: device ? { "X-Tea-Device": device } : {},
+				signal,
+			}),
 		);
 		if (
 			(r.status === 429 || r.status >= 500) &&

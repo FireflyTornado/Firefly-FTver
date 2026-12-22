@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onMount } from "svelte";
+import { teaApiUrl, teaFetchInit } from "./endpoints";
 
 let {
 	channel,
@@ -38,11 +39,16 @@ async function load(attempt = 0) {
 	failed = false;
 	const signal = controller.signal;
 	try {
-		const url = `/api/v1/channels/${encodeURIComponent(channel)}/media?eventId=${encodeURIComponent(eventId)}&emoticon=${encodeURIComponent(mxc)}`;
-		const r = await fetch(url, {
-			headers: device ? { "X-Tea-Device": device } : {},
-			signal,
-		});
+		const url = teaApiUrl(
+			`channels/${encodeURIComponent(channel)}/media?eventId=${encodeURIComponent(eventId)}&emoticon=${encodeURIComponent(mxc)}`,
+		);
+		const r = await fetch(
+			url,
+			teaFetchInit({
+				headers: device ? { "X-Tea-Device": device } : {},
+				signal,
+			}),
+		);
 		if (
 			(r.status === 429 || r.status >= 500) &&
 			attempt < 4 &&

@@ -2173,19 +2173,19 @@ function resume() {
 	</form>
 {:else if sheet==="站长身份复核"}
 	<form class="gov-form" onsubmit={submitOwnerReverify}>
-		<p class="gov-hint">执行敏感管理操作前需核验当前站长 Waline 身份。复核失败将被拒绝，但不会打断当前聊天会话。</p>
+		<p class="gov-hint">执行管理操作前需核验当前站长 Waline 凭据有效态（仅单设备短时确认，非独立二次认证）。核验失败将被拒绝，但不会打断当前聊天会话。纯 OAuth 站长或需执行全站高危操作时，请直接使用新机离线 CLI（<code>node dist/admin-cli.js</code>）。</p>
 		<label>
 			<span>站长 Waline 邮箱</span>
 			<input type="email" required bind:value={reverifyEmail} disabled={reverifyBusy} placeholder="输入站长账号邮箱" />
 		</label>
 		<label>
 			<span>Waline 密码</span>
-			<input type="password" autocomplete="off" required bind:value={reverifyPassword} disabled={reverifyBusy} placeholder="输入密码以复核身份" />
+			<input type="password" autocomplete="off" required bind:value={reverifyPassword} disabled={reverifyBusy} placeholder="输入密码以核验凭据" />
 		</label>
 		{#if reverifyError}<p class="gov-err" role="alert">{reverifyError}</p>{/if}
 		<div class="row gov-actions">
 			<button type="button" onclick={() => { pendingAfterReverify = null; closeSheet(); }} disabled={reverifyBusy}>取消</button>
-			<button type="submit" class="primary" disabled={reverifyBusy}>{reverifyBusy ? "核验中…" : "确认复核"}</button>
+			<button type="submit" class="primary" disabled={reverifyBusy}>{reverifyBusy ? "核验中…" : "确认核验"}</button>
 		</div>
 	</form>
 {:else if sheet==="待处理举报" && live.isOwner}
@@ -2235,6 +2235,9 @@ function resume() {
 		{#if live.adminStatus}
 			<details class="gov-switches">
 				<summary>紧急开关（独立生效与分别恢复）</summary>
+				{#if live.adminStatus.webHighRiskEnabled === false}
+					<p class="gov-warn" role="status">安全限制：高危全站操作（紧急开关 / 全网撤回 / 全站封禁 / 强制下线）在网页端默认关闭，请登录新机通过离线 CLI（<code>node dist/admin-cli.js</code>）执行。</p>
+				{/if}
 				<p class="gov-hint">说明：暂停互联仅暂停网关互联业务流，不等同于关闭 Homeserver 联邦传输，无法撤回已送达请求。</p>
 				{#each [
 					{ key: "pause_new_joins", label: "暂停新成员加入", on: live.adminStatus.switches.pauseNewJoins },

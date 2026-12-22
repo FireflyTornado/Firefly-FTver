@@ -1,12 +1,14 @@
-# 原机（inn.nightbugclub.cn）Nginx 同源反代模板（请勿直接覆盖既有主站配置！）
-# 放置位置参考：与 deploy/presence/nginx-presence.conf 同级的站点 extension/*.conf。
-# 路径核对：
-#   - 既有 Presence 接口：^/api/presence(?:/|/update/?)?$（不冲突）
-#   - 主站 Waline 服务：https://waline.nightbugclub.cn（独立子域，不冲突）
-#   - 本模板仅匹配：= /api/v1/realtime 与 ^~ /api/v1/（茶室 API 与 WSS 同源，保障 __Host-tea Secure HttpOnly SameSite=Strict Cookie）
+# 【已非默认方案 · 仅作历史同源反代参考】
+# 自 Firefly v0.3.0.dev11 × tea-room-server v0.1.0-dev.13 起，默认生产方案已切换为：
+#   浏览器（https://inn.nightbugclub.cn/os/chat/）跨源同站直连新机独立子域
+#   https://chat.nightbugclub.cn/api/v1/ 与 wss://chat.nightbugclub.cn/api/v1/realtime
+# 原机（inn.nightbugclub.cn）仅负责静态主站，禁止要求原机中转茶室媒体流量！
 #
-# 带宽说明：采用同源反代时，茶室图片、文件与语音媒体流量经过原机 Nginx 转发，仍会占用原机出口/入口带宽。
-# 注意：在完成安全收尾与统一发布验收前，禁止启用此配置！
+# 请勿在原机启用本模板；新机请改用 tea-room-server 交付包中的
+# nginx-baota-chat-snippet.conf.example（配置于新机宝塔站点 chat.nightbugclub.cn）。
+# 如需回滚生产茶室入口：在新机撤下 chat.nightbugclub.cn 反代片段，并保持 Firefly 生产开关关闭。
+#
+# --- 以下为旧版同源反代模板归档（默认禁止启用） ---
 
 location = /api/v1/realtime {
     proxy_pass https://tea-upstream.nightbugclub.cn/api/v1/realtime;
