@@ -1604,10 +1604,35 @@ function resume() {
 		<p>当前无法连接到茶室服务器，请检查网络或稍后重试。</p>
 		<p class="empty-status">{live.status}</p>
 		<button type="button" class="retry-btn" disabled={live.busy} onclick={()=>live.retryNow()}>重新连接</button>
+	{:else if room?.type === "interconnect" && !room.canRead && !room.paused && room.membership !== "ban"}
+		{@const consentNotice = room.interconnectNotice}
+		{@const consentLink = safeExternalUrl(consentNotice?.link?.url)}
+		<div class="interconnect-consent-card" role="region" aria-label="跨站互联大厅加入说明">
+			<h2>{room.name}</h2>
+			{#if room.intro}<p>{room.intro}</p>{/if}
+			<div class="consent-box">
+				<b>{consentNotice?.title ?? "跨站互联大厅说明"}</b>
+				<p>{consentNotice?.body ?? "加入互联大厅后，你的昵称、头像、完整 Matrix ID、消息及附件会跨站传播；远端服务器可能留存副本，本站隐藏不能删除远端副本。本站无法限制其他 Matrix 客户端直接可见的公开历史。确认前不会代加入、不发送资料或消息。"}</p>
+				<small>规则版本：{consentNotice?.version ?? "interconnect-v1"} · 按账号、真实房间与规则版本独立保存确认</small>
+				{#if consentLink && consentNotice?.link}
+					<a href={consentLink} target="_blank" rel="noopener noreferrer">{consentNotice.link.label}</a>
+				{/if}
+			</div>
+			{#if !live.user}
+				<p class="empty-status">游客不可浏览互联大厅内容，请先登录主站 Waline 账号并主动确认后再加入。</p>
+			{:else if live.user.membership !== "active"}
+				<p class="empty-status">请先在站内交流频道完成茶室加入确认，再决定是否主动加入互联大厅。</p>
+			{:else if room.membership === "waiting"}
+				<p class="empty-status">已记录加入确认，正在等待远端房间邀请；成功入房前暂不可浏览大厅内容。</p>
+				<button type="button" class="retry-btn" disabled={live.busy} onclick={()=>void live.membership(true, consentNotice?.version)}>重新检查并加入</button>
+			{:else}
+				<button type="button" class="join-now-btn" disabled={live.busy} onclick={()=>void live.membership(true, consentNotice?.version)}>同意互联说明并加入大厅</button>
+			{/if}
+		</div>
 	{:else}
 		<h2>{room?.name??"茶室"}</h2>
 		{#if room?.intro}<p>{room.intro}</p>{/if}
-		<p class="empty-status">{live.busy?"正在更新频道":room?.paused?"频道暂停":room?.membership==="left"?"已退出频道":room&&!room.canRead?room.membership==="waiting"?"等待邀请":"当前无访问权限":live.status}</p>
+		<p class="empty-status">{live.busy?"正在更新频道":room?.paused?"频道暂停":room?.membership==="left"?"已退出频道":room&&!room.canRead?room.membership==="waiting"?"等待邀请":room.membership==="ban"?"当前已被限制访问该频道":"当前无访问权限":live.status}</p>
 		{#if live.connectionFailed}
 			<button type="button" class="retry-btn" disabled={live.busy} onclick={()=>live.retryNow()}>重新连接</button>
 		{/if}
@@ -1657,7 +1682,13 @@ function resume() {
 				<span class={`tea-badge ${badgeTone(b.kind)}`} title={b.scope ? `${b.label} · ${b.scope}` : b.label}>{b.label}</span>
 			{/each}
 		{/if}
-		{#if !mine && p?.siteName}<span class="tag">{p.siteName}</span>{/if}
+		{#if !mine}
+			{#if p?.siteName}
+				<span class="tag">{p.siteName}</span>
+			{:else if p?.source === "matrix" || (!p && m.sender && live.user?.mxid && m.sender.split(":")[1] !== live.user.mxid.split(":")[1])}
+				<span class="tag external" title={m.sender}>外站</span>
+			{/if}
+		{/if}
 		<time>{new Date(m.time).toLocaleTimeString()}</time>
 		{#if m.editedAt}<small class="edited-tag" title={`编辑于 ${new Date(m.editedAt).toLocaleString("zh-CN")}`}>已编辑</small>{/if}
 		{#if mine}<Icon name="Check"/>{/if}
@@ -2036,7 +2067,7 @@ function resume() {
 											{/if}
 										</span>
 										<small class="ellipsis roster-sub">
-											{p.siteName ?? (p.source === "matrix" ? "未知站点" : p.mxid.split(":")[1])} · {p.mxid}
+											{p.siteName ?? (p.source === "matrix" ? "外站" : p.mxid.split(":")[1])} · {p.mxid}
 										</small>
 									</span>
 								</button>
@@ -2123,7 +2154,11 @@ function resume() {
 {#if !joining&&room}
 <label>本频道通知 <select aria-label="本频道通知" value={live.notifications[live.selected]??""} onchange={e=>{live.notifications[live.selected]=e.currentTarget.value;$notice=null}}><option value="">跟随全局</option>{#each ["与我相关","仅提及","全部消息","关闭"] as level}<option value={level}>{level}</option>{/each}</select></label>
 <label>本地状态<select aria-label="本地状态" value={live.mode} onchange={e=>{stopTyping();live.write({type:"presence",mode:e.currentTarget.value as Mode})}}>{#each modes as mode,i}<option value={mode}>{["在线","暂离","勿扰","隐身"][i]}</option>{/each}</select></label>
-<button disabled={live.busy} onclick={()=>{closeSheet();void live.membership(room?.membership!=="join")}}>{room.membership==="join"?"退出频道":"加入频道"}</button>
+{#if room.membership==="join"}
+<button disabled={live.busy} onclick={()=>{closeSheet();void live.membership(false)}}>退出频道</button>
+{:else if room.type !== "interconnect"}
+<button disabled={live.busy} onclick={()=>{closeSheet();void live.membership(true)}}>加入频道</button>
+{/if}
 {/if}
 <button onclick={()=>{live.clearDraft(live.selected);closeSheet()}}>清除本频道草稿</button>
 {/if}
@@ -2167,7 +2202,7 @@ function resume() {
 		<dt>事件标识</dt>
 		<dd><code>{detailsMsg.id}</code></dd>
 	</dl>
-{:else if sheet==="茶室规则"}<p>欢迎来到夜萤茶室公开 Beta。请尊重每位茶友，友善交流，勿发布隐私信息、账号凭据、垃圾广告或违法违规内容。遇到违规消息可通过消息菜单提交举报。</p>
+{:else if sheet==="茶室规则"}<p>欢迎来到夜虫客栈茶室公开 Beta。请尊重每位茶友，友善交流，勿发布隐私信息、账号凭据、垃圾广告或违法违规内容。遇到违规消息可通过消息菜单提交举报。</p>
 {:else if sheet==="隐私说明"}<p>茶室复用主站 Waline 账号身份，消息与基础资料保存于独立茶室服务器，频道成员可见，站内公开频道支持游客只读；输入状态与已读回执仅用于频道内实时展示。</p>
 {:else if sheet==="搜索消息" && room?.ready}
 	<SearchModal

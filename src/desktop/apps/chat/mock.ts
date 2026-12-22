@@ -23,7 +23,7 @@ export const sites: {
 	bio: string;
 }[] = [
 	{
-		name: "夜萤客栈",
+		name: "夜虫客栈",
 		host: "inn.example",
 		owner: "露露",
 		bio: "山间留一盏灯。",

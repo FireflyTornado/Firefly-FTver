@@ -54,7 +54,7 @@ export const demoDirectory: Directory = {
 	sites: [
 		{
 			key: "inn",
-			name: "夜萤客栈",
+			name: "夜虫客栈",
 			url: "https://inn.example",
 			bio: "山间留一盏灯，欢迎带一杯喜欢的茶来坐坐。",
 			avatar: "",

@@ -63,8 +63,11 @@ type AdminPostResult<T> = {
 };
 type Frame = Extract<ServerV1, { channel: string }>;
 type LiveRoom = Room & {
+	type: "local" | "interconnect";
 	ready: boolean;
 	canMatrixRedact: boolean;
+	consentRequired: boolean;
+	consentConfirmed: boolean;
 	channelAnnouncement: Announcement | null;
 	interconnectNotice: InterconnectNotice | null;
 	rosterLoaded: boolean;
@@ -95,6 +98,7 @@ type LiveRoom = Room & {
 function create(id: Channel): LiveRoom {
 	return {
 		id,
+		type: id === "lobby" ? "interconnect" : "local",
 		name: "",
 		intro: "",
 		announcement: "",
@@ -109,6 +113,8 @@ function create(id: Channel): LiveRoom {
 		canSend: false,
 		canPin: false,
 		canMatrixRedact: false,
+		consentRequired: id === "lobby",
+		consentConfirmed: false,
 		unread: 0,
 		ready: false,
 		pinList: undefined,
@@ -1093,8 +1099,14 @@ export class Live {
 		else this.status = this.user ? "待确认" : "游客";
 	}
 	private configureRoom(r: LiveRoom, c: ChannelInfo) {
-		if (!c.canRead || r.membership !== c.membership) this.purge(r);
+		if (
+			!c.canRead ||
+			r.membership !== c.membership ||
+			r.consentConfirmed !== Boolean(c.consentConfirmed)
+		)
+			this.purge(r);
 		Object.assign(r, {
+			type: c.type,
 			name: c.name,
 			intro: c.description,
 			channelAnnouncement: c.canRead ? c.announcement : null,
@@ -1103,6 +1115,8 @@ export class Live {
 			canSend: c.canSend,
 			canRead: c.canRead,
 			canMatrixRedact: Boolean(c.canMatrixRedact),
+			consentRequired: Boolean(c.consentRequired ?? c.type === "interconnect"),
+			consentConfirmed: Boolean(c.consentConfirmed),
 			membership: c.membership,
 			paused: c.status === "paused",
 		});
@@ -1467,26 +1481,59 @@ export class Live {
 		r.cursor = f.cursor;
 	}
 
-	async membership(join: boolean): Promise<void> {
+	async membership(join: boolean, consentVersion?: string): Promise<void> {
 		const r = this.rooms.find((x) => x.id === this.selected);
 		if (!r || this.busy) return;
 		const gen = this.epoch;
 		this.busy = true;
+		this.error = "";
 		if (!join) {
 			if (r.subscribed) this.write({ type: "unsubscribe", channel: r.id });
 			this.purge(r);
 		}
 		try {
+			const payload =
+				join && r.type === "interconnect"
+					? {
+							consentVersion:
+								consentVersion ?? r.interconnectNotice?.version ?? "",
+						}
+					: undefined;
 			const c = await this.api<ChannelInfo>(
 				path(r) + (join ? "/join" : "/leave"),
 				true,
+				payload,
 			);
 			if (gen !== this.epoch) return;
 			if (r.subscribed) this.write({ type: "unsubscribe", channel: r.id });
 			this.purge(r);
 			this.configureRoom(r, c);
 		} catch (e) {
-			if (gen === this.epoch) this.fail(e, r);
+			if (gen === this.epoch) {
+				if (e instanceof Failure) {
+					if (e.message === "INTERCONNECT_CONSENT_REQUIRED") {
+						this.error = "请先阅读并确认跨站互联说明后再加入大厅";
+						this.resync(r);
+						return;
+					}
+					if (e.message === "CONSENT_VERSION_MISMATCH") {
+						this.error = "跨站互联规则版本已更新，请重新确认后再加入";
+						this.resync(r);
+						return;
+					}
+					if (e.message === "INVITE_FORBIDDEN") {
+						this.error = "当前远端大厅需要邀请权限，暂无法自动入房";
+						this.resync(r);
+						return;
+					}
+					if (e.message === "JOIN_FORBIDDEN") {
+						this.error = "远端房间拒绝了加入请求";
+						this.resync(r);
+						return;
+					}
+				}
+				this.fail(e, r);
+			}
 		} finally {
 			if (gen === this.epoch) this.busy = false;
 		}

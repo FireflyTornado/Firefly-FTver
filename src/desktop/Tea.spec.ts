@@ -55,8 +55,162 @@ test("production routes, startup priority, no mock or blog imports", async ({
 	await expect(page.locator("#app.d")).toBeVisible();
 	const blog = await (await request.get("/")).text();
 	expect(blog).not.toMatch(
-		/Desktop\.|Room\.svelte|LiveRoom\.svelte|茶室暂未开放/,
+		/Desktop\.|Room\.svelte|LiveRoom\.svelte|茶室暂未开放|桂花乌龙|风铃小筑/,
 	);
+	// Homepage only contains the expected standalone nav links to /os/chat/ (desktop + mobile) with data-no-swup
+	const chatHrefMatches = blog.match(/href="\/os\/chat\/"/g) ?? [];
+	expect(chatHrefMatches.length).toBeGreaterThanOrEqual(2);
+	expect(chatHrefMatches.length).toBeLessThanOrEqual(4);
+});
+test("main-site social menu Terminal entry navigates cleanly across desktop, mobile, keyboard, and history with zero preload", async ({
+	page,
+}) => {
+	const errors: string[] = [];
+	const requests: string[] = [];
+	const wsUrls: string[] = [];
+	page.on("pageerror", (e) => errors.push(e.message));
+	page.on("request", (req) => requests.push(req.url()));
+	page.on("websocket", (ws) => wsUrls.push(ws.url()));
+
+	// 1. Homepage: verify social menu order (友链, 留言, 终端), icon SVG, data-no-swup, and zero preload
+	await page.goto("/", { waitUntil: "networkidle" });
+	await page.waitForFunction(() => Boolean(Reflect.get(window, "swup")));
+	const socialDropdown = page
+		.locator("#navbar [data-dropdown]")
+		.filter({ has: page.locator("[data-dropdown-trigger]", { hasText: "社交" }) });
+	const socialBtn = socialDropdown.locator("[data-dropdown-trigger]");
+	await expect(socialBtn).toBeVisible();
+	await socialBtn.hover();
+	const socialItems = socialDropdown.locator(".dropdown-item");
+	await expect(socialItems).toHaveCount(3);
+	expect((await socialItems.allInnerTexts()).map((t) => t.trim())).toEqual([
+		"友链",
+		"留言",
+		"终端",
+	]);
+	const terminalDesktop = socialItems.nth(2);
+	await expect(terminalDesktop).toHaveAttribute("href", "/os/chat/");
+	await expect(terminalDesktop).toHaveAttribute("data-no-swup", "");
+	await expect(terminalDesktop.locator("svg")).toBeVisible();
+	if (process.env.TEA_BETA4_SHOTS) {
+		await page.waitForTimeout(250);
+		await page.screenshot({
+			path: `${process.env.TEA_BETA4_SHOTS}/nav-desktop-social-terminal.png`,
+			animations: "disabled",
+		});
+	}
+
+	// Hovering/focusing the Terminal link must NOT trigger Swup preload, tea API, Waline, or WSS
+	await terminalDesktop.hover();
+	await page.waitForTimeout(400);
+	expect(
+		requests.filter((u) =>
+			/\/os\/chat\/|chat\.nightbugclub\.cn|waline\.nightbugclub\.cn|LiveRoom|Desktop\./i.test(
+				u,
+			),
+		),
+	).toEqual([]);
+	expect(wsUrls).toEqual([]);
+
+	// 2. Keyboard access from homepage -> full-document navigation (Swup NOT intercepting)
+	await page.evaluate(() => Reflect.set(window, "__fromBlogHome", true));
+	await socialBtn.focus();
+	await page.keyboard.press("ArrowDown");
+	await page.keyboard.press("ArrowDown");
+	await page.keyboard.press("ArrowDown");
+	await expect(terminalDesktop).toBeFocused();
+	await Promise.all([
+		page.waitForURL(/\/os\/chat\/$/),
+		page.keyboard.press("Enter"),
+	]);
+	await expect(page.locator("[data-wm-desktop]")).toHaveCount(1);
+	await expect(page.getByRole("dialog", { name: "茶室" })).toBeVisible();
+	expect(await page.evaluate(() => Reflect.has(window, "__fromBlogHome"))).toBe(
+		false,
+	);
+
+	// 3. Browser back & forward between main site and /os/chat/
+	await page.goBack();
+	await expect(page).toHaveURL(/\/$/);
+	await expect(page.locator("#swup-container")).toBeVisible();
+	await page.goForward();
+	await expect(page).toHaveURL(/\/os\/chat\/$/);
+	await expect(page.locator("[data-wm-desktop]")).toHaveCount(1);
+
+	// 4. Return to main site via taskbar button, navigate to an article page, then enter /os/chat/
+	await page
+		.getByRole("navigation", { name: "任务栏" })
+		.getByLabel("返回主站")
+		.click();
+	await expect(page).toHaveURL(/\/$/);
+	const firstPostHref = await page
+		.locator('#swup-container a[href^="/posts/"]')
+		.first()
+		.getAttribute("href");
+	expect(firstPostHref).toBeTruthy();
+	await page.goto(firstPostHref as string, { waitUntil: "networkidle" });
+	await page.waitForFunction(() => Boolean(Reflect.get(window, "swup")));
+	const postRequestsStart = requests.length;
+	await page.evaluate(() => Reflect.set(window, "__fromBlogPost", true));
+	await socialBtn.hover();
+	await terminalDesktop.hover();
+	await page.waitForTimeout(300);
+	expect(
+		requests
+			.slice(postRequestsStart)
+			.filter((u) =>
+				/\/os\/chat\/|chat\.nightbugclub\.cn|waline\.nightbugclub\.cn/i.test(u),
+			),
+	).toEqual([]);
+	await Promise.all([
+		page.waitForURL(/\/os\/chat\/$/),
+		terminalDesktop.click(),
+	]);
+	await expect(page.locator("[data-wm-desktop]")).toHaveCount(1);
+	expect(await page.evaluate(() => Reflect.has(window, "__fromBlogPost"))).toBe(
+		false,
+	);
+
+	// 5. Mobile drawer: social submenu order, icon SVG, collapse on click, enter /os/chat/ & goBack
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/", { waitUntil: "networkidle" });
+	await page.locator("#nav-menu-switch").click();
+	const mobilePanel = page.locator("#nav-menu-panel");
+	await expect(mobilePanel).not.toHaveClass(/float-panel-closed/);
+	const mobileSocialGroup = mobilePanel
+		.locator("[data-mobile-dropdown]")
+		.filter({
+			has: page.locator("[data-mobile-dropdown-trigger]", { hasText: "社交" }),
+		});
+	const mobileSocialTrigger = mobileSocialGroup.locator(
+		"[data-mobile-dropdown-trigger]",
+	);
+	await mobileSocialTrigger.click();
+	const mobileItems = mobileSocialGroup.locator(".mobile-submenu a");
+	await expect(mobileItems).toHaveCount(3);
+	expect((await mobileItems.allInnerTexts()).map((t) => t.trim())).toEqual([
+		"友链",
+		"留言",
+		"终端",
+	]);
+	const terminalMobile = mobileItems.nth(2);
+	await expect(terminalMobile).toHaveAttribute("href", "/os/chat/");
+	await expect(terminalMobile).toHaveAttribute("data-no-swup", "");
+	await expect(terminalMobile.locator("svg")).toBeVisible();
+	if (process.env.TEA_BETA4_SHOTS) {
+		await page.waitForTimeout(250);
+		await page.screenshot({
+			path: `${process.env.TEA_BETA4_SHOTS}/nav-mobile-social-terminal.png`,
+			animations: "disabled",
+		});
+	}
+	await Promise.all([page.waitForURL(/\/os\/chat\/$/), terminalMobile.click()]);
+	await expect(page.locator("[data-wm-desktop]")).toHaveCount(1);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/$/);
+	await expect(mobilePanel).toHaveClass(/float-panel-closed/);
+
+	expect(errors).toEqual([]);
 });
 test("themes follow main site, ignore legacy tea theme, preserve other settings and profile", async ({
 	page: p,

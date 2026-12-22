@@ -202,7 +202,7 @@ onMount(() => {
 					{#if member.siteName}
 						· <span class="site-chip">{member.siteName}</span>
 					{:else if member.source === "matrix"}
-						· 未知站点
+						· 外站
 					{/if}
 				</p>
 			</div>

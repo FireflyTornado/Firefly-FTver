@@ -69,7 +69,7 @@ export const teaConfig: {
 		{
 			id: "local",
 			name: "站内交流",
-			intro: "夜萤客栈 · 站内频道",
+			intro: "夜虫客栈 · 站内频道",
 			announcement: "分享近况，聊聊客栈的新变化。",
 		},
 		{
