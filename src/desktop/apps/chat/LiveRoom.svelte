@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onMount, tick, untrack } from "svelte";
+import { teaRoomConfig } from "@/config/teaRoomConfig";
 import { preferences } from "../../core/preferences";
 import Brand from "./Brand.svelte";
 import type {
@@ -9,6 +10,7 @@ import type {
 	ReportCategory,
 	SearchHit,
 } from "./contracts";
+import { isLocalTeaLab } from "./endpoints";
 import {
 	badgeTone,
 	groupRoster,
@@ -46,6 +48,9 @@ import "./tea.css";
 const shell = useTea();
 const { options, badge, notice } = shell;
 const { dark } = preferences();
+const localLab = import.meta.env.DEV && isLocalTeaLab();
+const betaBadge = localLab ? "" : teaRoomConfig.betaBadge;
+const modeTag = localLab ? "本地联调" : teaRoomConfig.betaBadge;
 const night = $derived(
 	$options.theme === "流萤" || ($options.theme === "跟随桌面" && $dark),
 );
@@ -1460,11 +1465,11 @@ function resume() {
 			</span>
 			<span class="grow self-meta">
 				<b class="ellipsis">{live.user.name}</b>
-				<small class="ellipsis">{live.status} · 本地联调</small>
+				<small class="ellipsis">{live.status}{modeTag ? ` · ${modeTag}` : ""}</small>
 			</span>
 		</button>
 	{:else}
-		<div class="grow"><b>{live.user?.name??"游客"}</b><small>{live.status} · 本地联调</small></div>
+		<div class="grow"><b>{live.user?.name??"游客"}</b><small>{live.status}{modeTag ? ` · ${modeTag}` : ""}</small></div>
 	{/if}
 	<button class="icon" aria-label="茶室设置" title="茶室设置" onclick={shell.settings}><Icon name="Settings"/></button>
 </div>
@@ -1473,7 +1478,7 @@ function resume() {
 <Sky/>
 <div class="room-head">
 <button id="back" class="icon" aria-label="频道列表" title="频道列表" onclick={()=>{rememberFocus();drawer=true}}><Icon name="PanelLeft"/></button>
-<div class="grow"><h1>{room?.name??"茶室"}</h1>
+<div class="grow"><div class="room-title-row"><h1>{room?.name??"茶室"}</h1>{#if betaBadge}<span class="beta-pill" title="当前处于公开测试阶段">{betaBadge}</span>{/if}</div>
 {#if room?.ready}
 	<button id="desc" onclick={()=>{rememberFocus();panelView="members";panel=true}}>
 		{#if room.membership === "join" && room.rosterLoaded}
@@ -1534,9 +1539,23 @@ function resume() {
 <div id="pin"><Icon name="Pin"/><b>置顶</b><button class="ellipsis grow" onclick={()=>locate(pins[0].id)}>{pinText(pins[0])}</button><button onclick={()=>openSheet("置顶消息")}>共 {pins.length} 条 <Icon name="ChevronRight"/></button></div>
 {:else if room?.ready&&room.pinError}<small>{room.pinError}</small>{/if}
 {#if room?.ready&&room.reactError}<small>{room.reactError}</small>{/if}
-{#if live.error}<button id="net" onclick={()=>live.error=""}>{live.error} ×</button>{/if}
+{#if live.error}<div id="net" role="alert"><span class="grow">{live.error}</span>{#if live.connectionFailed}<button type="button" disabled={live.busy} onclick={()=>live.retryNow()}>立即重试</button>{/if}<button type="button" class="net-dismiss" aria-label="关闭错误提示" onclick={()=>live.error=""}>×</button></div>{/if}
 {#if !room?.ready}
-<div class="empty"><h2>{room?.name}</h2><p>{room?.intro}</p><p>{live.busy?"正在更新频道":room?.paused?"频道暂停":room?.membership==="left"?"已退出频道":room&&!room.canRead?room.membership==="waiting"?"等待邀请":"当前无访问权限":live.status}</p></div>
+<div class="empty" role="status" aria-live="polite">
+	{#if !room && live.connectionFailed}
+		<h2>茶室服务暂不可用</h2>
+		<p>当前无法连接到茶室服务器，请检查网络或稍后重试。</p>
+		<p class="empty-status">{live.status}</p>
+		<button type="button" class="retry-btn" disabled={live.busy} onclick={()=>live.retryNow()}>重新连接</button>
+	{:else}
+		<h2>{room?.name??"茶室"}</h2>
+		{#if room?.intro}<p>{room.intro}</p>{/if}
+		<p class="empty-status">{live.busy?"正在更新频道":room?.paused?"频道暂停":room?.membership==="left"?"已退出频道":room&&!room.canRead?room.membership==="waiting"?"等待邀请":"当前无访问权限":live.status}</p>
+		{#if live.connectionFailed}
+			<button type="button" class="retry-btn" disabled={live.busy} onclick={()=>live.retryNow()}>重新连接</button>
+		{/if}
+	{/if}
+</div>
 {:else}
 <div id="stream" role="log" bind:this={stream} onscroll={()=>{scheduleReactions();if(stream)bottom=stream.scrollHeight-stream.scrollTop-stream.clientHeight<36;activity()}}>
 {#if room.before}<button onclick={()=>{if(room){bottom=false;void live.page(room,true)}}}>加载更早消息</button>{/if}
@@ -1624,12 +1643,12 @@ function resume() {
 </div>
 {#if back||!bottom||fromSearch}<div id="jumpZone">{#if fromSearch}<button onclick={()=>openSheet("搜索消息")}>返回搜索</button>{/if}{#if back}<button onclick={goBack}>返回原位置</button>{/if}{#if back||!bottom}<button onclick={end}>↓ 最新消息</button>{/if}</div>{/if}
 {/if}
-{#if !live.user||live.needsLogin}
+{#if (!live.user||live.needsLogin) && !(live.connectionFailed && !live.rooms.length && !live.user)}
 <form id="guestbar" onsubmit={e=>{e.preventDefault();void live.login(email,password);password=email=""}}>
 {#if live.needsLogin}<small>{live.status} · 请使用原账号</small>{/if}
-<input class="search" type="email" aria-label="本地邮箱" placeholder="本地 Waline 邮箱" required bind:value={email}/>
-<input class="search" type="password" aria-label="密码" autocomplete="off" placeholder="测试密码" required bind:value={password}/>
-<button disabled={live.busy}>本地 Waline 登录</button>
+<input class="search" type="email" aria-label="Waline 邮箱" placeholder="Waline 账号邮箱" required bind:value={email}/>
+<input class="search" type="password" aria-label="密码" autocomplete="current-password" placeholder="Waline 密码" required bind:value={password}/>
+<button disabled={live.busy}>Waline 登录</button>
 </form>
 {:else if room&&(joining||room.ready)}
 <footer>
@@ -1677,7 +1696,7 @@ function resume() {
 	</div>
 {/if}
 {#if live.conflicts[room.id]}<div class="row">另一标签已更新草稿<button onclick={()=>live.clearDraft(live.selected,true)}>载入新版</button><button onclick={()=>live.syncDraft(live.selected,true)}>保留本页</button></div>{/if}
-{#if joining}<div class="consent"><span>仅限本地测试。昵称、头像、消息可能跨站展示及同步。加入即同意<button type="button" onclick={()=>openSheet("茶室规则")}>茶室规则 v{live.user.rulesVersion}</button>与<button type="button" onclick={()=>openSheet("隐私说明")}>隐私说明</button>。</span><button type="button" class="join-now-btn" disabled={live.busy} onclick={()=>void live.joinTea()}>同意规则并加入茶室</button></div>
+{#if joining}<div class="consent"><span>使用主站 Waline 账号加入茶室后，你的昵称、头像与消息将在频道内展示。加入即同意<button type="button" onclick={()=>openSheet("茶室规则")}>茶室规则 v{live.user.rulesVersion}</button>与<button type="button" onclick={()=>openSheet("隐私说明")}>隐私说明</button>。</span><button type="button" class="join-now-btn" disabled={live.busy} onclick={()=>void live.joinTea()}>同意规则并加入茶室</button></div>
 {:else if !room.canSend}<small>当前只读，草稿已保留</small>{/if}
 {#each live.tasks[room.id] as task}
 <div class="delivery">{task.state}{#if ["发送失败","已取消","结果未知"].includes(task.state)}<button onclick={()=>live.retryTask(live.selected,task)}>{task.state==="结果未知"?"查询":"恢复草稿"}</button>{/if}</div>
@@ -2018,7 +2037,7 @@ function resume() {
 	<button onclick={()=>{void openReportsSheet("pending")}}>举报与应急管理{#if (live.ownerReports?.pendingCount ?? 0) > 0} ({live.ownerReports?.pendingCount}){/if}</button>
 {/if}
 <button onclick={()=>{closeSheet();shell.settings()}}>茶室设置</button>
-<button disabled={live.busy} onclick={()=>{closeSheet();void live.start()}}>重新连接</button>
+<button disabled={live.busy} onclick={()=>{closeSheet();live.retryNow()}}>重新连接</button>
 {#if live.user}
 {#if !joining&&room}
 <label>本频道通知 <select aria-label="本频道通知" value={live.notifications[live.selected]??""} onchange={e=>{live.notifications[live.selected]=e.currentTarget.value;$notice=null}}><option value="">跟随全局</option>{#each ["与我相关","仅提及","全部消息","关闭"] as level}<option value={level}>{level}</option>{/each}</select></label>
@@ -2068,8 +2087,8 @@ function resume() {
 		<dt>事件标识</dt>
 		<dd><code>{detailsMsg.id}</code></dd>
 	</dl>
-{:else if sheet==="茶室规则"}<p>仅使用虚构数据，尊重他人，请勿发布个人信息。</p>
-{:else if sheet==="隐私说明"}<p>本轮消息及资料保存在本地隔离服务，频道成员可见，公开频道游客可读。输入与回执限本地。</p>
+{:else if sheet==="茶室规则"}<p>欢迎来到夜萤茶室公开 Beta。请尊重每位茶友，友善交流，勿发布隐私信息、账号凭据、垃圾广告或违法违规内容。遇到违规消息可通过消息菜单提交举报。</p>
+{:else if sheet==="隐私说明"}<p>茶室复用主站 Waline 账号身份，消息与基础资料保存于独立茶室服务器，频道成员可见，站内公开频道支持游客只读；输入状态与已读回执仅用于频道内实时展示。</p>
 {:else if sheet==="搜索消息" && room?.ready}
 	<SearchModal
 		currentChannel={room.id}

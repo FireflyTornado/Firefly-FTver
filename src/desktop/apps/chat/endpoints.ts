@@ -1,35 +1,24 @@
 // Centralized Tea Room endpoint resolution for cross-origin same-site direct deployment.
-// Production defaults target chat.nightbugclub.cn (API/WSS) and waline.nightbugclub.cn (identity),
-// while the production entry switch in Chat.svelte remains closed by default.
+// Production defaults are resolved from src/config/teaRoomConfig.ts (defaulting to
+// chat.nightbugclub.cn for API/WSS and waline.nightbugclub.cn for Waline identity).
 // All dev/lab overrides are strictly guarded by import.meta.env.DEV so no test domain
-// ever enters production builds.
+// or local lab authentication shortcut ever enters production builds.
 
-const PROD_API_ORIGIN = "https://chat.nightbugclub.cn";
-const PROD_WALINE_ORIGIN = "https://waline.nightbugclub.cn";
+import { teaRoomConfig } from "@/config/teaRoomConfig";
+import { parseStrictHttpsOrigin } from "@/utils/tea-room-config-utils";
 
-function parseHttpsOrigin(raw: unknown): string {
-	if (typeof raw !== "string") return "";
-	const trimmed = raw.trim();
-	if (!trimmed) return "";
-	try {
-		const u = new URL(trimmed);
-		if (
-			u.protocol !== "https:" ||
-			u.username ||
-			u.password ||
-			u.origin !== trimmed
-		) {
-			return "";
-		}
-		return u.origin;
-	} catch {
-		return "";
-	}
+const PROD_API_ORIGIN = teaRoomConfig.endpoints.apiOrigin;
+const PROD_WALINE_ORIGIN = teaRoomConfig.endpoints.walineOrigin;
+
+export function isLocalTeaLab(): boolean {
+	return import.meta.env.DEV && import.meta.env.PUBLIC_TEA_LOCAL === "1";
 }
 
 export function teaApiOrigin(): string {
 	if (import.meta.env.DEV && import.meta.env.PUBLIC_TEA_LOCAL === "1") {
-		const override = parseHttpsOrigin(import.meta.env.PUBLIC_TEA_API_ORIGIN);
+		const override = parseStrictHttpsOrigin(
+			import.meta.env.PUBLIC_TEA_API_ORIGIN,
+		);
 		if (override) return override;
 		if (typeof location !== "undefined" && location.protocol === "https:") {
 			return location.origin;
@@ -40,7 +29,9 @@ export function teaApiOrigin(): string {
 
 export function teaWalineOrigin(): string {
 	if (import.meta.env.DEV && import.meta.env.PUBLIC_TEA_LOCAL === "1") {
-		const override = parseHttpsOrigin(import.meta.env.PUBLIC_TEA_WALINE_ORIGIN);
+		const override = parseStrictHttpsOrigin(
+			import.meta.env.PUBLIC_TEA_WALINE_ORIGIN,
+		);
 		if (override) return override;
 		if (typeof location !== "undefined" && location.protocol === "https:") {
 			return location.origin;
@@ -54,7 +45,7 @@ export function isAllowedLocalTeaOrigin(): boolean {
 		return false;
 	}
 	if (typeof location === "undefined") return false;
-	const configured = parseHttpsOrigin(
+	const configured = parseStrictHttpsOrigin(
 		import.meta.env.PUBLIC_TEA_FRONTEND_ORIGIN,
 	);
 	if (configured && location.origin === configured) return true;

@@ -1,6 +1,7 @@
 import { createContext } from "svelte";
 import { derived, type Readable, type Writable, writable } from "svelte/store";
-import { teaConfig } from "../../config/teaConfig";
+import { teaRoomConfig } from "@/config/teaRoomConfig";
+import { teaConfig, teaFields } from "../../config/teaConfig";
 
 export type Options = {
 	theme: string;
@@ -37,7 +38,8 @@ export const useTea: () => Session = get;
 export function provideTea(shell: Shell): Session {
 	const key = "firefly.tea.options.v1";
 	const options = writable(validate(null));
-	if (import.meta.env.DEV) {
+	const teaActive = import.meta.env.DEV || teaRoomConfig.enable;
+	if (teaActive) {
 		try {
 			options.set(validate(JSON.parse(localStorage.getItem(key) ?? "null")));
 		} catch {}
@@ -51,9 +53,9 @@ export function provideTea(shell: Shell): Session {
 		...shell,
 		entry: true,
 		left: new Set(),
-		rulesVersion: teaConfig.rulesVersion,
+		rulesVersion: import.meta.env.DEV ? teaConfig.rulesVersion : "",
 		options,
-		background: derived(options, (v) => import.meta.env.DEV && v.background),
+		background: derived(options, (v) => teaActive && v.background),
 		badge: writable(0),
 		notice: writable(null),
 		account: writable(import.meta.env.DEV ? "lulu" : ""),
@@ -69,7 +71,7 @@ export function provideTea(shell: Shell): Session {
 }
 function validate(saved: Record<string, unknown> | null): Options {
 	return Object.fromEntries(
-		Object.entries(teaConfig.fields).map(([k, f]) => {
+		Object.entries(teaFields).map(([k, f]) => {
 			const v = saved?.[k];
 			const valid =
 				typeof v === "boolean"

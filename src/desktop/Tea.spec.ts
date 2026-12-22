@@ -40,11 +40,25 @@ test("production routes, startup priority, no mock or blog imports", async ({
 	await expect(page.getByRole("dialog", { name: "关于" })).toBeVisible();
 	await page.goto("/chat/?channel=lobby&message=%247#tea");
 	await expect(page).toHaveURL(/\/os\/chat\/\?channel=lobby&message=%247#tea$/);
-	await expect(page.getByText("茶室暂未开放")).toBeVisible();
-	await expect(page.getByRole("dialog")).toHaveCount(1);
-	await expect(page.locator("#app")).toHaveCount(0);
+	await expect(page.getByRole("dialog", { name: "茶室" })).toBeVisible();
+	await expect(page.locator("#app")).toBeVisible();
+	await expect(page.locator(".beta-pill")).toHaveText("公开 Beta");
+	await expect(page.getByText("茶室服务暂不可用")).toBeVisible();
+	await expect(page.getByRole("button", { name: "重新连接" })).toBeVisible();
+	await expect(page.locator("#app")).not.toContainText("桂花乌龙");
+	await expect(page.locator("#app")).not.toContainText("风铃小筑");
+	await expect(page.locator("#app")).not.toContainText("本地联调");
+	await page.getByTitle("茶室设置", { exact: true }).click();
+	const settings = page.getByRole("dialog", { name: "茶室设置" });
+	await expect(settings.getByText("聊天与外观")).toBeVisible();
+	await settings.getByLabel("主题").selectOption("流萤");
+	await expect(page.locator("#app.n")).toBeVisible();
+	await settings.getByLabel("主题").selectOption("晨露");
+	await expect(page.locator("#app.d")).toBeVisible();
 	const blog = await (await request.get("/")).text();
-	expect(blog).not.toMatch(/Desktop\.|Room\.svelte|茶室暂未开放/);
+	expect(blog).not.toMatch(
+		/Desktop\.|Room\.svelte|LiveRoom\.svelte|茶室暂未开放/,
+	);
 });
 test("themes, settings persistence and profile", async ({ page: p }) => {
 	await p.addInitScript(() => localStorage.setItem("theme", "light"));

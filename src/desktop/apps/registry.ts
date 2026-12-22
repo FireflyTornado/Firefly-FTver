@@ -1,3 +1,4 @@
+import { teaRoomConfig } from "@/config/teaRoomConfig";
 import { applicationRoutes } from "../config/routes";
 import type { DesktopApp } from "../types/apps";
 import About from "./about/About.svelte";
@@ -46,7 +47,7 @@ export const teaSettings: DesktopApp = {
 	name: "茶室设置",
 	icon: "settings-2-fill",
 	color: "#168575",
-	component: import.meta.env.DEV ? TeaSettings : Chat,
+	component: import.meta.env.DEV || teaRoomConfig.enable ? TeaSettings : Chat,
 	size: { width: 484, height: 570 },
 	min: { width: 320, height: 280 },
 	shortcut: false,

@@ -54,6 +54,9 @@ export type {
 	SponsorConfig,
 	SponsorItem,
 	SponsorMethod,
+	TeaRoomClosedNoticeConfig,
+	TeaRoomConfig,
+	TeaRoomEndpointsConfig,
 	WidgetComponentConfig,
 	WidgetComponentType,
 	WidgetSpecificConfig,
@@ -106,3 +109,4 @@ export { sidebarLayoutConfig } from "./sidebarConfig"; // 侧边栏布局配置
 // 核心配置
 export { siteConfig } from "./siteConfig"; // 站点基础配置
 export { sponsorConfig } from "./sponsorConfig"; // 打赏配置
+export { teaRoomConfig } from "./teaRoomConfig"; // 茶室生产开放与直连配置

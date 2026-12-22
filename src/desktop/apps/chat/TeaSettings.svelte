@@ -1,14 +1,14 @@
 <script lang="ts">
-import { teaConfig } from "../../config/teaConfig";
+import { teaFields } from "../../config/teaConfig";
 import { type Options, useTea } from "./session";
 
 const { options } = useTea();
-const keys = Object.keys(teaConfig.fields) as (keyof Options)[];
+const keys = Object.keys(teaFields) as (keyof Options)[];
 </script>
 <div class="tea-settings">
 <h2>聊天与外观</h2>
 {#each keys as key}
- {@const f=teaConfig.fields[key]}
+ {@const f=teaFields[key]}
  <label>{f.label}
  {#if "choices" in f}
  <select disabled={!f.allowUserChange} value={$options[key]} onchange={e=>options.update(o=>({...o,[key]:e.currentTarget.value}))}>{#each f.choices as choice}<option>{choice}</option>{/each}</select>

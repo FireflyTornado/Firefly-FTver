@@ -3667,3 +3667,49 @@
 	border: 1px solid var(--line);
 	font-size: 12px;
 }
+/* v0.3.0.beta1: 公开测试标识与连接失败重试提示 */
+#app .room-title-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+#app .beta-pill {
+	flex: none;
+	font-size: 11px;
+	line-height: 1.4;
+	font-weight: 600;
+	padding: 1px 8px;
+	border-radius: 999px;
+	color: var(--accent);
+	background: var(--hover);
+	border: 1px solid var(--line);
+	letter-spacing: 0.4px;
+	white-space: nowrap;
+}
+#app #net .net-dismiss {
+	margin-left: 4px;
+	text-decoration: none;
+	padding: 0 4px;
+	font-size: 15px;
+	line-height: 1;
+}
+#app .empty .empty-status {
+	color: var(--dim);
+	font-size: 13px;
+	margin-top: 6px;
+}
+#app .empty .retry-btn {
+	margin-top: 14px;
+	padding: 7px 16px;
+	border-radius: 9px;
+	border: 1px solid var(--line);
+	background: var(--field);
+	color: var(--ink);
+	font-size: 13px;
+	cursor: pointer;
+}
+#app .empty .retry-btn:hover:not(:disabled) {
+	border-color: var(--accent);
+	color: var(--accent);
+}

@@ -1,4 +1,5 @@
 <script lang="ts">
+import { teaRoomConfig } from "@/config/teaRoomConfig";
 import { isAllowedLocalTeaOrigin } from "./endpoints";
 
 const room = import.meta.env.DEV
@@ -7,11 +8,13 @@ const room = import.meta.env.DEV
 			? import("./LiveRoom.svelte")
 			: null
 		: import("./Room.svelte")
-	: null;
+	: teaRoomConfig.enable
+		? import("./LiveRoom.svelte")
+		: null;
 </script>
 {#if room}
- {#await room}<p>正在准备茶室…</p>{:then module}<module.default />{:catch}<p>茶室加载失败，请刷新后重试。</p>{/await}
+ {#await room}<p class="loading">正在准备茶室…</p>{:then module}<module.default />{:catch}<div class="unavailable"><h2>茶室加载失败</h2><p>请刷新页面后重试。</p></div>{/await}
 {:else}
- <div class="unavailable"><h2>茶室暂未开放</h2><p>聊天服务尚未接入。</p></div>
+ <div class="unavailable"><h2>{teaRoomConfig.closedNotice.title}</h2><p>{teaRoomConfig.closedNotice.description}</p></div>
 {/if}
-<style>.unavailable{text-align:center;padding:15% 1rem;color:var(--muted)}</style>
+<style>.unavailable,.loading{text-align:center;padding:15% 1rem;color:var(--muted)}</style>

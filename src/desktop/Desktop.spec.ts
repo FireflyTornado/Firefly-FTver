@@ -381,7 +381,8 @@ test.describe("Window interactions", () => {
 		).toBeGreaterThan(0);
 		for (let i = 0; i < 4; i++) await icon.click();
 		await expect(chat(page)).toHaveAttribute("data-wm-stage", "maximized");
-		await chat(page).getByLabel("关闭").click();
+		await icon.click({ button: "right" });
+		await page.getByRole("menu").getByText("关闭窗口", { exact: true }).click();
 		await expect(page.locator(".exit-copy")).toHaveCount(0);
 		await icon.click();
 		await expect(chat(page)).toHaveAttribute("data-wm-stage", "normal");

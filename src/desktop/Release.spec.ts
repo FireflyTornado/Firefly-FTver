@@ -179,6 +179,29 @@ test("RC endurance and deterministic mixed workload", async ({
 	page.on("console", (m) => {
 		if (m.type() === "error") errors.push(m.text());
 	});
+	// 生产茶室已默认开放：关闭后台驻留以便压测窗口真实关闭/销毁路径，并向离线回环提供确定性空响应。
+	await page.addInitScript(() => {
+		localStorage.setItem(
+			"firefly.tea.options.v1",
+			JSON.stringify({ background: false }),
+		);
+		localStorage.setItem("firefly.tea.explicit-logout", "1");
+	});
+	await page.route("https://chat.nightbugclub.cn/api/v1/**", async (route) => {
+		const url = route.request().url();
+		const body = url.endsWith("/tea")
+			? { membership: "guest" }
+			: url.endsWith("/channels")
+				? []
+				: url.endsWith("/directory")
+					? { joinGuideUrl: "", sites: [] }
+					: {};
+		await route.fulfill({
+			status: 200,
+			contentType: "application/json",
+			body: JSON.stringify(body),
+		});
+	});
 	await enter(page);
 	const session = await page.context().newCDPSession(page);
 	async function sample(label: string) {
@@ -334,8 +357,11 @@ test("RC endurance and deterministic mixed workload", async ({
 		await expect(win(page)).toHaveCount(0);
 	}
 	const base = await sample("initial");
+	const baseBody = await page.locator("body *").count();
 	await cycles("open", 100);
-	await sample("opened");
+	const opened = await sample("opened");
+	// 首次动态加载生产 LiveRoom chunk 仅向 <head> 一次性注入样式 <link>；验证 <body> 零残留且后续 2500 次混合操作零增长。
+	expect(await page.locator("body *").count()).toBe(baseBody);
 	await task(page, "chat").click();
 	await cycles("minimize", 100);
 	await cycles("maximize", 100);
@@ -380,15 +406,16 @@ test("RC endurance and deterministic mixed workload", async ({
 	const preview = page.locator("[data-wm-snap-preview]");
 	await expect(preview).toHaveCount(1);
 	await expect(preview).toBeHidden();
-	expect(await sample("cycles")).toBe(base + 1);
+	expect(await sample("cycles")).toBe(opened + 1);
 	// Extend the sample beyond warm-up to distinguish heap retention from JIT costs.
 	for (let i = 1; i <= 25; i++) {
 		await cycles("mixed", 100, i * 719);
 		await closeAll();
 		await expect(preview).toHaveCount(1);
 		await expect(preview).toBeHidden();
-		expect(await sample(`mixed-${i}`)).toBe(base + 1);
+		expect(await sample(`mixed-${i}`)).toBe(opened + 1);
 	}
+	expect(opened).toBeGreaterThanOrEqual(base);
 	expect(errors).toEqual([]);
 });
 

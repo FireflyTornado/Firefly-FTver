@@ -47,6 +47,12 @@ import {
 	validText,
 } from "./model";
 
+type AdminPostResult<T> = {
+	ok: boolean;
+	data?: T;
+	needsReverify?: boolean;
+	error?: string;
+};
 type Frame = Extract<ServerV1, { channel: string }>;
 type LiveRoom = Room & {
 	ready: boolean;
@@ -160,6 +166,7 @@ export class Live {
 	user: Session | undefined = $state<Session>();
 	status: string = $state("正在连接");
 	error: string = $state("");
+	connectionFailed: boolean = $state(false);
 	mode: Mode = $state<Mode>("online");
 	drafts: Record<Channel, string> = $state({ local: "", lobby: "" });
 	replies: Partial<Record<Channel, string>> = $state({});
@@ -349,11 +356,33 @@ export class Live {
 				signal: AbortSignal.any(signals),
 			}),
 		);
-		const data = res.status === 204 ? null : await res.json();
+		let data: unknown = null;
+		if (res.status !== 204) {
+			try {
+				data = await res.json();
+			} catch {
+				signal.throwIfAborted();
+				extraSignal?.throwIfAborted();
+				if (!res.ok) throw new Failure(res.status, `HTTP_${res.status}`);
+				throw new Failure(0, "服务响应异常");
+			}
+		}
 		signal.throwIfAborted();
 		extraSignal?.throwIfAborted();
-		if (!res.ok) throw new Failure(res.status, data.error, data.retryMs, data);
-		return data;
+		const payload =
+			data && typeof data === "object"
+				? (data as Record<string, unknown>)
+				: undefined;
+		if (!res.ok)
+			throw new Failure(
+				res.status,
+				typeof payload?.error === "string"
+					? payload.error
+					: `HTTP_${res.status}`,
+				typeof payload?.retryMs === "number" ? payload.retryMs : 1000,
+				payload,
+			);
+		return data as T;
 	}
 	private disconnect(clearRoster = false) {
 		this.cycle++;
@@ -414,6 +443,7 @@ export class Live {
 		this.busy = false;
 		this.needsLogin = false;
 		this.retry = 0;
+		this.connectionFailed = false;
 		this.error = "";
 		this.status = "未登录";
 	}
@@ -465,14 +495,27 @@ export class Live {
 			if (f.message === "RULES_CHANGED") void this.start();
 			return;
 		}
-		if (!f.status || f.status === 503 || f.status === 429)
+		if (!f.status || f.status >= 500 || f.status === 429) {
+			this.connectionFailed = true;
+			if (!f.status || f.status >= 500) {
+				this.error = "无法连接到茶室服务，请检查网络或稍后重试";
+			}
 			this.recover(f.status === 429 ? jitter(f.retry) : 0);
+		}
+	}
+	retryNow(): void {
+		if (this.destroyed || this.busy) return;
+		this.retry = 0;
+		this.connectionFailed = false;
+		this.error = "";
+		void this.start();
 	}
 	private recover(min = 0) {
 		this.disconnect();
-		this.status = "连接中断，正在重试";
+		this.connectionFailed = true;
+		this.status = "连接失败，正在重试…";
 		if (this.retry >= 8) {
-			this.status = "连接中断，请手动重连";
+			this.status = "无法连接茶室服务，请点击重试";
 			for (const r of this.rooms) {
 				if (!r.rosterLoaded) r.rosterError = "无法加载成员列表，请重试";
 			}
@@ -504,10 +547,20 @@ export class Live {
 						AbortSignal.timeout(15000),
 					]),
 				});
-				const token = (await response.json()).data?.token;
+				let token: unknown;
+				try {
+					token = (await response.json())?.data?.token;
+				} catch {
+					if (gen !== this.epoch) return;
+					this.error = "Waline 登录服务暂不可用，请稍后重试";
+					return;
+				}
 				if (gen !== this.epoch) return;
-				if (!response.ok || !token) {
-					this.error = "Waline 登录失败，请重试";
+				if (!response.ok || typeof token !== "string" || !token) {
+					this.error =
+						response.status >= 500
+							? "Waline 登录服务暂不可用，请稍后重试"
+							: "Waline 登录失败，请检查账号和密码后重试";
 					return;
 				}
 				if (!resume) await this.api("auth/logout", true);
@@ -644,7 +697,12 @@ export class Live {
 			}
 			const list = await this.api<ChannelInfo[]>("channels");
 			if (cycle !== this.cycle) return;
-			if (this.error === "网络异常") this.error = "";
+			this.connectionFailed = false;
+			if (
+				this.error === "网络异常" ||
+				this.error === "无法连接到茶室服务，请检查网络或稍后重试"
+			)
+				this.error = "";
 			this.configure(list, target);
 			void this.loadDirectory();
 			void this.loadMediaConfig();
@@ -915,6 +973,7 @@ export class Live {
 						return;
 					}
 					this.hello = true;
+					this.connectionFailed = false;
 					this.mode = f.mode;
 					this.status = "已连接";
 					clearTimeout(this.stable);
@@ -2051,12 +2110,7 @@ export class Live {
 	private async runAdminPost<T>(
 		endpoint: string,
 		payload: Record<string, unknown>,
-	): Promise<{
-		ok: boolean;
-		data?: T;
-		needsReverify?: boolean;
-		error?: string;
-	}> {
+	): Promise<AdminPostResult<T>> {
 		if (!this.isOwner) return { ok: false, error: "无站长权限" };
 		try {
 			const data = await this.api<T>(endpoint, true, payload);
@@ -2110,58 +2164,103 @@ export class Live {
 		reportId: number,
 		status: "resolved" | "dismissed",
 		note = "",
-	) {
+	): Promise<AdminPostResult<{ ok: true; report: ReportRecord }>> {
 		return this.runAdminPost<{ ok: true; report: ReportRecord }>(
 			"admin/reports/handle",
 			{ reportId, status, note },
 		);
 	}
-	applyAdminSanction(req: SanctionRequest) {
+	applyAdminSanction(
+		req: SanctionRequest,
+	): Promise<AdminPostResult<{ ok: true; summary: MemberSanctionSummary }>> {
 		return this.runAdminPost<{ ok: true; summary: MemberSanctionSummary }>(
 			"admin/sanctions",
 			{ ...req },
 		);
 	}
-	forceLogoutMember(targetMxid: string, reason: string) {
+	forceLogoutMember(
+		targetMxid: string,
+		reason: string,
+	): Promise<AdminPostResult<{ ok: true; revokedDevices: number }>> {
 		return this.runAdminPost<{ ok: true; revokedDevices: number }>(
 			"admin/sessions/revoke",
 			{ targetMxid, reason },
 		);
 	}
-	adminRedactMessage(channel: Channel, eventId: string, reason: string) {
+	adminRedactMessage(
+		channel: Channel,
+		eventId: string,
+		reason: string,
+	): Promise<
+		AdminPostResult<{
+			eventId: string;
+			redactionId: string;
+			scope: string;
+		}>
+	> {
 		return this.runAdminPost<{
 			eventId: string;
 			redactionId: string;
 			scope: string;
 		}>("admin/messages/redact", { channel, eventId, reason });
 	}
-	adminHideMessage(channel: Channel, eventId: string, reason: string) {
+	adminHideMessage(
+		channel: Channel,
+		eventId: string,
+		reason: string,
+	): Promise<
+		AdminPostResult<{
+			channel: string;
+			eventId: string;
+			hidden: true;
+		}>
+	> {
 		return this.runAdminPost<{
 			channel: string;
 			eventId: string;
 			hidden: true;
 		}>("admin/messages/hide", { channel, eventId, reason });
 	}
-	adminRestoreMessage(channel: Channel, eventId: string, reason: string) {
+	adminRestoreMessage(
+		channel: Channel,
+		eventId: string,
+		reason: string,
+	): Promise<
+		AdminPostResult<{
+			channel: string;
+			eventId: string;
+			hidden: false;
+		}>
+	> {
 		return this.runAdminPost<{
 			channel: string;
 			eventId: string;
 			hidden: false;
 		}>("admin/messages/restore", { channel, eventId, reason });
 	}
-	adminBlockRemote(targetMxid: string, reason: string) {
+	adminBlockRemote(
+		targetMxid: string,
+		reason: string,
+	): Promise<AdminPostResult<{ mxid: string; blocked: true }>> {
 		return this.runAdminPost<{ mxid: string; blocked: true }>(
 			"admin/remote/block",
 			{ targetMxid, reason },
 		);
 	}
-	adminUnblockRemote(targetMxid: string, reason: string) {
+	adminUnblockRemote(
+		targetMxid: string,
+		reason: string,
+	): Promise<AdminPostResult<{ mxid: string; blocked: false }>> {
 		return this.runAdminPost<{ mxid: string; blocked: false }>(
 			"admin/remote/unblock",
 			{ targetMxid, reason },
 		);
 	}
-	async adminSetSwitch(key: string, enabled: boolean, reason: string) {
+	async adminSetSwitch(
+		key: string,
+		enabled: boolean,
+		reason: string,
+	): Promise<AdminPostResult<EmergencySwitchesView>> {
 		const res = await this.runAdminPost<EmergencySwitchesView>(
 			"admin/switches",
 			{ key, enabled, reason },
