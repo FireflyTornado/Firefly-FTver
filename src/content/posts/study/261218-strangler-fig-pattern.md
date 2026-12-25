@@ -135,7 +135,7 @@ slug: strangler-fig-pattern
 
 ![Netscape Communicator 4.8 浏览器界面截图（4.x 旧代码线的末期维护版本）](https://img.nightbugclub.cn/posts/study/261218-strangler-fig-pattern/Netscape-Communicator-4-8.webp)
 
-结果是灾难性的。从零重写耗时远超预期，网景在将近三年的时间里几乎拿不出有竞争力的新版本，老用户只能守着停滞不前的 4.0 苦等；而微软借着系统捆绑和持续更新一路狂飙。等到 2000 年 11 月，仓促端上桌的 Netscape 6.0 不仅性能堪忧、缺陷频出，此时 IE 的市场份额早已突破 80%，第一次浏览器大战大局已定。（公平地说，这套重写出来的 Gecko 引擎多年后确实成了 Mozilla Firefox 的地基，但在当时，它实打实葬送了网景自己的商业窗口。）
+结果是灾难性的。从零重写耗时远超预期，网景在将近三年的时间里几乎拿不出有竞争力的新版本，老用户只能守着停滞不前的 4.0 苦等；而微软借着系统捆绑和持续更新一路狂飙。等到 2000 年 11 月，仓促端上桌的 Netscape 6.0 仍然性能堪忧、缺陷频出，此时 IE 的市场份额早已突破 80%，第一次浏览器大战大局已定。（公平地说，这套重写出来的 Gecko 引擎多年后确实成了 Mozilla Firefox 的地基，但在当时，它实打实葬送了网景自己的商业窗口。）
 
 ![第一次浏览器大战期间网景、IE 与后来 Firefox 市场份额演变图（1996—2009）](https://img.nightbugclub.cn/posts/study/261218-strangler-fig-pattern/Browser-Wars-en.svg)
 
