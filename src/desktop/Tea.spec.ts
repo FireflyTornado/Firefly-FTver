@@ -1,4 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
+import { highlightCode } from "./apps/chat/code-highlight";
+import {
+	applyFormatToolbar,
+	parseMarkdownBlocks,
+	redactSpoilers,
+	safePlainText,
+} from "./apps/chat/markdown";
 import { Mock, people } from "./apps/chat/mock";
 import { applyPage, merge, redact, validText } from "./apps/chat/model";
 
@@ -75,9 +82,9 @@ test("main-site social menu Terminal entry navigates cleanly across desktop, mob
 	// 1. Homepage: verify social menu order (友链, 留言, 终端), icon SVG, data-no-swup, and zero preload
 	await page.goto("/", { waitUntil: "networkidle" });
 	await page.waitForFunction(() => Boolean(Reflect.get(window, "swup")));
-	const socialDropdown = page
-		.locator("#navbar [data-dropdown]")
-		.filter({ has: page.locator("[data-dropdown-trigger]", { hasText: "社交" }) });
+	const socialDropdown = page.locator("#navbar [data-dropdown]").filter({
+		has: page.locator("[data-dropdown-trigger]", { hasText: "社交" }),
+	});
 	const socialBtn = socialDropdown.locator("[data-dropdown-trigger]");
 	await expect(socialBtn).toBeVisible();
 	await socialBtn.hover();
@@ -406,10 +413,11 @@ test("composer limits, IME, edit, react, pin, recall and local viewer", async ({
 	await input.dispatchEvent("keydown", { key: "Enter", isComposing: true });
 	await expect(input).toHaveValue("合成输入");
 	await input.fill("<b>原文</b>");
+	await expect(button(p, "发送")).toBeEnabled();
 	await input.press("Enter");
-	await expect(input).toHaveValue("<b>原文</b>");
-	await expect(button(p, "发送")).toBeDisabled();
-	await expect(p.locator("#stream")).not.toContainText("<b>原文</b>");
+	await expect(p.locator("#stream .msg").last().locator(".bubble")).toHaveText(
+		"<b>原文</b>",
+	);
 	await input.fill("原文");
 	await input.press("Enter");
 	const last = p.locator("#stream .msg").last();
@@ -532,15 +540,16 @@ test("dev3 transaction outcomes, identity scope and message validation", () => {
 		retryMs: 3000,
 	});
 	expect(source.lookup("lobby", body.txn)).toEqual({ error: "TXN_NOT_FOUND" });
-	for (const text of [
-		"  ",
-		"<em>内容</em>",
-		"a\u0000b",
-		"\ud800",
-		"🌙".repeat(2001),
-	])
+	for (const text of ["  ", "a\u0000b", "\ud800", "🌙".repeat(2001)])
 		expect(validText(text)).toBe(false);
-	expect(validText("茶\t水\n1 < 2")).toBe(true);
+	for (const text of [
+		"茶\t水\n1 < 2",
+		"<hello>",
+		"<u>测试</u>",
+		"<https://example.com>",
+		"<em>内容</em>",
+	])
+		expect(validText(text)).toBe(true);
 });
 test("dev3 history isolates channels, preserves cursors and removes redacted text", () => {
 	const c = new Mock().rooms[0];
@@ -598,4 +607,89 @@ test("dev3 waiting admission and explicit channel leave preserve independent rig
 	await button(p, "重新加入频道").click();
 	await expect(button(p, "发送")).toBeEnabled();
 	await expect(p.locator("textarea")).toHaveValue("保留");
+});
+
+test("dev17 markdown parser, syntax highlighter, and XSS-safe rendering semantics", () => {
+	const unclosedFence =
+		"```javascript\n// JavaScript 代码块\nfunction hello() {\n  console.log(\"Hello Markdown!\")\n}\n'''";
+	const blocks = parseMarkdownBlocks(unclosedFence);
+	expect(blocks).toEqual([
+		{
+			kind: "codeBlock",
+			lang: "javascript",
+			code: "// JavaScript 代码块\nfunction hello() {\n  console.log(\"Hello Markdown!\")\n}\n'''",
+		},
+	]);
+
+	const rich = parseMarkdownBlocks(
+		[
+			"# 标题一",
+			"## 标题二",
+			"<u>测试</u> ==高亮== x^2^ H~2~O ~~删~~ ||秘||",
+			"<https://example.com>",
+			"- [ ] 待办",
+			"- [x] 完成",
+			"",
+			"| 列A | 列B |",
+			"| :--- | ---: |",
+			"| 1 | 2 |",
+			"",
+			"---",
+			"![图](https://example.com/a.png)",
+		].join("\n"),
+	);
+	expect(rich.some((b) => b.kind === "heading" && b.level === 1)).toBe(true);
+	expect(rich.some((b) => b.kind === "heading" && b.level === 2)).toBe(true);
+	expect(rich.some((b) => b.kind === "list" && b.taskList === true)).toBe(true);
+	expect(rich.some((b) => b.kind === "table")).toBe(true);
+	expect(rich.some((b) => b.kind === "hr")).toBe(true);
+
+	expect(redactSpoilers("前文 ||隐藏|| 与 `||代码||`")).toBe(
+		"前文 [剧透内容] 与 `||代码||`",
+	);
+	expect(safePlainText("# 标题\n> 引用\n||剧透||")).toBe(
+		"标题 引用 [剧透内容]",
+	);
+
+	const tokens = highlightCode('const x = "hi"; // comment', "ts");
+	expect(tokens.some((t) => t.cls === "kw" && t.text === "const")).toBe(true);
+	expect(tokens.some((t) => t.cls === "str" && t.text === '"hi"')).toBe(true);
+	expect(tokens.some((t) => t.cls === "cmt")).toBe(true);
+
+	// Technical expressions must not be misparsed by custom extensions
+	const exprBlocks = parseMarkdownBlocks(
+		"a==1 && b==2 与 foo || bar || baz 与 www.example.com/~alice/~bob",
+	);
+	expect(exprBlocks[0]?.kind).toBe("paragraph");
+	if (exprBlocks[0]?.kind === "paragraph") {
+		expect(exprBlocks[0].inlines.some((n) => n.kind === "mark")).toBe(false);
+		expect(exprBlocks[0].inlines.some((n) => n.kind === "spoiler")).toBe(false);
+		expect(exprBlocks[0].inlines.some((n) => n.kind === "sub")).toBe(false);
+	}
+
+	// Format toolbar actions (including new extended actions) preserve selection & wrapping
+	expect(applyFormatToolbar("hello world", 6, 11, "highlight")).toMatchObject({
+		value: "hello ==world==",
+		selectionStart: 8,
+		selectionEnd: 13,
+	});
+	expect(applyFormatToolbar("测试", 0, 2, "underline")).toMatchObject({
+		value: "<u>测试</u>",
+		selectionStart: 3,
+		selectionEnd: 5,
+	});
+	expect(applyFormatToolbar("标题", 0, 2, "heading")).toMatchObject({
+		value: "## 标题",
+		selectionStart: 3,
+		selectionEnd: 5,
+	});
+	expect(applyFormatToolbar("一\n二", 0, 3, "taskList").value).toBe(
+		"- [ ] 一\n- [ ] 二",
+	);
+	expect(applyFormatToolbar("x", 1, 1, "sup").value).toBe("x^上标^");
+	expect(applyFormatToolbar("H", 1, 1, "sub").value).toBe("H~下标~");
+	expect(applyFormatToolbar("前文", 2, 2, "table").value).toContain(
+		"| 列1 | 列2 |",
+	);
+	expect(applyFormatToolbar("前文", 2, 2, "hr").value).toBe("前文\n\n---\n");
 });

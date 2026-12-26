@@ -28,7 +28,7 @@ import MemberCard from "./MemberCard.svelte";
 import MemberFace from "./MemberFace.svelte";
 import MessageMenu from "./MessageMenu.svelte";
 import {
-	applyFormatToolbar,
+	applyFormatToTextarea,
 	type FormatAction,
 	safePlainText,
 } from "./markdown";
@@ -79,6 +79,9 @@ let mediaBusy = $state(false);
 let mediaPending = $state(0);
 let emojiBtn = $state<HTMLButtonElement>();
 let formatOpen = $state(false);
+let moreFormatOpen = $state(false);
+let moreFormatBtn = $state<HTMLButtonElement>();
+let composerComposing = $state(false);
 let toast = $state("");
 let toastTimer = 0;
 
@@ -931,15 +934,15 @@ function openPicker() {
 	composer?.focus();
 }
 function applyComposerFmt(action: FormatAction | "mention") {
+	moreFormatOpen = false;
 	if (action === "mention") {
 		openPicker();
 		return;
 	}
 	const el = composer;
 	const cur = live.drafts[live.selected] ?? "";
-	const start = el?.selectionStart ?? cur.length;
-	const end = el?.selectionEnd ?? cur.length;
-	const next = applyFormatToolbar(cur, start, end, action);
+	const next = applyFormatToTextarea(el, cur, action, composerComposing);
+	if (!next) return;
 	live.drafts[live.selected] = next.value;
 	void tick().then(() => {
 		el?.focus();
@@ -1117,6 +1120,12 @@ function pick(mx: string) {
 }
 function keydown(e: KeyboardEvent) {
 	if (e.isComposing || e.keyCode === 229) return;
+	if (moreFormatOpen) {
+		e.preventDefault();
+		moreFormatOpen = false;
+		moreFormatBtn?.focus();
+		return;
+	}
 	if (picker) {
 		if (e.key === "Escape") {
 			e.preventDefault();
@@ -1179,6 +1188,12 @@ function handleGlobalKeydown(e: KeyboardEvent) {
 		e.preventDefault();
 		mediaPickerOpen = false;
 		emojiBtn?.focus();
+		return;
+	}
+	if (moreFormatOpen) {
+		e.preventDefault();
+		moreFormatOpen = false;
+		moreFormatBtn?.focus();
 		return;
 	}
 	if (picker) {
@@ -1266,6 +1281,7 @@ function change(id: Channel) {
 	noticeExpanded = false;
 	closePicker();
 	mediaPickerOpen = false;
+	moreFormatOpen = false;
 	msgMenu = null;
 	editing = null;
 	forgetPosition();
@@ -1837,21 +1853,49 @@ function resume() {
 {/if}
 {#if formatOpen && room.canSend}
 	<div class="fmt-bar" role="toolbar" aria-label="Markdown 格式工具栏">
-		<button type="button" title="粗体 (**文字**)" onclick={()=>applyComposerFmt("bold")}><b>B</b></button>
-		<button type="button" title="斜体 (*文字*)" onclick={()=>applyComposerFmt("italic")}><i>I</i></button>
-		<button type="button" title="删除线 (~~文字~~)" onclick={()=>applyComposerFmt("strike")}><s>S</s></button>
-		<button type="button" title="行内代码 (`代码`)" onclick={()=>applyComposerFmt("code")}><Icon name="Code"/></button>
-		<button type="button" title="代码块" onclick={()=>applyComposerFmt("codeBlock")}>{"{ }"}</button>
-		<button type="button" title="引用 (> 文字)" onclick={()=>applyComposerFmt("quote")}>&gt;</button>
-		<button type="button" title="链接" onclick={()=>applyComposerFmt("link")}><Icon name="Link"/></button>
-		<button type="button" title="列表" onclick={()=>applyComposerFmt("list")}>• 列表</button>
-		<button type="button" title="剧透隐藏 (||内容||)" onclick={()=>applyComposerFmt("spoiler")}><Icon name="EyeOff"/></button>
-		<button type="button" title="提及成员" onclick={()=>applyComposerFmt("mention")}><Icon name="AtSign"/></button>
+		<button type="button" title="粗体 (**文字**)" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("bold")}><b>B</b></button>
+		<button type="button" title="斜体 (*文字*)" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("italic")}><i>I</i></button>
+		<button type="button" title="删除线 (~~文字~~)" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("strike")}><s>S</s></button>
+		<button type="button" title="行内代码 (`代码`)" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("code")}><Icon name="Code"/></button>
+		<button type="button" title="代码块" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("codeBlock")}>{"{ }"}</button>
+		<button type="button" title="引用 (> 文字)" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("quote")}>&gt;</button>
+		<button type="button" title="链接" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("link")}><Icon name="Link"/></button>
+		<button type="button" title="列表" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("list")}>• 列表</button>
+		<button type="button" title="剧透隐藏 (||内容||)" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("spoiler")}><Icon name="EyeOff"/></button>
+		<button type="button" title="提及成员" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("mention")}><Icon name="AtSign"/></button>
+		<div class="fmt-more-wrap">
+			<button
+				type="button"
+				bind:this={moreFormatBtn}
+				class="fmt-more-btn"
+				class:active={moreFormatOpen}
+				aria-label="更多格式"
+				aria-haspopup="menu"
+				aria-expanded={moreFormatOpen}
+				title="更多格式（标题、任务列表、表格、高亮、下划线、上下标、分割线）"
+				onmousedown={(e) => e.preventDefault()}
+				onclick={() => { moreFormatOpen = !moreFormatOpen; }}
+			>
+				更多 ▾
+			</button>
+			{#if moreFormatOpen}
+				<div class="fmt-more-menu" role="menu" aria-label="更多格式选项">
+					<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("heading")}><b>H</b><span>标题</span><small>##</small></button>
+					<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("taskList")}><b>☑</b><span>任务列表</span><small>- [ ]</small></button>
+					<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("table")}><b>⊞</b><span>表格</span><small>| |</small></button>
+					<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("highlight")}><mark class="tea-mark">H</mark><span>高亮</span><small>==</small></button>
+					<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("underline")}><u>U</u><span>下划线</span><small>&lt;u&gt;</small></button>
+					<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("sup")}><span>x<sup>2</sup></span><span>上标</span><small>^ ^</small></button>
+					<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("sub")}><span>H<sub>2</sub></span><span>下标</span><small>~ ~</small></button>
+					<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={()=>applyComposerFmt("hr")}><b>—</b><span>分割线</span><small>---</small></button>
+				</div>
+			{/if}
+		</div>
 	</div>
 {/if}
 {#if room.canSend&&live.user&&composer}{#key room.id+live.user.deviceTag}<MediaTray bind:this={tray} {composer} channel={room.id} device={live.user.deviceTag} mediaConfig={live.mediaConfig} bind:pickerOpen={mediaPickerOpen} bind:busy={mediaBusy} bind:pendingCount={mediaPending}/>{/key}{/if}
 {#if room.canSend&&live.user}{#key room.id+live.user.deviceTag}<VoiceRecorder bind:this={voiceRec} channel={room.id} device={live.user.deviceTag} config={live.mediaConfig} disabled={live.busy || mediaBusy} bind:active={voiceActive}/>{/key}{/if}
-<textarea bind:this={composer} aria-label="消息" disabled={live.busy} placeholder={`发送到「${room.name}」（支持 Markdown、代码块与 ||剧透||）`} bind:value={live.drafts[live.selected]} oninput={onInput} onblur={stopTyping} onkeydown={keydown}></textarea>
+<textarea bind:this={composer} aria-label="消息" disabled={live.busy} placeholder={`发送到「${room.name}」（支持 Markdown、代码块与 ||剧透||）`} bind:value={live.drafts[live.selected]} oninput={onInput} oncompositionstart={() => { composerComposing = true; }} oncompositionend={() => { composerComposing = false; }} onblur={stopTyping} onkeydown={keydown}></textarea>
 <div class="tool">
 {#if room.canSend&&live.user}
 	<button
@@ -1927,7 +1971,7 @@ function resume() {
 		aria-label="格式工具栏"
 		title="格式工具栏"
 		aria-expanded={formatOpen}
-		onclick={()=>{formatOpen=!formatOpen}}
+		onclick={()=>{formatOpen=!formatOpen;if(!formatOpen)moreFormatOpen=false;}}
 	>
 		<Icon name="Type"/>
 	</button>

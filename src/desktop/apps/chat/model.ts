@@ -134,14 +134,10 @@ export function redact(room: Room, id: string): void {
 }
 export const MAX = 2000;
 export function validText(text: string): boolean {
-	const withoutCode = text
-		.replace(/```[^\n]*\n[\s\S]*?```/g, " ")
-		.replace(/`[^`\n]+`/g, " ");
 	return (
 		!!text.trim() &&
 		Array.from(text).length <= MAX &&
 		!/\p{Cs}/u.test(text) &&
-		!/<\/?[a-z][^>]*>/i.test(withoutCode) &&
 		!/\p{Cc}/u.test(text.replace(/[\n\r\t]/g, ""))
 	);
 }

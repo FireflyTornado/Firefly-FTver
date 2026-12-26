@@ -7,7 +7,7 @@ import LinkPreviewCard from "./LinkPreviewCard.svelte";
 import MediaTile from "./MediaTile.svelte";
 import MemberFace from "./MemberFace.svelte";
 import {
-	applyFormatToolbar,
+	applyFormatToTextarea,
 	type FormatAction,
 	safePlainText,
 } from "./markdown";
@@ -90,6 +90,8 @@ let {
 
 let threadInput = $state<HTMLTextAreaElement>();
 let formatOpen = $state(false);
+let moreFormatOpen = $state(false);
+let threadComposing = $state(false);
 let listEl = $state<HTMLDivElement>();
 
 function person(mx: string) {
@@ -107,10 +109,10 @@ function quoteSnippet(id: string) {
 }
 
 function applyFmt(action: FormatAction) {
+	moreFormatOpen = false;
 	const el = threadInput;
-	const start = el?.selectionStart ?? draft.length;
-	const end = el?.selectionEnd ?? draft.length;
-	const next = applyFormatToolbar(draft, start, end, action);
+	const next = applyFormatToTextarea(el, draft, action, threadComposing);
+	if (!next) return;
 	draft = next.value;
 	void tick().then(() => {
 		el?.focus();
@@ -369,13 +371,41 @@ $effect(() => {
 				{/if}
 				{#if formatOpen}
 					<div class="fmt-bar compact" role="toolbar" aria-label="线程格式工具栏">
-						<button type="button" title="粗体" onclick={() => applyFmt("bold")}><b>B</b></button>
-						<button type="button" title="斜体" onclick={() => applyFmt("italic")}><i>I</i></button>
-						<button type="button" title="删除线" onclick={() => applyFmt("strike")}><s>S</s></button>
-						<button type="button" title="行内代码" onclick={() => applyFmt("code")}>`c`</button>
-						<button type="button" title="代码块" onclick={() => applyFmt("codeBlock")}>{"{}"}</button>
-						<button type="button" title="引用" onclick={() => applyFmt("quote")}>&gt;</button>
-						<button type="button" title="剧透" onclick={() => applyFmt("spoiler")}>||</button>
+						<button type="button" title="粗体" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("bold")}><b>B</b></button>
+						<button type="button" title="斜体" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("italic")}><i>I</i></button>
+						<button type="button" title="删除线" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("strike")}><s>S</s></button>
+						<button type="button" title="行内代码" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("code")}>`c`</button>
+						<button type="button" title="代码块" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("codeBlock")}>{"{}"}</button>
+						<button type="button" title="引用" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("quote")}>&gt;</button>
+						<button type="button" title="剧透" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("spoiler")}>||</button>
+						<div class="fmt-more-wrap">
+							<button
+								type="button"
+								class="fmt-more-btn"
+								class:active={moreFormatOpen}
+								aria-label="更多格式"
+								aria-haspopup="menu"
+								aria-expanded={moreFormatOpen}
+								onmousedown={(e) => e.preventDefault()}
+								onclick={() => { moreFormatOpen = !moreFormatOpen; }}
+							>
+								更多 ▾
+							</button>
+							{#if moreFormatOpen}
+								<div class="fmt-more-menu" role="menu" aria-label="线程更多格式选项">
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("heading")}><b>H</b><span>标题</span><small>##</small></button>
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("list")}><b>•</b><span>列表</span><small>-</small></button>
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("taskList")}><b>☑</b><span>任务</span><small>- [ ]</small></button>
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("table")}><b>⊞</b><span>表格</span><small>| |</small></button>
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("link")}><b>↗</b><span>链接</span><small>[]()</small></button>
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("highlight")}><mark class="tea-mark">H</mark><span>高亮</span><small>==</small></button>
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("underline")}><u>U</u><span>下划线</span><small>&lt;u&gt;</small></button>
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("sup")}><span>x<sup>2</sup></span><span>上标</span><small>^</small></button>
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("sub")}><span>H<sub>2</sub></span><span>下标</span><small>~</small></button>
+									<button type="button" role="menuitem" onmousedown={(e) => e.preventDefault()} onclick={() => applyFmt("hr")}><b>—</b><span>分割线</span><small>---</small></button>
+								</div>
+							{/if}
+						</div>
 					</div>
 				{/if}
 				<textarea
@@ -385,6 +415,8 @@ $effect(() => {
 					placeholder="回复此线程…"
 					disabled={sending}
 					bind:value={draft}
+					oncompositionstart={() => { threadComposing = true; }}
+					oncompositionend={() => { threadComposing = false; }}
 					onkeydown={onKeydown}
 				></textarea>
 				<div class="row thread-tool">
@@ -394,7 +426,10 @@ $effect(() => {
 						class:active={formatOpen}
 						aria-label="格式工具栏"
 						title="格式工具栏"
-						onclick={() => (formatOpen = !formatOpen)}
+						onclick={() => {
+							formatOpen = !formatOpen;
+							if (!formatOpen) moreFormatOpen = false;
+						}}
 					>
 						<Icon name="Type" />
 					</button>

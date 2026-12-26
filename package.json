@@ -74,6 +74,7 @@
     "hastscript": "^9.0.3",
     "katex": "^0.19.1",
     "l2d-widget": "^0.1.1",
+    "markdown-it": "^15.2.1",
     "marked": "^18.2.1",
     "mdast-util-to-string": "^4.0.0",
     "pagefind": "^1.6.0",
