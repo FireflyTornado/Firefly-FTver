@@ -33,6 +33,7 @@ test("production routes, startup priority, no mock or blog imports", async ({
 	page,
 	request,
 }) => {
+	await page.addInitScript(() => localStorage.setItem("theme", "light"));
 	await page.route("**/os/**", async (r) => {
 		const response = await r.fetch();
 		const html = await response.text();
@@ -75,13 +76,29 @@ test("main-site social menu Terminal entry navigates cleanly across desktop, mob
 	const errors: string[] = [];
 	const requests: string[] = [];
 	const wsUrls: string[] = [];
+	const startTime = Date.now();
+	const mark = (stage: string) =>
+		console.log(
+			"navigation",
+			stage,
+			Date.now() - startTime,
+			requests.filter((u) => !u.startsWith("http://127.0.0.1")).length,
+		);
+	await page.context().route("**/*", (route) => {
+		const host = new URL(route.request().url()).hostname;
+		return host && host !== "127.0.0.1" && host !== "localhost"
+			? route.abort()
+			: route.continue();
+	});
 	page.on("pageerror", (e) => errors.push(e.message));
 	page.on("request", (req) => requests.push(req.url()));
 	page.on("websocket", (ws) => wsUrls.push(ws.url()));
 
 	// 1. Homepage: verify social menu order (友链, 留言, 终端), icon SVG, data-no-swup, and zero preload
-	await page.goto("/", { waitUntil: "networkidle" });
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	mark("DOM");
 	await page.waitForFunction(() => Boolean(Reflect.get(window, "swup")));
+	mark("Swup");
 	const socialDropdown = page.locator("#navbar [data-dropdown]").filter({
 		has: page.locator("[data-dropdown-trigger]", { hasText: "社交" }),
 	});
@@ -126,21 +143,23 @@ test("main-site social menu Terminal entry navigates cleanly across desktop, mob
 	await page.keyboard.press("ArrowDown");
 	await page.keyboard.press("ArrowDown");
 	await expect(terminalDesktop).toBeFocused();
+	mark("keyboard");
 	await Promise.all([
 		page.waitForURL(/\/os\/chat\/$/),
 		page.keyboard.press("Enter"),
 	]);
 	await expect(page.locator("[data-wm-desktop]")).toHaveCount(1);
 	await expect(page.getByRole("dialog", { name: "茶室" })).toBeVisible();
+	mark("desktop");
 	expect(await page.evaluate(() => Reflect.has(window, "__fromBlogHome"))).toBe(
 		false,
 	);
 
 	// 3. Browser back & forward between main site and /os/chat/
-	await page.goBack();
+	await page.goBack({ waitUntil: "domcontentloaded" });
 	await expect(page).toHaveURL(/\/$/);
 	await expect(page.locator("#swup-container")).toBeVisible();
-	await page.goForward();
+	await page.goForward({ waitUntil: "domcontentloaded" });
 	await expect(page).toHaveURL(/\/os\/chat\/$/);
 	await expect(page.locator("[data-wm-desktop]")).toHaveCount(1);
 
@@ -155,8 +174,14 @@ test("main-site social menu Terminal entry navigates cleanly across desktop, mob
 		.first()
 		.getAttribute("href");
 	expect(firstPostHref).toBeTruthy();
-	await page.goto(firstPostHref as string, { waitUntil: "networkidle" });
+	await page.goto(firstPostHref as string, { waitUntil: "domcontentloaded" });
+	mark("DOM");
 	await page.waitForFunction(() => Boolean(Reflect.get(window, "swup")));
+	mark("Swup");
+	await expect(
+		page.locator("#swup-container #post-container").first(),
+	).toBeVisible();
+	mark("article");
 	const postRequestsStart = requests.length;
 	await page.evaluate(() => Reflect.set(window, "__fromBlogPost", true));
 	await socialBtn.hover();
@@ -180,7 +205,7 @@ test("main-site social menu Terminal entry navigates cleanly across desktop, mob
 
 	// 5. Mobile drawer: social submenu order, icon SVG, collapse on click, enter /os/chat/ & goBack
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto("/", { waitUntil: "networkidle" });
+	await page.goto("/", { waitUntil: "domcontentloaded" });
 	await page.locator("#nav-menu-switch").click();
 	const mobilePanel = page.locator("#nav-menu-panel");
 	await expect(mobilePanel).not.toHaveClass(/float-panel-closed/);
@@ -213,7 +238,7 @@ test("main-site social menu Terminal entry navigates cleanly across desktop, mob
 	}
 	await Promise.all([page.waitForURL(/\/os\/chat\/$/), terminalMobile.click()]);
 	await expect(page.locator("[data-wm-desktop]")).toHaveCount(1);
-	await page.goBack();
+	await page.goBack({ waitUntil: "domcontentloaded" });
 	await expect(page).toHaveURL(/\/$/);
 	await expect(mobilePanel).toHaveClass(/float-panel-closed/);
 
@@ -223,7 +248,7 @@ test("themes follow main site, ignore legacy tea theme, preserve other settings 
 	page: p,
 }) => {
 	await p.addInitScript(() => {
-		localStorage.setItem("theme", "light");
+		if (!localStorage.getItem("theme")) localStorage.setItem("theme", "light");
 		localStorage.setItem(
 			"firefly.tea.options.v1",
 			JSON.stringify({ theme: "流萤", compact: true, font: 18 }),
@@ -438,7 +463,19 @@ test("composer limits, IME, edit, react, pin, recall and local viewer", async ({
 	await expect(p.locator("#app")).not.toContainText("已修改原文");
 	await p.locator(".rooms").last().click();
 	await button(p, "共 5 条").click();
-	await p.locator("article .photo").click();
+	// Room loads both assets on demand. Check the actual click-triggered imports
+	// before testing the rendered dialog, including a cold Vite transform.
+	const [script, style] = await Promise.all([
+		p.waitForResponse((r) =>
+			/fancyapps.*\.js$/i.test(new URL(r.url()).pathname),
+		),
+		p.waitForResponse((r) =>
+			/fancyapps.*fancybox\.css$/i.test(new URL(r.url()).pathname),
+		),
+		p.locator("article .photo").click(),
+	]);
+	expect(script.ok()).toBe(true);
+	expect(style.ok()).toBe(true);
 	await expect(p.locator(".fancybox__container")).toBeVisible();
 	await p.keyboard.press("Escape");
 	await expect(p.locator(".fancybox__container")).toHaveCount(0);

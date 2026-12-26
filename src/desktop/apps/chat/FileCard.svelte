@@ -31,7 +31,8 @@ const typeLabel = $derived(
 
 const expiryText = $derived.by(() => {
 	if (expired) return "文件已过期";
-	if (meta.expires === null) return meta.remote ? "外站附件 · 点击下载" : "有效";
+	if (meta.expires === null)
+		return meta.remote ? "外站附件 · 点击下载" : "有效";
 	const days = Math.max(0, Math.ceil((meta.expires - Date.now()) / 86400000));
 	if (days <= 0) return "文件已过期";
 	return `${days} 天后过期`;
@@ -89,7 +90,8 @@ async function downloadFile(e: MouseEvent) {
 				expired = true;
 				return;
 			}
-			error = r.status === 404 ? "文件不可用或已撤回" : `下载失败 (${r.status})`;
+			error =
+				r.status === 404 ? "文件不可用或已撤回" : `下载失败 (${r.status})`;
 			return;
 		}
 		const total = Number(r.headers.get("Content-Length") || meta.size || 0);
@@ -104,10 +106,13 @@ async function downloadFile(e: MouseEvent) {
 				if (value) {
 					chunks.push(value);
 					loaded += value.byteLength;
-					if (total > 0) progress = Math.min(100, Math.round((loaded / total) * 100));
+					if (total > 0)
+						progress = Math.min(100, Math.round((loaded / total) * 100));
 				}
 			}
-			blob = new Blob(chunks, { type: meta.mimetype || "application/octet-stream" });
+			blob = new Blob(chunks, {
+				type: meta.mimetype || "application/octet-stream",
+			});
 		} else {
 			blob = await r.blob();
 			progress = 100;
@@ -124,7 +129,10 @@ async function downloadFile(e: MouseEvent) {
 		setTimeout(() => URL.revokeObjectURL(objUrl), 15000);
 	} catch (err) {
 		if (!ctrl.signal.aborted) {
-			error = err instanceof Error && err.message ? "下载失败，可点击重试" : "下载中断";
+			error =
+				err instanceof Error && err.message
+					? "下载失败，可点击重试"
+					: "下载中断";
 		}
 	} finally {
 		if (controller === ctrl) controller = null;

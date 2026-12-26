@@ -85,8 +85,16 @@ test("applyFormatToolbar wraps selections cleanly", () => {
 	assert.match(r3.value, /^```\nline1\n```$/);
 });
 
-test("validText rejects raw HTML outside code but allows HTML inside fenced/inline code", () => {
-	assert.equal(validText("<b>raw</b>"), false);
+test("validText accepts literal tags; rendering keeps markup inert and never embeds external images", () => {
+	assert.equal(validText("<b>raw</b>"), true);
+	const literal = "<b>raw</b><script>example()</script>";
+	const tree = parseMessageBlocks(literal);
+	assert.equal(tree[0].kind, "paragraph");
+	assert.ok(tree[0].inlines.every(n=>n.kind==="text"));
+	assert.equal(tree[0].inlines.map(n=>n.text).join(""),literal);
+	const image = parseMessageBlocks("![alt](https://example.invalid/a.png)");
+	assert.doesNotMatch(JSON.stringify(image), /"src":|"kind":"sticker"/);
+	assert.equal(validText("a\0b"), false);
 	assert.equal(validText("`<b>inline</b>`"), true);
 	assert.equal(validText("```html\n<div>ok</div>\n```"), true);
 });

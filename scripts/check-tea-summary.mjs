@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {resolve} from "node:path";
+import {pathToFileURL} from "node:url";
+import {safePlainText} from "../src/desktop/apps/chat/markdown.ts";
+const server=await import(pathToFileURL(resolve(process.argv[2],"src/markdown.ts")));
+const cases=["", "中文 English 🌙","a\n\nb",...Array.from({length:6},(_,i)=>"#".repeat(i+1)+" tea"),"1. tea\n2. leaf","- a\n  - b","- [x] tea","- [ ] tea","~x~ ==黄== ++b++","||hidden||","~~~js\ncode\n~~~\n> quote","> quote","~~~js\nx","[link](https://example.test)","![图](https://example.test/i)","a".repeat(17000),String.fromCharCode(96)+"code"+String.fromCharCode(96)];
+for(const input of cases)assert.equal(safePlainText(input,160),server.safePlainText(input,160));
+assert.equal(safePlainText("- [x] tea"),"[x] tea");
+assert.equal(safePlainText("- [ ] tea"),"[ ] tea");
+assert.equal(safePlainText("~~~js\ncode\n~~~\n> quote"),"[代码] code quote");
+console.log(cases.length,"paired summaries passed");

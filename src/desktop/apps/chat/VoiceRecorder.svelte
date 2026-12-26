@@ -433,7 +433,9 @@ async function sendVoice() {
 			result = await poll.json();
 		}
 		if (result.status !== "sent")
-			throw Error(result.status === "pending" ? "发送结果未知" : "语音发送失败");
+			throw Error(
+				result.status === "pending" ? "发送结果未知" : "语音发送失败",
+			);
 		clearPreview();
 		phase = "idle";
 	} catch (e) {

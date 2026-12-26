@@ -421,6 +421,10 @@ test("RC endurance and deterministic mixed workload", async ({
 
 test("RC 30 full blog round trips", async ({ page }) => {
 	test.setTimeout(360000);
+	// The round trip exercises local documents, never third-party requests.
+	await page.route(/^https?:\/\/(?!127\.0\.0\.1:|localhost:)/, (route) =>
+		route.abort(),
+	);
 	const errors: string[] = [];
 	page.on("pageerror", (e) => errors.push(e.message));
 	await page.goto("/", { waitUntil: "domcontentloaded" });

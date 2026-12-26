@@ -1463,7 +1463,11 @@ function collectPlainFromTokens(tokens: Token[]): string {
 		if (tok.type === "fence" || tok.type === "code_block") {
 			const compact = tok.content.replace(/\s+/g, " ").trim();
 			parts.push(compact ? `[代码] ${compact.slice(0, 60)}` : "[代码块]");
+			parts.push(" ");
 			continue;
+		}
+		if (tok.type === "list_item_open" && tok.meta?.task) {
+			parts.push(tok.meta.checked ? "[x] " : "[ ] ");
 		}
 		if (tok.type === "hr") {
 			parts.push(" ");

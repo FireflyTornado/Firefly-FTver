@@ -3,6 +3,7 @@ import { onMount } from "svelte";
 import { showGalleryLightbox } from "@/utils/gallery-lightbox";
 import type { Message } from "./contracts";
 import { teaApiUrl, teaFetchInit } from "./endpoints";
+
 let {
 	meta,
 	id,

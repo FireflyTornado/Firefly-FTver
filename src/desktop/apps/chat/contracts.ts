@@ -1,4 +1,4 @@
-// tea-room-server v0.1.0-dev.16 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
+// tea-room-server v0.1.0-dev.18 · src/contracts.ts 的纯类型快照。避免引入网关及其 Node 依赖。
 export interface Capabilities {
 	owner: boolean;
 	moderate: boolean;

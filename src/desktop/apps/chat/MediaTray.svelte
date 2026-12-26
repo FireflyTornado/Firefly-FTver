@@ -140,7 +140,8 @@ async function convert(item: Item) {
 
 function add(files: FileList, preferAttachment = false) {
 	if (busy) return;
-	notice = files.length + items.length > 5 ? "最多 5 个待发项，超出部分未加入" : "";
+	notice =
+		files.length + items.length > 5 ? "最多 5 个待发项，超出部分未加入" : "";
 	for (const file of Array.from(files).slice(0, 5 - items.length)) {
 		const isImage =
 			!preferAttachment && /^image\/(png|jpeg|webp|gif)$/.test(file.type);

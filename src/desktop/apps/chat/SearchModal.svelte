@@ -97,14 +97,18 @@ async function run(append = false) {
 				from,
 				to,
 				kind: searchState.kind,
-				cursor: append ? (searchState.response?.nextCursor ?? undefined) : undefined,
+				cursor: append
+					? (searchState.response?.nextCursor ?? undefined)
+					: undefined,
 			},
 			abort.signal,
 		);
 		if (abort.signal.aborted) return;
 		searchState.response = res;
 		if (append) {
-			const seen = new Set(searchState.items.map((x) => `${x.channelId}:${x.id}`));
+			const seen = new Set(
+				searchState.items.map((x) => `${x.channelId}:${x.id}`),
+			);
 			searchState.items = [
 				...searchState.items,
 				...res.items.filter((x) => !seen.has(`${x.channelId}:${x.id}`)),
@@ -124,7 +128,10 @@ async function run(append = false) {
 	}
 }
 
-function highlightParts(text: string, q: string): { text: string; hit: boolean }[] {
+function highlightParts(
+	text: string,
+	q: string,
+): { text: string; hit: boolean }[] {
 	const needle = q.trim();
 	if (!needle) return [{ text, hit: false }];
 	const lower = text.toLowerCase();

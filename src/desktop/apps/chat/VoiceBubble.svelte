@@ -50,7 +50,10 @@ const speed = $derived(SPEEDS[speedIdx]);
 const bars = $derived.by(() => {
 	const raw = meta.waveform?.length
 		? meta.waveform
-		: [220, 410, 620, 480, 760, 540, 310, 680, 590, 420, 710, 490, 360, 520, 640, 390, 280, 450, 580, 330, 470, 390, 260, 310];
+		: [
+				220, 410, 620, 480, 760, 540, 310, 680, 590, 420, 710, 490, 360, 520,
+				640, 390, 280, 450, 580, 330, 470, 390, 260, 310,
+			];
 	const target = 28;
 	const out: number[] = [];
 	for (let i = 0; i < target; i++) {
@@ -132,7 +135,9 @@ async function ensureAudio(): Promise<HTMLAudioElement> {
 				expired = true;
 				throw Error("语音已过期");
 			}
-			throw Error(r.status === 404 ? "语音不可用或已撤回" : `加载失败 (${r.status})`);
+			throw Error(
+				r.status === 404 ? "语音不可用或已撤回" : `加载失败 (${r.status})`,
+			);
 		}
 		const blob = await r.blob();
 		if (ctrl.signal.aborted) throw Error("已取消");
@@ -189,7 +194,8 @@ async function togglePlay(e: MouseEvent) {
 		playing = false;
 		releaseActiveVoice(id);
 		if (!expired) {
-			error = err instanceof Error && err.message ? err.message : "播放失败，可重试";
+			error =
+				err instanceof Error && err.message ? err.message : "播放失败，可重试";
 		}
 	}
 }

@@ -118,21 +118,23 @@ test.describe("Firefly Desktop", () => {
 		await drag(page, win.locator("[data-wm-drag]"), 300, 100);
 		await page.setViewportSize({ width: 610, height: 430 });
 		await expect.poll(async () => (await box(win)).width).toBe(610);
-		await expect(win.getByLabel("关闭")).toBeInViewport({ ratio: 1 });
+		await expect(
+			win.getByRole("button", { name: "关闭", exact: true }),
+		).toBeInViewport({ ratio: 1 });
 		await win.getByLabel("最小化").click();
 		await page.setViewportSize({ width: 320, height: 568 });
 		await task(page, "茶室").click();
 		await expect
 			.poll(() => box(win))
 			.toEqual(await box(page.locator(".workspace")));
-		await win.getByLabel("关闭").click();
+		await win.getByRole("button", { name: "关闭", exact: true }).click();
 	});
 	test("small screen", async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 667 });
 		await task(page, "关于").click();
 		const about = frame(page, "关于");
 		await expect(about.getByText("返回主站")).toBeVisible();
-		await about.getByLabel("关闭").click();
+		await about.getByRole("button", { name: "关闭", exact: true }).click();
 		await expect(about).toBeHidden();
 		await expect(bar(page).getByLabel("返回主站")).toBeInViewport();
 	});
@@ -142,7 +144,12 @@ test("Swup hands off to a fresh document on every desktop visit", async ({
 }) => {
 	const errors: string[] = [];
 	page.on("pageerror", (err) => errors.push(err.message));
-	await page.goto("/");
+	await page.route("**/*", (route) =>
+		new URL(route.request().url()).hostname === "127.0.0.1"
+			? route.continue()
+			: route.abort(),
+	);
+	await page.goto("/", { waitUntil: "domcontentloaded" });
 	for (let i = 0; i < 2; i++) {
 		await expect(page.locator("#swup-container")).toBeVisible();
 		await expect(page.locator(".desktop")).toHaveCount(0);
@@ -310,7 +317,7 @@ test.describe("Window interactions", () => {
 		await expect
 			.poll(() => box(about))
 			.toEqual({ x: 0, y: 0, width: 390, height: 786 });
-		await about.getByLabel("关闭").click();
+		await about.getByRole("button", { name: "关闭", exact: true }).click();
 		await begin(page, 1, 240);
 		await page.mouse.up();
 		await expect(preview(page)).toBeHidden();
@@ -743,7 +750,10 @@ test.describe("Desktop shell", () => {
 		await chat.getByLabel("最大化").click();
 		await icon.click();
 		await icon.click();
-		expect((await box(chat.getByLabel("关闭"))).width).toBe(46);
+		expect(
+			(await box(chat.getByRole("button", { name: "关闭", exact: true })))
+				.width,
+		).toBe(46);
 		await chat.getByLabel("还原").click();
 		expect(await box(chat)).toEqual(normal);
 	});
@@ -753,7 +763,9 @@ test.describe("Desktop shell", () => {
 		const chat = await snapChat(page, 1279, 1);
 		await page.setViewportSize({ width: 660, height: 520 });
 		await expect(chat).toHaveAttribute("data-wm-stage", "normal");
-		await expect(chat.getByLabel("关闭")).toBeInViewport({ ratio: 1 });
+		await expect(
+			chat.getByRole("button", { name: "关闭", exact: true }),
+		).toBeInViewport({ ratio: 1 });
 	});
 });
 
