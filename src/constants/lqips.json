@@ -45,5 +45,11 @@
   "public:assets/images/footer/beian.png": "af5a46ae614ac28e56",
   "src:assets/images/navbar/navbar-img.png": "888f76888c6d93966f",
   "public:avatar.webp": "efced3e9c2c6c5a6ac",
-  "src:assets/images/avatar.jpeg": "f0cccfebc2c5c09fa3"
+  "src:assets/images/avatar.jpeg": "f0cccfebc2c5c09fa3",
+  "public:tea/v1/5.webp": "c99067c99067c6866b",
+  "public:tea/v1/4.webp": "cfc9cccfc9ccc8a9ae",
+  "public:tea/v1/3.webp": "cdb8a3c5b1a3d8c3a9",
+  "public:tea/v1/2.webp": "c99067c99067b3876a",
+  "public:tea/v1/1.webp": "cfc9cca9c5bfd5cdd2",
+  "public:tea/v1/0.webp": "ccb495cbb496dac4a9"
 }

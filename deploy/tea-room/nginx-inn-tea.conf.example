@@ -1,0 +1,53 @@
+# 【已非默认方案 · 仅作历史同源反代参考】
+# 自 Firefly v0.3.0.dev11 × tea-room-server v0.1.0-dev.13 起，默认生产方案已切换为：
+#   浏览器（https://inn.nightbugclub.cn/os/chat/）跨源同站直连新机独立子域
+#   https://chat.nightbugclub.cn/api/v1/ 与 wss://chat.nightbugclub.cn/api/v1/realtime
+# 原机（inn.nightbugclub.cn）仅负责静态主站，禁止要求原机中转茶室媒体流量！
+#
+# 请勿在原机启用本模板；新机请改用 tea-room-server 交付包中的
+# nginx-baota-chat-snippet.conf.example（配置于新机宝塔站点 chat.nightbugclub.cn）。
+# 如需回滚生产茶室入口：在新机撤下 chat.nightbugclub.cn 反代片段，并保持 Firefly 生产开关关闭。
+#
+# --- 以下为旧版同源反代模板归档（默认禁止启用） ---
+
+location = /api/v1/realtime {
+    proxy_pass https://tea-upstream.nightbugclub.cn/api/v1/realtime;
+    proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host tea-upstream.nightbugclub.cn;
+    proxy_set_header Origin $http_origin;
+    proxy_set_header Cookie $http_cookie;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Tea-Upstream-Secret "<REPLACE_WITH_64_HEX_SECRET>";
+
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
+    proxy_buffering off;
+}
+
+location ^~ /api/v1/ {
+    proxy_pass https://tea-upstream.nightbugclub.cn;
+    proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_http_version 1.1;
+    proxy_set_header Host tea-upstream.nightbugclub.cn;
+    proxy_set_header Origin $http_origin;
+    proxy_set_header Cookie $http_cookie;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Tea-Upstream-Secret "<REPLACE_WITH_64_HEX_SECRET>";
+
+    # 匹配茶室单文件 10 MiB 上限 + 头部开销
+    client_max_body_size 12m;
+    proxy_read_timeout 60s;
+    proxy_send_timeout 60s;
+    proxy_buffering off;
+    proxy_request_buffering off;
+    add_header Cache-Control "no-store" always;
+}

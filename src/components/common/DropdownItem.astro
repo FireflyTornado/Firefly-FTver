@@ -6,6 +6,7 @@
 interface Props {
 	href?: string;
 	target?: string;
+	noSwup?: boolean;
 	isActive?: boolean;
 	isLast?: boolean;
 	class?: string;
@@ -15,6 +16,7 @@ interface Props {
 const {
 	href,
 	target,
+	noSwup = false,
 	isActive = false,
 	isLast = false,
 	class: className,
@@ -34,6 +36,7 @@ const Tag = href ? "a" : "button";
 <Tag 
 	href={href}
 	target={target}
+	data-no-swup={noSwup ? "" : undefined}
 	class={allClasses}
 	onclick={onclick}
 >

@@ -47,6 +47,9 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 			// 留言
 			LinkPresets.Guestbook,
+
+			// 终端
+			LinkPresets.Terminal,
 		],
 	});
 
@@ -207,6 +210,12 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		url: "/guestbook/",
 		icon: "material-symbols:chat",
 		pageKey: "guestbook",
+	},
+	Terminal: {
+		name: "终端",
+		url: "/os/chat/",
+		icon: "material-symbols:terminal",
+		noSwup: true,
 	},
 	Dynamic: {
 		name: "动态",
